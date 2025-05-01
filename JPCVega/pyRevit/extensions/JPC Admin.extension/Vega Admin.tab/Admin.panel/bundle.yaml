@@ -6,10 +6,9 @@ layout:
   - Extensions
   - ----
   - admin2
-  - admin3
+  - Diagnostics
   - ----
   - Inspect
-  - Analyse
   - Select1
 background: 
   #panel: '#333333'
