@@ -3,6 +3,6 @@ tooltip:
 engine:
   clean: true
 title:
-  en_us: 'Reload'
+  en_us: Reload
 context: zero-doc
 #background: '#333333'

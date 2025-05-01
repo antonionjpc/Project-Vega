@@ -6,5 +6,5 @@ tooltip:
   en_us: Cycle family types
 context: doc-family
 authors:
-  - '{{author}}'
-  - Gui Talarico
+    - '{{author}}'
+    - Gui Talarico
