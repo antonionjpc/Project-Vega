@@ -1,6 +1,6 @@
 title:
   en_us: Reload Links
 tooltip:
-  en_us: 
+  en_us: |-
     Reloads chosen Revit, CAD, and DWG links
     Can reload links "locally" for workshared models

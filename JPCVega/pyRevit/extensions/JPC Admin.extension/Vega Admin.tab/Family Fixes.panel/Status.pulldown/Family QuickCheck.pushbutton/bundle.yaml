@@ -3,8 +3,7 @@ title:
     Family
     Checkup
 tooltip:
-
-  en_us: >-
+  en_us: |-
     Non-exhaustive check to detect corrupt Revit families.
     
 author:

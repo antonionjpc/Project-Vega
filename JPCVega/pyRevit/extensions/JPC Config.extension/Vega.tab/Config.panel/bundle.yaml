@@ -1,11 +1,11 @@
 layout:
-  - Search
-  - -----
-  - How To
-  - ">>>>>"
-  - Settings
-  - Reload
-  - About
+    - Search
+    - -----
+    - How To
+    - ">>>>>"
+    - Settings
+    - Reload
+    - About
 #background: 
   #panel: '#333333'
   #title: 'CCFFFF'

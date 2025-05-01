@@ -1,6 +1,7 @@
-title: 
-  Family 
-  Config
+title:   
+  en_us: |-
+    Family 
+    Config
 layout: 
-  - Export Family Config
-  - Import Family Config
+    - Export Family Config
+    - Import Family Config
