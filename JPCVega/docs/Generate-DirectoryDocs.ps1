@@ -98,41 +98,51 @@ function Get-YamlDescription {
     param (
         [string]$FolderPath
     )
-    
+
     $bundleYaml = Join-Path $FolderPath "bundle.yaml"
     if (Test-Path $bundleYaml) {
         try {
             $yamlContent = Get-Content $bundleYaml -Raw
             $title = ""
             $description = ""
-            
-            # Get English title - capturing just the title value
-            if ($yamlContent -match '(?m)^title:\s*\r?\n\s+(?:en:|en_us):\s*(?:>-|>|\|-|\||\s*)\s*\r?\n?((?:\s+[^\r\n]+(?:\r?\n(?!\s*[a-z_]+:))?)+)') {
-                $title = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not ($_ -match '^[a-z_]+:') }) -join ' '
-            } elseif ($yamlContent -match '(?m)^title:\s*(?:en:|en_us):\s*(.+)$') {
-                $title = $matches[1].Trim()
-            }
-            
-            # Get English tooltip/description
-            if ($yamlContent -match '(?m)^tooltip:\s*\r?\n\s+(?:en:|en_us):\s*(?:>-|>|\|-|\||\s*)\s*\r?\n?((?:\s+[^\r\n]+(?:\r?\n(?!\s*[a-z_]+:))?)+)') {
-                $tooltipText = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not ($_ -match '^[a-z_]+:') }) -join ' '
-                $normTitle = ($title -replace '\s+', ' ').Trim().ToLower()
-                $normTooltip = ($tooltipText -replace '\s+', ' ').Trim().ToLower()
-                if ($normTooltip -ne $normTitle) {
-                    $description = $tooltipText
+
+            # Match block or single-line title (en_us or en)
+            if ($yamlContent -match '(?ms)^title:\s*(?:\r?\n\s*(?:en_us|en):\s*(?:[>|]-)?\s*\r?\n((?:\s+[^\r\n]+\r?\n?)+))|^title:\s*(?:en_us|en):\s*([^\r\n]+)') {
+                if ($matches[1]) {
+                    $title = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) -join ' '
+                } elseif ($matches[2]) {
+                    $title = $matches[2].Trim()
                 }
-            } elseif ($yamlContent -match '(?m)^description:\s*\r?\n\s+(?:en:|en_us):\s*(?:>-|>|\|-|\||\s*)\s*\r?\n?((?:\s+[^\r\n]+(?:\r?\n(?!\s*[a-z_]+:))?)+)') {
-                $descText = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not ($_ -match '^[a-z_]+:') }) -join ' '
-                $normTitle = ($title -replace '\s+', ' ').Trim().ToLower()
+            }
+
+            # Match block or single-line tooltip (en_us or en)
+            $tooltipText = ""
+            if ($yamlContent -match '(?ms)^tooltip:\s*(?:\r?\n\s*(?:en_us|en):\s*(?:[>|]-)?\s*\r?\n((?:\s+[^\r\n]+\r?\n?)+))|^tooltip:\s*(?:en_us|en):\s*([^\r\n]+)') {
+                if ($matches[1]) {
+                    $tooltipText = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) -join ' '
+                } elseif ($matches[2]) {
+                    $tooltipText = $matches[2].Trim()
+                }
+            }
+
+            # Only use tooltip as description if different from title
+            $normTitle = ($title -replace '\s+', ' ').Trim().ToLower()
+            $normTooltip = ($tooltipText -replace '\s+', ' ').Trim().ToLower()
+            if ($normTooltip -and $normTooltip -ne $normTitle) {
+                $description = $tooltipText
+            }
+
+            # Fallback: description field
+            if (-not $description -and $yamlContent -match '(?ms)^description:\s*(?:\r?\n\s*(?:en_us|en):\s*(?:[>|]-)?\s*\r?\n((?:\s+[^\r\n]+\r?\n?)+))|^description:\s*(?:en_us|en):\s*([^\r\n]+)') {
+                if ($matches[1]) {
+                    $descText = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) -join ' '
+                } elseif ($matches[2]) {
+                    $descText = $matches[2].Trim()
+                }
                 $normDesc = ($descText -replace '\s+', ' ').Trim().ToLower()
                 if ($normDesc -ne $normTitle) {
                     $description = $descText
                 }
-            }
-
-            # Fallback: if title is empty, try to get a single-line title
-            if (-not $title -and $yamlContent -match '(?m)^title:\s*(.+)$') {
-                $title = $matches[1].Trim()
             }
 
             if ($title -or $description) {
@@ -257,7 +267,6 @@ $structure
 # Save the HTML file with UTF-8 encoding without BOM
 $outputPath = Join-Path $PSScriptRoot "directories.html"
 [System.IO.File]::WriteAllText($outputPath, $html, $Utf8NoBomEncoding)
-
 Write-Host "Documentation generated at: $outputPath"
 
 # Open the generated file in the default browser
