@@ -1,0 +1,27 @@
+# Ignore everything by default
+*
+
+# Keep specific directories (and their contents)
+!JPCVega/
+!Themes/
+
+# Ignore everything inside 00_Test Deployments
+00_Test Deployments/*
+# But keep the 00_Deployment Stack directory inside it
+!00_Test Deployments/00_Deployment Stack/
+
+# Ignore specific large files within kept directories
+00_Test Deployments/00_Deployment Stack/JPCVega.zip
+
+# Ignore other known large or generated files/folders
+*.diff
+*.log
+Logs/
+*.rfa
+*.exe
+all_files_with_sizes.txt
+sorted_file_sizes.txt
+file_sizes.txt
+
+# Keep the .gitignore file itself
+!.gitignore
