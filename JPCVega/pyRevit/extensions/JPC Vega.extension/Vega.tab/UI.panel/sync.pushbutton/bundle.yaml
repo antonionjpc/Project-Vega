@@ -1,0 +1,10 @@
+title:
+  en_us: |-
+    Super 
+    Sync
+tooltip: 
+  en_us: >-
+    Replace the sync button
+
+    Shift+Click: Enable or disable closing of inactive windows and activating the starting view
+##background: '#333333'

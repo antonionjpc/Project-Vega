@@ -1,0 +1,14 @@
+title:
+  en_us: Drawing set
+layout:
+  - Sheets
+  - Revision
+  - -----
+  - Views
+  - Schedules
+  - Legends
+  - -----
+  - Viewport Lineweight
+  - -----
+  - Print Sheets
+#background: '#333333'

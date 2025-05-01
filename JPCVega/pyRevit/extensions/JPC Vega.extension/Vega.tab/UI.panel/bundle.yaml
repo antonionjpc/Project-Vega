@@ -1,0 +1,10 @@
+layout:
+  - sync
+  - Tabbly
+  - ShowBox
+  - Override 2D
+  - MinifyUI
+background: 
+  #panel: '#333333'
+  #title: 'CCFFFF'
+  #slideout: 'FFCCFF'

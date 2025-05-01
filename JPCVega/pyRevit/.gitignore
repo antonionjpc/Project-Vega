@@ -1,8 +1,8 @@
 # ignore everything in extension/ folder except for the native pyRevit.extension
 extensions/*
-!extensions/pyRevitCore.extension/
-!extensions/pyRevitDevTools.extension/
-!extensions/pyRevitDevHooks.extension/
+!extensions/JPC Admin.extension/
+!extensions/JPC Vega.extension/
+!extensions/JPC Config.extension/
 !extensions/pyRevitRun.run/
 !extensions/pyRevitTemplates.extension/
 !extensions/pyRevitTags.extension/

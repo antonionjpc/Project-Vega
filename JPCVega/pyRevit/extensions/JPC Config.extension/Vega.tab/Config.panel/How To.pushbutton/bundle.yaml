@@ -1,0 +1,7 @@
+title:
+  en_us: How To
+tooltip:
+  en_us: >-
+    About pyRevit. Opens the internal resources directory for JPCVega user guides
+context: zero-doc
+is_beta: true

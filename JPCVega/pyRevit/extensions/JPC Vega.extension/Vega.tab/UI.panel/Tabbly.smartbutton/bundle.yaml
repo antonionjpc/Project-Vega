@@ -1,0 +1,10 @@
+title:
+  en_us: 
+    Tabbly
+tooltip:
+  en_us: 
+    Organize open tabs by color, and group by project.
+    Does its best at visually separating open documents
+min_revit_version: 2019
+context: zero-doc
+#background: '#333333'

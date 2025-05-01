@@ -1,0 +1,16 @@
+layout:
+  - Preview
+  - Preflight
+  - Sanitize
+  - Links 
+  - Extensions
+  - ----
+  - admin2
+  - admin3
+  - ----
+  - Inspect
+  - Analyse
+  - Select1
+background: 
+  #panel: '#333333'
+  #title: 'CCFFFF'

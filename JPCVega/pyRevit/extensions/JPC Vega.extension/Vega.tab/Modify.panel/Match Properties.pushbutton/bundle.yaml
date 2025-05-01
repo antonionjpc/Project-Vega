@@ -1,0 +1,12 @@
+title:
+  en_us: Match properties
+tooltip:
+  en_us: >-
+    Match instance or type properties between elements and their types
+
+
+    Shift+Click:
+
+    Reapply the previous matched properties
+author: '{{author}}'
+
