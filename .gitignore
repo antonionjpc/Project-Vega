@@ -5,10 +5,13 @@
 !JPCVega/
 !Themes/
 
-# Ignore everything inside 00_Test Deployments
+# Keep the parent test deployment directory itself
+!00_Test Deployments/
+# Ignore everything inside 00_Test Deployments by default
 00_Test Deployments/*
-# But keep the 00_Deployment Stack directory inside it
+# But keep the 00_Deployment Stack directory inside it and its contents
 !00_Test Deployments/00_Deployment Stack/
+!00_Test Deployments/00_Deployment Stack/**
 
 # Ignore specific large files within kept directories
 00_Test Deployments/00_Deployment Stack/JPCVega.zip
