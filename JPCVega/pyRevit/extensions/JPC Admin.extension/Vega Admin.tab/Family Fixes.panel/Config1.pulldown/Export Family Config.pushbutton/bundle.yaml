@@ -1,9 +1,10 @@
 title:
-  en_us: 
+  en_us: |-
     Export
+    
     Config
 tooltip:
-  en_us: >-
+  en_us: |-
     Export family configurations to yaml file.
     
     Family configuration file is a yaml file,

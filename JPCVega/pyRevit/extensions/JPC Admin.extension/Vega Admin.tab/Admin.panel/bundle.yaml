@@ -1,15 +1,15 @@
 layout:
-  - Preview
-  - Preflight
-  - Sanitize
-  - Links 
-  - Extensions
-  - ----
-  - admin2
-  - Diagnostics
-  - ----
-  - Inspect
-  - Select1
+    - Preview
+    - Preflight
+    - Sanitize
+    - Links 
+    - Extensions
+    - ----
+    - admin2
+    - Diagnostics
+    - ----
+    - Inspect
+    - Select1
 background: 
   #panel: '#333333'
   #title: 'CCFFFF'

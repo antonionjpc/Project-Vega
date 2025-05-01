@@ -108,27 +108,33 @@ function Get-YamlDescription {
             
             # Get English title - capturing just the title value
             if ($yamlContent -match '(?m)^title:\s*\r?\n\s+(?:en:|en_us):\s*(?:>-|>|\|-|\||\s*)\s*\r?\n?((?:\s+[^\r\n]+(?:\r?\n(?!\s*[a-z_]+:))?)+)') {
-                # Clean up title by removing extra whitespace and joining lines
                 $title = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not ($_ -match '^[a-z_]+:') }) -join ' '
+            } elseif ($yamlContent -match '(?m)^title:\s*(?:en:|en_us):\s*(.+)$') {
+                $title = $matches[1].Trim()
             }
             
-            # Get English tooltip - only if different from title
+            # Get English tooltip/description
             if ($yamlContent -match '(?m)^tooltip:\s*\r?\n\s+(?:en:|en_us):\s*(?:>-|>|\|-|\||\s*)\s*\r?\n?((?:\s+[^\r\n]+(?:\r?\n(?!\s*[a-z_]+:))?)+)') {
                 $tooltipText = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not ($_ -match '^[a-z_]+:') }) -join ' '
-                # Only use tooltip if it's different from the title
-                if ($tooltipText -ne $title) {
+                $normTitle = ($title -replace '\s+', ' ').Trim().ToLower()
+                $normTooltip = ($tooltipText -replace '\s+', ' ').Trim().ToLower()
+                if ($normTooltip -ne $normTitle) {
                     $description = $tooltipText
                 }
-            }
-            elseif ($yamlContent -match '(?m)^description:\s*\r?\n\s+(?:en:|en_us):\s*(?:>-|>|\|-|\||\s*)\s*\r?\n?((?:\s+[^\r\n]+(?:\r?\n(?!\s*[a-z_]+:))?)+)') {
+            } elseif ($yamlContent -match '(?m)^description:\s*\r?\n\s+(?:en:|en_us):\s*(?:>-|>|\|-|\||\s*)\s*\r?\n?((?:\s+[^\r\n]+(?:\r?\n(?!\s*[a-z_]+:))?)+)') {
                 $descText = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ -and -not ($_ -match '^[a-z_]+:') }) -join ' '
-                # Only use description if it's different from the title
-                if ($descText -ne $title) {
+                $normTitle = ($title -replace '\s+', ' ').Trim().ToLower()
+                $normDesc = ($descText -replace '\s+', ' ').Trim().ToLower()
+                if ($normDesc -ne $normTitle) {
                     $description = $descText
                 }
             }
 
-            # Only return if we have valid English content
+            # Fallback: if title is empty, try to get a single-line title
+            if (-not $title -and $yamlContent -match '(?m)^title:\s*(.+)$') {
+                $title = $matches[1].Trim()
+            }
+
             if ($title -or $description) {
                 return @{
                     Title = $title
