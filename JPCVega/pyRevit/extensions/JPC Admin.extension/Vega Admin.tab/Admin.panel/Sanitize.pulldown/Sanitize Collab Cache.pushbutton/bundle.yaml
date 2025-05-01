@@ -1,7 +1,7 @@
 title:
   ru: Очистить кэш BIM360 Collab
   fr_fr: Supprimer le cache BIM360
-  en_us: Sanitize BIM360 Collab Cache
+  en_us: Sanitize Collab Cache
 tooltip:
   ru: Очищает выбранный кэш совместной работы BIM360.
   fr_fr: Efface le Collaboration Cache de BIM360
