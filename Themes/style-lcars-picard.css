@@ -1,0 +1,205 @@
+@charset "UTF-8";
+
+:root {
+    --lcars-blue: #6699cc;
+    --lcars-orange: #ff9933;
+    --lcars-gray: #333333;
+    --lcars-light-gray: #cccccc;
+    --lcars-dark-blue: #003366;
+    --lcars-yellow: #ffcc33;
+    --lcars-red: #cc3333;
+    --lcars-black: #000000;
+
+    --font-family: "LCARS", sans-serif;
+    --font-light: 300;
+    --font-regular: 400;
+    --font-bold: 600;
+}
+
+/* LCARS Theme for PyRevit Documentation */
+body.lcars-body {
+    font-family: var(--font-family);
+    font-weight: var(--font-regular);
+    margin: 0;
+    padding: 0;
+    font-size: 10pt;
+    background: var(--color-background);
+    color: var(--color-primary-text);
+}
+
+.wrap-standard {
+    margin: 20px;
+    padding: 20px;
+}
+
+.lcars-header {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px;
+    background: var(--color-primary);
+}
+
+.left-frame-top {
+    background: var(--lcars-blue);
+    padding: 10px;
+    border-radius: 0 20px 20px 0;
+    color: var(--lcars-light-gray);
+    font-weight: var(--font-bold);
+}
+
+.right-frame-top {
+    background: var(--lcars-gray);
+    padding: 10px;
+    border-radius: 0 20px 20px 0;
+    color: var(--lcars-light-gray);
+}
+
+.banner {
+    color: var(--lcars-yellow);
+    font-size: 36pt;
+    font-weight: var(--font-bold);
+    padding: 10px;
+    margin: 20px;
+}
+
+.banner h1 {
+    color: var(--lcars-orange);
+    font-size: 24pt;
+    border-bottom: 2px solid var(--lcars-red);
+    padding-bottom: 10px;
+    font-weight: var(--font-light);
+}
+
+.tree {
+    background: var(--lcars-black);
+    border-left: 80px solid var(--lcars-red);
+    border-radius: 0 20px 20px 0;
+}
+
+.tree ul {
+    padding-left: 25px;
+    list-style-type: none;
+    border-left: 2px solid var(--lcars-red);
+}
+
+.tree > li {
+    font-size: 18pt;
+    font-weight: var(--font-bold);
+}
+
+.tree .has-children {
+    cursor: pointer;
+    margin: 8px 0;
+    position: relative;
+    padding: 4px 10px;
+    border-radius: 0 10px 10px 0;
+    transition: background 0.3s ease;
+}
+
+.tree .has-children:hover {
+    background: var(--lcars-dark-blue);
+}
+
+.tree .item-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+}
+
+.tree .item-content .title {
+    font-size: 1.2em;
+    font-weight: var(--font-bold);
+    color: var(--lcars-light-gray);
+    min-width: 180px;
+    max-width: 300px;
+    line-height: 1.2;
+    white-space: pre-line;
+}
+
+.tree .item-content .description {
+    color: var(--lcars-yellow);
+    font-style: italic;
+    font-size: 0.95em;
+    margin-left: 16px;
+    flex: 1;
+    white-space: pre-line;
+    line-height: 1.4;
+    max-width: 600px;
+    opacity: 0.95;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 4px;
+}
+
+.bar-panel {
+    display: flex;
+    gap: 25px;
+    padding: 10px;
+}
+
+.bar-panel .bar-1,
+.bar-panel .bar-2,
+.bar-panel .bar-3,
+.bar-panel .bar-4,
+.bar-panel .bar-5 {
+    background: var(--lcars-orange);
+    height: 40px;
+    flex: 1;
+}
+
+.lcars-frame {
+    display: flex;
+    gap: 10px;
+    margin: 20px;
+}
+
+.pillbox {
+    display: flex;
+    gap: 10px;
+    margin: 20px;
+}
+
+.pill, .pill-a {
+    background: var(--lcars-dark-blue);
+    color: var(--lcars-light-gray);
+    padding: 10px 20px;
+    border-radius: 20px;
+    text-align: center;
+    font-weight: var(--font-bold);
+}
+
+.pill a, .pill-a a {
+    color: var(--lcars-light-gray);
+    text-decoration: none;
+}
+
+.pill:hover, .pill-a:hover {
+    background: var(--lcars-blue);
+}
+
+.lcars-list-2 ul {
+    list-style: none;
+    padding: 0;
+    margin: 20px;
+}
+
+.lcars-list-2 li {
+    font-size: 14pt;
+    font-weight: var(--font-regular);
+    color: var(--lcars-light-gray);
+    margin-bottom: 10px;
+}
+
+footer.lcars-footer {
+    background: var(--lcars-gray);
+    margin-top: 40px;
+    font-size: 10pt;
+    color: var(--lcars-light-gray);
+    border-top: 2px solid var(--lcars-red);
+    padding-top: 20px;
+    text-align: center;
+    border-radius: 0 0 50px 50px;
+}

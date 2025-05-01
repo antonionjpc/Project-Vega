@@ -3,7 +3,9 @@
 
 # Keep specific directories (and their contents)
 !JPCVega/
+!JPCVega/**
 !Themes/
+!Themes/**
 
 # Keep the parent test deployment directory itself
 !00_Test Deployments/
