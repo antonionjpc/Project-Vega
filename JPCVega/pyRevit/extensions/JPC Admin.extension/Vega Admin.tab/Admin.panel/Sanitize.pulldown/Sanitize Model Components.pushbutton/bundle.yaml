@@ -3,8 +3,6 @@ title:
 tooltip:
   en_us: |-
     Removes selected model components from the current Revit model.
-    
     Shift+Click:
-    
     Removes all components in the current model.
     
