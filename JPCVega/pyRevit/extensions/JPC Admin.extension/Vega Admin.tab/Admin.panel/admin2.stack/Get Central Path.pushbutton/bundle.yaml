@@ -1,9 +1,8 @@
 title:
   en_us: Get Central Path
 tooltip:
-  en_us: >-
-    Print the full path to the central model (if model is workshared)
-    
+  en_us: |-
+    For workshared projects: display the full 
+    path to the central model 
     Shift+Click:
-    
     Open central model path in file browser

@@ -1,0 +1,9 @@
+title:
+  en_us: Loaded Assemblies
+tooltip:
+  en_us: |-
+    List all currently loaded assemblies,
+    including all assemblies loaded by Revit 
+    and any add-ins.
+    Useful for troubleshooting add-in issues.
+context: zero-doc
