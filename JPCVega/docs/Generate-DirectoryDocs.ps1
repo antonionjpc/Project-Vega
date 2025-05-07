@@ -63,7 +63,8 @@ function Get-DirectoryStructure {
             # Add icon if exists
             if ($hasIcon) {
                 $relativeIconPath = $iconPath.Replace($PSScriptRoot, "..").Replace("\", "/")
-                $html += "<img src=`"$relativeIconPath`" class=`"icon`" alt=`"icon`" />"
+                # Quadruple the image size by adding width and height attributes (default 16px -> 64px, or scale up if needed)
+                $html += "<img src=`"$relativeIconPath`" class=`"icon`" alt=`"icon`" style='width:64px;height:64px;' />"
             }
             
             # Add name/title and description

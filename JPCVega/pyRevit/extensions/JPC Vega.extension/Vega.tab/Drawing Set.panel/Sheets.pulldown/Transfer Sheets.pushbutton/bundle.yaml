@@ -1,0 +1,12 @@
+help_url: 
+title:
+  en_us: Transfer Sheets To Open Documents
+tooltip:
+  en_us: |-
+    Copies selected or current sheet(s) to other projects currently open in
+    Revit. Make sure the destination documents have at least one Legend view
+    (Revit API does not provide a method to create Legend views so this script
+    needs to duplicate an existing one to create a new Legend)
+    NOTE: In some circumstances, this tool may be useful for quickly
+    copying modeled elements from one project to another. Refer to Documentation
+    for more information.
