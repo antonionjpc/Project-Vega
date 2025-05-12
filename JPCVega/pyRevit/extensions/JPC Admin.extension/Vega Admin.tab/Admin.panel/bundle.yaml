@@ -9,7 +9,6 @@ layout:
     - Diagnostics
     - ----
     - Inspect
-    - Select1
 background: 
   #panel: '#333333'
   #title: 'CCFFFF'
