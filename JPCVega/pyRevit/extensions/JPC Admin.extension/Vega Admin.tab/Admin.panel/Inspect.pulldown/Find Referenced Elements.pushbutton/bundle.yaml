@@ -1,9 +1,0 @@
-title:
-  en_us: Find referenced elements
-tooltip:
-  en_us: |-
-    Lists all the elements that are tied to
-    the selected elements, such as tags or 
-    dimensions.
-context: selection
-author: "{{ author }}"
