@@ -3,32 +3,49 @@
 :root {
     --african-violet: #cc99ff;
     --almond: #ffaa90;
-    --night-rain: #455580;
-    --gold: #ffaa00;
+    --dark-gray: #313748;   /* Changed from #46455b to #313748 */
+    /*--gold: #ffaa00;*/
     --ice: #88ccff;
-    --cardinal: #cc2233;  /* Changed from mars to cardinal */
-    --orange: #ff8800;
+    /*--cardinal: #cc2233; /* Changed from #ff8800 (orange) to #cc2233 (cardinal) */
+    --dark-grayish-blue: #6e748a; /* Changed from #cc2233 (cardinal) to #6e748a (dark grayish blue) */
+    /*--wheat: #ccaa88;*/ 
+    --moderate-blue: #3c8dbc;  /*Changed from orange to wheat #ccaa88 */
+    --mars: #ff9c00;    /* Original color, kept for reference */
     --tomato: #ff5555;
-
+    --light-gray: #f0f0f0;
+    --dark-blue: #000033;
+    /* --gold: #ffaa00; */ 
+    --light-gray: #9fa5b8;
     /* Type-specific colors */
-    --color-extension: var(--gold);     /* #ffaa00 */
+    --super-grey: #1f2228; /* #1f2228 */
+    --color-extension: var(--light-gray);     /* #9fa5b8 */
     --color-panel: var(--african-violet); /* #cc99ff */
     --color-pushbutton: var(--ice);     /* #88ccff */
     --color-python: var(--almond);      /* #ffaa90 */
     --color-default: var(--ice);        /* #88ccff */
+    --color-dark-gray: var(--dark-gray); /* Updated to use new dark-gray value */
+    --color-light-gray: var(--light-gray);
+    --color-dark-blue: var(--dark-blue);
 
     /* Additional type-specific colors */
-    --color-pulldown: var(--orange);    /* #ff8800 */
-    --color-stack: var(--night-rain);         /* #455580 */
+    --color-pulldown: var(--moderate-blue);    /* #ff8800 */
+    --color-stack: var(--dark-gray); /* Updated to use new dark-gray value */
     --color-smartbutton: var(--tomato); /* #ff5555 */
-    --color-yaml: var(--cardinal);      /* Changed from mars to cardinal */
+    --color-yaml: var(--dark-gray);      /* Updated to use new cardinal value */
     --color-json: var(--ice);           /* #88ccff */
     --color-png: var(--african-violet); /* #cc99ff */
-}
+    --color-background: var(--dark-gray); /* Updated to use new dark-gray value */
+
+    --font-family: Antonio, sans-serif; /* Set primary font to Antonio */
+    --font-light: 300; /* Define light weight */
+    --font-regular: 400; /* Define regular weight */
+    --font-bold: 600; /* Define bold weight */
+} /* Changed from mars to cardinal */
 
 /* LCARS Theme for PyRevit Documentation */
-body { 
-    font-family: 'Helvetica Neue', 'Segoe UI', sans-serif;
+body {
+    font-family: var(--font-family); /* Use primary font */
+    font-weight: var(--font-regular); /* Default to regular weight */
     margin: 0;
     padding: 0;
     font-size: 10pt;
@@ -39,49 +56,53 @@ body {
 .wrap-standard {
     margin: 20px;
     padding: 20px;
+
 }
 
 .left-frame-top {
-    background: var(--cardinal); /* Changed from mars to cardinal */
-    border-radius: 20px 0 0 20px;
+    background: var(--dark-grayish-blue); /* Updated to use new cardinal value */
+    border-radius: 0 20px 20px 0;
     padding: 10px;
 }
 
 .right-frame-top {
-    background: var(--night-rain);
+    background: var(--dark-gray); /* Updated to use new dark-gray value */
     border-radius: 0 20px 20px 0;
+    
 }
 
 .banner {
-    color: var(--gold);
-    font-size: 24pt;
+    color: var(--light-gray);
+    font-size: 36pt;
+    /*font-weight: bold;*/
     padding: 10px;
+    margin: 20px;
 }
 
 h1 {
-    color: #FF9C00;
+    color: #88ccff;
     font-size: 24pt;
     border-bottom: 2px solid #CC6666;
     padding-bottom: 10px;
     font-weight: 300;
 }
 
-.tree { 
-    margin-left: 20px;
+.tree {
+    /* margin-left: 20px; */
     background: #000;
-    padding: 20px;
-    border-left: 15px solid #CC6666;
+    /* padding: 20px; */
+    border-left: 80px solid #CC6666;
     border-radius: 0 20px 20px 0;
 }
 
 /* File type colors - consistent across all levels */
-.extension { color: #FF9C00; }  /* Orange */
+.extension { color: #3c8dbc; }  /* Moderate Blue */
 .panel { color: #CC6666; }      /* Pink */
 .pushbutton { color: #99CCFF; } /* Light Blue */
 .py { color: #9999CC; }         /* Purple */
         
-ul { 
-    padding-left: 25px; 
+ul {
+    padding-left: 25px;
     list-style-type: none;
     border-left: 2px solid #CC6666;
 }
@@ -127,34 +148,36 @@ li {
 }
         
 li:hover {
-    background: #333;
+    background: #5a5a5a;
 }
         
 li ul { display: none; }
 li.expanded > ul { display: block; }
         
 footer {
+    background: var(--dark-gray); /* Updated to use new cardinal value */
     margin-top: 40px;
     font-size: 10pt;
     color: var(--ice);
     border-top: 2px solid var(--tomato);
     padding-top: 20px;
+    border-radius: 0 0 50px 50px;
 }
 
 .bar-panel {
     display: flex;
-    gap: 10px;
+    gap: 25px;
     padding: 10px;
 }
 
 .bar-1, .bar-2, .bar-3, .bar-4, .bar-5 {
-    background: var(--orange);
-    height: 20px;
+    background: var(--moderate-blue); /* Changed from Wheat to Moderate Blue #3c8dbc */
+    height: 40px;
     flex: 1;
 }
 
 .hop {
-    color: var(--gold);
+    color: var(--light-gray);
     margin: 0 5px;
 }
 
@@ -162,31 +185,30 @@ footer {
 .tree:before {
     content: '';
     position: absolute;
-    left: 0;
-    top: 0;
+    left: 40px;
+    top: 10px;
     height: 20px;
-    width: 100px;
-    background: #FF9C00;
-    border-radius: 20px;
+    width: 270px;
+    background: var(--ice);  /* Changed from Wheat to Ice */
+    border-radius: 10px 10px 0 0;
+
 }
 
 .tree li { 
     cursor: pointer; 
     margin: 8px 0;
     position: relative;
-    padding: 4px 10px;
-    border-radius: 0 10px 10px 0;
+    padding: 8px;
+    border-radius: 8px;
     transition: background 0.3s ease;
-    display: flex;
-    align-items: center;
-    gap: 5px;
+    display: block;  /* Change from flex to block */
 }
 
 .tree li.has-children:before {
     content: '+';
     position: absolute;
     left: -15px;
-    color: var(--gold);
+    color: var(--light-gray);
 }
 
 .tree li.has-children.expanded:before {
@@ -214,7 +236,7 @@ footer {
 }
 
 /* Override colors for specific types */
-.tree li.extension { color: var(--gold) !important; }
+.tree li.extension { color: var(--light-gray) !important; }
 .tree li.panel { color: var(--african-violet) !important; }
 .tree li.pushbutton { color: var(--ice) !important; }
 .tree li.py { color: var(--almond) !important; }
@@ -238,7 +260,7 @@ footer {
 }
 
 .tree li.item-panel,
-.tree li.item-panel > span { 
+.tree li.item-panel > span {
     color: var(--color-panel);
 }
 
@@ -294,3 +316,243 @@ footer {
 .tree > li > ul > li > ul > li { font-size: 14pt; }
 .tree > li > ul > li > ul > li > ul > li { font-size: 12pt; }
 .tree > li > ul > li > ul > li > ul > li > ul > li { font-size: 10pt; }
+
+/* Description text specific styling */
+.tree li {
+    display: block;  /* Change from flex to block */
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tree li .item-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    flex-wrap: nowrap;
+    margin-left: 20px;  /* Add space for expansion indicator */
+    background-color: rgba(255, 255, 255, 0.02);
+}
+
+.tree li .item-content img.icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    padding: 4px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
+    margin-right: 4px;
+}
+
+.tree li .item-content .title {
+    font-size: 1.2em;
+    font-weight: 500;
+    color: var(--light-gray);
+    min-width: 180px;
+    max-width: 300px;
+    line-height: 1.2;
+    white-space: pre-line;  /* Preserve intended line breaks but wrap text */
+}
+
+.tree li .item-content .title[data-lang="en_us"],
+.tree li .item-content .description[data-lang="en_us"] {
+    display: block;
+}
+
+.tree li .item-content .title[data-lang]:not([data-lang="en_us"]),
+.tree li .item-content .description[data-lang]:not([data-lang="en_us"]) {
+    display: none;
+}
+
+.tree li .item-content .description {
+    color: var(--ice);
+    font-style: italic;
+    font-size: 0.95em;
+    margin-left: 16px;
+    flex: 1;
+    white-space: pre-line; /* This preserves intentional line breaks */
+    line-height: 1.4;
+    max-width: 600px;
+    opacity: 0.95;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 4px;
+}
+
+/* Special styling for pushbuttons and smartbuttons */
+.tree li.item-pushbutton .item-content,
+.tree li.item-smartbutton .item-content {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 6px;
+}
+
+.tree li.item-pushbutton .title,
+.tree li.item-smartbutton .title {
+    min-width: 180px;
+    color: var(--light-gray);
+    font-weight: 500;
+}
+
+.tree li.item-pushbutton .description,
+.tree li.item-smartbutton .description {
+    color: var(--ice);
+    opacity: 0.9;
+}
+
+.tree li .item-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+}
+
+.tree li .item-content img.icon {
+    flex-shrink: 0;
+}
+
+.tree li .item-content span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tree li .description {
+    color: var(--light-gray);
+    font-style: italic;
+    font-size: 0.9em;
+    opacity: 0.9;
+    margin-left: 8px;
+}
+
+/* Extension and Panel styling */
+.item-extension, .item-panel {
+    border-left: 3px solid var(--light-gray);
+    margin-left: -3px;
+}
+
+.item-extension > .item-content > span {
+    color: var(--light-gray);
+    font-size: 1.3em;
+    font-weight: bold;
+}
+
+.item-panel > .item-content > span {
+    color: var(--african-violet);
+    font-size: 1.2em;
+    font-weight: 500;
+}
+
+/* Tree structure improvements */
+.tree ul {
+    display: block !important;
+    margin-left: 24px;
+    padding-left: 16px;
+    border-left: 2px solid var(--dark-gray); /* Updated to use new dark-gray value */
+}
+
+/* Expanded state styling */
+.has-children.expanded > ul {
+    display: block;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Hover effects */
+.tree li:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.tree li.has-children > .item-content {
+    position: relative;
+    padding-left: 24px;
+}
+
+.tree li.has-children > .item-content::before {
+    content: '+';
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--light-gray);
+    font-size: 16px;
+    font-weight: bold;
+    transition: transform 0.3s;
+}
+
+.tree li.has-children.expanded > .item-content::before {
+    content: '-';
+}
+
+.tree li:not(.expanded) > ul {
+    display: none !important;
+}
+
+/* Make panels and extensions more distinct */
+.tree li.item-extension {
+    margin-top: 24px;
+    border-left: 3px solid var(--light-gray);
+    padding-left: 0;
+}
+
+.tree li.item-panel {
+    margin-top: 12px;
+    border-left: 3px solid var(--african-violet);
+    margin-left: 20px;
+}
+
+.tree li.item-tab {
+    margin-top: 16px;
+    border-left: 3px solid var(--almond);
+    margin-left: 20px;
+}
+
+.tree li.item-tab > .item-content > span {
+    color: var(--almond);
+    font-size: 1.2em;
+    font-weight: 500;
+}
+
+/* Ensure content is visible */
+.tree li .item-content {
+    padding: 8px;
+    border-radius: 6px;
+    transition: background-color 0.3s;
+}
+
+.tree li .item-content:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.tree li.item-extension > .item-content > span {
+    font-size: 1.3em;
+    color: var(--light-gray);
+}
+
+.tree li.item-pushbutton,
+.tree li.item-smartbutton {
+    margin-left: 40px;
+}
+
+.tree li.item-extension > ul > li {
+    margin-left: 20px;
+}
+
+.tree li.item-tab > ul > li {
+    margin-left: 16px;
+}
+
+.tree li.item-panel > ul > li {
+    margin-left: 12px;
+}
+
+.tree li.item-pushbutton,
+.tree li.item-smartbutton,
+.tree li.item-stack,
+.tree li.item-pulldown {
+    margin-top: 8px;
+}

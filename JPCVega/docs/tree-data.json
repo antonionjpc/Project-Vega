@@ -1,0 +1,703 @@
+[
+  {
+    "type": "extension",
+    "title": null,
+    "children": [
+      {
+        "type": "tab",
+        "title": "Vega Admin",
+        "children": [
+          {
+            "type": "panel",
+            "title": "Admin",
+            "children": [
+              {
+                "type": "pulldown",
+                "title": "Diagnostics",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "List Elements",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Loaded Assemblies",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Open Current Project Central Log",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Open Current Session Journal",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Open Journals Folder",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Inspect",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Find Sheets Showing Selected Element",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Get Centroid",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Get In Place Family",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "ListElementsOfSelectedLevel",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Links",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Create Workset For Linked Element",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find Monitored Revit Link",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "ListDWGs",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Reload Links",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Sanitize",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Collab Cache",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Data Schema",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Empty Tags",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Model Components",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Unpurgable Viewport Types",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "stack",
+                "title": "Admin",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Get Central Path",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Get RVT Info",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Traceback",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "smartbutton",
+                "title": "Extensions",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Preflight",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Preview",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "Family Fixes",
+            "children": [
+              {
+                "type": "pulldown",
+                "title": "Config1",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Export Family Config",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Import Family Config",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Interop",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "ASCIS to FreeForm",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "CAD to DirectShape",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Family to Face Based",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Status",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Family Checkup",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize  Family Parameters",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "extension",
+    "title": null,
+    "children": [
+      {
+        "type": "tab",
+        "title": "Vega",
+        "children": [
+          {
+            "type": "panel",
+            "title": "Drawing Set",
+            "children": [
+              {
+                "type": "pulldown",
+                "title": "Legend Components",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "3D",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Back",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Bottom",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Front",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Left",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Right",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Section",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Top",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Legends",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Convert Drafting to Legend",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Convert Legend to Drafting",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Transfer Legends as Drafting to Other Documents",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Transfer Legends",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Revision",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Create Revised Sheet Set",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find All Revised Sheets",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find All Revision Clouds On Views",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find All Sheets Missing Revision Number",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find All Sheets With Selected Revision",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Generate Revision Report",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Remove Revision From Sheets",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Revision On Sheets",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Turn Off All Revisions",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Schedules",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Create Schedule from CSV",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Export Schedules To CSV",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Sheets",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Batch Sheet Maker",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Copy Views",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "List TitleBlocks on Sheets",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Move Views",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Pin All Viewports",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Rename PDF Sheets",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "ReOrder Sheets",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Crop Region To Selected Shape",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Transfer Sheets",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Views",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Add Views to Sheets",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Create Print Set From Selected Views",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Duplicate Selected Views",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find Referring Views",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find Views By Filter",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Query View Referencing",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Remove Underlay From Selected Views",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Rename Views",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Toggle All Grid Bubbles in Current View",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pushbutton",
+                "title": "Print Sheets",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Viewport Lineweight",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "Families",
+            "children": [
+              {
+                "type": "pulldown",
+                "title": "Family3",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Load Families",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Load More Types",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Save Families",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pushbutton",
+                "title": "Cycle Family Types",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "Keynotes",
+            "children": [
+              {
+                "type": "pushbutton",
+                "title": "Find Unused Keynotes",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Keynotes",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Open Keynotes File",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "Modify",
+            "children": [
+              {
+                "type": "stack",
+                "title": "edit1",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Flip",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "stack",
+                "title": "edit3",
+                "children": [
+                  {
+                    "type": "pulldown",
+                    "title": "Edit",
+                    "children": [
+                      "System.Collections.Specialized.OrderedDictionary",
+                      "System.Collections.Specialized.OrderedDictionary",
+                      "System.Collections.Specialized.OrderedDictionary"
+                    ]
+                  },
+                  {
+                    "type": "pulldown",
+                    "title": "Groups",
+                    "children": [
+                      "System.Collections.Specialized.OrderedDictionary",
+                      "System.Collections.Specialized.OrderedDictionary"
+                    ]
+                  },
+                  {
+                    "type": "pulldown",
+                    "title": "Override",
+                    "children": [
+                      "System.Collections.Specialized.OrderedDictionary",
+                      "System.Collections.Specialized.OrderedDictionary"
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "pushbutton",
+                "title": "Easy Swap",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Match Properties",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Overkill",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "ReNumber",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "ReValue",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Sum",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "UI",
+            "children": [
+              {
+                "type": "smartbutton",
+                "title": "MinifyUI",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "Override 2D",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "ShowBox",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "sync",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "Tabbly",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "extension",
+    "title": null,
+    "children": [
+      {
+        "type": "tab",
+        "title": "Vega",
+        "children": [
+          {
+            "type": "panel",
+            "title": "Config",
+            "children": [
+              {
+                "type": "pushbutton",
+                "title": "About",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "How To",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Reload",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Search",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "Settings",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
