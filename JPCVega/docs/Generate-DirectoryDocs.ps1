@@ -191,7 +191,7 @@ $html = @"
     <meta charset="UTF-8">
     <title>JPCVega Extensions Documentation</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" type="text/css" href="style-2.css">
+    <link rel="stylesheet" type="text/css" href="style.css">
 </head>
 <body>
     <section class="wrap-standard">
