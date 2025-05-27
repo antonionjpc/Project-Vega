@@ -2,7 +2,7 @@
 
 :root {
     --african-violet: #cc99ff;
-    --almond: #ffaa90;
+    /*--almond: #ffaa90;*/
     --dark-gray: #313748;   /* Changed from #46455b to #313748 */
     /*--gold: #ffaa00;*/
     --ice: #88ccff;
@@ -10,7 +10,7 @@
     --dark-grayish-blue: #6e748a; /* Changed from #cc2233 (cardinal) to #6e748a (dark grayish blue) */
     /*--wheat: #ccaa88;*/ 
     --moderate-blue: #3c8dbc;  /*Changed from orange to wheat #ccaa88 */
-    --mars: #ff9c00;    /* Original color, kept for reference */
+    /* --mars: #ff9c00;    /* Original color, kept for reference */
     --tomato: #ff5555;
     --light-gray: #f0f0f0;
     --dark-blue: #000033;
@@ -184,7 +184,7 @@ li:hover {
 /* 3. Fix positioning and styling of tree nodes */
 .tree .item-content {
     display: flex;
-    align-items: flex-start; /* Changed from center to better handle multi-line content */
+    align-items: center; /* Center vertically for better alignment with icon */
     cursor: pointer;
     padding: 5px;
     margin: 2px 0;
@@ -195,22 +195,36 @@ li:hover {
     background-color: rgba(255,255,255,0.1);
 }
 
+/* Icon styling */
+.tree .icon, .tree .icon-placeholder {
+    width: 32px;
+    height: 32px;
+    min-width: 32px; /* Prevent shrinking */
+    margin-right: 10px; /* Add space between icon and text */
+    object-fit: contain; /* Keep image proportions */
+}
+
 .tree .text-content {
     display: flex;
     flex-direction: column;
     margin-left: 5px;
+    flex: 1; /* Allow text to take remaining space */
 }
 
 /* 4. Style title and description */
 .tree .title {
     font-weight: bold;
     color: inherit;
+    display: block; /* Ensure title is on its own line */
+    margin-bottom: 2px; /* Space between title and description */
 }
 
 .tree .description {
     font-size: 0.9em;
     font-style: italic;
     opacity: 0.8;
+    color: #cccccc; /* Lighter color for description text */
+    display: block; /* Ensure description is on its own line */
 }
 
 /* 5. Ensure has-children visual indicator works */
@@ -365,7 +379,7 @@ li:hover {
 /* 3. Fix positioning and styling of tree nodes */
 .tree .item-content {
     display: flex;
-    align-items: flex-start; /* Changed from center to better handle multi-line content */
+    align-items: center; /* Center vertically for better alignment with icon */
     cursor: pointer;
     padding: 5px;
     margin: 2px 0;
@@ -376,22 +390,36 @@ li:hover {
     background-color: rgba(255,255,255,0.1);
 }
 
+/* Icon styling */
+.tree .icon, .tree .icon-placeholder {
+    width: 32px;
+    height: 32px;
+    min-width: 32px; /* Prevent shrinking */
+    margin-right: 10px; /* Add space between icon and text */
+    object-fit: contain; /* Keep image proportions */
+}
+
 .tree .text-content {
     display: flex;
     flex-direction: column;
     margin-left: 5px;
+    flex: 1; /* Allow text to take remaining space */
 }
 
 /* 4. Style title and description */
 .tree .title {
     font-weight: bold;
     color: inherit;
+    display: block; /* Ensure title is on its own line */
+    margin-bottom: 2px; /* Space between title and description */
 }
 
 .tree .description {
     font-size: 0.9em;
     font-style: italic;
     opacity: 0.8;
+    color: #cccccc; /* Lighter color for description text */
+    display: block; /* Ensure description is on its own line */
 }
 
 /* 5. Ensure has-children visual indicator works */

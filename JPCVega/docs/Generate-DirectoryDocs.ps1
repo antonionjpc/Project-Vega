@@ -288,17 +288,18 @@ foreach ($extPath in @($adminPath, $vegaPath, $configPath)) {
 
 # Output tree-data.json
 $treeJson = $treeData | ConvertTo-Json -Depth 20
+# Still save the JSON file for reference, but we'll also embed it in the HTML
 $treeJsonPath = Join-Path $PSScriptRoot 'tree-data.json'
 [System.IO.File]::WriteAllText($treeJsonPath, $treeJson, $Utf8NoBomEncoding)
 
 $html = @"
 <!DOCTYPE html>
-<html lang=\"en\">
+<html lang="en">
 <head>
-    <meta charset=\"UTF-8\">
+    <meta charset="UTF-8">
     <title>JPC Extensions Documentation</title>
-    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">
-    <link rel=\"stylesheet\" type=\"text/css\" href=\"style.css\">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="style.css">
     <style>
         /* Styles for vertical tab layout - kept as they are page-specific */
         .vertical-tabs {
@@ -347,63 +348,174 @@ $html = @"
             .vertical-tab-list { flex-direction: row; border-radius: 12px 12px 0 0; }
             .vertical-tab-content { border-radius: 0 0 12px 12px; padding: 24px; }
         }
+
+        /* Debug styles to help troubleshoot layout issues */
+        .debug-outline {
+            border: 2px dashed red !important;
+        }
+        .debug-outline .tree {
+            border: 2px dashed yellow !important; 
+        }
+        
+        /* Ensure text visibility on dark backgrounds */
+        body {
+            color: #f0f0f0; /* Light gray for general text */
+        }
+        
+        /* Tree specific visibility improvements */
+        .tree {
+            color: #f0f0f0; /* Default light text color */
+        }
+        
+        /* Improved layout to ensure titles and descriptions appear next to icons */
+        .tree .item-content {
+            display: flex;
+            align-items: center; /* Center items vertically */
+            padding: 5px;
+            margin: 2px 0;
+        }
+        
+        /* Fixed icon size - increased from 32px to 64px */
+        .tree .icon, .tree .icon-placeholder {
+            width: 64px;
+            height: 64px;
+            min-width: 64px; /* Prevent icon from shrinking */
+            margin-right: 10px; /* Space between icon and text */
+            display: block;
+            object-fit: contain; /* Maintain aspect ratio */
+        }
+        
+        /* Superscript styling for node type indicators */
+        .tree .type-indicator {
+            font-size: 0.6em;
+            vertical-align: super;
+            color: rgba(255,255,255,0.6);
+            margin-left: 5px;
+            font-weight: normal;
+            text-transform: uppercase;
+        }
+        
+        /* Text content container */
+        .tree .text-content {
+            display: flex;
+            flex-direction: column;
+            flex: 1; /* Take remaining space */
+        }
+
+        /* Critical fix for tree visibility - make expanded items visible */
+        .tree li.expanded > ul {
+            display: block !important; /* Show children of expanded nodes */
+        }
+        
+        /* Ensure tree items are properly hidden by default */
+        .tree li ul {
+            display: none !important; /* Hide all child lists by default */
+        }
+        
+        /* Add visual cues for expandable items */
+        .tree li.has-children > .item-content::before {
+            content: "+";
+            display: inline-block;
+            width: 16px;
+            text-align: center;
+            margin-right: 5px;
+            color: #99CCFF;
+        }
+        
+        .tree li.has-children.expanded > .item-content::before {
+            content: "-";
+        }
+        
+        /* Ensure item type colors have enough contrast */
+        .item-extension, .tree li.item-extension { color: #3c8dbc; } /* Moderate Blue */
+        .item-tab, .tree li.item-tab { color: #cc99ff; } /* African Violet */
+        .item-panel, .tree li.item-panel { color: #CC6666; } /* Pink */
+        .item-pushbutton, .tree li.item-pushbutton { color: #99CCFF; } /* Light Blue */
+        .item-smartbutton, .tree li.item-smartbutton { color: #ff5555; } /* Tomato */
+        .item-pulldown, .tree li.item-pulldown { color: #3c8dbc; } /* Moderate Blue */
+        .item-stack, .tree li.item-stack { color: #f0f0f0; } /* Light Gray */
+        .item-py, .tree li.item-py { color: #ffaa90; } /* Almond */
+        .item-default, .tree li.item-default { color: #88ccff; } /* Ice */
+        
+        /* Empty and error messages */
+        .tree .empty, .tree .error, .tree .loading {
+            color: #ff9c00; /* Mars orange for visibility */
+            font-style: italic;
+        }
     </style>
 </head>
 <body>
-    <section class=\"wrap-standard\">
-        <div class=\"wrap\">
-            <div class=\"left-frame-top\">
-                <div class=\"panel-1\">Revit<span class=\"hop\">2022</span></div>
-                <div class=\"panel-2\">$($currentDate.Substring(0,2))<span class=\"hop\">-$($currentDate.Substring(3))</span></div>
+    <section class="wrap-standard">
+        <div class="wrap">
+            <div class="left-frame-top">
+                <div class="panel-1">Revit<span class="hop">2022</span></div>
+                <div class="panel-2">$($currentDate.Substring(0,2))<span class="hop">-$($currentDate.Substring(3))</span></div>
             </div>
-            <div class=\"right-frame-top\">
-                <div class=\"banner\">JPCVega | USER GUIDE</div>
-                <div class=\"data-cascade-button-group\">
-                    <div class=\"bar-panel first-bar-panel\">
-                        <div class=\"bar-1\"></div>
-                        <div class=\"bar-2\"></div>
-                        <div class=\"bar-3\"></div>
-                        <div class=\"bar-4\"></div>
-                        <div class=\"bar-5\"></div>
+            <div class="right-frame-top">
+                <div class="banner">JPCVega | USER GUIDE</div>
+                <div class="data-cascade-button-group">
+                    <div class="bar-panel first-bar-panel">
+                        <div class="bar-1"></div>
+                        <div class="bar-2"></div>
+                        <div class="bar-3"></div>
+                        <div class="bar-4"></div>
+                        <div class="bar-5"></div>
                     </div>
                 </div>
             </div>
         </div>
-        <div class=\"wrap vertical-tabs\">
-            <ul class=\"vertical-tab-list\">
-                <li><a href=\"#jpc-admin\" class=\"active\" onclick=\"showTab(event, 'jpc-admin')\">JPC Admin</a></li>
-                <li><a href=\"#jpc-vega\" onclick=\"showTab(event, 'jpc-vega')\">JPC Vega</a></li>
-                <li><a href=\"#jpc-config\" onclick=\"showTab(event, 'jpc-config')\">JPC Config</a></li>
+        
+        <!-- Force structure with explicit IDs -->
+        <div class="wrap vertical-tabs">
+            <ul class="vertical-tab-list">
+                <li><a href="#jpc-admin-tab" class="active" onclick="showTab(event, 'jpc-admin-tab')">JPC Admin</a></li>
+                <li><a href="#jpc-vega-tab" onclick="showTab(event, 'jpc-vega-tab')">JPC Vega</a></li>
+                <li><a href="#jpc-config-tab" onclick="showTab(event, 'jpc-config-tab')">JPC Config</a></li>
             </ul>
-            <div class=\"vertical-tab-content\">
-                <div id=\"jpc-admin\" class=\"tab-pane\" style=\"display:block;\">
+            <div class="vertical-tab-content">
+                <div id="jpc-admin-tab" class="tab-pane" style="display:block;">
                     <h1>JPC Admin</h1>
-                    <ul class=\"tree\"></ul>
+                    <ul id="jpc-admin-tree" class="tree"></ul>
                 </div>
-                <div id=\"jpc-vega\" class=\"tab-pane\" style=\"display:none;\">
+                <div id="jpc-vega-tab" class="tab-pane" style="display:none;">
                     <h1>JPC Vega</h1>
-                    <ul class=\"tree\"></ul>
+                    <ul id="jpc-vega-tree" class="tree"></ul>
                 </div>
-                <div id=\"jpc-config\" class=\"tab-pane\" style=\"display:none;\">
+                <div id="jpc-config-tab" class="tab-pane" style="display:none;">
                     <h1>JPC Config</h1>
-                    <ul class=\"tree\"></ul>
+                    <ul id="jpc-config-tree" class="tree"></ul>
                 </div>
             </div>
         </div>
+        
         <footer>
             <p>Generated for pyRevit version: $version</p>
             <p>Installation Path: $((Resolve-Path -LiteralPath $extensionsPath).ProviderPath)</p>
             <p>Generated on: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")</p>
         </footer>
     </section>
+    
+    <!-- Embed tree data directly to avoid CORS issues when loading local files -->
+    <script>
+    // Tree data embedded directly to avoid CORS issues with fetch()
+    const treeData = $treeJson;
+    </script>
+    
     <script>
     // Vertical tab switching logic
     function showTab(e, tabId) {
         e.preventDefault();
+        console.log('Switching to tab:', tabId);
         document.querySelectorAll('.vertical-tab-list a').forEach(a => a.classList.remove('active'));
         e.target.classList.add('active');
         document.querySelectorAll('.tab-pane').forEach(pane => pane.style.display = 'none');
-        document.getElementById(tabId).style.display = 'block';
+        const tabEl = document.getElementById(tabId);
+        if (tabEl) {
+            tabEl.style.display = 'block';
+            console.log('Tab display set to block:', tabId);
+        } else {
+            console.error('Tab element not found:', tabId);
+        }
     }
 
     // Tree rendering logic
@@ -427,8 +539,8 @@ $html = @"
             img.onerror = function() { 
                 const placeholder = document.createElement('div');
                 placeholder.className = 'icon-placeholder icon';
-                placeholder.style.width = '32px';
-                placeholder.style.height = '32px';
+                placeholder.style.width = '64px';
+                placeholder.style.height = '64px';
                 placeholder.style.visibility = 'hidden';
                 if(this.parentNode) { this.parentNode.replaceChild(placeholder, this); }
             };
@@ -436,8 +548,8 @@ $html = @"
         } else {
             const placeholder = document.createElement('div');
             placeholder.className = 'icon-placeholder icon';
-            placeholder.style.width = '32px';
-            placeholder.style.height = '32px';
+            placeholder.style.width = '64px';
+            placeholder.style.height = '64px';
             placeholder.style.visibility = 'hidden';
             div.appendChild(placeholder);
         }
@@ -449,6 +561,16 @@ $html = @"
         const spanTitle = document.createElement('span');
         spanTitle.className = 'title';
         spanTitle.textContent = node.title || 'Untitled';
+        
+        // Add superscript indicators for major heading types
+        const majorTypes = ['extension', 'tab', 'pulldown', 'pushbutton', 'smartbutton'];
+        if (majorTypes.includes(node.type)) {
+            const typeIndicator = document.createElement('span');
+            typeIndicator.className = 'type-indicator';
+            typeIndicator.textContent = node.type;
+            spanTitle.appendChild(typeIndicator);
+        }
+        
         textContentDiv.appendChild(spanTitle);
 
         // Description (if present and not empty)
@@ -467,7 +589,7 @@ $html = @"
             node.children.forEach(child => ul.appendChild(createTreeItem(child)));
             li.appendChild(ul);
             
-            // Improved collapsible logic with better click handling
+            // Collapsible logic with better click handling
             div.style.cursor = 'pointer';
             div.addEventListener('click', function(e) {
                 // Check if clicked on a link or button element
@@ -484,42 +606,86 @@ $html = @"
                 // Only handle click if not on interactive element
                 if (!isInteractive) {
                     e.stopPropagation(); // Prevent bubbling to parent items
+                    li.classList.toggle('expanded'); // Simplified toggle
                     
-                    // Toggle expanded class
-                    if (li.classList.contains('expanded')) {
-                        li.classList.remove('expanded');
-                        // Optional: animate collapse
-                        const ul = li.querySelector('ul');
-                        if (ul) {
-                            ul.style.overflow = 'hidden';
-                        }
-                    } else {
-                        li.classList.add('expanded');
-                    }
+                    // Log for debugging
+                    console.log('Toggled node:', node.title, 'Expanded:', li.classList.contains('expanded'));
                 }
             });
         }
         return li;
     }
 
-    // Render each extension tree in its own tab
-    fetch('tree-data.json').then(r => r.json()).then(data => {
-        const tabIds = ['jpc-admin','jpc-vega','jpc-config'];
-        data.forEach((ext, i) => {
-            const treeRoot = document.querySelector('#'+tabIds[i]+' .tree');
-            if(treeRoot) {
+    // Wait for DOM to be fully loaded before touching the DOM
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded, processing tree data...');
+        
+        // Log all elements with IDs for debugging
+        const allElementsWithId = document.querySelectorAll('[id]');
+        console.log('All elements with IDs:', Array.from(allElementsWithId).map(el => '#' + el.id));
+        
+        // Use direct ID selectors for tree containers
+        let treeContainers = {
+            'jpc-admin': document.getElementById('jpc-admin-tree'),
+            'jpc-vega': document.getElementById('jpc-vega-tree'),
+            'jpc-config': document.getElementById('jpc-config-tree')
+        };
+        
+        console.log('Container elements found by ID:', 
+            Object.entries(treeContainers).map(([id, el]) => id + ': ' + (el ? 'YES' : 'NO'))
+        );
+        
+        // Process the embedded tree data with the updated containers
+        try {
+            if (!treeData || !Array.isArray(treeData) || treeData.length === 0) {
+                throw new Error('Tree data is empty or invalid');
+            }
+            
+            treeData.forEach((ext, i) => {
+                const tabId = ['jpc-admin', 'jpc-vega', 'jpc-config'][i];
+                if (!tabId) return; // Skip if we have more data than tabs
+                
+                const treeRoot = treeContainers[tabId];
+                if (!treeRoot) {
+                    console.error('Tree container for ' + tabId + ' not found');
+                    return; // Skip this iteration
+                }
+                
+                // Clear loading message
+                treeRoot.innerHTML = '';
+                
                 // Add extension type class to the root ul
                 treeRoot.classList.add('item-' + ext.type + '-root');
-                if (ext.children) {
+                
+                if (ext.children && ext.children.length) {
+                    console.log('Rendering ' + ext.children.length + ' child nodes for ' + tabId);
                     ext.children.forEach(child => treeRoot.appendChild(createTreeItem(child)));
+                } else {
+                    treeRoot.innerHTML = '<li class="empty">No items found</li>';
+                    console.log('No children for ' + tabId);
                 }
-            }
-        });
-    }).catch(error => {
-        console.error('Error loading tree data:', error);
-        document.querySelectorAll('.tree').forEach(tree => {
-            tree.innerHTML = '<li class="error">Error loading data. Please check console for details.</li>';
-        });
+            });
+            
+            // Expand first level nodes automatically for better UX
+            document.querySelectorAll('.tree > li').forEach(node => {
+                node.classList.add('expanded');
+            });
+            
+            console.log('Tree rendering completed successfully');
+        } catch (error) {
+            console.error('Error processing tree data:', error);
+            Object.values(treeContainers).filter(Boolean).forEach(container => {
+                container.innerHTML = '<li class="error">Error processing data: ' + error.message + '</li>';
+            });
+        }
+    });
+    </script>
+
+    <!-- Add global error handler to catch JavaScript syntax errors -->
+    <script>
+    window.addEventListener('error', function(e) {
+        console.error('JavaScript error:', e.error);
+        alert('JavaScript error: ' + e.error.message + '\nSee console for details');
     });
     </script>
 </body>
