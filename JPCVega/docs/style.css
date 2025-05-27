@@ -1,56 +1,120 @@
 @charset "UTF-8";
 
 :root {
-    --african-violet: #cc99ff;
+    /* from LCARS pihole repository
+        --color-background: #000;
+        --color-primary: #313748;
+        --color-primary-text: #9fa5b8;
+        --color-secondary: #53596c;
+        --color-secondary-hover: #9fa5b8;
+        --color-tertiary: #6e748a;
+        --color-tertiary-hover: #80c8ec;
+        --color-quaternary: #915e4d;
+        --color-quinternary: #8e4437;
+        --color-text: #9fa5b8;
+        --color-text-dark: #000;
+        --color-link: #3c8dbc;
+        --color-danger: #d55138;
+        --color-danger-bright: #f37052;
+        --color-red-alert: #ea3323;
+        --color-success: #0bd08a;
+        --color-success-dark: #024b3b;
+        --color-disabled: #1f2228;
+        --color-supplement-01: #411e17;
+        --color-supplement-02: #131315;
+        --color-supplement-03: #bcbc53;
+        --color-supplement-04: #a856a8;
+        --african-violet: #cc99ff;
+        */
+    
+    
+/* COMMENTED OUT LINES 36-65 AS REQUESTED
     /*--almond: #ffaa90;*/
-    --dark-gray: #313748;   /* Changed from #46455b to #313748 */
+/*
+    --dark-gray: #313748;
+    /* Changed from #46455b to #313748 */
     /*--gold: #ffaa00;*/
     --ice: #88ccff;
     /*--cardinal: #cc2233; /* Changed from #ff8800 (orange) to #cc2233 (cardinal) */
-    --dark-grayish-blue: #6e748a; /* Changed from #cc2233 (cardinal) to #6e748a (dark grayish blue) */
-    /*--wheat: #ccaa88;*/ 
-    --moderate-blue: #3c8dbc;  /*Changed from orange to wheat #ccaa88 */
+    --dark-grayish-blue: #6e748a;
+    /* Changed from #cc2233 (cardinal) to #6e748a (dark grayish blue) */
+    /*--wheat: #ccaa88;*/
+    --moderate-blue: #3c8dbc;
+    /*Changed from orange to wheat #ccaa88 */
     /* --mars: #ff9c00;    /* Original color, kept for reference */
     --tomato: #ff5555;
     --light-gray: #f0f0f0;
     --dark-blue: #000033;
-    /* --gold: #ffaa00; */ 
+    /* --gold: #ffaa00; */
     --light-gray: #9fa5b8;
     /* Type-specific colors */
-    --super-grey: #1f2228; /* #1f2228 */
-    --color-extension: var(--light-gray);     /* #9fa5b8 */
-    --color-panel: var(--african-violet); /* #cc99ff */
-    --color-pushbutton: var(--ice);     /* #88ccff */
-    --color-python: var(--almond);      /* #ffaa90 */
-    --color-default: var(--ice);        /* #88ccff */
-    --color-dark-gray: var(--dark-gray); /* Updated to use new dark-gray value */
-    --color-light-gray: var(--light-gray);
+    --super-grey: #1f2228;
+    /* #1f2228 */
+    --color-extension: var(--light-gray);
+    /* #9fa5b8 */
+    --color-panel: var(--african-violet);
+    /* #cc99ff */
+    --color-pushbutton: var(--ice);
+    /* #88ccff */
+    --color-python: var(--almond);
+    /* #ffaa90 */
+    --color-default: var(--ice);
+    /* #88ccff */
+    /*  --color-dark-gray: var(--dark-gray);
+    /* Updated to use new dark-gray value */
+    /*--color-light-gray: var(--light-gray);*/
     --color-dark-blue: var(--dark-blue);
+*/
+*/
 
-    /* Additional type-specific colors */
-    --color-pulldown: var(--moderate-blue);    /* #ff8800 */
-    --color-stack: var(--dark-gray); /* Updated to use new dark-gray value */
-    --color-smartbutton: var(--tomato); /* #ff5555 */
-    --color-yaml: var(--dark-gray);      /* Updated to use new cardinal value */
-    --color-json: var(--ice);           /* #88ccff */
-    --color-png: var(--african-violet); /* #cc99ff */
-    --color-background: var(--dark-gray); /* Updated to use new dark-gray value */
-
-    --font-family: Antonio, sans-serif; /* Set primary font to Antonio */
-    --font-light: 300; /* Define light weight */
-    --font-regular: 400; /* Define regular weight */
-    --font-bold: 600; /* Define bold weight */
-} /* Changed from mars to cardinal */
+    /* Core color palette - harmonized */
+    --african-violet: #cc99ff;  /* Kept as signature purple */
+    --moderate-blue: #3c8dbc;   /* Cleaner blue for UI elements */
+    --ice-blue: #88ccff;        /* Bright blue accents */
+    --pink: #CC6666;            /* LCARS-inspired pink */
+    --tomato: #ff5555;          /* Alert/important actions */
+    --dark-gray: #313748;       /* Background elements */
+    --dark-grayish-blue: #6e748a; /* Secondary backgrounds */
+    --light-gray: #9fa5b8;      /* Muted text */
+    --white-gray: #f0f0f0;      /* Primary text */
+    --mars-orange: #ff9c00;     /* Warnings/notifications */
+    
+    /* Semantic color assignments */
+    --color-background: #000;   /* Main background */
+    --color-content-bg: #111;   /* Content areas */
+    --color-primary: var(--ice-blue);
+    --color-accent: var(--pink);
+    --color-text: var(--white-gray);
+    --color-text-muted: var(--light-gray);
+    --color-border: var(--pink);
+    
+    /* Element type colors - harmonized */
+    --color-extension: var(--moderate-blue);
+    --color-tab: var(--african-violet);
+    --color-panel: var(--pink); 
+    --color-pushbutton: var(--ice-blue);
+    --color-smartbutton: var(--tomato);
+    --color-pulldown: var(--moderate-blue);
+    --color-stack: var(--light-gray);
+    --color-python: var(--african-violet);
+    --color-default: var(--ice-blue);
+    
+    /* Font settings */
+    --font-family: Antonio, sans-serif;
+    --font-light: 300;
+    --font-regular: 400;
+    --font-bold: 600;
+}
 
 /* LCARS Theme for PyRevit Documentation */
 body {
-    font-family: var(--font-family); /* Use primary font */
-    font-weight: var(--font-regular); /* Default to regular weight */
+    font-family: var(--font-family);
+    font-weight: var(--font-regular);
     margin: 0;
     padding: 0;
     font-size: 10pt;
-    background: #000;
-    color: var(--ice);
+    background: var(--color-background);
+    color: var(--color-text);
 }
 
 .wrap-standard {
@@ -60,62 +124,70 @@ body {
 }
 
 .left-frame-top {
-    background: var(--dark-grayish-blue); /* Updated to use new cardinal value */
+    background: var(--dark-grayish-blue);
     border-radius: 0 20px 20px 0;
     padding: 10px;
 }
 
 .right-frame-top {
-    background: var(--dark-gray); /* Updated to use new dark-gray value */
+    background: var(--dark-gray);
     border-radius: 0 20px 20px 0;
-    
 }
 
 .banner {
-    color: var(--light-gray);
+    color: var(--color-text);
     font-size: 36pt;
-    /*font-weight: bold;*/
     padding: 10px;
     margin: 20px;
 }
 
 h1 {
-    color: #88ccff;
+    color: var(--color-primary);
     font-size: 24pt;
-    border-bottom: 2px solid #CC6666;
+    border-bottom: 2px solid var(--color-accent);
     padding-bottom: 10px;
-    font-weight: 300;
+    font-weight: var(--font-light);
 }
 
 .tree {
-    /* margin-left: 20px; */
-    background: #000;
-    /* padding: 20px; */
-    border-left: 80px solid #CC6666;
+    background: var(--color-background);
+    border-left: 80px solid var(--color-accent);
     border-radius: 0 20px 20px 0;
 }
 
 /* File type colors - consistent across all levels */
-/* Change these selectors to match the ones generated by createTreeItem() */
-.item-extension, .tree li.item-extension { color: #3c8dbc; }  /* Moderate Blue */
-.item-panel, .tree li.item-panel { color: #CC6666; }      /* Pink */
-.item-pushbutton, .tree li.item-pushbutton { color: #99CCFF; } /* Light Blue */
-.item-py, .tree li.item-py { color: #9999CC; }         /* Purple */
-        
-/* REMOVE this generic ul selector as it's causing problems */
-/* ul {
-    padding-left: 25px;
-    list-style-type: none;
-    border-left: 2px solid #CC6666;
-    margin-left: 1em;
-    display: none;
-} */
+.item-extension, .tree li.item-extension { color: var(--color-extension); }
+.tree li.item-extension .title { color: var(--color-extension); }
 
-/* REPLACE with tree-specific ul selector */
+.item-tab, .tree li.item-tab { color: var(--color-tab); }
+.tree li.item-tab .title { color: var(--color-tab); }
+
+.item-panel, .tree li.item-panel { color: var(--color-panel); }
+.tree li.item-panel .title { color: var(--color-panel); }
+
+.item-pushbutton, .tree li.item-pushbutton { color: var(--color-pushbutton); }
+.tree li.item-pushbutton .title { color: var(--color-pushbutton); }
+
+.item-smartbutton, .tree li.item-smartbutton { color: var(--color-smartbutton); }
+.tree li.item-smartbutton .title { color: var(--color-smartbutton); }
+
+.item-pulldown, .tree li.item-pulldown { color: var(--color-pulldown); }
+.tree li.item-pulldown .title { color: var(--color-pulldown); }
+
+.item-stack, .tree li.item-stack { color: var(--color-stack); }
+.tree li.item-stack .title { color: var(--color-stack); }
+
+.item-py, .tree li.item-py { color: var(--color-python); }
+.tree li.item-py .title { color: var(--color-python); }
+
+.item-default, .tree li.item-default { color: var(--color-default); }
+.tree li.item-default .title { color: var(--color-default); }
+
+/* Tree styling */
 .tree ul {
     padding-left: 25px;
     list-style-type: none;
-    border-left: 2px solid #CC6666;
+    border-left: 2px solid var(--color-accent);
     margin-left: 1em;
     /* Don't set display:none here - it will be controlled by the rules below */
 }
@@ -161,7 +233,7 @@ li {
 }
         
 li:hover {
-    background: #5a5a5a;
+    background: rgba(255, 255, 255, 0.1);
 }
         
 /* Critical fixes for tree display and expand/collapse functionality */
@@ -197,11 +269,11 @@ li:hover {
 
 /* Icon styling */
 .tree .icon, .tree .icon-placeholder {
-    width: 32px;
-    height: 32px;
-    min-width: 32px; /* Prevent shrinking */
-    margin-right: 10px; /* Add space between icon and text */
-    object-fit: contain; /* Keep image proportions */
+    width: 64px; /* Match the size from JavaScript */
+    height: 64px;
+    min-width: 64px;
+    margin-right: 10px;
+    object-fit: contain;
 }
 
 .tree .text-content {
@@ -223,211 +295,17 @@ li:hover {
     font-size: 0.9em;
     font-style: italic;
     opacity: 0.8;
-    color: #cccccc; /* Lighter color for description text */
-    display: block; /* Ensure description is on its own line */
+    color: var(--color-text-muted);
+    display: block;
 }
 
-/* 5. Ensure has-children visual indicator works */
+/* Visual indicators for expandable items */
 .tree li.has-children > .item-content::before {
-    content: "+"; /* Collapsed state indicator */
+    content: "+";
     margin-right: 5px;
+    color: var(--color-primary);
 }
 
 .tree li.has-children.expanded > .item-content::before {
-    content: "-"; /* Expanded state indicator */
-}
-
-/* LCARS Theme for PyRevit Documentation */
-body {
-    font-family: var(--font-family); /* Use primary font */
-    font-weight: var(--font-regular); /* Default to regular weight */
-    margin: 0;
-    padding: 0;
-    font-size: 10pt;
-    background: #000;
-    color: var(--ice);
-}
-
-.wrap-standard {
-    margin: 20px;
-    padding: 20px;
-
-}
-
-.left-frame-top {
-    background: var(--dark-grayish-blue); /* Updated to use new cardinal value */
-    border-radius: 0 20px 20px 0;
-    padding: 10px;
-}
-
-.right-frame-top {
-    background: var(--dark-gray); /* Updated to use new dark-gray value */
-    border-radius: 0 20px 20px 0;
-    
-}
-
-.banner {
-    color: var(--light-gray);
-    font-size: 36pt;
-    /*font-weight: bold;*/
-    padding: 10px;
-    margin: 20px;
-}
-
-h1 {
-    color: #88ccff;
-    font-size: 24pt;
-    border-bottom: 2px solid #CC6666;
-    padding-bottom: 10px;
-    font-weight: 300;
-}
-
-.tree {
-    /* margin-left: 20px; */
-    background: #000;
-    /* padding: 20px; */
-    border-left: 80px solid #CC6666;
-    border-radius: 0 20px 20px 0;
-}
-
-/* File type colors - consistent across all levels */
-/* Change these selectors to match the ones generated by createTreeItem() */
-.item-extension, .tree li.item-extension { color: #3c8dbc; }  /* Moderate Blue */
-.item-panel, .tree li.item-panel { color: #CC6666; }      /* Pink */
-.item-pushbutton, .tree li.item-pushbutton { color: #99CCFF; } /* Light Blue */
-.item-py, .tree li.item-py { color: #9999CC; }         /* Purple */
-        
-/* REMOVE this generic ul selector as it's causing problems */
-/* ul {
-    padding-left: 25px;
-    list-style-type: none;
-    border-left: 2px solid #CC6666;
-    margin-left: 1em;
-    display: none;
-} */
-
-/* REPLACE with tree-specific ul selector */
-.tree ul {
-    padding-left: 25px;
-    list-style-type: none;
-    border-left: 2px solid #CC6666;
-    margin-left: 1em;
-    /* Don't set display:none here - it will be controlled by the rules below */
-}
-
-/* Level-based font sizes - increased by 2pt */
-.tree > li { 
-    font-size: 18pt;
-    font-weight: bold;
-}
-        
-.tree > li > ul > li {
-    font-size: 16pt;
-    font-weight: bold;
-}
-        
-.tree > li > ul > li > ul > li {
-    font-size: 14pt;
-    font-weight: bold;
-}
-        
-.tree > li > ul > li > ul > li > ul > li {
-    font-size: 12pt;
-    font-weight: normal;
-}
-        
-.tree > li > ul > li > ul > li > ul > li > ul > li {
-    font-size: 11pt;
-    font-weight: normal;
-}
-        
-.tree > li > ul > li > ul > li > ul > li > ul > li > ul li {
-    font-size: 10pt;
-    font-weight: normal;
-}
-        
-li { 
-    cursor: pointer; 
-    margin: 8px 0;
-    position: relative;
-    padding: 4px 10px;
-    border-radius: 0 10px 10px 0;
-    transition: background 0.3s ease;
-}
-        
-li:hover {
-    background: #5a5a5a;
-}
-        
-/* Critical fixes for tree display and expand/collapse functionality */
-/* These rules must take precedence over any conflicting rules */
-
-/* 1. Basic tree structure */
-.tree, .tree ul {
-    list-style: none;
-}
-
-/* 2. Critical hiding/showing functionality - must take precedence */
-.tree li ul {
-    display: none !important; /* Hide all child lists by default */
-}
-
-.tree li.expanded > ul {
-    display: block !important; /* Show children of expanded nodes */
-}
-
-/* 3. Fix positioning and styling of tree nodes */
-.tree .item-content {
-    display: flex;
-    align-items: center; /* Center vertically for better alignment with icon */
-    cursor: pointer;
-    padding: 5px;
-    margin: 2px 0;
-    border-radius: 4px;
-}
-
-.tree .item-content:hover {
-    background-color: rgba(255,255,255,0.1);
-}
-
-/* Icon styling */
-.tree .icon, .tree .icon-placeholder {
-    width: 32px;
-    height: 32px;
-    min-width: 32px; /* Prevent shrinking */
-    margin-right: 10px; /* Add space between icon and text */
-    object-fit: contain; /* Keep image proportions */
-}
-
-.tree .text-content {
-    display: flex;
-    flex-direction: column;
-    margin-left: 5px;
-    flex: 1; /* Allow text to take remaining space */
-}
-
-/* 4. Style title and description */
-.tree .title {
-    font-weight: bold;
-    color: inherit;
-    display: block; /* Ensure title is on its own line */
-    margin-bottom: 2px; /* Space between title and description */
-}
-
-.tree .description {
-    font-size: 0.9em;
-    font-style: italic;
-    opacity: 0.8;
-    color: #cccccc; /* Lighter color for description text */
-    display: block; /* Ensure description is on its own line */
-}
-
-/* 5. Ensure has-children visual indicator works */
-.tree li.has-children > .item-content::before {
-    content: "+"; /* Collapsed state indicator */
-    margin-right: 5px;
-}
-
-.tree li.has-children.expanded > .item-content::before {
-    content: "-"; /* Expanded state indicator */
+    content: "-";
 }

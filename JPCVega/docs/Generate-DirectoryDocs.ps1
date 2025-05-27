@@ -307,7 +307,7 @@ $html = @"
             height: 100%;
         }
         .vertical-tab-list {
-            min-width: 180px;
+            min-width: 220px; /* Increased from 180px to 220px as requested */
             background: var(--dark-grayish-blue, #6e748a);
             border-radius: 12px 0 0 12px;
             padding: 0;
@@ -426,16 +426,27 @@ $html = @"
             content: "-";
         }
         
-        /* Ensure item type colors have enough contrast */
+        /* Ensure item type colors have enough contrast and consistent font colors */
         .item-extension, .tree li.item-extension { color: #3c8dbc; } /* Moderate Blue */
+        .tree li.item-extension .title { color: #3c8dbc; }
+        
         .item-tab, .tree li.item-tab { color: #cc99ff; } /* African Violet */
+        .tree li.item-tab .title { color: #cc99ff; }
+        
         .item-panel, .tree li.item-panel { color: #CC6666; } /* Pink */
+        .tree li.item-panel .title { color: #CC6666; }
+        
         .item-pushbutton, .tree li.item-pushbutton { color: #99CCFF; } /* Light Blue */
+        .tree li.item-pushbutton .title { color: #99CCFF; }
+        
         .item-smartbutton, .tree li.item-smartbutton { color: #ff5555; } /* Tomato */
+        .tree li.item-smartbutton .title { color: #ff5555; }
+        
         .item-pulldown, .tree li.item-pulldown { color: #3c8dbc; } /* Moderate Blue */
+        .tree li.item-pulldown .title { color: #3c8dbc; }
+        
         .item-stack, .tree li.item-stack { color: #f0f0f0; } /* Light Gray */
-        .item-py, .tree li.item-py { color: #ffaa90; } /* Almond */
-        .item-default, .tree li.item-default { color: #88ccff; } /* Ice */
+        .tree li.item-stack .title { color: #f0f0f0; }
         
         /* Empty and error messages */
         .tree .empty, .tree .error, .tree .loading {
@@ -445,6 +456,7 @@ $html = @"
     </style>
 </head>
 <body>
+    <!-- Modify the HTML structure to ensure IDs are very explicit -->
     <section class="wrap-standard">
         <div class="wrap">
             <div class="left-frame-top">
@@ -499,9 +511,7 @@ $html = @"
     <script>
     // Tree data embedded directly to avoid CORS issues with fetch()
     const treeData = $treeJson;
-    </script>
     
-    <script>
     // Vertical tab switching logic
     function showTab(e, tabId) {
         e.preventDefault();
@@ -563,7 +573,7 @@ $html = @"
         spanTitle.textContent = node.title || 'Untitled';
         
         // Add superscript indicators for major heading types
-        const majorTypes = ['extension', 'tab', 'pulldown', 'pushbutton', 'smartbutton'];
+        const majorTypes = ['extension', 'tab', 'panel', 'pulldown', 'pushbutton', 'smartbutton']; // Added 'panel' as requested
         if (majorTypes.includes(node.type)) {
             const typeIndicator = document.createElement('span');
             typeIndicator.className = 'type-indicator';
@@ -691,7 +701,6 @@ $html = @"
 </body>
 </html>
 "@
-
 # Save the HTML file with UTF-8 encoding without BOM
 $outputPath = Join-Path $PSScriptRoot "directories.html"
 [System.IO.File]::WriteAllText($outputPath, $html, $Utf8NoBomEncoding)

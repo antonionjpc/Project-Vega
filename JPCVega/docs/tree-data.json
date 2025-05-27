@@ -725,7 +725,7 @@
             "type": "panel",
             "title": "Keynotes",
             "description": "",
-            "icon": "",
+            "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Keynotes.panel/icon.png",
             "children": [
               {
                 "type": "pushbutton",
