@@ -342,7 +342,6 @@ $html = @"
             border-radius: 0 12px 12px 0;
             min-height: 600px;
         }
-        /* Tree-specific styles removed from here - will be sourced from style.css */
         @media (max-width: 900px) {
             .vertical-tabs { flex-direction: column; }
             .vertical-tab-list { flex-direction: row; border-radius: 12px 12px 0 0; }
@@ -414,8 +413,6 @@ $html = @"
 
         if (node.children && node.children.length) {
             li.classList.add('has-children');
-            // Children are hidden by default by 'li ul { display: none; }' in style.css
-            // The 'expanded' class will be toggled on click.
         }
 
         const div = document.createElement('div');
@@ -424,15 +421,13 @@ $html = @"
         // Icon
         if (node.icon && node.icon.trim() !== "") {
             const img = document.createElement('img');
-            img.src = node.icon; // Path should be relative to directories.html
+            img.src = node.icon;
             img.className = 'icon';
             img.alt = node.type + ' icon';
             img.onerror = function() { 
-                // this.style.display='none'; // Optionally hide if icon fails to load
-                // Or replace with a placeholder if needed
                 const placeholder = document.createElement('div');
-                placeholder.className = 'icon-placeholder icon'; // Use icon class for spacing
-                placeholder.style.width = '32px'; // Match style.css icon size
+                placeholder.className = 'icon-placeholder icon';
+                placeholder.style.width = '32px';
                 placeholder.style.height = '32px';
                 placeholder.style.visibility = 'hidden';
                 if(this.parentNode) { this.parentNode.replaceChild(placeholder, this); }
@@ -440,20 +435,20 @@ $html = @"
             div.appendChild(img);
         } else {
             const placeholder = document.createElement('div');
-            placeholder.className = 'icon-placeholder icon'; // Use icon class for spacing
-            placeholder.style.width = '32px'; // Match style.css icon size, or ensure CSS handles this
+            placeholder.className = 'icon-placeholder icon';
+            placeholder.style.width = '32px';
             placeholder.style.height = '32px';
-            placeholder.style.visibility = 'hidden'; // Takes up space but not visible
+            placeholder.style.visibility = 'hidden';
             div.appendChild(placeholder);
         }
         
         const textContentDiv = document.createElement('div');
-        textContentDiv.className = 'text-content'; // Wrapper for title and description
+        textContentDiv.className = 'text-content';
 
         // Title
         const spanTitle = document.createElement('span');
         spanTitle.className = 'title';
-        spanTitle.textContent = node.title || 'Untitled'; // Fallback for title
+        spanTitle.textContent = node.title || 'Untitled';
         textContentDiv.appendChild(spanTitle);
 
         // Description (if present and not empty)
@@ -472,11 +467,10 @@ $html = @"
             node.children.forEach(child => ul.appendChild(createTreeItem(child)));
             li.appendChild(ul);
             
-            // Collapsible logic - toggle 'expanded' class on li
-            div.style.cursor = 'pointer'; // Make the item content clickable
-            div.onclick = function(e) {
-                // Prevent click from bubbling if other clickable elements are inside item-content
-                // Allow clicks on actual links or buttons if they were part of the content
+            // Improved collapsible logic with better click handling
+            div.style.cursor = 'pointer';
+            div.addEventListener('click', function(e) {
+                // Check if clicked on a link or button element
                 let targetElement = e.target;
                 let isInteractive = false;
                 while(targetElement && targetElement !== div) {
@@ -487,11 +481,23 @@ $html = @"
                     targetElement = targetElement.parentNode;
                 }
 
+                // Only handle click if not on interactive element
                 if (!isInteractive) {
-                     e.stopPropagation(); // Stop if not clicking on a nested interactive element
-                     li.classList.toggle('expanded');
+                    e.stopPropagation(); // Prevent bubbling to parent items
+                    
+                    // Toggle expanded class
+                    if (li.classList.contains('expanded')) {
+                        li.classList.remove('expanded');
+                        // Optional: animate collapse
+                        const ul = li.querySelector('ul');
+                        if (ul) {
+                            ul.style.overflow = 'hidden';
+                        }
+                    } else {
+                        li.classList.add('expanded');
+                    }
                 }
-            };
+            });
         }
         return li;
     }
@@ -502,12 +508,17 @@ $html = @"
         data.forEach((ext, i) => {
             const treeRoot = document.querySelector('#'+tabIds[i]+' .tree');
             if(treeRoot) {
-                // Add extension type class to the root ul for specific styling if needed
+                // Add extension type class to the root ul
                 treeRoot.classList.add('item-' + ext.type + '-root');
                 if (ext.children) {
                     ext.children.forEach(child => treeRoot.appendChild(createTreeItem(child)));
                 }
             }
+        });
+    }).catch(error => {
+        console.error('Error loading tree data:', error);
+        document.querySelectorAll('.tree').forEach(tree => {
+            tree.innerHTML = '<li class="error">Error loading data. Please check console for details.</li>';
         });
     });
     </script>
