@@ -1132,6 +1132,7 @@ if (Test-Path $versionFile) {
 if (Test-Path $extensionsPath) {
     try {
         $extensionPathDisplay = (Resolve-Path -LiteralPath $extensionsPath).ProviderPath
+        Write-Host "Extensions path resolved to: $extensionPathDisplay"
     } catch {
         Write-Warning "Could not resolve extensions path: $_"
         $extensionPathDisplay = $extensionsPath
@@ -1141,6 +1142,11 @@ if (Test-Path $extensionsPath) {
     $adminPath = Join-Path $extensionsPath "JPC Admin.extension"
     $vegaPath = Join-Path $extensionsPath "JPC Vega.extension"
     $configPath = Join-Path $extensionsPath "JPC Config.extension"
+
+    Write-Host "Looking for extensions at:"
+    Write-Host "Admin: $adminPath - Exists: $(Test-Path $adminPath)"
+    Write-Host "Vega: $vegaPath - Exists: $(Test-Path $vegaPath)"
+    Write-Host "Config: $configPath - Exists: $(Test-Path $configPath)"
 
     $missingExtensions = @()
     if (-not (Test-Path $adminPath)) { $missingExtensions += "JPC Admin.extension" }
@@ -1158,9 +1164,58 @@ if (Test-Path $extensionsPath) {
                 children = @()
             }
         }
+        Write-Host "Created empty tree data for missing extensions"
     } else {
-        # Existing tree data building logic
-        # ...existing code for building treeData...
+        # Build tree data for each extension
+        $treeData = @()
+        
+        # JPC Admin extension
+        try {
+            Write-Host "Processing JPC Admin extension..."
+            $adminChildren = @(Get-TreeData -Path $adminPath -Type "extension" -PSScriptRootPath $PSScriptRoot)
+            $adminData = [ordered]@{
+                type = 'extension'
+                title = 'JPC Admin'
+                children = $adminChildren
+            }
+            $treeData += $adminData
+            Write-Host "JPC Admin processed with $($adminChildren.Count) children"
+        } catch {
+            Write-Warning "Error processing Admin extension: $_"
+            $treeData += [ordered]@{type = 'extension'; title = 'JPC Admin'; children = @()}
+        }
+        
+        # JPC Vega extension  
+        try {
+            Write-Host "Processing JPC Vega extension..."
+            $vegaChildren = @(Get-TreeData -Path $vegaPath -Type "extension" -PSScriptRootPath $PSScriptRoot)
+            $vegaData = [ordered]@{
+                type = 'extension'
+                title = 'JPC Vega'
+                children = $vegaChildren
+            }
+            $treeData += $vegaData
+            Write-Host "JPC Vega processed with $($vegaChildren.Count) children"
+        } catch {
+            Write-Warning "Error processing Vega extension: $_"
+            $treeData += [ordered]@{type = 'extension'; title = 'JPC Vega'; children = @()}
+        }
+        
+        # JPC Config extension
+        try {
+            Write-Host "Processing JPC Config extension..."
+            $configChildren = @(Get-TreeData -Path $configPath -Type "extension" -PSScriptRootPath $PSScriptRoot)
+            $configData = [ordered]@{
+                type = 'extension'
+                title = 'JPC Config'
+                children = $configChildren
+            }
+            $treeData += $configData
+            Write-Host "JPC Config processed with $($configChildren.Count) children"
+        } catch {
+            Write-Warning "Error processing Config extension: $_"
+            $treeData += [ordered]@{type = 'extension'; title = 'JPC Config'; children = @()}
+        }
     }
 } else {
     Write-Warning "Extensions directory not found at: $extensionsPath"
@@ -1173,6 +1228,7 @@ if (Test-Path $extensionsPath) {
             children = @()
         }
     }
+    Write-Host "Created empty tree data since extensions directory doesn't exist"
 }
 
 # Ensure UTF-8 encoding without BOM is properly initialized
@@ -1185,10 +1241,21 @@ try {
 }
 
 # Output tree-data.json with error handling
-$treeJson = $treeData | ConvertTo-Json -Depth 20 -ErrorAction SilentlyContinue
-if ([string]::IsNullOrEmpty($treeJson)) {
-    $treeJson = "[]" # Provide empty array as fallback
+try {
+    $treeJson = $treeData | ConvertTo-Json -Depth 20 -ErrorAction Stop
+    Write-Host "Tree data converted to JSON successfully, length: $($treeJson.Length)"
+} catch {
+    Write-Warning "Error converting tree data to JSON: $_"
+    # Create a minimal valid JSON array directly
+    $treeJson = '[{"type":"extension","title":"JPC Admin","children":[]},{"type":"extension","title":"JPC Vega","children":[]},{"type":"extension","title":"JPC Config","children":[]}]'
 }
+
+if ([string]::IsNullOrEmpty($treeJson)) {
+    Write-Warning "Tree JSON is empty, using fallback"
+    $treeJson = '[{"type":"extension","title":"JPC Admin","children":[]},{"type":"extension","title":"JPC Vega","children":[]},{"type":"extension","title":"JPC Config","children":[]}]'
+}
+
+Write-Host "Tree JSON is ready, writing to HTML file"
 
 # Make sure the HTML file is properly saved and opened
 try {
