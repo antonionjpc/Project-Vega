@@ -246,870 +246,278 @@ $html = @"
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" type="text/css" href="style.css">
     <style>
-        /* Redesigned header section */
-        .header-frame {
-            display: flex;
-            margin-bottom: 20px;
-            position: relative;
-        }
-        
-        .left-panel {
-            background: var(--color-tertiary);
-            border-radius: 0 20px 20px 0;
-            padding: 10px 20px;
-            min-width: 160px;
-            z-index: 2;
-        }
-        
-        .panel-1, .panel-2 {
-            color: var(--color-text-dark);
-            font-weight: var(--font-bold);
-            margin: 4px 0;
-        }
-        
-        .hop {
-            color: var(--color-danger-bright);
-            margin-left: 5px;
-        }
-        
-        .right-panel {
-            background: var(--color-primary);
-            border-radius: 0 20px 20px 0;
-            flex-grow: 1;
-            position: relative;
-            margin-left: -20px;
-            padding-left: 30px;
-        }
-        
-        .banner {
-            color: var(--color-text);
-            font-size: 36pt;
-            padding: 10px 20px;
-            position: relative;
-            z-index: 3;
-            background: var(--color-background);
-            display: inline-block;
-            margin-left: 20px;
-            border-radius: 8px;
-        }
-        
-        .data-cascade-button-group {
-            position: absolute;
-            right: 20px;
-            bottom: 10px;
-        }
-        
-        .bar-panel {
-            display: flex;
-            gap: 6px;
-        }
-        
-        .bar-panel div {
-            width: 15px;
-            height: 30px;
-            background: var(--color-danger-bright);
-        }
-        
-        .bar-panel div:nth-child(even) {
-            height: 15px;
-            align-self: flex-end;
-        }
-        
-        /* Horizontal tabs and panels navigation */
-        .horizontal-navigation {
-            margin: 20px 0;
-        }
-        
-        .horizontal-tabs {
-            display: flex;
-            background: var(--color-primary);
-            border-radius: 8px 8px 0 0;
-            overflow: hidden;
-        }
-        
-        .horizontal-tab {
-            padding: 12px 20px;
-            color: var(--color-text);
-            background: var(--color-tertiary); /* Fixed: added missing closing parenthesis */
-            cursor: pointer;
-            font-weight: var(--font-bold);
-            border-right: 2px solid var(--color-background);
-            transition: background var(--transition-fast);
-        }
-        
-        .horizontal-tab.active {
-            background: var(--tab-highlight);
-            color: var(--color-text-dark);
-        }
-        
-        .horizontal-tab:hover:not(.active) {
-            background: var(--color-secondary);
-        }
-        
-        .horizontal-panels-container {
-            display: none;
-            background: var(--color-primary);
-            padding: 10px;
-            border-radius: 0 0 8px 8px;
-        }
-        
-        .horizontal-panels-container.active {
-            display: block;
-        }
-        
-        .horizontal-panels {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        
-        .panel-button {
-            padding: 8px 16px;
-            background: var(--color-quaternary);
-            color: var(--color-text-dark);
-            border-radius: var(--radius50);
-            cursor: pointer;
-            transition: transform var(--transition-fast), background var(--transition-fast);
-            font-weight: var(--font-light);
-        }
-        
-        .panel-button.active {
-            background: var(--tab-highlight);
-            color: var(--color-text-dark);
-            transform: translateY(-2px);
-        }
-        
-        /* Panel content display area */
-        .panel-content-display {
-            background: var(--color-primary);
-            border-radius: 8px;
-            margin-top: 20px;
+        /* Basic styles */
+        body { 
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
             padding: 20px;
-            min-height: 300px;
-            display: none;
+            background: #222;
+            color: #eee;
         }
-        
-        .panel-content-display.visible {
-            display: block;
-        }
-        
-        .panel-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-            border-bottom: 2px solid var(--color-quaternary);
-            padding-bottom: 10px;
-        }
-        
-        .panel-icon {
-            width: 48px;
-            height: 48px;
-            margin-right: 15px;
-            object-fit: contain;
-        }
-        
-        .panel-header h2 {
-            margin: 0;
-            color: var(--color-tertiary-hover);
-        }
-        
-        .panel-description {
+        .header { 
+            background: #444;
+            padding: 20px;
             margin-bottom: 20px;
-            color: var(--color-text);
-            font-style: italic;
+            border-radius: 5px;
         }
-        
-        .panel-children {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        
-        .panel-section h3.section-title {
-            color: var(--color-tertiary-hover);
+        .title { 
+            font-size: 24px;
+            font-weight: bold;
             margin-bottom: 10px;
-            font-size: 1.2em;
-            text-transform: capitalize;
         }
-        
-        .panel-items-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 15px;
+        .date-info { 
+            font-size: 14px;
+            color: #aaa;
         }
-        
-        .panel-item {
-            background: var(--color-disabled);
-            border-radius: var(--radius50);
-            padding: 12px;
+        .tab-container { 
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab-buttons { 
+            display: flex;
+            gap: 5px;
+        }
+        .tab-button {
+            padding: 10px 15px;
+            background: #444;
+            border: none;
+            color: #eee;
+            cursor: pointer;
+        }
+        .tab-button.active {
+            background: #f37052;
+            color: #000;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: #333;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tree-container {
+            padding: 10px;
+        }
+        .extension-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #f37052;
+        }
+        .tree-list {
+            list-style-type: none;
+            padding-left: 15px;
+        }
+        .tree-item {
+            margin: 5px 0;
+            padding: 5px;
+            background: #444;
+        }
+        .tree-item-header {
             display: flex;
             align-items: center;
-            transition: all var(--transition-fast);
-        }
-        
-        .panel-item.has-children {
             cursor: pointer;
         }
-        
-        .panel-item.has-children:hover {
-            background: var(--color-secondary);
-            transform: translateY(-2px);
+        .tree-title {
+            margin-left: 10px;
         }
-        
-        .item-icon {
-            width: 32px;
-            height: 32px;
-            margin-right: 10px;
-            object-fit: contain;
+        .tree-description {
+            font-size: 14px;
+            color: #aaa;
+            margin-left: 20px;
         }
-        
-        .item-details h4 {
-            margin: 0 0 5px 0;
-            font-size: 1em;
+        .children {
+            display: none;
+            padding-left: 20px;
         }
-        
-        .item-details p {
-            margin: 0;
-            font-size: 0.9em;
-            opacity: 0.8;
+        .tree-item.expanded > .children {
+            display: block;
         }
-        
-        .back-button {
-            background: var(--color-quaternary);
-            color: var(--color-text-dark);
-            border: none;
-            border-radius: var(--radius25);
-            padding: 5px 10px;
-            margin-right: 10px;
-            cursor: pointer;
-            transition: background var(--transition-fast);
-        }
-        
-        .back-button:hover {
-            background: var(--tab-highlight);
-        }
-        
-        .empty-message {
-            font-style: italic;
-            color: var(--color-text);
-            text-align: center;
-            padding: 20px;
-        }
-        
-        .panel-breadcrumbs {
-            margin-bottom: 20px;
-            padding: 8px 12px;
-            background: var(--color-disabled);
-            border-radius: var(--radius25);
-            font-size: 0.9em;
-        }
-        
-        .breadcrumb-item {
-            color: var(--color-text);
-        }
-        
-        .breadcrumb-item.clickable {
-            color: var(--color-tertiary-hover);
-            cursor: pointer;
-            text-decoration: underline;
-        }
-        
-        .breadcrumb-item.clickable:hover {
-            color: var(--tab-highlight);
-        }
-        
-        .breadcrumb-item.current {
-            color: var(--color-text);
-            font-weight: var(--font-bold);
-        }
-        
-        .breadcrumb-separator {
-            color: var(--color-text);
-            opacity: 0.6;
-            margin: 0 4px;
+        footer {
+            margin-top: 30px;
+            padding-top: 10px;
+            border-top: 1px solid #444;
+            font-size: 12px;
+            color: #888;
         }
     </style>
-    
-    <!-- Add global script to define showTab function -->
-    <script>
-    // Define showTab globally so it's available to onclick handlers
-    function showTab(e, tabId) {
-        e.preventDefault();
-        console.log('Switching to tab:', tabId);
-        document.querySelectorAll('.vertical-tab-list a').forEach(a => a.classList.remove('active'));
-        e.target.classList.add('active');
-        document.querySelectorAll('.tab-pane').forEach(pane => pane.style.display = 'none');
-        const tabEl = document.getElementById(tabId);
-        if (tabEl) {
-            tabEl.style.display = 'block';
-            console.log('Tab display set to block:', tabId);
-        } else {
-            console.error('Tab element not found:', tabId);
-        }
-    }
-    </script>
 </head>
 <body>
-    <!-- Modify the HTML structure to ensure IDs are very explicit -->
-    <section class="wrap-standard">
-        <div class="header-frame">
-            <div class="left-panel">
-                <div class="panel-1">Revit<span class="hop">2022</span></div>
-                <div class="panel-2">$($currentDate.Substring(0,2))<span class="hop">-$($currentDate.Substring(3))</span></div>
-            </div>
-            <div class="right-panel">
-                <div class="banner">JPCVega | USER GUIDE</div>
-                <div class="data-cascade-button-group">
-                    <div class="bar-panel">
-                        <div></div>
-                        <div></div>
-                        <div></div>
-                        <div></div>
-                        <div></div>
-                    </div>
-                </div>
-            </div>
+    <div class="header">
+        <div class="title">JPC Extensions Documentation</div>
+        <div class="date-info">Generated on: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")</div>
+    </div>
+
+    <div class="tab-container">
+        <div class="tab-buttons">
+            <button class="tab-button active" data-tab="jpc-admin">JPC Admin</button>
+            <button class="tab-button" data-tab="jpc-vega">JPC Vega</button>
+            <button class="tab-button" data-tab="jpc-config">JPC Config</button>
         </div>
-        
-        <!-- New horizontal tabs and panels navigation -->
-        <div class="horizontal-navigation">
-            <div class="horizontal-tabs" id="horizontal-tabs">
-                <!-- Tabs will be populated by JavaScript -->
-            </div>
-            <div id="panels-container">
-                <!-- Panel rows will be dynamically generated here -->
-            </div>
-        </div>
-        
-        <!-- Original vertical tab navigation -->
-        <div class="wrap vertical-tabs">
-            <ul class="vertical-tab-list">
-                <li><a href="#jpc-admin-tab" class="active" onclick="showTab(event, 'jpc-admin-tab')">JPC Admin</a></li>
-                <li><a href="#jpc-vega-tab" onclick="showTab(event, 'jpc-vega-tab')">JPC Vega</a></li>
-                <li><a href="#jpc-config-tab" onclick="showTab(event, 'jpc-config-tab')">JPC Config</a></li>
-            </ul>
-            <div class="vertical-tab-content">
-                <div id="jpc-admin-tab" class="tab-pane" style="display:block;">
-                    <h1>JPC Admin</h1>
-                    <ul id="jpc-admin-tree" class="tree"></ul>
-                </div>
-                <div id="jpc-vega-tab" class="tab-pane" style="display:none;">
-                    <h1>JPC Vega</h1>
-                    <ul id="jpc-vega-tree" class="tree"></ul>
-                </div>
-                <div id="jpc-config-tab" class="tab-pane" style="display:none;">
-                    <h1>JPC Config</h1>
-                    <ul id="jpc-config-tree" class="tree"></ul>
-                </div>
-            </div>
-        </div>
-        
-        <footer>
-            <p>Generated for pyRevit version: $versionDisplay</p>
-            <p>Installation Path: $extensionPathDisplay</p>
-            <p>Generated on: $(Get-Date -Format "yyyy-MM-dd HH:mm:ss")</p>
-        </footer>
-    </section>
-    
-    <!-- Embed tree data directly to avoid CORS issues when loading local files -->
+    </div>
+
+    <div id="jpc-admin" class="tab-content active">
+        <div class="extension-title">JPC Admin Extension</div>
+        <div id="jpc-admin-tree" class="tree-container"></div>
+    </div>
+
+    <div id="jpc-vega" class="tab-content">
+        <div class="extension-title">JPC Vega Extension</div>
+        <div id="jpc-vega-tree" class="tree-container"></div>
+    </div>
+
+    <div id="jpc-config" class="tab-content">
+        <div class="extension-title">JPC Config Extension</div>
+        <div id="jpc-config-tree" class="tree-container"></div>
+    </div>
+
+    <footer>
+        <p>Generated for pyRevit version: $versionDisplay</p>
+        <p>Installation Path: $extensionPathDisplay</p>
+    </footer>
+
+    <script id="tree-data" type="application/json">
+$treeJson
+    </script>
+
     <script>
-    // Create a safer approach to handling the JSON data
-    let treeData = [];
-    
     document.addEventListener('DOMContentLoaded', function() {
-        try {
-            // Get the JSON data from a safer container
-            const jsonContainer = document.getElementById('tree-data-json');
-            if (!jsonContainer) {
-                throw new Error('JSON container not found');
-            }
-            
-            let jsonText = jsonContainer.textContent.trim();
-            if (!jsonText) {
-                throw new Error('JSON text is empty');
-            }
-            
-            // Try to clean the JSON text if needed
-            try {
-                // Replace any invalid JSON characters
-                jsonText = jsonText.replace(/[\u0000-\u0019]+/g, '');
-                treeData = JSON.parse(jsonText);
-                console.log('Tree data loaded successfully');
-            } catch (jsonError) {
-                console.error('Error parsing JSON directly:', jsonError);
+        // Set up tab switching
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const tabId = this.getAttribute('data-tab');
                 
-                // Fallback to empty array structure with the three extensions
-                console.warn('Using fallback empty tree structure');
+                // Deactivate all tabs
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                // Activate selected tab
+                this.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // Load and process tree data
+        let treeData;
+        try {
+            const jsonElement = document.getElementById('tree-data');
+            if (!jsonElement) {
+                console.error('JSON container not found');
+                return;
+            }
+            
+            const jsonText = jsonElement.textContent.trim();
+            console.log('JSON data length:', jsonText.length);
+            
+            if (!jsonText) {
+                console.error('JSON data is empty');
                 treeData = [
                     { type: 'extension', title: 'JPC Admin', children: [] },
                     { type: 'extension', title: 'JPC Vega', children: [] },
                     { type: 'extension', title: 'JPC Config', children: [] }
                 ];
+            } else {
+                treeData = JSON.parse(jsonText);
+                console.log('Tree data loaded successfully');
             }
         } catch (error) {
             console.error('Error loading tree data:', error);
-            // Create empty fallback tree data
             treeData = [
                 { type: 'extension', title: 'JPC Admin', children: [] },
                 { type: 'extension', title: 'JPC Vega', children: [] },
                 { type: 'extension', title: 'JPC Config', children: [] }
             ];
         }
+
+        // Render tree data for each extension
+        const extensionIds = ['jpc-admin', 'jpc-vega', 'jpc-config'];
         
-        // Initialize the UI with the tree data
-        initializeUI();
+        extensionIds.forEach((id, index) => {
+            const treeContainer = document.getElementById(id + '-tree');
+            if (!treeContainer) {
+                console.error('Container not found for', id);
+                return;
+            }
+            
+            const extension = treeData[index];
+            if (!extension) {
+                console.error('No data for extension', id);
+                treeContainer.innerHTML = '<div>No data available</div>';
+                return;
+            }
+            
+            if (!extension.children || extension.children.length === 0) {
+                treeContainer.innerHTML = '<div>No items found in this extension</div>';
+                return;
+            }
+            
+            const treeList = document.createElement('ul');
+            treeList.className = 'tree-list';
+            extension.children.forEach(child => {
+                treeList.appendChild(renderTreeItem(child));
+            });
+            treeContainer.appendChild(treeList);
+        });
+
+        // Function to render a tree item with its children
+        function renderTreeItem(item) {
+            const li = document.createElement('li');
+            li.className = 'tree-item';
+            
+            const header = document.createElement('div');
+            header.className = 'tree-item-header';
+            
+            if (item.icon) {
+                const img = document.createElement('img');
+                img.src = item.icon;
+                img.className = 'tree-icon';
+                img.width = 20;
+                img.height = 20;
+                header.appendChild(img);
+            }
+            
+            const title = document.createElement('div');
+            title.className = 'tree-title';
+            title.textContent = item.title || 'Untitled';
+            header.appendChild(title);
+            
+            li.appendChild(header);
+            
+            if (item.description) {
+                const desc = document.createElement('div');
+                desc.className = 'tree-description';
+                desc.textContent = item.description;
+                li.appendChild(desc);
+            }
+            
+            // Add children if any
+            if (item.children && item.children.length > 0) {
+                const childrenContainer = document.createElement('div');
+                childrenContainer.className = 'children';
+                
+                const childList = document.createElement('ul');
+                childList.className = 'tree-list';
+                
+                item.children.forEach(child => {
+                    childList.appendChild(renderTreeItem(child));
+                });
+                
+                childrenContainer.appendChild(childList);
+                li.appendChild(childrenContainer);
+                
+                // Toggle expansion on click
+                header.addEventListener('click', function() {
+                    li.classList.toggle('expanded');
+                });
+            }
+            
+            return li;
+        }
     });
-    
-    function initializeUI() {
-        // Process the tree data for the vertical navigation
-        let treeContainers = {
-            'jpc-admin': document.getElementById('jpc-admin-tree'),
-            'jpc-vega': document.getElementById('jpc-vega-tree'),
-            'jpc-config': document.getElementById('jpc-config-tree')
-        };
-        
-        // Clear existing content and show loading state
-        Object.values(treeContainers).forEach(container => {
-            if (container) {
-                container.innerHTML = '<li class="loading">Loading...</li>';
-            }
-        });
-        
-        try {
-            // Process each extension in the tree data
-            treeData.forEach((ext, i) => {
-                const tabId = ['jpc-admin', 'jpc-vega', 'jpc-config'][i];
-                const treeRoot = treeContainers[tabId];
-                
-                if (treeRoot) {
-                    treeRoot.innerHTML = ''; // Clear loading message
-                    
-                    if (ext.children && ext.children.length) {
-                        ext.children.forEach(child => treeRoot.appendChild(createTreeItem(child)));
-                        console.log('Rendering ' + ext.children.length + ' child nodes for ' + tabId);
-                    } else {
-                        treeRoot.innerHTML = '<li class="empty">No items found</li>';
-                        console.log('No children for ' + tabId);
-                    }
-                    
-                    treeRoot.classList.add('item-' + ext.type + '-root'); // Add extension type class to the root ul
-                } else {
-                    console.error('Tree container for ' + tabId + ' not found');
-                }
-            });
-            
-            // Expand first level nodes automatically for better UX
-            document.querySelectorAll('.tree > li').forEach(node => {
-                node.classList.add('expanded');
-            });
-            
-            console.log('Tree rendering completed successfully');
-        } catch (error) {
-            console.error('Error processing tree data:', error);
-            Object.values(treeContainers).filter(Boolean).forEach(container => {
-                container.innerHTML = '<li class="error">Error processing data: ' + error.message + '</li>';
-            });
-        }
-        
-        // Create the horizontal navigation
-        createHorizontalNavigation();
-        
-        console.log('Navigation systems initialized');
-    }
-    
-    // Function to create the horizontal navigation system
-    function createHorizontalNavigation() {
-        const horizontalTabsContainer = document.getElementById('horizontal-tabs');
-        const panelsContainer = document.getElementById('panels-container');
-        
-        // Create a dedicated panel content area
-        const panelContentArea = document.createElement('div');
-        panelContentArea.id = 'panel-content-display';
-        panelContentArea.className = 'panel-content-display';
-        panelContentArea.innerHTML = '<div class="panel-content-header"></div><div class="panel-content-body"></div>';
-        document.querySelector('.horizontal-navigation').appendChild(panelContentArea);
-        
-        // Clear any existing content
-        horizontalTabsContainer.innerHTML = '';
-        panelsContainer.innerHTML = '';
-        
-        // Process each extension
-        treeData.forEach((extension, extIndex) => {
-            const extensionId = ['jpc-admin', 'jpc-vega', 'jpc-config'][extIndex];
-            
-            // Create tab elements for each extension
-            const tabElement = document.createElement('div');
-            tabElement.className = 'horizontal-tab';
-            tabElement.textContent = extension.title;
-            tabElement.dataset.extensionId = extensionId;
-            if (extIndex === 0) tabElement.classList.add('active');
-            horizontalTabsContainer.appendChild(tabElement);
-            
-            // Create container for panels
-            const panelsForExtension = document.createElement('div');
-            panelsForExtension.className = 'horizontal-panels-container';
-            panelsForExtension.id = extensionId + '-panels'; // Changed from template literal to concatenation
-            if (extIndex === 0) panelsForExtension.classList.add('active');
-            
-            // Create row of panels
-            const panelsRow = document.createElement('div');
-            panelsRow.className = 'horizontal-panels';
-            
-            // If this extension has tabs (children)
-            if (extension.children && extension.children.length) {
-                // Each child is a tab
-                extension.children.forEach(tab => {
-                    // Create panel button for each tab
-                    const panelButton = document.createElement('div');
-                    panelButton.className = 'panel-button';
-                    panelButton.textContent = tab.title || 'Untitled';
-                    panelButton.dataset.tabData = JSON.stringify(tab);
-                    
-                    // Add click handler to show tab details in the panel content area
-                    panelButton.addEventListener('click', function() {
-                        // Get all panel buttons
-                        const allPanelButtons = document.querySelectorAll('.panel-button');
-                        
-                        // Remove active class from all panels
-                        allPanelButtons.forEach(btn => btn.classList.remove('active'));
-                        
-                        // Add active class to clicked panel
-                        this.classList.add('active');
-                        
-                        // Get tab data and display in content area
-                        const tabData = JSON.parse(this.dataset.tabData);
-                        displayPanelContent(tabData);
-                    });
-                    
-                    panelsRow.appendChild(panelButton);
-                });
-            } else {
-                // No tabs found
-                const noTabsMsg = document.createElement('div');
-                noTabsMsg.className = 'panel-button disabled';
-                noTabsMsg.textContent = 'No tabs found';
-                panelsRow.appendChild(noTabsMsg);
-            }
-            
-            panelsForExtension.appendChild(panelsRow);
-            panelsContainer.appendChild(panelsForExtension);
-            
-            // Add click handler for tab switching
-            tabElement.addEventListener('click', function() {
-                // Deactivate all tabs
-                document.querySelectorAll('.horizontal-tab').forEach(tab => {
-                    tab.classList.remove('active');
-                });
-                
-                // Deactivate all panel containers
-                document.querySelectorAll('.horizontal-panels-container').forEach(container => {
-                    container.classList.remove('active');
-                });
-                
-                // Activate this tab and its panels
-                this.classList.add('active');
-                document.getElementById(this.dataset.extensionId + '-panels').classList.add('active');
-            });
-        });
-    }
-
-    // Function to display panel content
-    function displayPanelContent(panelData) {
-        const contentHeader = document.querySelector('.panel-content-header');
-        const contentBody = document.querySelector('.panel-content-body');
-        
-        if (!contentHeader || !contentBody) return;
-        
-        // Clear previous content
-        contentHeader.innerHTML = '';
-        contentBody.innerHTML = '';
-        
-        // Create header with icon and title - using string concatenation instead of template literals
-        const headerHTML = 
-            '<div class="panel-header">' +
-                (panelData.icon ? '<img src="' + panelData.icon + '" class="panel-icon" alt="' + (panelData.title || 'Untitled') + ' icon">' : '') +
-                '<h2>' + (panelData.title || 'Untitled') + '<span class="type-indicator">' + panelData.type + '</span></h2>' +
-            '</div>' +
-            (panelData.description ? '<p class="panel-description">' + panelData.description + '</p>' : '');
-        contentHeader.innerHTML = headerHTML;
-        
-        // Create content for child items
-        if (panelData.children && panelData.children.length > 0) {
-            const childrenContainer = document.createElement('div');
-            childrenContainer.className = 'panel-children';
-            
-            // Group children by type
-            const groupedChildren = {};
-            panelData.children.forEach(child => {
-                // Set parent reference to enable proper back navigation
-                child.parent = panelData;
-                
-                if (!groupedChildren[child.type]) {
-                    groupedChildren[child.type] = [];
-                }
-                groupedChildren[child.type].push(child);
-            });
-            
-            // Add navigation breadcrumbs
-            if (panelData.parent) {
-                const breadcrumbs = document.createElement('div');
-                breadcrumbs.className = 'panel-breadcrumbs';
-                
-                // Build navigation path
-                let currentItem = panelData;
-                const path = [];
-                
-                while (currentItem) {
-                    path.unshift(currentItem);
-                    currentItem = currentItem.parent;
-                }
-                
-                // Create breadcrumb items
-                path.forEach((item, index) => {
-                    if (index > 0) {
-                        const separator = document.createElement('span');
-                        separator.className = 'breadcrumb-separator';
-                        separator.textContent = ' > ';
-                        breadcrumbs.appendChild(separator);
-                    }
-                    
-                    const crumb = document.createElement('span');
-                    crumb.className = 'breadcrumb-item';
-                    crumb.textContent = item.title || 'Untitled';
-                    
-                    // Make all but current item clickable
-                    if (index < path.length - 1) {
-                        crumb.classList.add('clickable');
-                        crumb.addEventListener('click', () => displayPanelContent(item));
-                    } else {
-                        crumb.classList.add('current');
-                    }
-                    
-                    breadcrumbs.appendChild(crumb);
-                });
-                
-                contentBody.appendChild(breadcrumbs);
-            }
-            
-            // Create section for each type
-            for (const type in groupedChildren) {
-                const typeSection = document.createElement('div');
-                typeSection.className = 'panel-section panel-type-' + type;
-                typeSection.innerHTML = '<h3 class="section-title">' + type + 's</h3>';
-                
-                const itemsGrid = document.createElement('div');
-                itemsGrid.className = 'panel-items-grid';
-                
-                // Add each child of this type
-                groupedChildren[type].forEach(child => {
-                    const itemCard = document.createElement('div');
-                    itemCard.className = 'panel-item item-' + child.type;
-                    
-                    // Use string concatenation instead of template literals
-                    itemCard.innerHTML = 
-                        (child.icon ? '<img src="' + child.icon + '" class="item-icon" alt="' + (child.title || 'Untitled') + ' icon">' : '') +
-                        '<div class="item-details">' +
-                            '<h4>' + (child.title || 'Untitled') + '</h4>' +
-                            (child.description ? '<p>' + child.description + '</p>' : '') +
-                        '</div>';
-                    
-                    // Add click handler for drill-down
-                    if (child.children && child.children.length) {
-                        itemCard.classList.add('has-children');
-                        itemCard.addEventListener('click', function() {
-                            displayPanelContent(child);
-                        });
-                    }
-                    
-                    itemsGrid.appendChild(itemCard);
-                });
-                
-                typeSection.appendChild(itemsGrid);
-                childrenContainer.appendChild(typeSection);
-            }
-            
-            contentBody.appendChild(childrenContainer);
-        } else {
-            contentBody.innerHTML = '<p class="empty-message">No items found in this section.</p>';
-        }
-        
-        // Add a back button if needed
-        if (panelData.parent) {
-            const backButton = document.createElement('button');
-            backButton.className = 'back-button';
-            backButton.innerText = '← Back';
-            backButton.addEventListener('click', function() {
-                displayPanelContent(panelData.parent);
-            });
-            contentHeader.insertBefore(backButton, contentHeader.firstChild);
-        }
-        
-        // Show the content area if hidden
-        document.getElementById('panel-content-display').classList.add('visible');
-    }
-
-    // Tree rendering logic
-    function createTreeItem(node) {
-        const li = document.createElement('li');
-        li.classList.add('item-' + node.type); // Add type-specific class e.g. item-panel
-
-        if (node.children && node.children.length) {
-            li.classList.add('has-children');
-        }
-
-        const div = document.createElement('div');
-        div.className = 'item-content';
-
-        // Icon
-        if (node.icon && node.icon.trim() !== "") {
-            const img = document.createElement('img');
-            img.src = node.icon;
-            img.className = 'icon';
-            img.alt = node.type + ' icon';
-            img.onerror = function() { 
-                const placeholder = document.createElement('div');
-                placeholder.className = 'icon-placeholder icon';
-                placeholder.style.width = '64px';
-                placeholder.style.height = '64px';
-                placeholder.style.visibility = 'hidden';
-                if(this.parentNode) { this.parentNode.replaceChild(placeholder, this); }
-            };
-            div.appendChild(img);
-        } else {
-            const placeholder = document.createElement('div');
-            placeholder.className = 'icon-placeholder icon';
-            placeholder.style.width = '64px';
-            placeholder.style.height = '64px';
-            placeholder.style.visibility = 'hidden';
-            div.appendChild(placeholder);
-        }
-        
-        const textContentDiv = document.createElement('div');
-        textContentDiv.className = 'text-content';
-
-        // Title
-        const spanTitle = document.createElement('span');
-        spanTitle.className = 'title';
-        spanTitle.textContent = node.title || 'Untitled';
-        
-        // Add superscript indicators for major heading types
-        const majorTypes = ['extension', 'tab', 'panel', 'pulldown', 'pushbutton', 'smartbutton']; 
-        if (majorTypes.includes(node.type)) {
-            const typeIndicator = document.createElement('span');
-            typeIndicator.className = 'type-indicator';
-            typeIndicator.textContent = node.type;
-            spanTitle.appendChild(typeIndicator);
-        }
-        
-        textContentDiv.appendChild(spanTitle);
-
-        // Description (if present and not empty)
-        if (node.description && node.description.trim() !== "") {
-            const spanDesc = document.createElement('span');
-            spanDesc.className = 'description';
-            spanDesc.textContent = node.description;
-            textContentDiv.appendChild(spanDesc);
-        }
-        div.appendChild(textContentDiv);
-        li.appendChild(div);
-
-        // Children
-        if (node.children && node.children.length) {
-            const ul = document.createElement('ul');
-            node.children.forEach(child => ul.appendChild(createTreeItem(child)));
-            li.appendChild(ul);
-            
-            // Collapsible logic with better click handling
-            div.style.cursor = 'pointer';
-            div.addEventListener('click', function(e) {
-                // Check if clicked on a link or button element
-                let targetElement = e.target;
-                let isInteractive = false;
-                while(targetElement && targetElement !== div) {
-                    if (targetElement.tagName === 'A' || targetElement.tagName === 'BUTTON') {
-                        isInteractive = true;
-                        break;
-                    }
-                    targetElement = targetElement.parentNode;
-                }
-
-                // Only handle click if not on interactive element
-                if (!isInteractive) {
-                    e.stopPropagation(); // Prevent bubbling to parent items
-                    li.classList.toggle('expanded'); // Simplified toggle
-                    
-                    // Log for debugging
-                    console.log('Toggled node:', node.title, 'Expanded:', li.classList.contains('expanded'));
-                }
-            });
-        }
-        return li;
-    }
-
-    // Wait for DOM to be fully loaded before touching the DOM
-    document.addEventListener('DOMContentLoaded', function() {
-        console.log('DOM loaded, processing tree data...');
-        
-        // Process the tree data for the vertical navigation
-        let treeContainers = {
-            'jpc-admin': document.getElementById('jpc-admin-tree'),
-            'jpc-vega': document.getElementById('jpc-vega-tree'),
-            'jpc-config': document.getElementById('jpc-config-tree')
-        };
-        
-        // Clear existing content and show loading state
-        Object.values(treeContainers).forEach(container => {
-            if (container) {
-                container.innerHTML = '<li class="loading">Loading...</li>';
-            }
-        });
-        
-        try {
-            // Process each extension in the tree data
-            treeData.forEach((ext, i) => {
-                const tabId = ['jpc-admin', 'jpc-vega', 'jpc-config'][i];
-                const treeRoot = treeContainers[tabId];
-                
-                if (treeRoot) {
-                    treeRoot.innerHTML = ''; // Clear loading message
-                    
-                    if (ext.children && ext.children.length) {
-                        ext.children.forEach(child => treeRoot.appendChild(createTreeItem(child)));
-                        console.log('Rendering ' + ext.children.length + ' child nodes for ' + tabId);
-                    } else {
-                        treeRoot.innerHTML = '<li class="empty">No items found</li>';
-                        console.log('No children for ' + tabId);
-                    }
-                    
-                    treeRoot.classList.add('item-' + ext.type + '-root'); // Add extension type class to the root ul
-                } else {
-                    console.error('Tree container for ' + tabId + ' not found');
-                }
-            });
-            
-            // Expand first level nodes automatically for better UX
-            document.querySelectorAll('.tree > li').forEach(node => {
-                node.classList.add('expanded');
-            });
-            
-            console.log('Tree rendering completed successfully');
-        } catch (error) {
-            console.error('Error processing tree data:', error);
-            Object.values(treeContainers).filter(Boolean).forEach(container => {
-                container.innerHTML = '<li class="error">Error processing data: ' + error.message + '</li>';
-            });
-        }
-        
-        // Create the horizontal navigation
-        createHorizontalNavigation();
-        
-        console.log('Navigation systems initialized');
-    });
-    </script>
-    
-    <!-- Store JSON data in a safer container -->
-    <script id="tree-data-json" type="application/json">
-$treeJson
     </script>
 </body>
 </html>
@@ -1266,55 +674,530 @@ catch {
     Write-Warning "Could not write JSON to file: $_"
 }
 
-# Make sure the HTML file is properly saved and opened
-try {
-    # Ensure the directory exists
-    $outputPath = Join-Path $PSScriptRoot "directories.html"
-    
-    # Modify the script tag content to debug and fail more gracefully
-    $debugScript = @"
-    <script id="tree-data-json" type="application/json">
+# Generate a hierarchical navigation HTML file that uses style.css
+$newHtmlPath = Join-Path $PSScriptRoot "v4_JPCVega Extensions Documentation.html"
+$currentDate = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
+
+# Define the hierarchical navigation HTML content with properly escaped JavaScript template literals
+$hierarchicalNavHtml = @"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>JPC Extensions Documentation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="style.css">
+    <style>
+        /* Basic styles */
+        body { 
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #222;
+            color: #eee;
+        }
+        .header { 
+            background: #444;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        .title { 
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .date-info { 
+            font-size: 14px;
+            color: #aaa;
+        }
+        .tab-container { 
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab-buttons { 
+            display: flex;
+            gap: 5px;
+        }
+        .tab-button {
+            padding: 10px 15px;
+            background: #444;
+            border: none;
+            color: #eee;
+            cursor: pointer;
+        }
+        .tab-button.active {
+            background: #f37052;
+            color: #000;
+        }
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background: #333;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tree-container {
+            padding: 10px;
+        }
+        .extension-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #f37052;
+        }
+        .tree-list {
+            list-style-type: none;
+            padding-left: 15px;
+        }
+        .tree-item {
+            margin: 5px 0;
+            padding: 5px;
+            background: #444;
+        }
+        .tree-item-header {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .tree-title {
+            margin-left: 10px;
+        }
+        .tree-description {
+            font-size: 14px;
+            color: #aaa;
+            margin-left: 20px;
+        }
+        .children {
+            display: none;
+            padding-left: 20px;
+        }
+        .tree-item.expanded > .children {
+            display: block;
+        }
+        footer {
+            margin-top: 30px;
+            padding-top: 10px;
+            border-top: 1px solid #444;
+            font-size: 12px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="title">JPC Extensions Documentation</div>
+        <div class="date-info">Generated on: $currentDate</div>
+    </div>
+
+    <div class="main-container">
+        <!-- Left sidebar for package navigation -->
+        <nav class="package-nav" id="package-nav">
+            <!-- Package buttons will be generated here -->
+            <div class="empty-message">Loading packages...</div>
+        </nav>
+        
+        <!-- Main content area with flyout navigation -->
+        <div class="content-area">
+            <!-- Tab flyout navigation -->
+            <div class="tab-flyout" id="tab-flyout">
+                <div class="empty-message">Select a package to view tabs</div>
+            </div>
+            
+            <!-- Panel flyout navigation -->
+            <div class="panel-flyout" id="panel-flyout">
+                <div class="empty-message">Select a tab to view panels</div>
+            </div>
+            
+            <!-- Card display area -->
+            <div class="cards-display" id="cards-display">
+                <div class="empty-message">Select a panel to view items</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Generated for pyRevit version: $versionDisplay | Installation Path: $extensionPathDisplay</p>
+    </footer>
+
+    <!-- Script section -->
+    <script id="tree-data" type="application/json">
 $treeJson
     </script>
+
     <script>
-    // Add this before the main script to validate JSON
     document.addEventListener('DOMContentLoaded', function() {
-        console.log('Checking JSON data...');
-        const jsonElement = document.getElementById('tree-data-json');
-        if (!jsonElement) {
-            console.error('JSON container element not found!');
-            return;
+        // Load the tree data
+        let treeData;
+        try {
+            const jsonElement = document.getElementById('tree-data');
+            if (!jsonElement) {
+                console.error('JSON data container not found');
+                return;
+            }
+            
+            const jsonText = jsonElement.textContent.trim();
+            if (!jsonText) {
+                console.error('JSON data is empty');
+                treeData = [];
+            } else {
+                treeData = JSON.parse(jsonText);
+                console.log('Tree data loaded successfully');
+            }
+        } catch (error) {
+            console.error('Error loading tree data:', error);
+            treeData = [];
         }
         
-        const jsonContent = jsonElement.textContent.trim();
-        console.log('Raw JSON length:', jsonContent.length);
-        console.log('First 100 chars:', jsonContent.substring(0, 100));
+        // Reference to DOM elements
+        const packageNav = document.getElementById('package-nav');
+        const tabFlyout = document.getElementById('tab-flyout');
+        const panelFlyout = document.getElementById('panel-flyout');
+        const cardsDisplay = document.getElementById('cards-display');
         
-        if (!jsonContent) {
-            console.error('JSON content is empty, using fallback data');
-            jsonElement.textContent = JSON.stringify([
-                {type: 'extension', title: 'JPC Admin', children: []},
-                {type: 'extension', title: 'JPC Vega', children: []},
-                {type: 'extension', title: 'JPC Config', children: []}
-            ]);
+        // State to track current selections
+        let activePackage = null;
+        let activeTab = null;
+        let activePanel = null;
+        
+        // Build package navigation
+        function buildPackageNavigation() {
+            // Clear previous content
+            packageNav.innerHTML = '';
+            
+            if (!treeData || treeData.length === 0) {
+                packageNav.innerHTML = '<div class="empty-message">No packages available</div>';
+                return;
+            }
+            
+            // Create package buttons
+            treeData.forEach((pkg, index) => {
+                const button = document.createElement('button');
+                button.className = 'package-button';
+                button.textContent = pkg.title || 'Package ' + (index + 1);
+                button.dataset.index = index;
+                
+                // Click handler for package button
+                button.addEventListener('click', function() {
+                    // Update active states
+                    document.querySelectorAll('.package-button').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update state
+                    activePackage = parseInt(this.dataset.index);
+                    activeTab = null;
+                    activePanel = null;
+                    
+                    // Build tab flyout for this package
+                    buildTabFlyout(activePackage);
+                    
+                    // Reset panel flyout and cards display
+                    panelFlyout.innerHTML = '<div class="empty-message">Select a tab to view panels</div>';
+                    cardsDisplay.innerHTML = '<div class="empty-message">Select a panel to view items</div>';
+                });
+                
+                packageNav.appendChild(button);
+            });
+            
+            // Activate first package by default
+            if (treeData.length > 0) {
+                const firstButton = packageNav.querySelector('.package-button');
+                if (firstButton) {
+                    firstButton.click();
+                }
+            }
         }
+        
+        // Build tab flyout for the selected package
+        function buildTabFlyout(packageIndex) {
+            // Clear previous content
+            tabFlyout.innerHTML = '';
+            
+            const pkg = treeData[packageIndex];
+            if (!pkg || !pkg.children || pkg.children.length === 0) {
+                tabFlyout.innerHTML = '<div class="empty-message">No tabs available for this package</div>';
+                return;
+            }
+            
+            // Filter for tab type items
+            const tabs = pkg.children.filter(item => item.type === 'tab');
+            
+            if (tabs.length === 0) {
+                tabFlyout.innerHTML = '<div class="empty-message">No tabs available for this package</div>';
+                return;
+            }
+            
+            // Create tab buttons
+            tabs.forEach((tab, index) => {
+                const button = document.createElement('button');
+                button.className = 'tab-button';
+                button.textContent = tab.title || 'Tab ' + (index + 1);
+                button.dataset.index = index;
+                button.dataset.packageIndex = packageIndex;
+                
+                // Click handler for tab button
+                button.addEventListener('click', function() {
+                    // Update active states
+                    document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update state
+                    activeTab = parseInt(this.dataset.index);
+                    activePanel = null;
+                    
+                    // Build panel flyout for this tab
+                    buildPanelFlyout(packageIndex, activeTab);
+                    
+                    // Reset cards display
+                    cardsDisplay.innerHTML = '<div class="empty-message">Select a panel to view items</div>';
+                });
+                
+                tabFlyout.appendChild(button);
+            });
+            
+            // Activate first tab by default
+            if (tabs.length > 0) {
+                const firstButton = tabFlyout.querySelector('.tab-button');
+                if (firstButton) {
+                    firstButton.click();
+                }
+            }
+        }
+        
+        // Build panel flyout for the selected tab
+        function buildPanelFlyout(packageIndex, tabIndex) {
+            // Clear previous content
+            panelFlyout.innerHTML = '';
+            
+            const pkg = treeData[packageIndex];
+            if (!pkg || !pkg.children || tabIndex >= pkg.children.length) {
+                panelFlyout.innerHTML = '<div class="empty-message">No panels available for this tab</div>';
+                return;
+            }
+            
+            const tab = pkg.children.filter(item => item.type === 'tab')[tabIndex];
+            if (!tab || !tab.children || tab.children.length === 0) {
+                panelFlyout.innerHTML = '<div class="empty-message">No panels available for this tab</div>';
+                return;
+            }
+            
+            // Filter for panel type items
+            const panels = tab.children.filter(item => item.type === 'panel');
+            
+            if (panels.length === 0) {
+                panelFlyout.innerHTML = '<div class="empty-message">No panels available for this tab</div>';
+                return;
+            }
+            
+            // Create panel buttons
+            panels.forEach((panel, index) => {
+                const button = document.createElement('button');
+                button.className = 'panel-button';
+                button.textContent = panel.title || 'Panel ' + (index + 1);
+                button.dataset.index = index;
+                button.dataset.packageIndex = packageIndex;
+                button.dataset.tabIndex = tabIndex;
+                
+                // Click handler for panel button
+                button.addEventListener('click', function() {
+                    // Update active states
+                    document.querySelectorAll('.panel-button').forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Update state
+                    activePanel = parseInt(this.dataset.index);
+                    
+                    // Build cards display for this panel
+                    buildCardsDisplay(packageIndex, tabIndex, activePanel);
+                });
+                
+                panelFlyout.appendChild(button);
+            });
+            
+            // Activate first panel by default
+            if (panels.length > 0) {
+                const firstButton = panelFlyout.querySelector('.panel-button');
+                if (firstButton) {
+                    firstButton.click();
+                }
+            }
+        }
+        
+        // Build cards display for the selected panel
+        function buildCardsDisplay(packageIndex, tabIndex, panelIndex) {
+            // Clear previous content
+            cardsDisplay.innerHTML = '';
+            
+            const pkg = treeData[packageIndex];
+            if (!pkg || !pkg.children) return;
+            
+            const tabs = pkg.children.filter(item => item.type === 'tab');
+            if (tabIndex >= tabs.length) return;
+            
+            const tab = tabs[tabIndex];
+            if (!tab || !tab.children) return;
+            
+            const panels = tab.children.filter(item => item.type === 'panel');
+            if (panelIndex >= panels.length) return;
+            
+            const panel = panels[panelIndex];
+            if (!panel || !panel.children || panel.children.length === 0) {
+                cardsDisplay.innerHTML = '<div class="empty-message">No items in this panel</div>';
+                return;
+            }
+            
+            // Create cards for each item in the panel
+            panel.children.forEach(item => {
+                // Create card
+                const card = document.createElement('div');
+                card.className = 'item-card fade-in';
+                
+                // Create card header with icon and title
+                const cardHeader = document.createElement('div');
+                cardHeader.className = 'card-header';
+                
+                // Add icon if available
+                if (item.icon) {
+                    const icon = document.createElement('img');
+                    icon.className = 'card-icon';
+                    icon.src = item.icon;
+                    icon.alt = item.title + ' icon';
+                    icon.onerror = function() {
+                        // Replace broken icon with placeholder
+                        this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23aaa"%3E%3Cpath d="M12 2L2 22h20L12 2zm0 4l7 14H5l7-14z"%3E%3C/path%3E%3C/svg%3E';
+                        this.style.padding = '5px';
+                    };
+                    cardHeader.appendChild(icon);
+                } else {
+                    // Add placeholder icon
+                    const iconPlaceholder = document.createElement('div');
+                    iconPlaceholder.className = 'card-icon';
+                    iconPlaceholder.style.display = 'flex';
+                    iconPlaceholder.style.alignItems = 'center';
+                    iconPlaceholder.style.justifyContent = 'center';
+                    iconPlaceholder.innerHTML = '<svg width="32" height="32" viewBox="0 0 24 24" fill="#aaa"><path d="M12 2L2 22h20L12 2zm0 4l7 14H5l7-14z"></path></svg>';
+                    cardHeader.appendChild(iconPlaceholder);
+                }
+                
+                // Add title
+                const title = document.createElement('div');
+                title.className = 'card-title';
+                title.textContent = item.title || 'Untitled';
+                cardHeader.appendChild(title);
+                
+                // Add type badge
+                const typeBadge = document.createElement('div');
+                typeBadge.className = 'card-type card-type-' + item.type;
+                typeBadge.textContent = item.type || 'item';
+                cardHeader.appendChild(typeBadge);
+                
+                card.appendChild(cardHeader);
+                
+                // Add description if available
+                if (item.description) {
+                    const description = document.createElement('div');
+                    description.className = 'card-description';
+                    description.textContent = item.description;
+                    card.appendChild(description);
+                }
+                
+                // Handle subcategories (pulldowns, stacks, etc.) recursively
+                if (item.children && item.children.length > 0) {
+                    // Create nested items container
+                    const nestedContainer = document.createElement('div');
+                    nestedContainer.className = 'nested-items';
+                    
+                    item.children.forEach(child => {
+                        const nestedItem = document.createElement('div');
+                        nestedItem.className = 'nested-item';
+                        
+                        // Small bullet point
+                        const bullet = document.createElement('div');
+                        bullet.className = 'nested-bullet';
+                        nestedItem.appendChild(bullet);
+                        
+                        // Item title
+                        const itemTitle = document.createElement('div');
+                        itemTitle.className = 'nested-title';
+                        itemTitle.textContent = child.title || 'Untitled';
+                        nestedItem.appendChild(itemTitle);
+                        
+                        // Add type indicator as a small tag
+                        const typeTag = document.createElement('div');
+                        typeTag.className = 'nested-type';
+                        typeTag.textContent = child.type || 'item';
+                        nestedItem.appendChild(typeTag);
+                        
+                        nestedContainer.appendChild(nestedItem);
+                    });
+                    
+                    card.appendChild(nestedContainer);
+                }
+                
+                // Add the card to the display
+                cardsDisplay.appendChild(card);
+            });
+        }
+        
+        // Initialize the navigation
+        buildPackageNavigation();
     });
     </script>
+</body>
+</html>
 "@
 
-    # Replace the original script tag with the debug version
-    $html = $html -replace '<script id="tree-data-json" type="application/json">\r?\n\$treeJson\r?\n\s*</script>', $debugScript
+# Generate a debug version of the HTML with no template literals to help diagnose any issues
+$debugHtmlPath = Join-Path $PSScriptRoot "debug.html"
+
+try {
+    # First try writing the HTML file
+    [System.IO.File]::WriteAllText($newHtmlPath, $hierarchicalNavHtml, $Utf8NoBomEncoding)
+    Write-Host "Generated hierarchical navigation HTML at: $newHtmlPath"
     
-    [System.IO.File]::WriteAllText($outputPath, $html, $Utf8NoBomEncoding)
-    Write-Host "Documentation generated at: $outputPath"
-    
-    # Try to open the file in the default browser
-    if (Test-Path $outputPath) {
-        Start-Process $outputPath
+    # Log file contents size as a diagnostic
+    if (Test-Path $newHtmlPath) {
+        $fileInfo = Get-Item $newHtmlPath
+        Write-Host "HTML file size: $($fileInfo.Length) bytes"
+        
+        # Open the file in the default browser
+        Start-Process $newHtmlPath
         Write-Host "Web page opened in default browser"
     } else {
-        Write-Host "Warning: File was not created successfully"
+        Write-Warning "File was not created successfully"
     }
 } catch {
-    Write-Host "Error generating HTML file: $_"
+    Write-Warning "Failed to create hierarchical HTML file: $_"
+    
+    # Create a simplified debug version to help diagnose issues
+    try {
+        $simpleHtml = @"
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Debug Version</title>
+    <style>body { font-family: Arial; padding: 20px; }</style>
+</head>
+<body>
+    <h1>Debug Version</h1>
+    <p>This is a simplified version to diagnose issues with the main HTML file.</p>
+    <div id="json-data"></div>
+    <script>
+        document.getElementById('json-data').textContent = 'JSON data length: ' + 
+            (document.getElementById('tree-data') ? document.getElementById('tree-data').textContent.length : 'No data found');
+    </script>
+</body>
+</html>
+"@
+        [System.IO.File]::WriteAllText($debugHtmlPath, $simpleHtml, $Utf8NoBomEncoding)
+        Write-Host "Created debug HTML at: $debugHtmlPath"
+        Start-Process $debugHtmlPath
+    } catch {
+        Write-Warning "Failed to create debug file: $_"
+    }
 }
+
+# Original HTML file is still generated for compatibility
+$outputPath = Join-Path $PSScriptRoot "directories.html"
+# ...existing code...
