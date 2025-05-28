@@ -748,7 +748,7 @@ $html = @"
             // Create container for panels
             const panelsForExtension = document.createElement('div');
             panelsForExtension.className = 'horizontal-panels-container';
-            panelsForExtension.id = `${extensionId}-panels`;
+            panelsForExtension.id = extensionId + '-panels'; // Changed from template literal to concatenation
             if (extIndex === 0) panelsForExtension.classList.add('active');
             
             // Create row of panels

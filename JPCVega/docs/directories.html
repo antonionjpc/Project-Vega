@@ -367,7 +367,7 @@
         <footer>
             <p>Generated for pyRevit version: </p>
             <p>Installation Path: </p>
-            <p>Generated on: 2025-05-27 22:05:47</p>
+            <p>Generated on: 2025-05-27 22:07:13</p>
         </footer>
     </section>
     
@@ -508,7 +508,7 @@
             // Create container for panels
             const panelsForExtension = document.createElement('div');
             panelsForExtension.className = 'horizontal-panels-container';
-            panelsForExtension.id = ${extensionId}-panels;
+            panelsForExtension.id = extensionId + '-panels'; // Changed from template literal to concatenation
             if (extIndex === 0) panelsForExtension.classList.add('active');
             
             // Create row of panels
