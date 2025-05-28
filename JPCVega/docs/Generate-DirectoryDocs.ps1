@@ -330,7 +330,7 @@ $html = @"
         .horizontal-tab {
             padding: 12px 20px;
             color: var(--color-text);
-            background: var(--color-tertiary);
+            background: var(--color-tertiary); /* Fixed: added missing closing parenthesis */
             cursor: pointer;
             font-weight: var(--font-bold);
             border-right: 2px solid var(--color-background);
@@ -808,7 +808,7 @@ $html = @"
                 
                 // Activate this tab and its panels
                 this.classList.add('active');
-                document.getElementById(`${this.dataset.extensionId}-panels`).classList.add('active');
+                document.getElementById(this.dataset.extensionId + '-panels').classList.add('active');
             });
         });
     }

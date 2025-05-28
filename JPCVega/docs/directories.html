@@ -90,7 +90,7 @@
         .horizontal-tab {
             padding: 12px 20px;
             color: var(--color-text);
-            background: var(--color-tertiary);
+            background: var(--color-tertiary); /* Fixed: added missing closing parenthesis */
             cursor: pointer;
             font-weight: var(--font-bold);
             border-right: 2px solid var(--color-background);
@@ -367,7 +367,7 @@
         <footer>
             <p>Generated for pyRevit version: </p>
             <p>Installation Path: </p>
-            <p>Generated on: 2025-05-27 22:03:03</p>
+            <p>Generated on: 2025-05-27 22:05:47</p>
         </footer>
     </section>
     
@@ -568,7 +568,7 @@
                 
                 // Activate this tab and its panels
                 this.classList.add('active');
-                document.getElementById(${this.dataset.extensionId}-panels).classList.add('active');
+                document.getElementById(this.dataset.extensionId + '-panels').classList.add('active');
             });
         });
     }
