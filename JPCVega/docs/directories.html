@@ -6,66 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" type="text/css" href="style.css">
     <style>
-        /* Styles for vertical tab layout - kept as they are page-specific */
-        .vertical-tabs {
-            display: flex;
-            height: 100%;
-        }
-        .vertical-tab-list {
-            min-width: 220px; /* Increased from 180px to 220px as requested */
-            background: var(--color-quaternary); /* Updated to use CSS variable */
-            border-radius: 12px 0 0 12px;
-            padding: 0;
-            margin: 0;
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 0;
-        }
-        .vertical-tab-list li {
-            margin: 0;
-            border-bottom: var(--border-width) solid var(--color-background);
-            position: relative;
-        }
-        .vertical-tab-list a {
-            display: flex;
-            align-items: center;
-            justify-content: flex-end; /* Right-aligned text like LCARS */
-            padding: 18px 24px;
-            color: var(--color-background); /* Updated for dark text on light background */
-            text-decoration: none;
-            font-size: 1.2em;
-            font-weight: var(--font-bold);
-            border-left: 4px solid transparent;
-            transition: background var(--transition-fast), border-color var(--transition-fast);
-        }
-        .vertical-tab-list li a {
-            background-color: var(--color-tertiary-hover); /* Light background for better contrast */
-        }
-        .vertical-tab-list a.active, .vertical-tab-list a:focus {
-            background-color: var(--tab-highlight); /* Use tab highlight variable */
-            border-left: 4px solid var(--tab-active-border); /* Replaced african-violet */
-            color: var(--color-text-dark); /* Dark text on highlighted tab */
-            transform: translateX(4px);
-        }
-        .vertical-tab-list a:hover:not(.active) {
-            background-color: var(--color-secondary-hover);
-            color: var(--color-text-dark); /* Dark text on hover for legibility */
-            transform: translateX(2px);
-        }
-        .vertical-tab-content {
-            flex: 1;
-            padding: 32px 32px 32px 48px;
-            background: var(--color-background);
-            border-radius: 0 12px 12px 0;
-            min-height: 600px;
-        }
-        @media (max-width: 900px) {
-            .vertical-tabs { flex-direction: column; }
-            .vertical-tab-list { flex-direction: row; border-radius: 12px 12px 0 0; }
-            .vertical-tab-content { border-radius: 0 0 12px 12px; padding: 24px; }
-        }
-
         /* Redesigned header section */
         .header-frame {
             display: flex;
@@ -135,111 +75,239 @@
             align-self: flex-end;
         }
         
-        /* Debug styles to help troubleshoot layout issues */
-        .debug-outline {
-            border: 2px dashed red !important;
-        }
-        .debug-outline .tree {
-            border: 2px dashed yellow !important; 
+        /* Horizontal tabs and panels navigation */
+        .horizontal-navigation {
+            margin: 20px 0;
         }
         
-        /* Ensure text visibility on dark backgrounds */
-        body {
-            color: var(--color-text); /* Using CSS variable */
-        }
-        
-        /* Tree specific visibility improvements */
-        .tree {
-            color: var(--color-text); /* Using CSS variable */
-        }
-        
-        /* Improved layout to ensure titles and descriptions appear next to icons */
-        .tree .item-content {
+        .horizontal-tabs {
             display: flex;
-            align-items: center; /* Center items vertically */
-            padding: 5px;
-            margin: 2px 0;
+            background: var(--color-primary);
+            border-radius: 8px 8px 0 0;
+            overflow: hidden;
         }
         
-        /* Fixed icon size - increased from 32px to 64px */
-        .tree .icon, .tree .icon-placeholder {
-            width: 64px;
-            height: 64px;
-            min-width: 64px; /* Prevent icon from shrinking */
-            margin-right: 10px; /* Space between icon and text */
+        .horizontal-tab {
+            padding: 12px 20px;
+            color: var(--color-text);
+            background: var(--color-tertiary);
+            cursor: pointer;
+            font-weight: var(--font-bold);
+            border-right: 2px solid var(--color-background);
+            transition: background var(--transition-fast);
+        }
+        
+        .horizontal-tab.active {
+            background: var(--tab-highlight);
+            color: var(--color-text-dark);
+        }
+        
+        .horizontal-tab:hover:not(.active) {
+            background: var(--color-secondary);
+        }
+        
+        .horizontal-panels-container {
+            display: none;
+            background: var(--color-primary);
+            padding: 10px;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .horizontal-panels-container.active {
             display: block;
-            object-fit: contain; /* Maintain aspect ratio */
         }
         
-        /* Superscript styling for node type indicators */
-        .tree .type-indicator {
-            font-size: 0.6em;
-            vertical-align: super;
-            color: rgba(255,255,255,0.6);
-            margin-left: 5px;
-            font-weight: normal;
-            text-transform: uppercase;
-        }
-        
-        /* Text content container */
-        .tree .text-content {
+        .horizontal-panels {
             display: flex;
-            flex-direction: column;
-            flex: 1; /* Take remaining space */
-        }
-
-        /* Critical fix for tree visibility - make expanded items visible */
-        .tree li.expanded > ul {
-            display: block !important; /* Show children of expanded nodes */
+            flex-wrap: wrap;
+            gap: 10px;
         }
         
-        /* Ensure tree items are properly hidden by default */
-        .tree li ul {
-            display: none !important; /* Hide all child lists by default */
+        .panel-button {
+            padding: 8px 16px;
+            background: var(--color-quaternary);
+            color: var(--color-text-dark);
+            border-radius: var(--radius50);
+            cursor: pointer;
+            transition: transform var(--transition-fast), background var(--transition-fast);
+            font-weight: var(--font-light);
         }
         
-        /* Add visual cues for expandable items */
-        .tree li.has-children > .item-content::before {
-            content: "+";
-            display: inline-block;
-            width: 16px;
-            text-align: center;
-            margin-right: 5px;
+        .panel-button.active {
+            background: var(--tab-highlight);
+            color: var(--color-text-dark);
+            transform: translateY(-2px);
+        }
+        
+        /* Panel content display area */
+        .panel-content-display {
+            background: var(--color-primary);
+            border-radius: 8px;
+            margin-top: 20px;
+            padding: 20px;
+            min-height: 300px;
+            display: none;
+        }
+        
+        .panel-content-display.visible {
+            display: block;
+        }
+        
+        .panel-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--color-quaternary);
+            padding-bottom: 10px;
+        }
+        
+        .panel-icon {
+            width: 48px;
+            height: 48px;
+            margin-right: 15px;
+            object-fit: contain;
+        }
+        
+        .panel-header h2 {
+            margin: 0;
             color: var(--color-tertiary-hover);
         }
         
-        .tree li.has-children.expanded > .item-content::before {
-            content: "-";
-        }
-        
-        /* Ensure item type colors have enough contrast and consistent font colors */
-        .item-extension, .tree li.item-extension { color: var(--color-extension); }
-        .tree li.item-extension .title { color: var(--color-extension); }
-        
-        .item-tab, .tree li.item-tab { color: var(--color-tab); }
-        .tree li.item-tab .title { color: var(--color-tab); }
-        
-        .item-panel, .tree li.item-panel { color: var(--color-panel); }
-        .tree li.item-panel .title { color: var(--color-panel); }
-        
-        .item-pushbutton, .tree li.item-pushbutton { color: var(--color-pushbutton); }
-        .tree li.item-pushbutton .title { color: var(--color-pushbutton); }
-        
-        .item-smartbutton, .tree li.item-smartbutton { color: var(--color-smartbutton); }
-        .tree li.item-smartbutton .title { color: var(--color-smartbutton); }
-        
-        .item-pulldown, .tree li.item-pulldown { color: var(--color-pulldown); }
-        .tree li.item-pulldown .title { color: var(--color-pulldown); }
-        
-        .item-stack, .tree li.item-stack { color: var(--color-stack); }
-        .tree li.item-stack .title { color: var(--color-stack); }
-        
-        /* Empty and error messages */
-        .tree .empty, .tree .error, .tree .loading {
-            color: var(--color-red-alert); /* Using CSS variable */
+        .panel-description {
+            margin-bottom: 20px;
+            color: var(--color-text);
             font-style: italic;
         }
+        
+        .panel-children {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .panel-section h3.section-title {
+            color: var(--color-tertiary-hover);
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            text-transform: capitalize;
+        }
+        
+        .panel-items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .panel-item {
+            background: var(--color-disabled);
+            border-radius: var(--radius50);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            transition: all var(--transition-fast);
+        }
+        
+        .panel-item.has-children {
+            cursor: pointer;
+        }
+        
+        .panel-item.has-children:hover {
+            background: var(--color-secondary);
+            transform: translateY(-2px);
+        }
+        
+        .item-icon {
+            width: 32px;
+            height: 32px;
+            margin-right: 10px;
+            object-fit: contain;
+        }
+        
+        .item-details h4 {
+            margin: 0 0 5px 0;
+            font-size: 1em;
+        }
+        
+        .item-details p {
+            margin: 0;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .back-button {
+            background: var(--color-quaternary);
+            color: var(--color-text-dark);
+            border: none;
+            border-radius: var(--radius25);
+            padding: 5px 10px;
+            margin-right: 10px;
+            cursor: pointer;
+            transition: background var(--transition-fast);
+        }
+        
+        .back-button:hover {
+            background: var(--tab-highlight);
+        }
+        
+        .empty-message {
+            font-style: italic;
+            color: var(--color-text);
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .panel-breadcrumbs {
+            margin-bottom: 20px;
+            padding: 8px 12px;
+            background: var(--color-disabled);
+            border-radius: var(--radius25);
+            font-size: 0.9em;
+        }
+        
+        .breadcrumb-item {
+            color: var(--color-text);
+        }
+        
+        .breadcrumb-item.clickable {
+            color: var(--color-tertiary-hover);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        
+        .breadcrumb-item.clickable:hover {
+            color: var(--tab-highlight);
+        }
+        
+        .breadcrumb-item.current {
+            color: var(--color-text);
+            font-weight: var(--font-bold);
+        }
+        
+        .breadcrumb-separator {
+            color: var(--color-text);
+            opacity: 0.6;
+            margin: 0 4px;
+        }
     </style>
+    
+    <!-- Add global script to define showTab function -->
+    <script>
+    // Define showTab globally so it's available to onclick handlers
+    function showTab(e, tabId) {
+        e.preventDefault();
+        console.log('Switching to tab:', tabId);
+        document.querySelectorAll('.vertical-tab-list a').forEach(a => a.classList.remove('active'));
+        e.target.classList.add('active');
+        document.querySelectorAll('.tab-pane').forEach(pane => pane.style.display = 'none');
+        const tabEl = document.getElementById(tabId);
+        if (tabEl) {
+            tabEl.style.display = 'block';
+            console.log('Tab display set to block:', tabId);
+        } else {
+            console.error('Tab element not found:', tabId);
+        }
+    }
+    </script>
 </head>
 <body>
     <!-- Modify the HTML structure to ensure IDs are very explicit -->
@@ -247,7 +315,7 @@
         <div class="header-frame">
             <div class="left-panel">
                 <div class="panel-1">Revit<span class="hop">2022</span></div>
-                <div class="panel-2">05<span class="hop">-272025</span></div>
+                <div class="panel-2">05<span class="hop">-27-2025</span></div>
             </div>
             <div class="right-panel">
                 <div class="banner">JPCVega | USER GUIDE</div>
@@ -263,7 +331,17 @@
             </div>
         </div>
         
-        <!-- Force structure with explicit IDs -->
+        <!-- New horizontal tabs and panels navigation -->
+        <div class="horizontal-navigation">
+            <div class="horizontal-tabs" id="horizontal-tabs">
+                <!-- Tabs will be populated by JavaScript -->
+            </div>
+            <div id="panels-container">
+                <!-- Panel rows will be dynamically generated here -->
+            </div>
+        </div>
+        
+        <!-- Original vertical tab navigation -->
         <div class="wrap vertical-tabs">
             <ul class="vertical-tab-list">
                 <li><a href="#jpc-admin-tab" class="active" onclick="showTab(event, 'jpc-admin-tab')">JPC Admin</a></li>
@@ -289,1031 +367,250 @@
         <footer>
             <p>Generated for pyRevit version: Unknown</p>
             <p>Installation Path: C:\Tinker\pyRevit\Project Vega\JPCVega\pyRevit\extensions</p>
-            <p>Generated on: 2025-05-27 18:08:31</p>
+            <p>Generated on: 2025-05-27 21:52:52</p>
         </footer>
     </section>
     
     <!-- Embed tree data directly to avoid CORS issues when loading local files -->
     <script>
-    // Tree data embedded directly to avoid CORS issues with fetch()
-    const treeData = [
-  {
-    "type": "extension",
-    "title": "JPC Admin",
-    "children": [
-      {
-        "type": "tab",
-        "title": "Vega Admin",
-        "description": "",
-        "icon": "",
-        "children": [
-          {
-            "type": "panel",
-            "title": "Admin",
-            "description": "",
-            "icon": "",
-            "children": [
-              {
-                "type": "pulldown",
-                "title": "Diagnostics",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "List Elements",
-                    "description": "Lists specific elements from the model database",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/List Elements.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Loaded Assemblies",
-                    "description": "List all currently loaded assemblies, including all assemblies loaded by Revit and any add-ins. Useful for troubleshooting add-in issues.",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/Loaded Assemblies.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Open Current Project Central Log",
-                    "description": "Opens the central log for the current workshared project",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/Open Current Project Central Log.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Open Current Session Journal",
-                    "description": "Open current session journal file",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/Open Current Session Journal.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Open Journals Folder",
-                    "description": "Opens the Revit journals folder for current user",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/Open Journals Folder.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Inspect",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Find sheets showing selected element",
-                    "description": "Lists all sheets and views that the selected element is visible in.",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/Find Sheets Showing Selected Element.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Get Centroid",
-                    "description": "Calculates the centroid of the selected elements geometry and places three model lines intersecting at the centroid. Config mode can be used to specify a Line Style that will be used in the future as a default.",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/Get Centroid.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Get in place families",
-                    "description": "Get a total count and types of In Place Family in the current document and create a new 3D view named InPlace Families to isolate them",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/Get In Place Family.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "List Elements of Selected Level",
-                    "description": "List all Elements of the selected level(s)",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/ListElementsOfSelectedLevel.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Links",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Create Workset For Linked Element",
-                    "description": "This tool will create a workset for the selected linked element based on its name. If the model is not workshared, it will be converted to a workshared model",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/Create Workset For Linked Element.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Find monitored Revit links",
-                    "description": "List Revit link that is being monitored by selected element(s)",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/Find Monitored Revit Link.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "List DWGs",
-                    "description": "Lists all linked and imported DWG instances with worksets and creator",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/ListDWGs.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Reload Links",
-                    "description": "Reloads chosen Revit, CAD, and DWG links Can reload links \"locally\" for workshared models",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/Reload Links.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Sanitize",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Sanitize Collab Cache",
-                    "description": "Erase selected BIM360 collaboration cache",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Collab Cache.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Sanitize Data Schema",
-                    "description": "Erase selected data schema and its entities",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Data Schema.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Remove Empty Tags",
-                    "description": "Removes empty tags in current view Shift+Click: Remove tags in selected views",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Empty Tags.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Sanitize Model Components",
-                    "description": "Removes selected model components from the current Revit model. Shift+Click: Removes all components in the current model.",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Model Components.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Sanitize Unpurgeable Viewport Types",
-                    "description": "Asks user to select the viewport types to be converted and the viewport type to be replaced with; Removes unpurgable viewport types",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Unpurgable Viewport Types.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "stack",
-                "title": "Admin",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Admin.stack/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Get Central Path",
-                    "description": "For workshared projects: display the full path to the central model Shift+Click: Open central model path in file browser",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Admin.stack/Get Central Path.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Get RVT Info",
-                    "description": "Display information about a Revit file, including the file path, version, and Revit build number.",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Admin.stack/Get RVT Info.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Traceback",
-                    "description": "Provides information about the last action performed on the selected element.",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Admin.stack/Traceback.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "smartbutton",
-                "title": "Extensions",
-                "description": "Add or remove pyRevit extensions",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Extensions.smartbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Preflight Checks",
-                "description": "Run builtin or custom preflight checks on your models",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Preflight.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Preview",
-                "description": "Previews the current output window stylesheet",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Preview.pushbutton/icon.png",
-                "children": []
-              }
-            ]
-          },
-          {
-            "type": "panel",
-            "title": "Family Fixes",
-            "description": "",
-            "icon": "",
-            "children": [
-              {
-                "type": "pulldown",
-                "title": "Family Config",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Config1.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Export Config",
-                    "description": "Export family configurations to yaml file. Family configuration file is a yaml file, providing info about the parameters and types defined in the family. The structure of this config file is as shown below: parameters: <parameter-name>: type: <Autodesk.Revit.DB.ParameterType> category: <Autodesk.Revit.DB.BuiltInParameterGroup> instance: <true|false> reporting: <true|false> formula: <str> default: <str> types: <type-name>: <parameter-name>: <value> <parameter-name>: <value> ... Example: parameters: Shelf Height (Upper): type: Length group: PG_GEOMETRY instance: false types: 24D\"x36H\": Shelf Height (Upper): 3'-0\"",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Config1.pulldown/Export Family Config.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Import Config",
-                    "description": "Import family configurations from yaml file and modify current family. Family configuration file is expected to be a yaml file, providing info about the parameters and types to be created. The structure of this config file is as shown below: parameters: <parameter-name>: type: <Autodesk.Revit.DB.ParameterType> category: <Autodesk.Revit.DB.BuiltInParameterGroup> instance: <true|false> reporting: <true|false> formula: <str> default: <str> types: <type-name>: <parameter-name>: <value> <parameter-name>: <value> ... Example: parameters: Shelf Height (Upper): type: Length category: PG_GEOMETRY instance: false types: 24D\"x36H\": Shelf Height (Upper): 3'-0\"",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Config1.pulldown/Import Family Config.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Interop",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Interop.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "ASCIS to FreeForm",
-                    "description": "Convert ACIS Solid to FreeForm Element creates FreeForm elements from your selected imported acis SAT solid geometry, so you can turn it into Void/Solid apply materials easily and get access to its shape handles",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Interop.pulldown/ASCIS to FreeForm.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "CAD to DirectShape",
-                    "description": "Convert Imported CAD Symbol to FreeForm or DirectShape Elements",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Interop.pulldown/CAD to DirectShape.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Family to Face Baced",
-                    "description": "This script removes all instances of the selected element Family and tries to convert the family into face host based. Only families of CommunicationDevices, DataDevices, DuctTerminal, ElectricalEquipment, ElectricalFixtures, FireAlarmDevices, LightingDevices, LightingFixtures, MechanicalEquipment, NurseCallDevices, PlumbingFixtures, SecurityDevices, Sprinklers, TelephoneDevices can be converted",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Interop.pulldown/Family to Face Based.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Status",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Status.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Family Checkup",
-                    "description": "Non-exhaustive check to detect corrupt Revit families. author: - '{{author}}'",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Status.pulldown/Family Checkup.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Sanitize Family Parameters",
-                    "description": "This script removes all custom parameters that has not been used in dimensions as labels and also resets the value for the other parameters to zero or null",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Status.pulldown/Sanitize  Family Parameters.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "type": "extension",
-    "title": "JPC Vega",
-    "children": [
-      {
-        "type": "tab",
-        "title": "Vega",
-        "description": "",
-        "icon": "",
-        "children": [
-          {
-            "type": "panel",
-            "title": "Drawing set",
-            "description": "",
-            "icon": "",
-            "children": [
-              {
-                "type": "pulldown",
-                "title": "Legend Components",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Legend Component to 3D orientation",
-                    "description": "Legend Component 3D view !!! Not all legend components support any type of view orientation !!!",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/3D.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Legend Component to Back orientation",
-                    "description": "Legend Component Back view !!! Not all legend components support any type of view orientation !!!",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Back.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Legend Component to Down orientation",
-                    "description": "Legend Component Down view !!! Not all legend components support any type of view orientation !!!",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Bottom.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Legend Component to Front orientation",
-                    "description": "Legend Component Front view !!! Not all legend components support any type of view orientation !!!",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Front.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Legend Component to Left orientation",
-                    "description": "Legend Component Left view !!! Not all legend components support any type of view orientation !!!",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Left.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Legend Component to Right orientation",
-                    "description": "Legend Component Right view !!! Not all legend components support any type of view orientation !!!",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Right.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Legend Component to Section orientation",
-                    "description": "Legend Component Section view !!! Not all legend components support any type of view orientation !!!",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Section.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Legend Component to Top orientation",
-                    "description": "Legend Component Top view !!! Not all legend components support any type of view orientation !!!",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Top.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Legends",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Convert drafting to legend",
-                    "description": "Converts selected drafting views to legend views",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/Convert Drafting to Legend.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Convert legend to drafting",
-                    "description": "Converts selected legend views to detail views",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/Convert Legend to Drafting.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Transfer Legends as Drafting to Other Documents",
-                    "description": "Converts selected legend views to detail views and transfers them to all projects currently open in Revit",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/Transfer Legends as Drafting to Other Documents.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Transfer Legends",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/Transfer Legends.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Revision",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Create Revised Sheet Set",
-                    "description": "Select a revision from the list of revisions and this script will create a print sheet set for the revised sheets under the selected revision, and will assign the new sheet set as the default print set",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Create Revised Sheet Set.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Find All Revised Sheets",
-                    "description": "Lists all sheets revised under any revision",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Find All Revised Sheets.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Find All Revision Clouds On Views",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Find All Revision Clouds On Views.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Find All Sheets Missing Revision Number",
-                    "description": "Sometimes when a revision cloud is placed inside a view (instead of a sheet) and the view is placed on a sheet, the revision schedule on the sheet does not get updated with the revision number of the cloud inside the sheeted view. This script verifies that the sheet revision schedule is actually listing all the revisions shown inside the views of that sheet",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Find All Sheets Missing Revision Number.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Find All Sheets With Selected Revision",
-                    "description": "Select a revision cloud and this tool will list all the sheets revised under the same revision",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Find All Sheets With Selected Revision.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Generate Revision Report",
-                    "description": "Generates a report from all revisions in current project",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Generate Revision Report.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Remove Revision From Sheets",
-                    "description": "Select a revision from the list of revisions and this script will remove that revision from all sheets if it has not been \"clouded\" on the sheet",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Remove Revision From Sheets.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Revision On Sheets",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Set Revision On Sheets.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Turn Off all revisions",
-                    "description": "Sets the revision visibility parameter to None for all revisions",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Turn Off All Revisions.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Schedules",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Schedules.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Create Schedule from CSV",
-                    "description": "",
-                    "icon": "",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Export Schedules To CSV",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Schedules.pulldown/Export Schedules To CSV.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Sheets",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Batch Sheet Maker",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Batch Sheet Maker.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Copy Legends To Other Sheets",
-                    "description": "Open the source sheet. Run this script and select destination sheets. Select Legends and push Finish button on the properties bar. The selected legends will be added to the destination sheets. If the legend or schedule already exists on that sheet, the location and type will be updated",
-                    "icon": "",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "List TitleBlocks on Sheets",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/List TitleBlocks on Sheets.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Move Viewports (Model, Detail) To Other Sheets",
-                    "description": "Open the source sheet. Run this script and select destination sheet. Select Viewports and push Finish button on the properties bar. The selected views will be MOVED to the destination sheet",
-                    "icon": "",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Pin All Viewports",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Pin All Viewports.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Rename PDF Sheets",
-                    "description": "Renames PDF sheets printed from Revit and removes the Central model name from the PDF names. The tool will ask for a folder containing the file. Shift-Click: Rename files on Desktop",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Rename PDF Sheets.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "ReOrder Sheets",
-                    "description": "Print items in order from a sheet index This tool looks for sheet-project-instance-integer parameters with the title containing \"Order\" and sorts the sheets in the order of the integer value.",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/ReOrder Sheets.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Set Crop Region To Selected Shape",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Set Crop Region To Selected Shape.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Transfer Sheets To Open Documents",
-                    "description": "Copies selected or current sheet(s) to other projects currently open in Revit. For technical reasons the destination project requires at least one Legend view beforehand. NOTE: In some circumstances, this tool may be useful for quickly copying modeled elements from one project to another. Refer to Documentation for more information.",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Transfer Sheets.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pulldown",
-                "title": "Views",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Add Views to Sheets",
-                    "description": "Adds the selected views (callouts, sections, elevations) to the selected sheets. Model views will only be added to the first selected sheet since they can not exist on multiple sheets. The command defaults to active view if no views are selected Shift+Click: Pick source views from list instead of selection or active view",
-                    "icon": "",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Creates print set from selected views",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Create Print Set From Selected Views.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Duplicate Selected Views",
-                    "description": "Batch duplicates the selected views with or without detailing",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Duplicate Selected Views.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Open Refererring Views",
-                    "description": "List all view that are referring the selected viewports or active view",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Find Referring Views.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Search Views By Filter",
-                    "description": "Lists views based on a search option",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Find Views By Filter.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Query View Referencing",
-                    "description": "Query all selected views and determine if referenced or not",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Query View Referencing.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Remove Underlay From Selected Views",
-                    "description": "Removes Underlay From Selected Views",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Remove Underlay From Selected Views.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Rename Selected Views",
-                    "description": "Change the selected sheet names",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Rename Views.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Toggle Grid Bubbles",
-                    "description": "Toggle all grid bubbles in the active view",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Toggle All Grid Bubbles in Current View.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pushbutton",
-                "title": "Print Sheets",
-                "description": "Print sheets in order from a sheet index. Note: When using the `Combine into one file` option in Revit 2022 and earlier, the tool adds non-printable character u'\\u200e' (Left-To-Right Mark) at the start of the sheet names to push Revit's interenal printing engine to sort the sheets correctly per the drawing index order. Make sure your drawings indices consider this when filtering for sheet numbers. Shift-Click: Shift-Clicking the tool will remove all non-printable characters from the sheet numbers, in case an error in the tool causes these characters to remain.",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Print Sheets.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Viewport Lineweight",
-                "description": "Set Crop Box Line Weight for selected views and views placed on sheets",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Viewport Lineweight.pushbutton/icon.png",
-                "children": []
-              }
-            ]
-          },
-          {
-            "type": "panel",
-            "title": "Family",
-            "description": "",
-            "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/icon.png",
-            "children": [
-              {
-                "type": "pulldown",
-                "title": "Load Save",
-                "description": "",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Family3.pulldown/icon.png",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Load Families",
-                    "description": "This tool gives you the option to load multiple Families from a folder and its subfolders. You can choose to load the Family with all its Types, or select Types for each Family.",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Family3.pulldown/Load Families.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Load More Types",
-                    "description": "Loads other types from selected family instance",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Family3.pulldown/Load More Types.pushbutton/icon.png",
-                    "children": []
-                  },
-                  {
-                    "type": "pushbutton",
-                    "title": "Save Families",
-                    "description": "Saves chosen families from the project",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Family3.pulldown/Save Families.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "pushbutton",
-                "title": "Cycle Types",
-                "description": "Cycle family types",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Cycle Family Types.pushbutton/icon.png",
-                "children": []
-              }
-            ]
-          },
-          {
-            "type": "panel",
-            "title": "Keynotes",
-            "description": "",
-            "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Keynotes.panel/icon.png",
-            "children": [
-              {
-                "type": "pushbutton",
-                "title": "Keynotes Finder",
-                "description": "Lists keynotes that have not been used in this model",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Keynotes.panel/Find Unused Keynotes.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Super Keynotes",
-                "description": "Enchanced built-in keynote functions Shift+Click Reset window configurations and open.",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Keynotes.panel/Keynotes.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Keynotes File",
-                "description": "Open keynotes file",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Keynotes.panel/Open Keynotes File.pushbutton/icon.png",
-                "children": []
-              }
-            ]
-          },
-          {
-            "type": "panel",
-            "title": "Modify",
-            "description": "",
-            "icon": "",
-            "children": [
-              {
-                "type": "stack",
-                "title": "edit1",
-                "description": "",
-                "icon": "",
-                "children": [
-                  {
-                    "type": "pushbutton",
-                    "title": "Flip",
-                    "description": "Provides options for flipping (Hand/Face) selected elements",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit1.stack/Flip.pushbutton/icon.png",
-                    "children": []
-                  }
-                ]
-              },
-              {
-                "type": "stack",
-                "title": "Override",
-                "description": "",
-                "icon": "",
-                "children": [
-                  {
-                    "type": "pulldown",
-                    "title": "Edit",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Edit.pulldown/icon.png",
-                    "children": [
-                      {
-                        "type": "pushbutton",
-                        "title": "Export View As Image",
-                        "description": "",
-                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Edit.pulldown/Export View As Image.pushbutton/icon.png",
-                        "children": []
-                      },
-                      {
-                        "type": "pushbutton",
-                        "title": "Place Origin Marker",
-                        "description": "",
-                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Edit.pulldown/Place Origin Marker.pushbutton/icon.png",
-                        "children": []
-                      },
-                      {
-                        "type": "pushbutton",
-                        "title": "Shake filled regions",
-                        "description": "Moves all Filled Regions on the selected views back-and-forth by a tiny amount to push Revit to regenerate the filled region and update the display. This tool is meant to be used in conjunction with the \"Convert Line Styles\" tool. The convert tool updates the line styles inside Filled region but does not currently shake the filled regions (Revit crashes on large models.)",
-                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Edit.pulldown/Shake Filled Regions.pushbutton/icon.png",
-                        "children": []
-                      }
-                    ]
-                  },
-                  {
-                    "type": "pulldown",
-                    "title": "Groups",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Groups.pulldown/icon.png",
-                    "children": [
-                      {
-                        "type": "pushbutton",
-                        "title": "Explode And Remove Selected Groups",
-                        "description": "",
-                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Groups.pulldown/Explode And Remove Selected Groups.pushbutton/icon.png",
-                        "children": []
-                      },
-                      {
-                        "type": "pushbutton",
-                        "title": "Find All Groups Containing Selected Group",
-                        "description": "",
-                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Groups.pulldown/Find All Groups Containing Selected Group.pushbutton/icon.png",
-                        "children": []
-                      }
-                    ]
-                  },
-                  {
-                    "type": "pulldown",
-                    "title": "Override",
-                    "description": "",
-                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Override.pulldown/icon.png",
-                    "children": [
-                      {
-                        "type": "pushbutton",
-                        "title": "Override Dims",
-                        "description": "",
-                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Override.pulldown/Override Dims.pushbutton/icon.png",
-                        "children": []
-                      },
-                      {
-                        "type": "pushbutton",
-                        "title": "Override Text",
-                        "description": "",
-                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Override.pulldown/Override Text.pushbutton/icon.png",
-                        "children": []
-                      }
-                    ]
-                  }
-                ]
-              },
-              {
-                "type": "pushbutton",
-                "title": "Easy Swap",
-                "description": "Changes element type of the selected elements to a the element type of a picked element, while maintaining the values of all instance parameters. First select all the elements that you want to change the type for and run this tool. Then select the element that has the source element type",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/Easy Swap.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Match properties",
-                "description": "Match instance or type properties between elements and their types Shift+Click: Reapply the previous matched properties",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/Match Properties.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Overkill",
-                "description": "Deletes the lines overlapped by other lines (similar to AutoCAD Overkill)",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/Overkill.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Renumber",
-                "description": "ReNumber numbered elements in order of selection",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/ReNumber.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "ReValue",
-                "description": "Reformat parameter string values (Super handy for renaming elements)",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/ReValue.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Sum Total",
-                "description": "Sums up the values of selected parameter on selected elements. This tool studies the selected elements and their associated types and presents the user with a list of parameters that are shared between the selected elements. Only parameters with Double or Integer values are included.",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/Sum.pushbutton/icon.png",
-                "children": []
-              }
-            ]
-          },
-          {
-            "type": "panel",
-            "title": "UI",
-            "description": "",
-            "icon": "",
-            "children": [
-              {
-                "type": "smartbutton",
-                "title": "Minify Revit UI",
-                "description": "Reduce the list of open Revit tabs Shift+Click: Customize which tabs should be hidden in minified mode",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/MinifyUI.smartbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "smartbutton",
-                "title": "Highlight 2D",
-                "description": "Higlight 2D elements in red",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/Override 2D.smartbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "smartbutton",
-                "title": "ShowBox",
-                "description": "Toggles visibility of section box in current 3D view",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/ShowBox.smartbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Super Sync",
-                "description": "Replace the sync button Shift+Click: Enable or disable closing of inactive windows and activating the starting view",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/sync.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "smartbutton",
-                "title": "Tabbly",
-                "description": "Organize open tabs by color, and group by project. Does its best at visually separating open documents",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/Tabbly.smartbutton/icon.png",
-                "children": []
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "type": "extension",
-    "title": "JPC Config",
-    "children": [
-      {
-        "type": "tab",
-        "title": "Vega",
-        "description": "",
-        "icon": "",
-        "children": [
-          {
-            "type": "panel",
-            "title": "Config",
-            "description": "",
-            "icon": "",
-            "children": [
-              {
-                "type": "pushbutton",
-                "title": "About",
-                "description": "About pyRevit. Opens the pyRevit blog website. You can find detailed information on how pyRevit works, updates about the new tools and changes, and a lot of other information there.",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/About.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "How To",
-                "description": "About pyRevit. Opens the internal resources directory for JPCVega user guides",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/How To.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Reload",
-                "description": "Searches the script folders and create buttons for the new script or newly installed extensions",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/Reload.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "pushbutton",
-                "title": "Search",
-                "description": "The best interface ever!",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/Search.pushbutton/icon.png",
-                "children": []
-              },
-              {
-                "type": "smartbutton",
-                "title": "Settings",
-                "description": "Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here. Shift-Click: Shows config file in explorer.",
-                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/Settings.smartbutton/icon.png",
-                "children": []
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  }
-];
+    // Simplified JSON embedding to avoid parsing errors
+    let treeData = [];
+    try {
+        // Use a clean method to embed the JSON data
+        treeData = JSON.parse(document.getElementById('tree-data-json').textContent);
+    } catch (error) {
+        console.error('Error parsing tree data:', error);
+    }
     
-    // Vertical tab switching logic
-    function showTab(e, tabId) {
-        e.preventDefault();
-        console.log('Switching to tab:', tabId);
-        document.querySelectorAll('.vertical-tab-list a').forEach(a => a.classList.remove('active'));
-        e.target.classList.add('active');
-        document.querySelectorAll('.tab-pane').forEach(pane => pane.style.display = 'none');
-        const tabEl = document.getElementById(tabId);
-        if (tabEl) {
-            tabEl.style.display = 'block';
-            console.log('Tab display set to block:', tabId);
+    // Function to create the horizontal navigation system
+    function createHorizontalNavigation() {
+        const horizontalTabsContainer = document.getElementById('horizontal-tabs');
+        const panelsContainer = document.getElementById('panels-container');
+        
+        // Create a dedicated panel content area
+        const panelContentArea = document.createElement('div');
+        panelContentArea.id = 'panel-content-display';
+        panelContentArea.className = 'panel-content-display';
+        panelContentArea.innerHTML = '<div class="panel-content-header"></div><div class="panel-content-body"></div>';
+        document.querySelector('.horizontal-navigation').appendChild(panelContentArea);
+        
+        // Clear any existing content
+        horizontalTabsContainer.innerHTML = '';
+        panelsContainer.innerHTML = '';
+        
+        // Process each extension
+        treeData.forEach((extension, extIndex) => {
+            const extensionId = ['jpc-admin', 'jpc-vega', 'jpc-config'][extIndex];
+            
+            // Create tab elements for each extension
+            const tabElement = document.createElement('div');
+            tabElement.className = 'horizontal-tab';
+            tabElement.textContent = extension.title;
+            tabElement.dataset.extensionId = extensionId;
+            if (extIndex === 0) tabElement.classList.add('active');
+            horizontalTabsContainer.appendChild(tabElement);
+            
+            // Create container for panels
+            const panelsForExtension = document.createElement('div');
+            panelsForExtension.className = 'horizontal-panels-container';
+            panelsForExtension.id = ${extensionId}-panels;
+            if (extIndex === 0) panelsForExtension.classList.add('active');
+            
+            // Create row of panels
+            const panelsRow = document.createElement('div');
+            panelsRow.className = 'horizontal-panels';
+            
+            // If this extension has tabs (children)
+            if (extension.children && extension.children.length) {
+                // Each child is a tab
+                extension.children.forEach(tab => {
+                    // Create panel button for each tab
+                    const panelButton = document.createElement('div');
+                    panelButton.className = 'panel-button';
+                    panelButton.textContent = tab.title || 'Untitled';
+                    panelButton.dataset.tabData = JSON.stringify(tab);
+                    
+                    // Add click handler to show tab details in the panel content area
+                    panelButton.addEventListener('click', function() {
+                        // Get all panel buttons
+                        const allPanelButtons = document.querySelectorAll('.panel-button');
+                        
+                        // Remove active class from all panels
+                        allPanelButtons.forEach(btn => btn.classList.remove('active'));
+                        
+                        // Add active class to clicked panel
+                        this.classList.add('active');
+                        
+                        // Get tab data and display in content area
+                        const tabData = JSON.parse(this.dataset.tabData);
+                        displayPanelContent(tabData);
+                    });
+                    
+                    panelsRow.appendChild(panelButton);
+                });
+            } else {
+                // No tabs found
+                const noTabsMsg = document.createElement('div');
+                noTabsMsg.className = 'panel-button disabled';
+                noTabsMsg.textContent = 'No tabs found';
+                panelsRow.appendChild(noTabsMsg);
+            }
+            
+            panelsForExtension.appendChild(panelsRow);
+            panelsContainer.appendChild(panelsForExtension);
+            
+            // Add click handler for tab switching
+            tabElement.addEventListener('click', function() {
+                // Deactivate all tabs
+                document.querySelectorAll('.horizontal-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+                
+                // Deactivate all panel containers
+                document.querySelectorAll('.horizontal-panels-container').forEach(container => {
+                    container.classList.remove('active');
+                });
+                
+                // Activate this tab and its panels
+                this.classList.add('active');
+                document.getElementById(${this.dataset.extensionId}-panels).classList.add('active');
+            });
+        });
+    }
+
+    // Function to display panel content
+    function displayPanelContent(panelData) {
+        const contentHeader = document.querySelector('.panel-content-header');
+        const contentBody = document.querySelector('.panel-content-body');
+        
+        if (!contentHeader || !contentBody) return;
+        
+        // Clear previous content
+        contentHeader.innerHTML = '';
+        contentBody.innerHTML = '';
+        
+        // Create header with icon and title - using string concatenation instead of template literals
+        const headerHTML = 
+            '<div class="panel-header">' +
+                (panelData.icon ? '<img src="' + panelData.icon + '" class="panel-icon" alt="' + (panelData.title || 'Untitled') + ' icon">' : '') +
+                '<h2>' + (panelData.title || 'Untitled') + '<span class="type-indicator">' + panelData.type + '</span></h2>' +
+            '</div>' +
+            (panelData.description ? '<p class="panel-description">' + panelData.description + '</p>' : '');
+        contentHeader.innerHTML = headerHTML;
+        
+        // Create content for child items
+        if (panelData.children && panelData.children.length > 0) {
+            const childrenContainer = document.createElement('div');
+            childrenContainer.className = 'panel-children';
+            
+            // Group children by type
+            const groupedChildren = {};
+            panelData.children.forEach(child => {
+                // Set parent reference to enable proper back navigation
+                child.parent = panelData;
+                
+                if (!groupedChildren[child.type]) {
+                    groupedChildren[child.type] = [];
+                }
+                groupedChildren[child.type].push(child);
+            });
+            
+            // Add navigation breadcrumbs
+            if (panelData.parent) {
+                const breadcrumbs = document.createElement('div');
+                breadcrumbs.className = 'panel-breadcrumbs';
+                
+                // Build navigation path
+                let currentItem = panelData;
+                const path = [];
+                
+                while (currentItem) {
+                    path.unshift(currentItem);
+                    currentItem = currentItem.parent;
+                }
+                
+                // Create breadcrumb items
+                path.forEach((item, index) => {
+                    if (index > 0) {
+                        const separator = document.createElement('span');
+                        separator.className = 'breadcrumb-separator';
+                        separator.textContent = ' > ';
+                        breadcrumbs.appendChild(separator);
+                    }
+                    
+                    const crumb = document.createElement('span');
+                    crumb.className = 'breadcrumb-item';
+                    crumb.textContent = item.title || 'Untitled';
+                    
+                    // Make all but current item clickable
+                    if (index < path.length - 1) {
+                        crumb.classList.add('clickable');
+                        crumb.addEventListener('click', () => displayPanelContent(item));
+                    } else {
+                        crumb.classList.add('current');
+                    }
+                    
+                    breadcrumbs.appendChild(crumb);
+                });
+                
+                contentBody.appendChild(breadcrumbs);
+            }
+            
+            // Create section for each type
+            for (const type in groupedChildren) {
+                const typeSection = document.createElement('div');
+                typeSection.className = 'panel-section panel-type-' + type;
+                typeSection.innerHTML = '<h3 class="section-title">' + type + 's</h3>';
+                
+                const itemsGrid = document.createElement('div');
+                itemsGrid.className = 'panel-items-grid';
+                
+                // Add each child of this type
+                groupedChildren[type].forEach(child => {
+                    const itemCard = document.createElement('div');
+                    itemCard.className = 'panel-item item-' + child.type;
+                    
+                    // Use string concatenation instead of template literals
+                    itemCard.innerHTML = 
+                        (child.icon ? '<img src="' + child.icon + '" class="item-icon" alt="' + (child.title || 'Untitled') + ' icon">' : '') +
+                        '<div class="item-details">' +
+                            '<h4>' + (child.title || 'Untitled') + '</h4>' +
+                            (child.description ? '<p>' + child.description + '</p>' : '') +
+                        '</div>';
+                    
+                    // Add click handler for drill-down
+                    if (child.children && child.children.length) {
+                        itemCard.classList.add('has-children');
+                        itemCard.addEventListener('click', function() {
+                            displayPanelContent(child);
+                        });
+                    }
+                    
+                    itemsGrid.appendChild(itemCard);
+                });
+                
+                typeSection.appendChild(itemsGrid);
+                childrenContainer.appendChild(typeSection);
+            }
+            
+            contentBody.appendChild(childrenContainer);
         } else {
-            console.error('Tab element not found:', tabId);
+            contentBody.innerHTML = '<p class="empty-message">No items found in this section.</p>';
         }
+        
+        // Add a back button if needed
+        if (panelData.parent) {
+            const backButton = document.createElement('button');
+            backButton.className = 'back-button';
+            backButton.innerText = '← Back';
+            backButton.addEventListener('click', function() {
+                displayPanelContent(panelData.parent);
+            });
+            contentHeader.insertBefore(backButton, contentHeader.firstChild);
+        }
+        
+        // Show the content area if hidden
+        document.getElementById('panel-content-display').classList.add('visible');
     }
 
     // Tree rendering logic
@@ -1361,7 +658,7 @@
         spanTitle.textContent = node.title || 'Untitled';
         
         // Add superscript indicators for major heading types
-        const majorTypes = ['extension', 'tab', 'panel', 'pulldown', 'pushbutton', 'smartbutton']; // Added 'panel' as requested
+        const majorTypes = ['extension', 'tab', 'panel', 'pulldown', 'pushbutton', 'smartbutton']; 
         if (majorTypes.includes(node.type)) {
             const typeIndicator = document.createElement('span');
             typeIndicator.className = 'type-indicator';
@@ -1418,49 +715,40 @@
     document.addEventListener('DOMContentLoaded', function() {
         console.log('DOM loaded, processing tree data...');
         
-        // Log all elements with IDs for debugging
-        const allElementsWithId = document.querySelectorAll('[id]');
-        console.log('All elements with IDs:', Array.from(allElementsWithId).map(el => '#' + el.id));
-        
-        // Use direct ID selectors for tree containers
+        // Process the tree data for the vertical navigation
         let treeContainers = {
             'jpc-admin': document.getElementById('jpc-admin-tree'),
             'jpc-vega': document.getElementById('jpc-vega-tree'),
             'jpc-config': document.getElementById('jpc-config-tree')
         };
         
-        console.log('Container elements found by ID:', 
-            Object.entries(treeContainers).map(([id, el]) => id + ': ' + (el ? 'YES' : 'NO'))
-        );
-        
-        // Process the embedded tree data with the updated containers
-        try {
-            if (!treeData || !Array.isArray(treeData) || treeData.length === 0) {
-                throw new Error('Tree data is empty or invalid');
+        // Clear existing content and show loading state
+        Object.values(treeContainers).forEach(container => {
+            if (container) {
+                container.innerHTML = '<li class="loading">Loading...</li>';
             }
-            
+        });
+        
+        try {
+            // Process each extension in the tree data
             treeData.forEach((ext, i) => {
                 const tabId = ['jpc-admin', 'jpc-vega', 'jpc-config'][i];
-                if (!tabId) return; // Skip if we have more data than tabs
-                
                 const treeRoot = treeContainers[tabId];
-                if (!treeRoot) {
-                    console.error('Tree container for ' + tabId + ' not found');
-                    return; // Skip this iteration
-                }
                 
-                // Clear loading message
-                treeRoot.innerHTML = '';
-                
-                // Add extension type class to the root ul
-                treeRoot.classList.add('item-' + ext.type + '-root');
-                
-                if (ext.children && ext.children.length) {
-                    console.log('Rendering ' + ext.children.length + ' child nodes for ' + tabId);
-                    ext.children.forEach(child => treeRoot.appendChild(createTreeItem(child)));
+                if (treeRoot) {
+                    treeRoot.innerHTML = ''; // Clear loading message
+                    
+                    if (ext.children && ext.children.length) {
+                        ext.children.forEach(child => treeRoot.appendChild(createTreeItem(child)));
+                        console.log('Rendering ' + ext.children.length + ' child nodes for ' + tabId);
+                    } else {
+                        treeRoot.innerHTML = '<li class="empty">No items found</li>';
+                        console.log('No children for ' + tabId);
+                    }
+                    
+                    treeRoot.classList.add('item-' + ext.type + '-root'); // Add extension type class to the root ul
                 } else {
-                    treeRoot.innerHTML = '<li class="empty">No items found</li>';
-                    console.log('No children for ' + tabId);
+                    console.error('Tree container for ' + tabId + ' not found');
                 }
             });
             
@@ -1476,15 +764,17 @@
                 container.innerHTML = '<li class="error">Error processing data: ' + error.message + '</li>';
             });
         }
+        
+        // Create the horizontal navigation
+        createHorizontalNavigation();
+        
+        console.log('Navigation systems initialized');
     });
     </script>
-
-    <!-- Add global error handler to catch JavaScript syntax errors -->
-    <script>
-    window.addEventListener('error', function(e) {
-        console.error('JavaScript error:', e.error);
-        alert('JavaScript error: ' + e.error.message + '\nSee console for details');
-    });
+    
+    <!-- Hidden element for storing the JSON data -->
+    <script id="tree-data-json" type="application/json">
+        null
     </script>
 </body>
 </html>
