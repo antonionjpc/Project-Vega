@@ -13,7 +13,7 @@
         }
         .vertical-tab-list {
             min-width: 220px; /* Increased from 180px to 220px as requested */
-            background: var(--dark-grayish-blue, #6e748a);
+            background: var(--color-quaternary); /* Updated to use CSS variable */
             border-radius: 12px 0 0 12px;
             padding: 0;
             margin: 0;
@@ -24,27 +24,39 @@
         }
         .vertical-tab-list li {
             margin: 0;
-            border-bottom: 1px solid var(--dark-gray, #313748);
+            border-bottom: var(--border-width) solid var(--color-background);
+            position: relative;
         }
         .vertical-tab-list a {
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end; /* Right-aligned text like LCARS */
             padding: 18px 24px;
-            color: var(--ice, #88ccff);
+            color: var(--color-background); /* Updated for dark text on light background */
             text-decoration: none;
             font-size: 1.2em;
-            font-weight: 500;
+            font-weight: var(--font-bold);
             border-left: 4px solid transparent;
-            transition: background 0.2s, border-color 0.2s;
+            transition: background var(--transition-fast), border-color var(--transition-fast);
+        }
+        .vertical-tab-list li a {
+            background-color: var(--color-tertiary-hover); /* Light background for better contrast */
         }
         .vertical-tab-list a.active, .vertical-tab-list a:focus {
-            background: var(--dark-gray, #313748);
-            border-left: 4px solid var(--african-violet, #cc99ff);
-            color: var(--african-violet, #cc99ff);
+            background-color: var(--tab-highlight); /* Use tab highlight variable */
+            border-left: 4px solid var(--tab-active-border); /* Replaced african-violet */
+            color: var(--color-text-dark); /* Dark text on highlighted tab */
+            transform: translateX(4px);
+        }
+        .vertical-tab-list a:hover:not(.active) {
+            background-color: var(--color-secondary-hover);
+            color: var(--color-text-dark); /* Dark text on hover for legibility */
+            transform: translateX(2px);
         }
         .vertical-tab-content {
             flex: 1;
             padding: 32px 32px 32px 48px;
-            background: #000;
+            background: var(--color-background);
             border-radius: 0 12px 12px 0;
             min-height: 600px;
         }
@@ -54,6 +66,75 @@
             .vertical-tab-content { border-radius: 0 0 12px 12px; padding: 24px; }
         }
 
+        /* Redesigned header section */
+        .header-frame {
+            display: flex;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .left-panel {
+            background: var(--color-tertiary);
+            border-radius: 0 20px 20px 0;
+            padding: 10px 20px;
+            min-width: 160px;
+            z-index: 2;
+        }
+        
+        .panel-1, .panel-2 {
+            color: var(--color-text-dark);
+            font-weight: var(--font-bold);
+            margin: 4px 0;
+        }
+        
+        .hop {
+            color: var(--color-danger-bright);
+            margin-left: 5px;
+        }
+        
+        .right-panel {
+            background: var(--color-primary);
+            border-radius: 0 20px 20px 0;
+            flex-grow: 1;
+            position: relative;
+            margin-left: -20px;
+            padding-left: 30px;
+        }
+        
+        .banner {
+            color: var(--color-text);
+            font-size: 36pt;
+            padding: 10px 20px;
+            position: relative;
+            z-index: 3;
+            background: var(--color-background);
+            display: inline-block;
+            margin-left: 20px;
+            border-radius: 8px;
+        }
+        
+        .data-cascade-button-group {
+            position: absolute;
+            right: 20px;
+            bottom: 10px;
+        }
+        
+        .bar-panel {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .bar-panel div {
+            width: 15px;
+            height: 30px;
+            background: var(--color-danger-bright);
+        }
+        
+        .bar-panel div:nth-child(even) {
+            height: 15px;
+            align-self: flex-end;
+        }
+        
         /* Debug styles to help troubleshoot layout issues */
         .debug-outline {
             border: 2px dashed red !important;
@@ -64,12 +145,12 @@
         
         /* Ensure text visibility on dark backgrounds */
         body {
-            color: #f0f0f0; /* Light gray for general text */
+            color: var(--color-text); /* Using CSS variable */
         }
         
         /* Tree specific visibility improvements */
         .tree {
-            color: #f0f0f0; /* Default light text color */
+            color: var(--color-text); /* Using CSS variable */
         }
         
         /* Improved layout to ensure titles and descriptions appear next to icons */
@@ -124,7 +205,7 @@
             width: 16px;
             text-align: center;
             margin-right: 5px;
-            color: #99CCFF;
+            color: var(--color-tertiary-hover);
         }
         
         .tree li.has-children.expanded > .item-content::before {
@@ -132,30 +213,30 @@
         }
         
         /* Ensure item type colors have enough contrast and consistent font colors */
-        .item-extension, .tree li.item-extension { color: #3c8dbc; } /* Moderate Blue */
-        .tree li.item-extension .title { color: #3c8dbc; }
+        .item-extension, .tree li.item-extension { color: var(--color-extension); }
+        .tree li.item-extension .title { color: var(--color-extension); }
         
-        .item-tab, .tree li.item-tab { color: #cc99ff; } /* African Violet */
-        .tree li.item-tab .title { color: #cc99ff; }
+        .item-tab, .tree li.item-tab { color: var(--color-tab); }
+        .tree li.item-tab .title { color: var(--color-tab); }
         
-        .item-panel, .tree li.item-panel { color: #CC6666; } /* Pink */
-        .tree li.item-panel .title { color: #CC6666; }
+        .item-panel, .tree li.item-panel { color: var(--color-panel); }
+        .tree li.item-panel .title { color: var(--color-panel); }
         
-        .item-pushbutton, .tree li.item-pushbutton { color: #99CCFF; } /* Light Blue */
-        .tree li.item-pushbutton .title { color: #99CCFF; }
+        .item-pushbutton, .tree li.item-pushbutton { color: var(--color-pushbutton); }
+        .tree li.item-pushbutton .title { color: var(--color-pushbutton); }
         
-        .item-smartbutton, .tree li.item-smartbutton { color: #ff5555; } /* Tomato */
-        .tree li.item-smartbutton .title { color: #ff5555; }
+        .item-smartbutton, .tree li.item-smartbutton { color: var(--color-smartbutton); }
+        .tree li.item-smartbutton .title { color: var(--color-smartbutton); }
         
-        .item-pulldown, .tree li.item-pulldown { color: #3c8dbc; } /* Moderate Blue */
-        .tree li.item-pulldown .title { color: #3c8dbc; }
+        .item-pulldown, .tree li.item-pulldown { color: var(--color-pulldown); }
+        .tree li.item-pulldown .title { color: var(--color-pulldown); }
         
-        .item-stack, .tree li.item-stack { color: #f0f0f0; } /* Light Gray */
-        .tree li.item-stack .title { color: #f0f0f0; }
+        .item-stack, .tree li.item-stack { color: var(--color-stack); }
+        .tree li.item-stack .title { color: var(--color-stack); }
         
         /* Empty and error messages */
         .tree .empty, .tree .error, .tree .loading {
-            color: #ff9c00; /* Mars orange for visibility */
+            color: var(--color-red-alert); /* Using CSS variable */
             font-style: italic;
         }
     </style>
@@ -163,20 +244,20 @@
 <body>
     <!-- Modify the HTML structure to ensure IDs are very explicit -->
     <section class="wrap-standard">
-        <div class="wrap">
-            <div class="left-frame-top">
+        <div class="header-frame">
+            <div class="left-panel">
                 <div class="panel-1">Revit<span class="hop">2022</span></div>
                 <div class="panel-2">05<span class="hop">-272025</span></div>
             </div>
-            <div class="right-frame-top">
+            <div class="right-panel">
                 <div class="banner">JPCVega | USER GUIDE</div>
                 <div class="data-cascade-button-group">
-                    <div class="bar-panel first-bar-panel">
-                        <div class="bar-1"></div>
-                        <div class="bar-2"></div>
-                        <div class="bar-3"></div>
-                        <div class="bar-4"></div>
-                        <div class="bar-5"></div>
+                    <div class="bar-panel">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
                     </div>
                 </div>
             </div>
@@ -208,7 +289,7 @@
         <footer>
             <p>Generated for pyRevit version: Unknown</p>
             <p>Installation Path: C:\Tinker\pyRevit\Project Vega\JPCVega\pyRevit\extensions</p>
-            <p>Generated on: 2025-05-27 16:33:36</p>
+            <p>Generated on: 2025-05-27 18:08:31</p>
         </footer>
     </section>
     

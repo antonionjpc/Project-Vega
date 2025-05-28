@@ -1,311 +1,384 @@
 @charset "UTF-8";
 
+/* LCARS color palette and core variables */
 :root {
-    /* from LCARS pihole repository
-        --color-background: #000;
-        --color-primary: #313748;
-        --color-primary-text: #9fa5b8;
-        --color-secondary: #53596c;
-        --color-secondary-hover: #9fa5b8;
-        --color-tertiary: #6e748a;
-        --color-tertiary-hover: #80c8ec;
-        --color-quaternary: #915e4d;
-        --color-quinternary: #8e4437;
-        --color-text: #9fa5b8;
-        --color-text-dark: #000;
-        --color-link: #3c8dbc;
-        --color-danger: #d55138;
-        --color-danger-bright: #f37052;
-        --color-red-alert: #ea3323;
-        --color-success: #0bd08a;
-        --color-success-dark: #024b3b;
-        --color-disabled: #1f2228;
-        --color-supplement-01: #411e17;
-        --color-supplement-02: #131315;
-        --color-supplement-03: #bcbc53;
-        --color-supplement-04: #a856a8;
-        --african-violet: #cc99ff;
-        */
-    
-    
-/* COMMENTED OUT LINES 36-65 AS REQUESTED
-    /*--almond: #ffaa90;*/
-/*
-    --dark-gray: #313748;
-    /* Changed from #46455b to #313748 */
-    /*--gold: #ffaa00;*/
-    --ice: #88ccff;
-    /*--cardinal: #cc2233; /* Changed from #ff8800 (orange) to #cc2233 (cardinal) */
-    --dark-grayish-blue: #6e748a;
-    /* Changed from #cc2233 (cardinal) to #6e748a (dark grayish blue) */
-    /*--wheat: #ccaa88;*/
-    --moderate-blue: #3c8dbc;
-    /*Changed from orange to wheat #ccaa88 */
-    /* --mars: #ff9c00;    /* Original color, kept for reference */
-    --tomato: #ff5555;
-    --light-gray: #f0f0f0;
-    --dark-blue: #000033;
-    /* --gold: #ffaa00; */
-    --light-gray: #9fa5b8;
-    /* Type-specific colors */
-    --super-grey: #1f2228;
-    /* #1f2228 */
-    --color-extension: var(--light-gray);
-    /* #9fa5b8 */
-    --color-panel: var(--african-violet);
-    /* #cc99ff */
-    --color-pushbutton: var(--ice);
-    /* #88ccff */
-    --color-python: var(--almond);
-    /* #ffaa90 */
-    --color-default: var(--ice);
-    /* #88ccff */
-    /*  --color-dark-gray: var(--dark-gray);
-    /* Updated to use new dark-gray value */
-    /*--color-light-gray: var(--light-gray);*/
-    --color-dark-blue: var(--dark-blue);
-*/
-*/
+  /* -- gaps, sizes */
+  --gap: 1.6rem;
+  --gap75: calc(var(--gap) * 0.75);
+  --gap50: calc(var(--gap) / 2);
+  --gap25: calc(var(--gap) / 4);
+  --radius100: var(--gap);
+  --radius75: var(--gap75);
+  --radius50: var(--gap50);
+  --radius25: var(--gap25);
+  --border-width: calc(var(--gap) / 8);
+  --border-width-thick: calc(var(--gap) / 2);
 
-    /* Core color palette - harmonized */
-    --african-violet: #cc99ff;  /* Kept as signature purple */
-    --moderate-blue: #3c8dbc;   /* Cleaner blue for UI elements */
-    --ice-blue: #88ccff;        /* Bright blue accents */
-    --pink: #CC6666;            /* LCARS-inspired pink */
-    --tomato: #ff5555;          /* Alert/important actions */
-    --dark-gray: #313748;       /* Background elements */
-    --dark-grayish-blue: #6e748a; /* Secondary backgrounds */
-    --light-gray: #9fa5b8;      /* Muted text */
-    --white-gray: #f0f0f0;      /* Primary text */
-    --mars-orange: #ff9c00;     /* Warnings/notifications */
-    
-    /* Semantic color assignments */
-    --color-background: #000;   /* Main background */
-    --color-content-bg: #111;   /* Content areas */
-    --color-primary: var(--ice-blue);
-    --color-accent: var(--pink);
-    --color-text: var(--white-gray);
-    --color-text-muted: var(--light-gray);
-    --color-border: var(--pink);
-    
-    /* Element type colors - harmonized */
-    --color-extension: var(--moderate-blue);
-    --color-tab: var(--african-violet);
-    --color-panel: var(--pink); 
-    --color-pushbutton: var(--ice-blue);
-    --color-smartbutton: var(--tomato);
-    --color-pulldown: var(--moderate-blue);
-    --color-stack: var(--light-gray);
-    --color-python: var(--african-violet);
-    --color-default: var(--ice-blue);
-    
-    /* Font settings */
-    --font-family: Antonio, sans-serif;
-    --font-light: 300;
-    --font-regular: 400;
-    --font-bold: 600;
+  /* -- LCARS color palette */
+  --color-background: #000;
+  --color-primary: #313748;
+  --color-primary-text: #9fa5b8;
+  --color-secondary: #53596c;
+  --color-secondary-hover: #9fa5b8;
+  --color-tertiary: #6e748a;
+  --color-tertiary-hover: #80c8ec;
+  --color-quaternary: #915e4d;
+  --color-quinternary: #8e4437;
+  --color-text: #9fa5b8;
+  --color-text-dark: #000;
+  --color-link: #3c8dbc;
+  --color-danger: #d55138;
+  --color-danger-bright: #f37052;
+  --color-red-alert: #ea3323;
+  --color-success: #0bd08a;        /* Keeping for future use but not using in UI */
+  --color-success-dark: #024b3b;   /* Keeping for future use but not using in UI */
+  --color-disabled: #1f2228;
+  --tab-highlight: #f37052;        /* Using this for selected tab highlighting */
+  --tab-active-border: #80c8ec;    /* Border highlight color */
+
+  /* -- Type colors mapped to our needs */
+  --color-extension: var(--color-link);
+  --color-tab: var(--color-tertiary-hover);    /* Using tertiary-hover */
+  --color-panel: var(--color-quaternary); 
+  --color-pushbutton: var(--color-tertiary-hover);
+  --color-smartbutton: var(--color-danger-bright);
+  --color-pulldown: var(--color-link);
+  --color-stack: var(--color-primary-text);
+
+  /* -- typography */
+  --font-family: Antonio, Oswald, "Myriad Pro Cond", "Roboto Condensed", "Futura Condensed",
+  "Helvetica Condensed", "Arial Narrow", sans-serif;
+  --font-family-mono: "Ubuntu Mono", Consolas, "Courier New", monospace;
+  --font-light: 300;
+  --font-regular: 400;
+  --font-bold: 600;
+  
+  /* -- animations*/
+  --transition-duration: 0.6s;
+  --transition-duration-fast: 0.25s;
+  --transition-duration-slow: 1.6s;
+  --transition-function: cubic-bezier(0.33, 1, 0.68, 1);
+  --transition: var(--transition-duration) var(--transition-function);
+  --transition-fast: var(--transition-duration-fast) var(--transition-function);
+  --transition-slow: var(--transition-duration-slow) var(--transition-function);
+
+  /* Additional LCARS panel variables */
+  --sidebar-width: calc(var(--gap) * 14);
+  --border-panel-width: calc(var(--border-width) * 40);
+  --background-grid: linear-gradient(var(--color-quinternary) 0.1rem, transparent 0.1rem),
+    linear-gradient(90deg, var(--color-quinternary) 0.1rem, transparent 0.1rem);
 }
 
-/* LCARS Theme for PyRevit Documentation */
+/* Global styling */
 body {
-    font-family: var(--font-family);
-    font-weight: var(--font-regular);
-    margin: 0;
-    padding: 0;
-    font-size: 10pt;
-    background: var(--color-background);
-    color: var(--color-text);
+  font-family: var(--font-family);
+  font-weight: var(--font-regular);
+  margin: 0;
+  padding: 0;
+  font-size: 10pt;
+  background: var(--color-background);
+  color: var(--color-text);
+  scrollbar-color: var(--color-primary) var(--color-disabled);
+  color-scheme: dark;
+  letter-spacing: 0.025rem; /* LCARS typography typically has slight letter spacing */
 }
 
-.wrap-standard {
-    margin: 20px;
-    padding: 20px;
+/* Scrollbar styling */
+body::-webkit-scrollbar,
+.tree::-webkit-scrollbar {
+  width: var(--gap50);
+  height: var(--gap50);
+}
 
+body::-webkit-scrollbar-thumb,
+.tree::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: var(--radius25);
+}
+
+body::-webkit-scrollbar-track,
+.tree::-webkit-scrollbar-track {
+  background: var(--color-disabled);
+}
+
+/* LCARS header frame styling */
+.wrap-standard {
+  margin: 20px;
+  padding: 20px;
 }
 
 .left-frame-top {
-    background: var(--dark-grayish-blue);
-    border-radius: 0 20px 20px 0;
-    padding: 10px;
+  background: var(--color-tertiary);
+  border-radius: 0 20px 20px 0;
+  padding: 10px;
 }
 
 .right-frame-top {
-    background: var(--dark-gray);
-    border-radius: 0 20px 20px 0;
+  background: var(--color-primary);
+  border-radius: 0 20px 20px 0;
 }
 
 .banner {
-    color: var(--color-text);
-    font-size: 36pt;
-    padding: 10px;
-    margin: 20px;
+  color: var(--color-text);
+  font-size: 36pt;
+  padding: 10px;
+  margin: 20px;
 }
 
 h1 {
-    color: var(--color-primary);
-    font-size: 24pt;
-    border-bottom: 2px solid var(--color-accent);
-    padding-bottom: 10px;
-    font-weight: var(--font-light);
+  color: var(--color-tertiary-hover);
+  font-size: 24pt;
+  border-bottom: 2px solid var(--color-quaternary);
+  padding-bottom: 10px;
+  font-weight: var(--font-light);
 }
 
+/* Enhanced vertical tab styling with LCARS colors */
+.vertical-tabs {
+  display: flex;
+  height: 100%;
+}
+
+.vertical-tab-list {
+  min-width: 220px;
+  background: var(--color-quaternary); /* Changed to more vibrant LCARS color */
+  border-radius: 12px 0 0 12px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative; /* For pseudo-elements */
+  overflow: hidden; /* Contains pseudo-elements */
+}
+
+/* LCARS panel lines */
+.vertical-tab-list::after {
+  content: "";
+  position: absolute;
+  height: var(--border-width);
+  background: var(--tab-active-border); /* Changed from color-text-dark to maintain theme */
+  left: 0;
+  right: 0;
+  top: 25%;
+  opacity: 0.5;
+}
+
+.vertical-tab-list li {
+  margin: 0;
+  border-bottom: var(--border-width) solid var(--color-background);
+  position: relative;
+}
+
+/* Distinctive tab styling */
+.vertical-tab-list a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; /* Right-aligned text like LCARS */
+  padding: 18px 24px;
+  color: var(--color-background); /* Dark text on light background - corrected */
+  text-decoration: none;
+  font-size: 1.2em;
+  font-weight: var(--font-bold);
+  border-left: 4px solid transparent;
+  transition: background var(--transition-fast), border-color var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 0.025rem;
+  position: relative; /* For positioning pseudo elements */
+}
+
+/* LCARS colored tabs with consistent styling */
+.vertical-tab-list li a {
+  background-color: var(--color-tertiary-hover);  /* Light background for better contrast with dark text - corrected */
+}
+
+/* Selected tab styling */
+.vertical-tab-list a.active, 
+.vertical-tab-list a:focus {
+  background-color: var(--tab-highlight);  /* Use our new highlight color */
+  border-left: 4px solid var(--tab-active-border);
+  color: var(--color-text-dark); /* Black text on highlighted tab for contrast */
+  transform: translateX(4px);
+}
+
+/* Hover effect for tabs */
+.vertical-tab-list a:hover:not(.active) {
+  background-color: var(--color-secondary-hover);
+  color: var(--color-text-dark); /* Dark text on light background for legibility - corrected */
+  transform: translateX(2px);
+}
+
+.vertical-tab-content {
+  flex: 1;
+  padding: 32px 32px 32px 48px;
+  background: var(--color-background);
+  border-radius: 0 12px 12px 0;
+  min-height: 600px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Add LCARS grid background to tab content */
+.vertical-tab-content::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--background-grid);
+  background-size: calc(var(--gap) * 2) calc(var(--gap) * 2);
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+/* Enhanced tree styling with LCARS elements */
 .tree {
-    background: var(--color-background);
-    border-left: 80px solid var(--color-accent);
-    border-radius: 0 20px 20px 0;
+  background: var(--color-background);
+  border-left: 80px solid var(--color-quaternary);
+  border-radius: 0 20px 20px 0;
+  color: var(--color-text);
+  position: relative;
 }
 
-/* File type colors - consistent across all levels */
-.item-extension, .tree li.item-extension { color: var(--color-extension); }
-.tree li.item-extension .title { color: var(--color-extension); }
-
-.item-tab, .tree li.item-tab { color: var(--color-tab); }
-.tree li.item-tab .title { color: var(--color-tab); }
-
-.item-panel, .tree li.item-panel { color: var(--color-panel); }
-.tree li.item-panel .title { color: var(--color-panel); }
-
-.item-pushbutton, .tree li.item-pushbutton { color: var(--color-pushbutton); }
-.tree li.item-pushbutton .title { color: var(--color-pushbutton); }
-
-.item-smartbutton, .tree li.item-smartbutton { color: var(--color-smartbutton); }
-.tree li.item-smartbutton .title { color: var(--color-smartbutton); }
-
-.item-pulldown, .tree li.item-pulldown { color: var(--color-pulldown); }
-.tree li.item-pulldown .title { color: var(--color-pulldown); }
-
-.item-stack, .tree li.item-stack { color: var(--color-stack); }
-.tree li.item-stack .title { color: var(--color-stack); }
-
-.item-py, .tree li.item-py { color: var(--color-python); }
-.tree li.item-py .title { color: var(--color-python); }
-
-.item-default, .tree li.item-default { color: var(--color-default); }
-.tree li.item-default .title { color: var(--color-default); }
-
-/* Tree styling */
-.tree ul {
-    padding-left: 25px;
-    list-style-type: none;
-    border-left: 2px solid var(--color-accent);
-    margin-left: 1em;
-    /* Don't set display:none here - it will be controlled by the rules below */
+/* Add LCARS-style top panel to tree section */
+.tree::before {
+  content: "";
+  position: absolute;
+  top: -var(--gap);
+  left: 0;
+  right: 30%;
+  height: var(--gap50);
+  background-color: var(--color-danger-bright);
+  border-radius: 0 var(--radius100) var(--radius100) 0;
 }
 
-/* Level-based font sizes - increased by 2pt */
-.tree > li { 
-    font-size: 18pt;
-    font-weight: bold;
-}
-        
-.tree > li > ul > li {
-    font-size: 16pt;
-    font-weight: bold;
-}
-        
-.tree > li > ul > li > ul > li {
-    font-size: 14pt;
-    font-weight: bold;
-}
-        
-.tree > li > ul > li > ul > li > ul > li {
-    font-size: 12pt;
-    font-weight: normal;
-}
-        
-.tree > li > ul > li > ul > li > ul > li > ul > li {
-    font-size: 11pt;
-    font-weight: normal;
-}
-        
-.tree > li > ul > li > ul > li > ul > li > ul > li > ul li {
-    font-size: 10pt;
-    font-weight: normal;
-}
-        
-li { 
-    cursor: pointer; 
-    margin: 8px 0;
-    position: relative;
-    padding: 4px 10px;
-    border-radius: 0 10px 10px 0;
-    transition: background 0.3s ease;
-}
-        
-li:hover {
-    background: rgba(255, 255, 255, 0.1);
-}
-        
-/* Critical fixes for tree display and expand/collapse functionality */
-/* These rules must take precedence over any conflicting rules */
-
-/* 1. Basic tree structure */
-.tree, .tree ul {
-    list-style: none;
+/* Top-level tree items with LCARS styling */
+.tree > li > .item-content {
+  position: relative;
+  background-color: var(--color-primary);
+  border-radius: 0 var(--radius100) var(--radius100) 0;
+  padding: var(--gap50);
+  margin-bottom: var(--gap);
 }
 
-/* 2. Critical hiding/showing functionality - must take precedence */
-.tree li ul {
-    display: none !important; /* Hide all child lists by default */
+/* Tree item card styling - using enhanced LCARS panel design */
+.tree li > ul > li .item-content {
+  background: var(--color-disabled);
+  border-left: var(--border-width) solid var(--color-quaternary);
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 0 var(--radius100) var(--radius100) 0;
+  transition: all var(--transition-fast);
+  display: flex;
+  align-items: center;
+  position: relative;
 }
 
-.tree li.expanded > ul {
-    display: block !important; /* Show children of expanded nodes */
+.tree li > ul > li .item-content:hover {
+  background: var(--color-primary);
+  transform: translateX(4px);
 }
 
-/* 3. Fix positioning and styling of tree nodes */
-.tree .item-content {
-    display: flex;
-    align-items: center; /* Center vertically for better alignment with icon */
-    cursor: pointer;
-    padding: 5px;
-    margin: 2px 0;
-    border-radius: 4px;
+/* LCARS-style trim on tree items */
+.tree li > ul > li .item-content::after {
+  content: "";
+  position: absolute;
+  right: var(--gap50);
+  top: 0;
+  bottom: 0;
+  width: var(--gap50);
+  background-color: var(--color-background);
+  opacity: 0.2;
 }
 
-.tree .item-content:hover {
-    background-color: rgba(255,255,255,0.1);
-}
-
-/* Icon styling */
+/* Tree item icons with LCARS styling */
 .tree .icon, .tree .icon-placeholder {
-    width: 64px; /* Match the size from JavaScript */
-    height: 64px;
-    min-width: 64px;
-    margin-right: 10px;
-    object-fit: contain;
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  margin-right: var(--gap);
+  display: block;
+  object-fit: contain;
+  transition: transform var(--transition-fast);
+  position: relative;
+  z-index: 1;
 }
 
-.tree .text-content {
-    display: flex;
-    flex-direction: column;
-    margin-left: 5px;
-    flex: 1; /* Allow text to take remaining space */
+/* Icon background styling */
+.tree .icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.3);
+  border-radius: var(--radius50);
+  z-index: -1;
 }
 
-/* 4. Style title and description */
-.tree .title {
-    font-weight: bold;
-    color: inherit;
-    display: block; /* Ensure title is on its own line */
-    margin-bottom: 2px; /* Space between title and description */
+.tree li > ul > li .item-content:hover .icon {
+  transform: scale(1.1);
 }
 
-.tree .description {
-    font-size: 0.9em;
-    font-style: italic;
-    opacity: 0.8;
-    color: var(--color-text-muted);
-    display: block;
+/* Footer styling */
+footer {
+  margin-top: calc(var(--gap) * 3);
+  padding: var(--gap);
+  color: var(--color-primary-text);
+  font-size: 1.2rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: var(--gap);
+  border-top: var(--border-width-thick) solid var(--color-tertiary);
 }
 
-/* Visual indicators for expandable items */
-.tree li.has-children > .item-content::before {
-    content: "+";
-    margin-right: 5px;
-    color: var(--color-primary);
+footer:before {
+  content: "";
+  position: absolute;
+  top: calc(var(--gap) * -1);
+  left: 20%;
+  right: 0;
+  height: var(--gap);
+  background-color: var(--color-tertiary);
+  border-radius: var(--radius100) 0 0 0;
 }
 
-.tree li.has-children.expanded > .item-content::before {
-    content: "-";
+footer p {
+  position: relative;
+  padding-left: var(--gap);
+}
+
+footer p::before {
+  content: "■";
+  position: absolute;
+  left: 0;
+  color: var(--color-success);
+}
+
+/* Animation keyframes */
+@keyframes chartScanner {
+  0%, 100% { left: 0; }
+  50% { left: calc(100% - (var(--gap) * 3)); }
+}
+
+@keyframes pulseBg {
+  0% { background-color: var(--pulse-color); }
+  100% { background-color: var(--pulse-color-background); }
+}
+
+@keyframes topSmallScanner {
+  0% { background-position: 0 0; }
+  100% { background-position: var(--gap) 0; }
+}
+
+@keyframes runningDots {
+  0% { content: "■ □ □ □ □"; }
+  20% { content: "□ ■ □ □ □"; }
+  40% { content: "□ □ ■ □ □"; }
+  60% { content: "□ □ □ ■ □"; }
+  80% { content: "□ □ □ □ ■"; }
+  100% { content: "■ □ □ □ □"; }
 }
