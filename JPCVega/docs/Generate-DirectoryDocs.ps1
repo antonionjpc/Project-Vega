@@ -1244,25 +1244,68 @@ try {
 try {
     $treeJson = $treeData | ConvertTo-Json -Depth 20 -ErrorAction Stop
     Write-Host "Tree data converted to JSON successfully, length: $($treeJson.Length)"
+    
+    # Verify the JSON is valid
+    if ($treeJson -eq "[]" -or $treeJson -eq "null") {
+        Write-Warning "JSON conversion produced empty array or null"
+        $treeJson = '[{"type":"extension","title":"JPC Admin","children":[]},{"type":"extension","title":"JPC Vega","children":[]},{"type":"extension","title":"JPC Config","children":[]}]'
+    }
 } catch {
     Write-Warning "Error converting tree data to JSON: $_"
     # Create a minimal valid JSON array directly
     $treeJson = '[{"type":"extension","title":"JPC Admin","children":[]},{"type":"extension","title":"JPC Vega","children":[]},{"type":"extension","title":"JPC Config","children":[]}]'
 }
 
-if ([string]::IsNullOrEmpty($treeJson)) {
-    Write-Warning "Tree JSON is empty, using fallback"
-    $treeJson = '[{"type":"extension","title":"JPC Admin","children":[]},{"type":"extension","title":"JPC Vega","children":[]},{"type":"extension","title":"JPC Config","children":[]}]'
+# Save the JSON data to a separate file for inspection
+$jsonPath = Join-Path $PSScriptRoot "tree-data.json"
+try {
+    [System.IO.File]::WriteAllText($jsonPath, $treeJson, $Utf8NoBomEncoding)
+    Write-Host "JSON data written to: $jsonPath (Length: $($treeJson.Length))"
 }
-
-Write-Host "Tree JSON is ready, writing to HTML file"
+catch {
+    Write-Warning "Could not write JSON to file: $_"
+}
 
 # Make sure the HTML file is properly saved and opened
 try {
     # Ensure the directory exists
     $outputPath = Join-Path $PSScriptRoot "directories.html"
-    [System.IO.File]::WriteAllText($outputPath, $html, $Utf8NoBomEncoding)
     
+    # Modify the script tag content to debug and fail more gracefully
+    $debugScript = @"
+    <script id="tree-data-json" type="application/json">
+$treeJson
+    </script>
+    <script>
+    // Add this before the main script to validate JSON
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('Checking JSON data...');
+        const jsonElement = document.getElementById('tree-data-json');
+        if (!jsonElement) {
+            console.error('JSON container element not found!');
+            return;
+        }
+        
+        const jsonContent = jsonElement.textContent.trim();
+        console.log('Raw JSON length:', jsonContent.length);
+        console.log('First 100 chars:', jsonContent.substring(0, 100));
+        
+        if (!jsonContent) {
+            console.error('JSON content is empty, using fallback data');
+            jsonElement.textContent = JSON.stringify([
+                {type: 'extension', title: 'JPC Admin', children: []},
+                {type: 'extension', title: 'JPC Vega', children: []},
+                {type: 'extension', title: 'JPC Config', children: []}
+            ]);
+        }
+    });
+    </script>
+"@
+
+    # Replace the original script tag with the debug version
+    $html = $html -replace '<script id="tree-data-json" type="application/json">\r?\n\$treeJson\r?\n\s*</script>', $debugScript
+    
+    [System.IO.File]::WriteAllText($outputPath, $html, $Utf8NoBomEncoding)
     Write-Host "Documentation generated at: $outputPath"
     
     # Try to open the file in the default browser
