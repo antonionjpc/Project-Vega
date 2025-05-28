@@ -365,21 +365,116 @@
         </div>
         
         <footer>
-            <p>Generated for pyRevit version: Unknown</p>
-            <p>Installation Path: C:\Tinker\pyRevit\Project Vega\JPCVega\pyRevit\extensions</p>
-            <p>Generated on: 2025-05-27 21:52:52</p>
+            <p>Generated for pyRevit version: </p>
+            <p>Installation Path: </p>
+            <p>Generated on: 2025-05-27 22:03:03</p>
         </footer>
     </section>
     
     <!-- Embed tree data directly to avoid CORS issues when loading local files -->
     <script>
-    // Simplified JSON embedding to avoid parsing errors
+    // Create a safer approach to handling the JSON data
     let treeData = [];
-    try {
-        // Use a clean method to embed the JSON data
-        treeData = JSON.parse(document.getElementById('tree-data-json').textContent);
-    } catch (error) {
-        console.error('Error parsing tree data:', error);
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            // Get the JSON data from a safer container
+            const jsonContainer = document.getElementById('tree-data-json');
+            if (!jsonContainer) {
+                throw new Error('JSON container not found');
+            }
+            
+            let jsonText = jsonContainer.textContent.trim();
+            if (!jsonText) {
+                throw new Error('JSON text is empty');
+            }
+            
+            // Try to clean the JSON text if needed
+            try {
+                // Replace any invalid JSON characters
+                jsonText = jsonText.replace(/[\u0000-\u0019]+/g, '');
+                treeData = JSON.parse(jsonText);
+                console.log('Tree data loaded successfully');
+            } catch (jsonError) {
+                console.error('Error parsing JSON directly:', jsonError);
+                
+                // Fallback to empty array structure with the three extensions
+                console.warn('Using fallback empty tree structure');
+                treeData = [
+                    { type: 'extension', title: 'JPC Admin', children: [] },
+                    { type: 'extension', title: 'JPC Vega', children: [] },
+                    { type: 'extension', title: 'JPC Config', children: [] }
+                ];
+            }
+        } catch (error) {
+            console.error('Error loading tree data:', error);
+            // Create empty fallback tree data
+            treeData = [
+                { type: 'extension', title: 'JPC Admin', children: [] },
+                { type: 'extension', title: 'JPC Vega', children: [] },
+                { type: 'extension', title: 'JPC Config', children: [] }
+            ];
+        }
+        
+        // Initialize the UI with the tree data
+        initializeUI();
+    });
+    
+    function initializeUI() {
+        // Process the tree data for the vertical navigation
+        let treeContainers = {
+            'jpc-admin': document.getElementById('jpc-admin-tree'),
+            'jpc-vega': document.getElementById('jpc-vega-tree'),
+            'jpc-config': document.getElementById('jpc-config-tree')
+        };
+        
+        // Clear existing content and show loading state
+        Object.values(treeContainers).forEach(container => {
+            if (container) {
+                container.innerHTML = '<li class="loading">Loading...</li>';
+            }
+        });
+        
+        try {
+            // Process each extension in the tree data
+            treeData.forEach((ext, i) => {
+                const tabId = ['jpc-admin', 'jpc-vega', 'jpc-config'][i];
+                const treeRoot = treeContainers[tabId];
+                
+                if (treeRoot) {
+                    treeRoot.innerHTML = ''; // Clear loading message
+                    
+                    if (ext.children && ext.children.length) {
+                        ext.children.forEach(child => treeRoot.appendChild(createTreeItem(child)));
+                        console.log('Rendering ' + ext.children.length + ' child nodes for ' + tabId);
+                    } else {
+                        treeRoot.innerHTML = '<li class="empty">No items found</li>';
+                        console.log('No children for ' + tabId);
+                    }
+                    
+                    treeRoot.classList.add('item-' + ext.type + '-root'); // Add extension type class to the root ul
+                } else {
+                    console.error('Tree container for ' + tabId + ' not found');
+                }
+            });
+            
+            // Expand first level nodes automatically for better UX
+            document.querySelectorAll('.tree > li').forEach(node => {
+                node.classList.add('expanded');
+            });
+            
+            console.log('Tree rendering completed successfully');
+        } catch (error) {
+            console.error('Error processing tree data:', error);
+            Object.values(treeContainers).filter(Boolean).forEach(container => {
+                container.innerHTML = '<li class="error">Error processing data: ' + error.message + '</li>';
+            });
+        }
+        
+        // Create the horizontal navigation
+        createHorizontalNavigation();
+        
+        console.log('Navigation systems initialized');
     }
     
     // Function to create the horizontal navigation system
@@ -772,9 +867,9 @@
     });
     </script>
     
-    <!-- Hidden element for storing the JSON data -->
+    <!-- Store JSON data in a safer container -->
     <script id="tree-data-json" type="application/json">
-        null
+
     </script>
 </body>
 </html>
