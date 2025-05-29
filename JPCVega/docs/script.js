@@ -265,28 +265,40 @@ document.addEventListener('DOMContentLoaded', function() {
             const childrenContainer = document.createElement('div');
             childrenContainer.className = 'card-children';
             
-            // Add explanation box about YAML tooltips at the top of children section
-            if (item.type && (item.type.toLowerCase().includes('pulldown') || 
-                             item.type.toLowerCase().includes('stack'))) {
-                const yamlInfoBox = document.createElement('div');
-                yamlInfoBox.className = 'yaml-info-box';
-                yamlInfoBox.innerHTML = `
-                    <div class="yaml-info-title">📝 About Missing Descriptions</div>
-                    <p>Button descriptions are stored in <code>config.yaml</code> files within each button's folder. 
-                    These should be extracted during documentation generation.</p>
-                    <details>
-                        <summary>How to populate descriptions from YAML</summary>
-                        <div class="yaml-code-example">
-                            <p>For each button, check for a <code>config.yaml</code> file and extract the <code>tooltip</code> field:</p>
-                            <code>
-                            # Example config.yaml in a button folder:<br>
-                            title: "Button Name"<br>
-                            tooltip: "This text should appear as the description"<br>
-                            </code>
-                        </div>
-                    </details>
-                `;
-                childrenContainer.appendChild(yamlInfoBox);
+            // Add explanation box about YAML tooltips ONLY if there are missing descriptions
+            if (item.type && (item.type.toLowerCase().includes('pulldown') || item.type.toLowerCase().includes('stack'))) {
+                // Check if any children are missing descriptions before showing the help box
+                const hasMissingDescriptions = item.children.some(child => 
+                    !child.description || 
+                    child.description === "null" || 
+                    child.description === null || 
+                    child.description === "undefined" ||
+                    child.description === "None" ||
+                    (typeof child.description === 'string' && child.description.trim() === "")
+                );
+                
+                // Only show the help box if there are actually missing descriptions
+                if (hasMissingDescriptions) {
+                    const yamlInfoBox = document.createElement('div');
+                    yamlInfoBox.className = 'yaml-info-box';
+                    yamlInfoBox.innerHTML = `
+                        <div class="yaml-info-title">📝 About Missing Descriptions</div>
+                        <p>Button descriptions are stored in <code>config.yaml</code> files within each button's folder. 
+                        These should be extracted during documentation generation.</p>
+                        <details>
+                            <summary>How to populate descriptions from YAML</summary>
+                            <div class="yaml-code-example">
+                                <p>For each button, check for a <code>config.yaml</code> file and extract the <code>tooltip</code> field:</p>
+                                <code>
+                                # Example config.yaml in a button folder:<br>
+                                title: "Button Name"<br>
+                                tooltip: "This text should appear as the description"<br>
+                                </code>
+                            </div>
+                        </details>
+                    `;
+                    childrenContainer.appendChild(yamlInfoBox);
+                }
             }
             
             // Show all children without limits
@@ -336,11 +348,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 if (!child.description || 
                     child.description === "null" || 
-                    child.description === null) {
+                    child.description === null ||
+                    child.description === "None" || 
+                    child.description === "undefined" ||
+                    (typeof child.description === 'string' && child.description.trim() === "")) {
                     childDesc.textContent = "(No description available)";
                     childDesc.classList.add('placeholder-description');
                 } else {
+                    // Make sure we're displaying the description text properly
                     childDesc.textContent = child.description;
+                    // Remove any placeholder styling that might have been applied
+                    childDesc.classList.remove('placeholder-description');
                 }
                 
                 // Create expandable details with enhanced button information

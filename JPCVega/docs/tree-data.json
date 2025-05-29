@@ -6,39 +6,39 @@
       {
         "type": "tab",
         "title": "Vega Admin",
-        "description": null,
+        "description": "",
         "icon": "",
         "children": [
           {
             "type": "panel",
             "title": "Admin",
-            "description": null,
+            "description": "",
             "icon": "",
             "children": [
               {
                 "type": "stack",
                 "title": "Admin",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Admin.stack\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "Get Central Path",
-                    "description": null,
+                    "description": "For workshared projects: display the full path to the central model Shift+Click: Open central model path in file browser",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Admin.stack\\Get Central Path.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Get RVT Info",
-                    "description": null,
+                    "description": "Display information about a Revit file, including the file path, version, and Revit build number.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Admin.stack\\Get RVT Info.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Traceback",
-                    "description": null,
+                    "description": "Provides information about the last action performed on the selected element.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Admin.stack\\Traceback.pushbutton\\icon.png",
                     "children": []
                   }
@@ -47,41 +47,41 @@
               {
                 "type": "pulldown",
                 "title": "Diagnostics",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Diagnostics.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "List Elements",
-                    "description": null,
+                    "description": "Lists specific elements from the model database",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Diagnostics.pulldown\\List Elements.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Loaded Assemblies",
-                    "description": null,
+                    "description": "List all currently loaded assemblies, including all assemblies loaded by Revit and any add-ins. Useful for troubleshooting add-in issues.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Diagnostics.pulldown\\Loaded Assemblies.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Open Current Project Central Log",
-                    "description": null,
+                    "description": "Opens the central log for the current workshared project",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Diagnostics.pulldown\\Open Current Project Central Log.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Open Current Session Journal",
-                    "description": null,
+                    "description": "Open current session journal file",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Diagnostics.pulldown\\Open Current Session Journal.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Open Journals Folder",
-                    "description": null,
+                    "description": "Opens the Revit journals folder for current user",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Diagnostics.pulldown\\Open Journals Folder.pushbutton\\icon.png",
                     "children": []
                   }
@@ -90,41 +90,41 @@
               {
                 "type": "smartbutton",
                 "title": "Extensions",
-                "description": null,
+                "description": "Add or remove pyRevit extensions",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Extensions.smartbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pulldown",
                 "title": "Inspect",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Inspect.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
-                    "title": "Find Sheets Showing Selected Element",
-                    "description": null,
+                    "title": "Find sheets showing selected element",
+                    "description": "Lists all sheets and views that the selected element is visible in.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Inspect.pulldown\\Find Sheets Showing Selected Element.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Get Centroid",
-                    "description": null,
+                    "description": "Calculates the centroid of the selected elements geometry and places three model lines intersecting at the centroid. Config mode can be used to specify a Line Style that will be used in the future as a default.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Inspect.pulldown\\Get Centroid.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Get In Place Family",
-                    "description": null,
+                    "title": "Get in place families",
+                    "description": "Get a total count and types of In Place Family in the current document and create a new 3D view named InPlace Families to isolate them",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Inspect.pulldown\\Get In Place Family.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "ListElementsOfSelectedLevel",
-                    "description": null,
+                    "title": "List Elements of Selected Level",
+                    "description": "List all Elements of the selected level(s)",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Inspect.pulldown\\ListElementsOfSelectedLevel.pushbutton\\icon.png",
                     "children": []
                   }
@@ -133,34 +133,34 @@
               {
                 "type": "pulldown",
                 "title": "Links",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Links.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "Create Workset For Linked Element",
-                    "description": null,
+                    "description": "This tool will create a workset for the selected linked element based on its name. If the model is not workshared, it will be converted to a workshared model",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Links.pulldown\\Create Workset For Linked Element.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Find Monitored Revit Link",
-                    "description": null,
+                    "title": "Find monitored Revit links",
+                    "description": "List Revit link that is being monitored by selected element(s)",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Links.pulldown\\Find Monitored Revit Link.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "ListDWGs",
-                    "description": null,
+                    "title": "List DWGs",
+                    "description": "Lists all linked and imported DWG instances with worksets and creator",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Links.pulldown\\ListDWGs.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Reload Links",
-                    "description": null,
+                    "description": "Reloads chosen Revit, CAD, and DWG links Can reload links \"locally\" for workshared models",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Links.pulldown\\Reload Links.pushbutton\\icon.png",
                     "children": []
                   }
@@ -168,56 +168,56 @@
               },
               {
                 "type": "pushbutton",
-                "title": "Preflight",
-                "description": null,
+                "title": "Preflight Checks",
+                "description": "Run builtin or custom preflight checks on your models",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Preflight.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
                 "title": "Preview",
-                "description": null,
+                "description": "Previews the current output window stylesheet",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Preview.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pulldown",
                 "title": "Sanitize",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Sanitize.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "Sanitize Collab Cache",
-                    "description": null,
+                    "description": "Erase selected BIM360 collaboration cache",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Sanitize.pulldown\\Sanitize Collab Cache.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Sanitize Data Schema",
-                    "description": null,
+                    "description": "Erase selected data schema and its entities",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Sanitize.pulldown\\Sanitize Data Schema.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Sanitize Empty Tags",
-                    "description": null,
+                    "title": "Remove Empty Tags",
+                    "description": "Removes empty tags in current view Shift+Click: Remove tags in selected views",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Sanitize.pulldown\\Sanitize Empty Tags.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Sanitize Model Components",
-                    "description": null,
+                    "description": "Removes selected model components from the current Revit model. Shift+Click: Removes all components in the current model.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Sanitize.pulldown\\Sanitize Model Components.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Sanitize Unpurgable Viewport Types",
-                    "description": null,
+                    "title": "Sanitize Unpurgeable Viewport Types",
+                    "description": "Asks user to select the viewport types to be converted and the viewport type to be replaced with; Removes unpurgable viewport types",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\Sanitize.pulldown\\Sanitize Unpurgable Viewport Types.pushbutton\\icon.png",
                     "children": []
                   }
@@ -228,26 +228,26 @@
           {
             "type": "panel",
             "title": "Family Fixes",
-            "description": null,
+            "description": "",
             "icon": "",
             "children": [
               {
                 "type": "pulldown",
-                "title": "Config1",
-                "description": null,
+                "title": "Family Config",
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Config1.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
-                    "title": "Export Family Config",
-                    "description": null,
+                    "title": "Export Config",
+                    "description": "Export family configurations to yaml file. Family configuration file is a yaml file, providing info about the parameters and types defined in the family. The structure of this config file is as shown below: parameters: <parameter-name>: type: <Autodesk.Revit.DB.ParameterType> category: <Autodesk.Revit.DB.BuiltInParameterGroup> instance: <true|false> reporting: <true|false> formula: <str> default: <str> types: <type-name>: <parameter-name>: <value> <parameter-name>: <value> ... Example: parameters: Shelf Height (Upper): type: Length group: PG_GEOMETRY instance: false types: 24D\"x36H\": Shelf Height (Upper): 3'-0\"",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Config1.pulldown\\Export Family Config.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Import Family Config",
-                    "description": null,
+                    "title": "Import Config",
+                    "description": "Import family configurations from yaml file and modify current family. Family configuration file is expected to be a yaml file, providing info about the parameters and types to be created. The structure of this config file is as shown below: parameters: <parameter-name>: type: <Autodesk.Revit.DB.ParameterType> category: <Autodesk.Revit.DB.BuiltInParameterGroup> instance: <true|false> reporting: <true|false> formula: <str> default: <str> types: <type-name>: <parameter-name>: <value> <parameter-name>: <value> ... Example: parameters: Shelf Height (Upper): type: Length category: PG_GEOMETRY instance: false types: 24D\"x36H\": Shelf Height (Upper): 3'-0\"",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Config1.pulldown\\Import Family Config.pushbutton\\icon.png",
                     "children": []
                   }
@@ -256,27 +256,27 @@
               {
                 "type": "pulldown",
                 "title": "Interop",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Interop.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "ASCIS to FreeForm",
-                    "description": null,
+                    "description": "Convert ACIS Solid to FreeForm Element creates FreeForm elements from your selected imported acis SAT solid geometry, so you can turn it into Void/Solid apply materials easily and get access to its shape handles",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Interop.pulldown\\ASCIS to FreeForm.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "CAD to DirectShape",
-                    "description": null,
+                    "description": "Convert Imported CAD Symbol to FreeForm or DirectShape Elements",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Interop.pulldown\\CAD to DirectShape.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Family to Face Based",
-                    "description": null,
+                    "title": "Family to Face Baced",
+                    "description": "This script removes all instances of the selected element Family and tries to convert the family into face host based. Only families of CommunicationDevices, DataDevices, DuctTerminal, ElectricalEquipment, ElectricalFixtures, FireAlarmDevices, LightingDevices, LightingFixtures, MechanicalEquipment, NurseCallDevices, PlumbingFixtures, SecurityDevices, Sprinklers, TelephoneDevices can be converted",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Interop.pulldown\\Family to Face Based.pushbutton\\icon.png",
                     "children": []
                   }
@@ -285,20 +285,20 @@
               {
                 "type": "pulldown",
                 "title": "Status",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Status.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "Family Checkup",
-                    "description": null,
+                    "description": "Non-exhaustive check to detect corrupt Revit families. author: - '{{author}}'",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Status.pulldown\\Family Checkup.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Sanitize  Family Parameters",
-                    "description": null,
+                    "title": "Sanitize Family Parameters",
+                    "description": "This script removes all custom parameters that has not been used in dimensions as labels and also resets the value for the other parameters to zero or null",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Family Fixes.panel\\Status.pulldown\\Sanitize  Family Parameters.pushbutton\\icon.png",
                     "children": []
                   }
@@ -317,74 +317,74 @@
       {
         "type": "tab",
         "title": "Vega",
-        "description": null,
+        "description": "",
         "icon": "",
         "children": [
           {
             "type": "panel",
-            "title": "Drawing Set",
-            "description": null,
+            "title": "Drawing set",
+            "description": "",
             "icon": "",
             "children": [
               {
                 "type": "pulldown",
                 "title": "Legend Components",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legend Components.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
-                    "title": "3D",
-                    "description": null,
+                    "title": "Set Legend Component to 3D orientation",
+                    "description": "Legend Component 3D view !!! Not all legend components support any type of view orientation !!!",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legend Components.pulldown\\3D.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Back",
-                    "description": null,
+                    "title": "Set Legend Component to Back orientation",
+                    "description": "Legend Component Back view !!! Not all legend components support any type of view orientation !!!",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legend Components.pulldown\\Back.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Bottom",
-                    "description": null,
+                    "title": "Set Legend Component to Down orientation",
+                    "description": "Legend Component Down view !!! Not all legend components support any type of view orientation !!!",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legend Components.pulldown\\Bottom.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Front",
-                    "description": null,
+                    "title": "Set Legend Component to Front orientation",
+                    "description": "Legend Component Front view !!! Not all legend components support any type of view orientation !!!",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legend Components.pulldown\\Front.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Left",
-                    "description": null,
+                    "title": "Set Legend Component to Left orientation",
+                    "description": "Legend Component Left view !!! Not all legend components support any type of view orientation !!!",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legend Components.pulldown\\Left.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Right",
-                    "description": null,
+                    "title": "Set Legend Component to Right orientation",
+                    "description": "Legend Component Right view !!! Not all legend components support any type of view orientation !!!",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legend Components.pulldown\\Right.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Section",
-                    "description": null,
+                    "title": "Set Legend Component to Section orientation",
+                    "description": "Legend Component Section view !!! Not all legend components support any type of view orientation !!!",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legend Components.pulldown\\Section.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Top",
-                    "description": null,
+                    "title": "Set Legend Component to Top orientation",
+                    "description": "Legend Component Top view !!! Not all legend components support any type of view orientation !!!",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legend Components.pulldown\\Top.pushbutton\\icon.png",
                     "children": []
                   }
@@ -393,34 +393,34 @@
               {
                 "type": "pulldown",
                 "title": "Legends",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legends.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
-                    "title": "Convert Drafting to Legend",
-                    "description": null,
+                    "title": "Convert drafting to legend",
+                    "description": "Converts selected drafting views to legend views",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legends.pulldown\\Convert Drafting to Legend.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Convert Legend to Drafting",
-                    "description": null,
+                    "title": "Convert legend to drafting",
+                    "description": "Converts selected legend views to detail views",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legends.pulldown\\Convert Legend to Drafting.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Transfer Legends as Drafting to Other Documents",
-                    "description": null,
+                    "description": "Converts selected legend views to detail views and transfers them to all projects currently open in Revit",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legends.pulldown\\Transfer Legends as Drafting to Other Documents.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Transfer Legends",
-                    "description": null,
+                    "title": "ru: Копировать легенды в другие документы",
+                    "description": "ru: Копирует легенды в другие документы.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legends.pulldown\\Transfer Legends.pushbutton\\icon.png",
                     "children": []
                   }
@@ -429,76 +429,76 @@
               {
                 "type": "pushbutton",
                 "title": "Print Sheets",
-                "description": null,
+                "description": "Print sheets in order from a sheet index. Note: When using the `Combine into one file` option in Revit 2022 and earlier, the tool adds non-printable character u'\\u200e' (Left-To-Right Mark) at the start of the sheet names to push Revit's interenal printing engine to sort the sheets correctly per the drawing index order. Make sure your drawings indices consider this when filtering for sheet numbers. Shift-Click: Shift-Clicking the tool will remove all non-printable characters from the sheet numbers, in case an error in the tool causes these characters to remain.",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Print Sheets.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pulldown",
-                "title": "Revision",
-                "description": null,
+                "title": "ru: Изменения",
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "Create Revised Sheet Set",
-                    "description": null,
+                    "description": "Select a revision from the list of revisions and this script will create a print sheet set for the revised sheets under the selected revision, and will assign the new sheet set as the default print set",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Create Revised Sheet Set.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Find All Revised Sheets",
-                    "description": null,
+                    "description": "Lists all sheets revised under any revision",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Find All Revised Sheets.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Find All Revision Clouds On Views",
-                    "description": null,
+                    "title": "ru: Найти все пометочные облака на видах",
+                    "description": "ru: Показывает все пометочные облака в данной модели, которая была размещена на виде, но не на листе.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Find All Revision Clouds On Views.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Find All Sheets Missing Revision Number",
-                    "description": null,
+                    "description": "Sometimes when a revision cloud is placed inside a view (instead of a sheet) and the view is placed on a sheet, the revision schedule on the sheet does not get updated with the revision number of the cloud inside the sheeted view. This script verifies that the sheet revision schedule is actually listing all the revisions shown inside the views of that sheet",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Find All Sheets Missing Revision Number.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Find All Sheets With Selected Revision",
-                    "description": null,
+                    "description": "Select a revision cloud and this tool will list all the sheets revised under the same revision",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Find All Sheets With Selected Revision.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Generate Revision Report",
-                    "description": null,
+                    "description": "Generates a report from all revisions in current project",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Generate Revision Report.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Remove Revision From Sheets",
-                    "description": null,
+                    "description": "Select a revision from the list of revisions and this script will remove that revision from all sheets if it has not been \"clouded\" on the sheet",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Remove Revision From Sheets.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Set Revision On Sheets",
-                    "description": null,
+                    "title": "ru: Установить изменение на листах",
+                    "description": "ru: Выделите изменение и данный скрипт установит данное изменение для всех листов в модели как дополнительное изменение.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Set Revision On Sheets.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Turn Off All Revisions",
-                    "description": null,
+                    "title": "Turn Off all revisions",
+                    "description": "Sets the revision visibility parameter to None for all revisions",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Turn Off All Revisions.pushbutton\\icon.png",
                     "children": []
                   }
@@ -507,20 +507,20 @@
               {
                 "type": "pulldown",
                 "title": "Schedules",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Schedules.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
-                    "title": "Create Schedule from CSV",
-                    "description": null,
+                    "title": "ru: |-",
+                    "description": "",
                     "icon": "",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Export Schedules To CSV",
-                    "description": null,
+                    "title": "ru: |-",
+                    "description": "",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Schedules.pulldown\\Export Schedules To CSV.pushbutton\\icon.png",
                     "children": []
                   }
@@ -529,69 +529,69 @@
               {
                 "type": "pulldown",
                 "title": "Sheets",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
-                    "title": "Batch Sheet Maker",
-                    "description": null,
+                    "title": "ru: Пакетное создание листов",
+                    "description": "ru: >-",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\Batch Sheet Maker.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Copy Views",
-                    "description": null,
+                    "title": "Copy Legends To Other Sheets",
+                    "description": "Open the source sheet. Run this script and select destination sheets. Select Legends and push Finish button on the properties bar. The selected legends will be added to the destination sheets. If the legend or schedule already exists on that sheet, the location and type will be updated",
                     "icon": "",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "List TitleBlocks on Sheets",
-                    "description": null,
+                    "title": "ru: Показать/Выделить основные надписи на листах",
+                    "description": "ru: Показывает основные надписи на выделенных листах для просмотра или выделения.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\List TitleBlocks on Sheets.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Move Views",
-                    "description": null,
+                    "title": "Move Viewports (Model, Detail) To Other Sheets",
+                    "description": "Open the source sheet. Run this script and select destination sheet. Select Viewports and push Finish button on the properties bar. The selected views will be MOVED to the destination sheet",
                     "icon": "",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Pin All Viewports",
-                    "description": null,
+                    "title": "ru: Прикрепить все видовые экраны",
+                    "description": "ru: |-",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\Pin All Viewports.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Rename PDF Sheets",
-                    "description": null,
+                    "description": "Renames PDF sheets printed from Revit and removes the Central model name from the PDF names. The tool will ask for a folder containing the file. Shift-Click: Rename files on Desktop",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\Rename PDF Sheets.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "ReOrder Sheets",
-                    "description": null,
+                    "description": "Print items in order from a sheet index This tool looks for sheet-project-instance-integer parameters with the title containing \"Order\" and sorts the sheets in the order of the integer value.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\ReOrder Sheets.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Set Crop Region To Selected Shape",
-                    "description": null,
+                    "title": "ru: Установить границу обрезки на выделенной форме",
+                    "description": "ru: >-",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\Set Crop Region To Selected Shape.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Transfer Sheets",
-                    "description": null,
+                    "title": "Transfer Sheets To Open Documents",
+                    "description": "Copies selected or current sheet(s) to other projects currently open in Revit. For technical reasons the destination project requires at least one Legend view beforehand. NOTE: In some circumstances, this tool may be useful for quickly copying modeled elements from one project to another. Refer to Documentation for more information.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\Transfer Sheets.pushbutton\\icon.png",
                     "children": []
                   }
@@ -600,76 +600,76 @@
               {
                 "type": "pushbutton",
                 "title": "Viewport Lineweight",
-                "description": null,
+                "description": "Set Crop Box Line Weight for selected views and views placed on sheets",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Viewport Lineweight.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pulldown",
                 "title": "Views",
-                "description": null,
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Views.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "Add Views to Sheets",
-                    "description": null,
+                    "description": "Adds the selected views (callouts, sections, elevations) to the selected sheets. Model views will only be added to the first selected sheet since they can not exist on multiple sheets. The command defaults to active view if no views are selected Shift+Click: Pick source views from list instead of selection or active view",
                     "icon": "",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Create Print Set From Selected Views",
-                    "description": null,
+                    "title": "Creates print set from selected views",
+                    "description": "",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Views.pulldown\\Create Print Set From Selected Views.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Duplicate Selected Views",
-                    "description": null,
+                    "description": "Batch duplicates the selected views with or without detailing",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Views.pulldown\\Duplicate Selected Views.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Find Referring Views",
-                    "description": null,
+                    "title": "Open Refererring Views",
+                    "description": "List all view that are referring the selected viewports or active view",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Views.pulldown\\Find Referring Views.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Find Views By Filter",
-                    "description": null,
+                    "title": "Search Views By Filter",
+                    "description": "Lists views based on a search option",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Views.pulldown\\Find Views By Filter.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Query View Referencing",
-                    "description": null,
+                    "description": "Query all selected views and determine if referenced or not",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Views.pulldown\\Query View Referencing.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Remove Underlay From Selected Views",
-                    "description": null,
+                    "description": "Removes Underlay From Selected Views",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Views.pulldown\\Remove Underlay From Selected Views.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Rename Views",
-                    "description": null,
+                    "title": "Rename Selected Views",
+                    "description": "Change the selected sheet names",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Views.pulldown\\Rename Views.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Toggle All Grid Bubbles in Current View",
-                    "description": null,
+                    "title": "Toggle Grid Bubbles",
+                    "description": "Toggle all grid bubbles in the active view",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Views.pulldown\\Toggle All Grid Bubbles in Current View.pushbutton\\icon.png",
                     "children": []
                   }
@@ -679,41 +679,41 @@
           },
           {
             "type": "panel",
-            "title": "Families",
-            "description": null,
+            "title": "Family",
+            "description": "",
             "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Families.panel\\icon.png",
             "children": [
               {
                 "type": "pushbutton",
-                "title": "Cycle Family Types",
-                "description": null,
+                "title": "Cycle Types",
+                "description": "Cycle family types",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Families.panel\\Cycle Family Types.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pulldown",
-                "title": "Family3",
-                "description": null,
+                "title": "Load Save",
+                "description": "",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Families.panel\\Family3.pulldown\\icon.png",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "Load Families",
-                    "description": null,
+                    "description": "This tool gives you the option to load multiple Families from a folder and its subfolders. You can choose to load the Family with all its Types, or select Types for each Family.",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Families.panel\\Family3.pulldown\\Load Families.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
                     "title": "Load More Types",
-                    "description": null,
+                    "description": "Loads other types from selected family instance",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Families.panel\\Family3.pulldown\\Load More Types.pushbutton\\icon.png",
                     "children": []
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Save Families",
-                    "description": null,
+                    "title": "ru: Сохранить семейства",
+                    "description": "Saves chosen families from the project",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Families.panel\\Family3.pulldown\\Save Families.pushbutton\\icon.png",
                     "children": []
                   }
@@ -724,27 +724,27 @@
           {
             "type": "panel",
             "title": "Keynotes",
-            "description": null,
+            "description": "",
             "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Keynotes.panel\\icon.png",
             "children": [
               {
                 "type": "pushbutton",
-                "title": "Find Unused Keynotes",
-                "description": null,
+                "title": "Keynotes Finder",
+                "description": "Lists keynotes that have not been used in this model",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Keynotes.panel\\Find Unused Keynotes.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
-                "title": "Keynotes",
-                "description": null,
+                "title": "Super Keynotes",
+                "description": "Enchanced built-in keynote functions Shift+Click Reset window configurations and open.",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Keynotes.panel\\Keynotes.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
-                "title": "Open Keynotes File",
-                "description": null,
+                "title": "Keynotes File",
+                "description": "Open keynotes file",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Keynotes.panel\\Open Keynotes File.pushbutton\\icon.png",
                 "children": []
               }
@@ -753,26 +753,26 @@
           {
             "type": "panel",
             "title": "Modify",
-            "description": null,
+            "description": "",
             "icon": "",
             "children": [
               {
                 "type": "pushbutton",
                 "title": "Easy Swap",
-                "description": null,
+                "description": "Changes element type of the selected elements to a the element type of a picked element, while maintaining the values of all instance parameters. First select all the elements that you want to change the type for and run this tool. Then select the element that has the source element type",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\Easy Swap.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "stack",
                 "title": "edit1",
-                "description": null,
+                "description": "",
                 "icon": "",
                 "children": [
                   {
                     "type": "pushbutton",
                     "title": "Flip",
-                    "description": null,
+                    "description": "Provides options for flipping (Hand/Face) selected elements",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit1.stack\\Flip.pushbutton\\icon.png",
                     "children": []
                   }
@@ -780,34 +780,34 @@
               },
               {
                 "type": "stack",
-                "title": "edit3",
-                "description": null,
+                "title": "Override",
+                "description": "",
                 "icon": "",
                 "children": [
                   {
                     "type": "pulldown",
                     "title": "Edit",
-                    "description": null,
+                    "description": "",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Edit.pulldown\\icon.png",
                     "children": [
                       {
                         "type": "pushbutton",
-                        "title": "Export View As Image",
-                        "description": null,
+                        "title": "ru: Экспортировать вид как изображение",
+                        "description": "ru: Эспортирует текущий вид в PNG изображение с разрешением 600DPI.",
                         "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Edit.pulldown\\Export View As Image.pushbutton\\icon.png",
                         "children": []
                       },
                       {
                         "type": "pushbutton",
-                        "title": "Place Origin Marker",
-                        "description": null,
+                        "title": "ru: Разместить маркер начала координат",
+                        "description": "ru: Размещает маркер (крест) в начало координат на 0,0,0.",
                         "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Edit.pulldown\\Place Origin Marker.pushbutton\\icon.png",
                         "children": []
                       },
                       {
                         "type": "pushbutton",
-                        "title": "Shake Filled Regions",
-                        "description": null,
+                        "title": "Shake filled regions",
+                        "description": "Moves all Filled Regions on the selected views back-and-forth by a tiny amount to push Revit to regenerate the filled region and update the display. This tool is meant to be used in conjunction with the \"Convert Line Styles\" tool. The convert tool updates the line styles inside Filled region but does not currently shake the filled regions (Revit crashes on large models.)",
                         "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Edit.pulldown\\Shake Filled Regions.pushbutton\\icon.png",
                         "children": []
                       }
@@ -816,20 +816,20 @@
                   {
                     "type": "pulldown",
                     "title": "Groups",
-                    "description": null,
+                    "description": "",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Groups.pulldown\\icon.png",
                     "children": [
                       {
                         "type": "pushbutton",
-                        "title": "Explode And Remove Selected Groups",
-                        "description": null,
+                        "title": "ru: Разрушить и удалить выделенные группы",
+                        "description": "ru: >-",
                         "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Groups.pulldown\\Explode And Remove Selected Groups.pushbutton\\icon.png",
                         "children": []
                       },
                       {
                         "type": "pushbutton",
-                        "title": "Find All Groups Containing Selected Group",
-                        "description": null,
+                        "title": "ru: Найти все группы содержащие выделенную группу",
+                        "description": "ru: Показывает все группы, которые включают выделенный элемент группы как вложенную группу.",
                         "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Groups.pulldown\\Find All Groups Containing Selected Group.pushbutton\\icon.png",
                         "children": []
                       }
@@ -838,20 +838,20 @@
                   {
                     "type": "pulldown",
                     "title": "Override",
-                    "description": null,
+                    "description": "",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Override.pulldown\\icon.png",
                     "children": [
                       {
                         "type": "pushbutton",
-                        "title": "Override Dims",
-                        "description": null,
+                        "title": "ru: Изменить размеры",
+                        "description": "ru: Предоставляет возможности для обновления значений на выделенных размерах.",
                         "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Override.pulldown\\Override Dims.pushbutton\\icon.png",
                         "children": []
                       },
                       {
                         "type": "pushbutton",
-                        "title": "Override Text",
-                        "description": null,
+                        "title": "ru: Изменить текст",
+                        "description": "ru: Предоставляет возможности для переопределения видимости/графики на выделенных текстовых примечаниях.",
                         "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\edit3.stack\\Override.pulldown\\Override Text.pushbutton\\icon.png",
                         "children": []
                       }
@@ -861,36 +861,36 @@
               },
               {
                 "type": "pushbutton",
-                "title": "Match Properties",
-                "description": null,
+                "title": "Match properties",
+                "description": "Match instance or type properties between elements and their types Shift+Click: Reapply the previous matched properties",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\Match Properties.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
                 "title": "Overkill",
-                "description": null,
+                "description": "Deletes the lines overlapped by other lines (similar to AutoCAD Overkill)",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\Overkill.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
-                "title": "ReNumber",
-                "description": null,
+                "title": "Renumber",
+                "description": "ReNumber numbered elements in order of selection",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\ReNumber.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
                 "title": "ReValue",
-                "description": null,
+                "description": "Reformat parameter string values (Super handy for renaming elements)",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\ReValue.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
-                "title": "Sum",
-                "description": null,
+                "title": "Sum Total",
+                "description": "Sums up the values of selected parameter on selected elements. This tool studies the selected elements and their associated types and presents the user with a list of parameters that are shared between the selected elements. Only parameters with Double or Integer values are included.",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\Sum.pushbutton\\icon.png",
                 "children": []
               }
@@ -899,41 +899,41 @@
           {
             "type": "panel",
             "title": "UI",
-            "description": null,
+            "description": "",
             "icon": "",
             "children": [
               {
                 "type": "smartbutton",
-                "title": "MinifyUI",
-                "description": null,
+                "title": "Minify Revit UI",
+                "description": "Reduce the list of open Revit tabs Shift+Click: Customize which tabs should be hidden in minified mode",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\UI.panel\\MinifyUI.smartbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "smartbutton",
-                "title": "Override 2D",
-                "description": null,
+                "title": "Highlight 2D",
+                "description": "Higlight 2D elements in red",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\UI.panel\\Override 2D.smartbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "smartbutton",
                 "title": "ShowBox",
-                "description": null,
+                "description": "Toggles visibility of section box in current 3D view",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\UI.panel\\ShowBox.smartbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
-                "title": "sync",
-                "description": null,
+                "title": "Super Sync",
+                "description": "Replace the sync button Shift+Click: Enable or disable closing of inactive windows and activating the starting view",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\UI.panel\\sync.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "smartbutton",
                 "title": "Tabbly",
-                "description": null,
+                "description": "Organize open tabs by color, and group by project. Does its best at visually separating open documents",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\UI.panel\\Tabbly.smartbutton\\icon.png",
                 "children": []
               }
@@ -950,47 +950,47 @@
       {
         "type": "tab",
         "title": "Vega",
-        "description": null,
+        "description": "",
         "icon": "",
         "children": [
           {
             "type": "panel",
             "title": "Config",
-            "description": null,
+            "description": "",
             "icon": "",
             "children": [
               {
                 "type": "pushbutton",
                 "title": "About",
-                "description": null,
+                "description": "About pyRevit. Opens the pyRevit blog website. You can find detailed information on how pyRevit works, updates about the new tools and changes, and a lot of other information there.",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\About.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
                 "title": "How To",
-                "description": null,
+                "description": "About pyRevit. Opens the internal resources directory for JPCVega user guides",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\How To.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
                 "title": "Reload",
-                "description": null,
+                "description": "Searches the script folders and create buttons for the new script or newly installed extensions",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Reload.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "pushbutton",
                 "title": "Search",
-                "description": null,
+                "description": "The best interface ever!",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Search.pushbutton\\icon.png",
                 "children": []
               },
               {
                 "type": "smartbutton",
                 "title": "Settings",
-                "description": null,
+                "description": "Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here. Shift-Click: Shows config file in explorer.",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Settings.smartbutton\\icon.png",
                 "children": []
               }
