@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<!-- saved from url=(0070)file:///C:/Tinker/pyRevit/Project%20Vega/JPCVega/docs/directories.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <title>JPC Extensions Documentation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" type="text/css" href="./v7_JPCVega Extensions Documentation_files/style.css">
+    <style>
+        /* Redesigned header section */
+        .header-frame {
+            display: flex;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .left-panel {
+            background: var(--color-tertiary);
+            border-radius: 0 20px 20px 0;
+            padding: 10px 20px;
+            min-width: 160px;
+            z-index: 2;
+        }
+        
+        .panel-1, .panel-2 {
+            color: var(--color-text-dark);
+            font-weight: var(--font-bold);
+            margin: 4px 0;
+        }
+        
+        .hop {
+            color: var(--color-danger-bright);
+            margin-left: 5px;
+        }
+        
+        .right-panel {
+            background: var(--color-primary);
+            border-radius: 0 20px 20px 0;
+            flex-grow: 1;
+            position: relative;
+            margin-left: -20px;
+            padding-left: 30px;
+        }
+        
+        .banner {
+            color: var(--color-text);
+            font-size: 36pt;
+            padding: 10px 20px;
+            position: relative;
+            z-index: 3;
+            background: var(--color-background);
+            display: inline-block;
+            margin-left: 20px;
+            border-radius: 8px;
+        }
+        
+        .data-cascade-button-group {
+            position: absolute;
+            right: 20px;
+            bottom: 10px;
+        }
+        
+        .bar-panel {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .bar-panel div {
+            width: 15px;
+            height: 30px;
+            background: var(--color-danger-bright);
+        }
+        
+        .bar-panel div:nth-child(even) {
+            height: 15px;
+            align-self: flex-end;
+        }
+    </style>
+</head>
+<body>
+    <!-- Modify the HTML structure to ensure IDs are very explicit -->
+    <section class="wrap-standard">
+        <div class="header-frame">
+            <div class="left-panel">
+                <div class="panel-1">Revit<span class="hop">2022</span></div>
+                <div class="panel-2">05<span class="hop">-272025</span></div>
+            </div>
+            <div class="right-panel">
+                <div class="banner">JPCVega | USER GUIDE</div>
+                <div class="data-cascade-button-group">
+                    <div class="bar-panel">
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                        <div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Force structure with explicit IDs -->
+        <div class="wrap vertical-tabs">
+            <ul class="vertical-tab-list">
+                <li><a href="file:///C:/Tinker/pyRevit/Project%20Vega/JPCVega/docs/directories.html#jpc-admin-tab" class="" onclick="showTab(event, &#39;jpc-admin-tab&#39;)">JPC Admin</a></li>
+                <li><a href="file:///C:/Tinker/pyRevit/Project%20Vega/JPCVega/docs/directories.html#jpc-vega-tab" onclick="showTab(event, &#39;jpc-vega-tab&#39;)" class="active">JPC Vega</a></li>
+                <li><a href="file:///C:/Tinker/pyRevit/Project%20Vega/JPCVega/docs/directories.html#jpc-config-tab" onclick="showTab(event, &#39;jpc-config-tab&#39;)" class="">JPC Config</a></li>
+            </ul>
+            <div class="vertical-tab-content">
+                <div id="jpc-admin-tab" class="tab-pane" style="display: none;">
+                    <h1>JPC Admin</h1>
+                    <ul id="jpc-admin-tree" class="tree item-extension-root"><li class="item-tab has-children expanded"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Vega Admin<span class="type-indicator">tab</span></span></div></div><ul><li class="item-panel has-children expanded"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Admin<span class="type-indicator">panel</span></span></div></div><ul><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon.png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Diagnostics<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(1).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">List Elements<span class="type-indicator">pushbutton</span></span><span class="description">Lists specific elements from the model database</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(2).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Loaded Assemblies<span class="type-indicator">pushbutton</span></span><span class="description">List all currently loaded assemblies, including all assemblies loaded by Revit and any add-ins. Useful for troubleshooting add-in issues.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(3).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Open Current Project Central Log<span class="type-indicator">pushbutton</span></span><span class="description">Opens the central log for the current workshared project</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(4).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Open Current Session Journal<span class="type-indicator">pushbutton</span></span><span class="description">Open current session journal file</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(5).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Open Journals Folder<span class="type-indicator">pushbutton</span></span><span class="description">Opens the Revit journals folder for current user</span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(6).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Inspect<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(7).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Find sheets showing selected element<span class="type-indicator">pushbutton</span></span><span class="description">Lists all sheets and views that the selected element is visible in.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(8).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Get Centroid<span class="type-indicator">pushbutton</span></span><span class="description">Calculates the centroid of the selected elements geometry and places three model lines intersecting at the centroid. Config mode can be used to specify a Line Style that will be used in the future as a default.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(9).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Get in place families<span class="type-indicator">pushbutton</span></span><span class="description">Get a total count and types of In Place Family in the current document and create a new 3D view named InPlace Families to isolate them</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(10).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">List Elements of Selected Level<span class="type-indicator">pushbutton</span></span><span class="description">List all Elements of the selected level(s)</span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(11).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Links<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(12).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Create Workset For Linked Element<span class="type-indicator">pushbutton</span></span><span class="description">This tool will create a workset for the selected linked element based on its name. If the model is not workshared, it will be converted to a workshared model</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(13).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Find monitored Revit links<span class="type-indicator">pushbutton</span></span><span class="description">List Revit link that is being monitored by selected element(s)</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(14).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">List DWGs<span class="type-indicator">pushbutton</span></span><span class="description">Lists all linked and imported DWG instances with worksets and creator</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(15).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Reload Links<span class="type-indicator">pushbutton</span></span><span class="description">Reloads chosen Revit, CAD, and DWG links Can reload links "locally" for workshared models</span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(16).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Sanitize<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(17).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Sanitize Collab Cache<span class="type-indicator">pushbutton</span></span><span class="description">Erase selected BIM360 collaboration cache</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(18).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Sanitize Data Schema<span class="type-indicator">pushbutton</span></span><span class="description">Erase selected data schema and its entities</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(19).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Remove Empty Tags<span class="type-indicator">pushbutton</span></span><span class="description">Removes empty tags in current view Shift+Click: Remove tags in selected views</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(20).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Sanitize Model Components<span class="type-indicator">pushbutton</span></span><span class="description">Removes selected model components from the current Revit model. Shift+Click: Removes all components in the current model.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(21).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Sanitize Unpurgeable Viewport Types<span class="type-indicator">pushbutton</span></span><span class="description">Asks user to select the viewport types to be converted and the viewport type to be replaced with; Removes unpurgable viewport types</span></div></div></li></ul></li><li class="item-stack has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(22).png" class="icon" alt="stack icon"><div class="text-content"><span class="title">Admin</span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(23).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Get Central Path<span class="type-indicator">pushbutton</span></span><span class="description">For workshared projects: display the full path to the central model Shift+Click: Open central model path in file browser</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(24).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Get RVT Info<span class="type-indicator">pushbutton</span></span><span class="description">Display information about a Revit file, including the file path, version, and Revit build number.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(25).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Traceback<span class="type-indicator">pushbutton</span></span><span class="description">Provides information about the last action performed on the selected element.</span></div></div></li></ul></li><li class="item-smartbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(26).png" class="icon" alt="smartbutton icon"><div class="text-content"><span class="title">Extensions<span class="type-indicator">smartbutton</span></span><span class="description">Add or remove pyRevit extensions</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(27).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Preflight Checks<span class="type-indicator">pushbutton</span></span><span class="description">Run builtin or custom preflight checks on your models</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(28).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Preview<span class="type-indicator">pushbutton</span></span><span class="description">Previews the current output window stylesheet</span></div></div></li></ul></li><li class="item-panel has-children"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Family Fixes<span class="type-indicator">panel</span></span></div></div><ul><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(29).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Family Config<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(30).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Export Config<span class="type-indicator">pushbutton</span></span><span class="description">Export family configurations to yaml file. Family configuration file is a yaml file, providing info about the parameters and types defined in the family. The structure of this config file is as shown below: parameters: &lt;parameter-name&gt;: type: &lt;Autodesk.Revit.DB.ParameterType&gt; category: &lt;Autodesk.Revit.DB.BuiltInParameterGroup&gt; instance: &lt;true|false&gt; reporting: &lt;true|false&gt; formula: &lt;str&gt; default: &lt;str&gt; types: &lt;type-name&gt;: &lt;parameter-name&gt;: &lt;value&gt; &lt;parameter-name&gt;: &lt;value&gt; ... Example: parameters: Shelf Height (Upper): type: Length group: PG_GEOMETRY instance: false types: 24D"x36H": Shelf Height (Upper): 3'-0"</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(31).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Import Config<span class="type-indicator">pushbutton</span></span><span class="description">Import family configurations from yaml file and modify current family. Family configuration file is expected to be a yaml file, providing info about the parameters and types to be created. The structure of this config file is as shown below: parameters: &lt;parameter-name&gt;: type: &lt;Autodesk.Revit.DB.ParameterType&gt; category: &lt;Autodesk.Revit.DB.BuiltInParameterGroup&gt; instance: &lt;true|false&gt; reporting: &lt;true|false&gt; formula: &lt;str&gt; default: &lt;str&gt; types: &lt;type-name&gt;: &lt;parameter-name&gt;: &lt;value&gt; &lt;parameter-name&gt;: &lt;value&gt; ... Example: parameters: Shelf Height (Upper): type: Length category: PG_GEOMETRY instance: false types: 24D"x36H": Shelf Height (Upper): 3'-0"</span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(32).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Interop<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(33).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">ASCIS to FreeForm<span class="type-indicator">pushbutton</span></span><span class="description">Convert ACIS Solid to FreeForm Element creates FreeForm elements from your selected imported acis SAT solid geometry, so you can turn it into Void/Solid apply materials easily and get access to its shape handles</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(34).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">CAD to DirectShape<span class="type-indicator">pushbutton</span></span><span class="description">Convert Imported CAD Symbol to FreeForm or DirectShape Elements</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(35).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Family to Face Baced<span class="type-indicator">pushbutton</span></span><span class="description">This script removes all instances of the selected element Family and tries to convert the family into face host based. Only families of CommunicationDevices, DataDevices, DuctTerminal, ElectricalEquipment, ElectricalFixtures, FireAlarmDevices, LightingDevices, LightingFixtures, MechanicalEquipment, NurseCallDevices, PlumbingFixtures, SecurityDevices, Sprinklers, TelephoneDevices can be converted</span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(36).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Status<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(37).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Family Checkup<span class="type-indicator">pushbutton</span></span><span class="description">Non-exhaustive check to detect corrupt Revit families. author: - '{{author}}'</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(38).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Sanitize Family Parameters<span class="type-indicator">pushbutton</span></span><span class="description">This script removes all custom parameters that has not been used in dimensions as labels and also resets the value for the other parameters to zero or null</span></div></div></li></ul></li></ul></li></ul></li></ul>
+                </div>
+                <div id="jpc-vega-tab" class="tab-pane" style="display: block;">
+                    <h1>JPC Vega</h1>
+                    <ul id="jpc-vega-tree" class="tree item-extension-root"><li class="item-tab has-children"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Vega<span class="type-indicator">tab</span></span></div></div><ul><li class="item-panel has-children expanded"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Drawing set<span class="type-indicator">panel</span></span></div></div><ul><li class="item-pulldown has-children expanded"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(39).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Legend Components<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(40).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Legend Component to 3D orientation<span class="type-indicator">pushbutton</span></span><span class="description">Legend Component 3D view !!! Not all legend components support any type of view orientation !!!</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(41).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Legend Component to Back orientation<span class="type-indicator">pushbutton</span></span><span class="description">Legend Component Back view !!! Not all legend components support any type of view orientation !!!</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(42).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Legend Component to Down orientation<span class="type-indicator">pushbutton</span></span><span class="description">Legend Component Down view !!! Not all legend components support any type of view orientation !!!</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(43).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Legend Component to Front orientation<span class="type-indicator">pushbutton</span></span><span class="description">Legend Component Front view !!! Not all legend components support any type of view orientation !!!</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(44).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Legend Component to Left orientation<span class="type-indicator">pushbutton</span></span><span class="description">Legend Component Left view !!! Not all legend components support any type of view orientation !!!</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(45).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Legend Component to Right orientation<span class="type-indicator">pushbutton</span></span><span class="description">Legend Component Right view !!! Not all legend components support any type of view orientation !!!</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(46).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Legend Component to Section orientation<span class="type-indicator">pushbutton</span></span><span class="description">Legend Component Section view !!! Not all legend components support any type of view orientation !!!</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(47).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Legend Component to Top orientation<span class="type-indicator">pushbutton</span></span><span class="description">Legend Component Top view !!! Not all legend components support any type of view orientation !!!</span></div></div></li></ul></li><li class="item-pulldown has-children expanded"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(48).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Legends<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(49).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Convert drafting to legend<span class="type-indicator">pushbutton</span></span><span class="description">Converts selected drafting views to legend views</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(50).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Convert legend to drafting<span class="type-indicator">pushbutton</span></span><span class="description">Converts selected legend views to detail views</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(51).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Transfer Legends as Drafting to Other Documents<span class="type-indicator">pushbutton</span></span><span class="description">Converts selected legend views to detail views and transfers them to all projects currently open in Revit</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(52).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Transfer Legends<span class="type-indicator">pushbutton</span></span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(53).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Revision<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(54).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Create Revised Sheet Set<span class="type-indicator">pushbutton</span></span><span class="description">Select a revision from the list of revisions and this script will create a print sheet set for the revised sheets under the selected revision, and will assign the new sheet set as the default print set</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(55).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Find All Revised Sheets<span class="type-indicator">pushbutton</span></span><span class="description">Lists all sheets revised under any revision</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(56).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Find All Revision Clouds On Views<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(57).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Find All Sheets Missing Revision Number<span class="type-indicator">pushbutton</span></span><span class="description">Sometimes when a revision cloud is placed inside a view (instead of a sheet) and the view is placed on a sheet, the revision schedule on the sheet does not get updated with the revision number of the cloud inside the sheeted view. This script verifies that the sheet revision schedule is actually listing all the revisions shown inside the views of that sheet</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(58).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Find All Sheets With Selected Revision<span class="type-indicator">pushbutton</span></span><span class="description">Select a revision cloud and this tool will list all the sheets revised under the same revision</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(59).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Generate Revision Report<span class="type-indicator">pushbutton</span></span><span class="description">Generates a report from all revisions in current project</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(60).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Remove Revision From Sheets<span class="type-indicator">pushbutton</span></span><span class="description">Select a revision from the list of revisions and this script will remove that revision from all sheets if it has not been "clouded" on the sheet</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(61).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Revision On Sheets<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(62).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Turn Off all revisions<span class="type-indicator">pushbutton</span></span><span class="description">Sets the revision visibility parameter to None for all revisions</span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(63).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Schedules<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Create Schedule from CSV<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(64).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Export Schedules To CSV<span class="type-indicator">pushbutton</span></span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(65).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Sheets<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(66).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Batch Sheet Maker<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Copy Legends To Other Sheets<span class="type-indicator">pushbutton</span></span><span class="description">Open the source sheet. Run this script and select destination sheets. Select Legends and push Finish button on the properties bar. The selected legends will be added to the destination sheets. If the legend or schedule already exists on that sheet, the location and type will be updated</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(67).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">List TitleBlocks on Sheets<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Move Viewports (Model, Detail) To Other Sheets<span class="type-indicator">pushbutton</span></span><span class="description">Open the source sheet. Run this script and select destination sheet. Select Viewports and push Finish button on the properties bar. The selected views will be MOVED to the destination sheet</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(68).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Pin All Viewports<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(69).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Rename PDF Sheets<span class="type-indicator">pushbutton</span></span><span class="description">Renames PDF sheets printed from Revit and removes the Central model name from the PDF names. The tool will ask for a folder containing the file. Shift-Click: Rename files on Desktop</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(70).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">ReOrder Sheets<span class="type-indicator">pushbutton</span></span><span class="description">Print items in order from a sheet index This tool looks for sheet-project-instance-integer parameters with the title containing "Order" and sorts the sheets in the order of the integer value.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(71).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Set Crop Region To Selected Shape<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(72).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Transfer Sheets To Open Documents<span class="type-indicator">pushbutton</span></span><span class="description">Copies selected or current sheet(s) to other projects currently open in Revit. For technical reasons the destination project requires at least one Legend view beforehand. NOTE: In some circumstances, this tool may be useful for quickly copying modeled elements from one project to another. Refer to Documentation for more information.</span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(73).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Views<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Add Views to Sheets<span class="type-indicator">pushbutton</span></span><span class="description">Adds the selected views (callouts, sections, elevations) to the selected sheets. Model views will only be added to the first selected sheet since they can not exist on multiple sheets. The command defaults to active view if no views are selected Shift+Click: Pick source views from list instead of selection or active view</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(74).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Creates print set from selected views<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(75).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Duplicate Selected Views<span class="type-indicator">pushbutton</span></span><span class="description">Batch duplicates the selected views with or without detailing</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(76).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Open Refererring Views<span class="type-indicator">pushbutton</span></span><span class="description">List all view that are referring the selected viewports or active view</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(77).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Search Views By Filter<span class="type-indicator">pushbutton</span></span><span class="description">Lists views based on a search option</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(78).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Query View Referencing<span class="type-indicator">pushbutton</span></span><span class="description">Query all selected views and determine if referenced or not</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(79).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Remove Underlay From Selected Views<span class="type-indicator">pushbutton</span></span><span class="description">Removes Underlay From Selected Views</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(80).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Rename Selected Views<span class="type-indicator">pushbutton</span></span><span class="description">Change the selected sheet names</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(81).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Toggle Grid Bubbles<span class="type-indicator">pushbutton</span></span><span class="description">Toggle all grid bubbles in the active view</span></div></div></li></ul></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(82).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Print Sheets<span class="type-indicator">pushbutton</span></span><span class="description">Print sheets in order from a sheet index. Note: When using the `Combine into one file` option in Revit 2022 and earlier, the tool adds non-printable character u'\u200e' (Left-To-Right Mark) at the start of the sheet names to push Revit's interenal printing engine to sort the sheets correctly per the drawing index order. Make sure your drawings indices consider this when filtering for sheet numbers. Shift-Click: Shift-Clicking the tool will remove all non-printable characters from the sheet numbers, in case an error in the tool causes these characters to remain.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(83).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Viewport Lineweight<span class="type-indicator">pushbutton</span></span><span class="description">Set Crop Box Line Weight for selected views and views placed on sheets</span></div></div></li></ul></li><li class="item-panel has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(84).png" class="icon" alt="panel icon"><div class="text-content"><span class="title">Family<span class="type-indicator">panel</span></span></div></div><ul><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(85).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Load Save<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(86).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Load Families<span class="type-indicator">pushbutton</span></span><span class="description">This tool gives you the option to load multiple Families from a folder and its subfolders. You can choose to load the Family with all its Types, or select Types for each Family.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(87).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Load More Types<span class="type-indicator">pushbutton</span></span><span class="description">Loads other types from selected family instance</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(88).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Save Families<span class="type-indicator">pushbutton</span></span><span class="description">Saves chosen families from the project</span></div></div></li></ul></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(89).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Cycle Types<span class="type-indicator">pushbutton</span></span><span class="description">Cycle family types</span></div></div></li></ul></li><li class="item-panel has-children expanded"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(90).png" class="icon" alt="panel icon"><div class="text-content"><span class="title">Keynotes<span class="type-indicator">panel</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(91).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Keynotes Finder<span class="type-indicator">pushbutton</span></span><span class="description">Lists keynotes that have not been used in this model</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(92).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Super Keynotes<span class="type-indicator">pushbutton</span></span><span class="description">Enchanced built-in keynote functions Shift+Click Reset window configurations and open.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(93).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Keynotes File<span class="type-indicator">pushbutton</span></span><span class="description">Open keynotes file</span></div></div></li></ul></li><li class="item-panel has-children"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Modify<span class="type-indicator">panel</span></span></div></div><ul><li class="item-stack has-children"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">edit1</span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(94).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Flip<span class="type-indicator">pushbutton</span></span><span class="description">Provides options for flipping (Hand/Face) selected elements</span></div></div></li></ul></li><li class="item-stack has-children"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Override</span></div></div><ul><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(95).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Edit<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(96).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Export View As Image<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(97).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Place Origin Marker<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(98).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Shake filled regions<span class="type-indicator">pushbutton</span></span><span class="description">Moves all Filled Regions on the selected views back-and-forth by a tiny amount to push Revit to regenerate the filled region and update the display. This tool is meant to be used in conjunction with the "Convert Line Styles" tool. The convert tool updates the line styles inside Filled region but does not currently shake the filled regions (Revit crashes on large models.)</span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(99).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Groups<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(100).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Explode And Remove Selected Groups<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(101).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Find All Groups Containing Selected Group<span class="type-indicator">pushbutton</span></span></div></div></li></ul></li><li class="item-pulldown has-children"><div class="item-content" style="cursor: pointer;"><img src="./v7_JPCVega Extensions Documentation_files/icon(102).png" class="icon" alt="pulldown icon"><div class="text-content"><span class="title">Override<span class="type-indicator">pulldown</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(103).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Override Dims<span class="type-indicator">pushbutton</span></span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(104).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Override Text<span class="type-indicator">pushbutton</span></span></div></div></li></ul></li></ul></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(105).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Easy Swap<span class="type-indicator">pushbutton</span></span><span class="description">Changes element type of the selected elements to a the element type of a picked element, while maintaining the values of all instance parameters. First select all the elements that you want to change the type for and run this tool. Then select the element that has the source element type</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(106).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Match properties<span class="type-indicator">pushbutton</span></span><span class="description">Match instance or type properties between elements and their types Shift+Click: Reapply the previous matched properties</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(107).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Overkill<span class="type-indicator">pushbutton</span></span><span class="description">Deletes the lines overlapped by other lines (similar to AutoCAD Overkill)</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(108).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Renumber<span class="type-indicator">pushbutton</span></span><span class="description">ReNumber numbered elements in order of selection</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(109).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">ReValue<span class="type-indicator">pushbutton</span></span><span class="description">Reformat parameter string values (Super handy for renaming elements)</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(110).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Sum Total<span class="type-indicator">pushbutton</span></span><span class="description">Sums up the values of selected parameter on selected elements. This tool studies the selected elements and their associated types and presents the user with a list of parameters that are shared between the selected elements. Only parameters with Double or Integer values are included.</span></div></div></li></ul></li><li class="item-panel has-children"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">UI<span class="type-indicator">panel</span></span></div></div><ul><li class="item-smartbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(111).png" class="icon" alt="smartbutton icon"><div class="text-content"><span class="title">Minify Revit UI<span class="type-indicator">smartbutton</span></span><span class="description">Reduce the list of open Revit tabs Shift+Click: Customize which tabs should be hidden in minified mode</span></div></div></li><li class="item-smartbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(112).png" class="icon" alt="smartbutton icon"><div class="text-content"><span class="title">Highlight 2D<span class="type-indicator">smartbutton</span></span><span class="description">Higlight 2D elements in red</span></div></div></li><li class="item-smartbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(113).png" class="icon" alt="smartbutton icon"><div class="text-content"><span class="title">ShowBox<span class="type-indicator">smartbutton</span></span><span class="description">Toggles visibility of section box in current 3D view</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(114).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Super Sync<span class="type-indicator">pushbutton</span></span><span class="description">Replace the sync button Shift+Click: Enable or disable closing of inactive windows and activating the starting view</span></div></div></li><li class="item-smartbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(115).png" class="icon" alt="smartbutton icon"><div class="text-content"><span class="title">Tabbly<span class="type-indicator">smartbutton</span></span><span class="description">Organize open tabs by color, and group by project. Does its best at visually separating open documents</span></div></div></li></ul></li></ul></li></ul>
+                </div>
+                <div id="jpc-config-tab" class="tab-pane" style="display: none;">
+                    <h1>JPC Config</h1>
+                    <ul id="jpc-config-tree" class="tree item-extension-root"><li class="item-tab has-children expanded"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Vega<span class="type-indicator">tab</span></span></div></div><ul><li class="item-panel has-children"><div class="item-content" style="cursor: pointer;"><div class="icon-placeholder icon" style="width: 64px; height: 64px; visibility: hidden;"></div><div class="text-content"><span class="title">Config<span class="type-indicator">panel</span></span></div></div><ul><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(116).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">About<span class="type-indicator">pushbutton</span></span><span class="description">About pyRevit. Opens the pyRevit blog website. You can find detailed information on how pyRevit works, updates about the new tools and changes, and a lot of other information there.</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(117).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">How To<span class="type-indicator">pushbutton</span></span><span class="description">About pyRevit. Opens the internal resources directory for JPCVega user guides</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(118).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Reload<span class="type-indicator">pushbutton</span></span><span class="description">Searches the script folders and create buttons for the new script or newly installed extensions</span></div></div></li><li class="item-pushbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(119).png" class="icon" alt="pushbutton icon"><div class="text-content"><span class="title">Search<span class="type-indicator">pushbutton</span></span><span class="description">The best interface ever!</span></div></div></li><li class="item-smartbutton"><div class="item-content"><img src="./v7_JPCVega Extensions Documentation_files/icon(120).png" class="icon" alt="smartbutton icon"><div class="text-content"><span class="title">Settings<span class="type-indicator">smartbutton</span></span><span class="description">Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here. Shift-Click: Shows config file in explorer.</span></div></div></li></ul></li></ul></li></ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Generated for pyRevit version: Unknown</p>
+            <p>Installation Path: C:\Tinker\pyRevit\Project Vega\JPCVega\pyRevit\extensions</p>
+            <p>Generated on: 2025-05-27 21:30:00</p>
+        </footer>
+    </section>
+    
+    <!-- Embed tree data directly to avoid CORS issues when loading local files -->
+    <script>
+    // Tree data embedded directly to avoid CORS issues with fetch()
+    const treeData = [
+  {
+    "type": "extension",
+    "title": "JPC Admin",
+    "children": [
+      {
+        "type": "tab",
+        "title": "Vega Admin",
+        "description": "",
+        "icon": "",
+        "children": [
+          {
+            "type": "panel",
+            "title": "Admin",
+            "description": "",
+            "icon": "",
+            "children": [
+              {
+                "type": "pulldown",
+                "title": "Diagnostics",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "List Elements",
+                    "description": "Lists specific elements from the model database",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/List Elements.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Loaded Assemblies",
+                    "description": "List all currently loaded assemblies, including all assemblies loaded by Revit and any add-ins. Useful for troubleshooting add-in issues.",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/Loaded Assemblies.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Open Current Project Central Log",
+                    "description": "Opens the central log for the current workshared project",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/Open Current Project Central Log.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Open Current Session Journal",
+                    "description": "Open current session journal file",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/Open Current Session Journal.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Open Journals Folder",
+                    "description": "Opens the Revit journals folder for current user",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Diagnostics.pulldown/Open Journals Folder.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Inspect",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Find sheets showing selected element",
+                    "description": "Lists all sheets and views that the selected element is visible in.",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/Find Sheets Showing Selected Element.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Get Centroid",
+                    "description": "Calculates the centroid of the selected elements geometry and places three model lines intersecting at the centroid. Config mode can be used to specify a Line Style that will be used in the future as a default.",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/Get Centroid.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Get in place families",
+                    "description": "Get a total count and types of In Place Family in the current document and create a new 3D view named InPlace Families to isolate them",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/Get In Place Family.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "List Elements of Selected Level",
+                    "description": "List all Elements of the selected level(s)",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Inspect.pulldown/ListElementsOfSelectedLevel.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Links",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Create Workset For Linked Element",
+                    "description": "This tool will create a workset for the selected linked element based on its name. If the model is not workshared, it will be converted to a workshared model",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/Create Workset For Linked Element.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find monitored Revit links",
+                    "description": "List Revit link that is being monitored by selected element(s)",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/Find Monitored Revit Link.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "List DWGs",
+                    "description": "Lists all linked and imported DWG instances with worksets and creator",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/ListDWGs.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Reload Links",
+                    "description": "Reloads chosen Revit, CAD, and DWG links Can reload links \"locally\" for workshared models",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Links.pulldown/Reload Links.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Sanitize",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Collab Cache",
+                    "description": "Erase selected BIM360 collaboration cache",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Collab Cache.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Data Schema",
+                    "description": "Erase selected data schema and its entities",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Data Schema.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Remove Empty Tags",
+                    "description": "Removes empty tags in current view Shift+Click: Remove tags in selected views",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Empty Tags.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Model Components",
+                    "description": "Removes selected model components from the current Revit model. Shift+Click: Removes all components in the current model.",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Model Components.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Unpurgeable Viewport Types",
+                    "description": "Asks user to select the viewport types to be converted and the viewport type to be replaced with; Removes unpurgable viewport types",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Sanitize.pulldown/Sanitize Unpurgable Viewport Types.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "stack",
+                "title": "Admin",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Admin.stack/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Get Central Path",
+                    "description": "For workshared projects: display the full path to the central model Shift+Click: Open central model path in file browser",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Admin.stack/Get Central Path.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Get RVT Info",
+                    "description": "Display information about a Revit file, including the file path, version, and Revit build number.",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Admin.stack/Get RVT Info.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Traceback",
+                    "description": "Provides information about the last action performed on the selected element.",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Admin.stack/Traceback.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "smartbutton",
+                "title": "Extensions",
+                "description": "Add or remove pyRevit extensions",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Extensions.smartbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Preflight Checks",
+                "description": "Run builtin or custom preflight checks on your models",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Preflight.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Preview",
+                "description": "Previews the current output window stylesheet",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Admin.panel/Preview.pushbutton/icon.png",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "Family Fixes",
+            "description": "",
+            "icon": "",
+            "children": [
+              {
+                "type": "pulldown",
+                "title": "Family Config",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Config1.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Export Config",
+                    "description": "Export family configurations to yaml file. Family configuration file is a yaml file, providing info about the parameters and types defined in the family. The structure of this config file is as shown below: parameters: <parameter-name>: type: <Autodesk.Revit.DB.ParameterType> category: <Autodesk.Revit.DB.BuiltInParameterGroup> instance: <true|false> reporting: <true|false> formula: <str> default: <str> types: <type-name>: <parameter-name>: <value> <parameter-name>: <value> ... Example: parameters: Shelf Height (Upper): type: Length group: PG_GEOMETRY instance: false types: 24D\"x36H\": Shelf Height (Upper): 3'-0\"",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Config1.pulldown/Export Family Config.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Import Config",
+                    "description": "Import family configurations from yaml file and modify current family. Family configuration file is expected to be a yaml file, providing info about the parameters and types to be created. The structure of this config file is as shown below: parameters: <parameter-name>: type: <Autodesk.Revit.DB.ParameterType> category: <Autodesk.Revit.DB.BuiltInParameterGroup> instance: <true|false> reporting: <true|false> formula: <str> default: <str> types: <type-name>: <parameter-name>: <value> <parameter-name>: <value> ... Example: parameters: Shelf Height (Upper): type: Length category: PG_GEOMETRY instance: false types: 24D\"x36H\": Shelf Height (Upper): 3'-0\"",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Config1.pulldown/Import Family Config.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Interop",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Interop.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "ASCIS to FreeForm",
+                    "description": "Convert ACIS Solid to FreeForm Element creates FreeForm elements from your selected imported acis SAT solid geometry, so you can turn it into Void/Solid apply materials easily and get access to its shape handles",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Interop.pulldown/ASCIS to FreeForm.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "CAD to DirectShape",
+                    "description": "Convert Imported CAD Symbol to FreeForm or DirectShape Elements",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Interop.pulldown/CAD to DirectShape.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Family to Face Baced",
+                    "description": "This script removes all instances of the selected element Family and tries to convert the family into face host based. Only families of CommunicationDevices, DataDevices, DuctTerminal, ElectricalEquipment, ElectricalFixtures, FireAlarmDevices, LightingDevices, LightingFixtures, MechanicalEquipment, NurseCallDevices, PlumbingFixtures, SecurityDevices, Sprinklers, TelephoneDevices can be converted",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Interop.pulldown/Family to Face Based.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Status",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Status.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Family Checkup",
+                    "description": "Non-exhaustive check to detect corrupt Revit families. author: - '{{author}}'",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Status.pulldown/Family Checkup.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Sanitize Family Parameters",
+                    "description": "This script removes all custom parameters that has not been used in dimensions as labels and also resets the value for the other parameters to zero or null",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Admin.extension/Vega Admin.tab/Family Fixes.panel/Status.pulldown/Sanitize  Family Parameters.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "extension",
+    "title": "JPC Vega",
+    "children": [
+      {
+        "type": "tab",
+        "title": "Vega",
+        "description": "",
+        "icon": "",
+        "children": [
+          {
+            "type": "panel",
+            "title": "Drawing set",
+            "description": "",
+            "icon": "",
+            "children": [
+              {
+                "type": "pulldown",
+                "title": "Legend Components",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Legend Component to 3D orientation",
+                    "description": "Legend Component 3D view !!! Not all legend components support any type of view orientation !!!",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/3D.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Legend Component to Back orientation",
+                    "description": "Legend Component Back view !!! Not all legend components support any type of view orientation !!!",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Back.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Legend Component to Down orientation",
+                    "description": "Legend Component Down view !!! Not all legend components support any type of view orientation !!!",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Bottom.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Legend Component to Front orientation",
+                    "description": "Legend Component Front view !!! Not all legend components support any type of view orientation !!!",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Front.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Legend Component to Left orientation",
+                    "description": "Legend Component Left view !!! Not all legend components support any type of view orientation !!!",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Left.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Legend Component to Right orientation",
+                    "description": "Legend Component Right view !!! Not all legend components support any type of view orientation !!!",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Right.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Legend Component to Section orientation",
+                    "description": "Legend Component Section view !!! Not all legend components support any type of view orientation !!!",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Section.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Legend Component to Top orientation",
+                    "description": "Legend Component Top view !!! Not all legend components support any type of view orientation !!!",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legend Components.pulldown/Top.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Legends",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Convert drafting to legend",
+                    "description": "Converts selected drafting views to legend views",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/Convert Drafting to Legend.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Convert legend to drafting",
+                    "description": "Converts selected legend views to detail views",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/Convert Legend to Drafting.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Transfer Legends as Drafting to Other Documents",
+                    "description": "Converts selected legend views to detail views and transfers them to all projects currently open in Revit",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/Transfer Legends as Drafting to Other Documents.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Transfer Legends",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Legends.pulldown/Transfer Legends.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Revision",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Create Revised Sheet Set",
+                    "description": "Select a revision from the list of revisions and this script will create a print sheet set for the revised sheets under the selected revision, and will assign the new sheet set as the default print set",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Create Revised Sheet Set.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find All Revised Sheets",
+                    "description": "Lists all sheets revised under any revision",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Find All Revised Sheets.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find All Revision Clouds On Views",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Find All Revision Clouds On Views.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find All Sheets Missing Revision Number",
+                    "description": "Sometimes when a revision cloud is placed inside a view (instead of a sheet) and the view is placed on a sheet, the revision schedule on the sheet does not get updated with the revision number of the cloud inside the sheeted view. This script verifies that the sheet revision schedule is actually listing all the revisions shown inside the views of that sheet",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Find All Sheets Missing Revision Number.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Find All Sheets With Selected Revision",
+                    "description": "Select a revision cloud and this tool will list all the sheets revised under the same revision",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Find All Sheets With Selected Revision.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Generate Revision Report",
+                    "description": "Generates a report from all revisions in current project",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Generate Revision Report.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Remove Revision From Sheets",
+                    "description": "Select a revision from the list of revisions and this script will remove that revision from all sheets if it has not been \"clouded\" on the sheet",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Remove Revision From Sheets.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Revision On Sheets",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Set Revision On Sheets.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Turn Off all revisions",
+                    "description": "Sets the revision visibility parameter to None for all revisions",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Revision.pulldown/Turn Off All Revisions.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Schedules",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Schedules.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Create Schedule from CSV",
+                    "description": "",
+                    "icon": "",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Export Schedules To CSV",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Schedules.pulldown/Export Schedules To CSV.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Sheets",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Batch Sheet Maker",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Batch Sheet Maker.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Copy Legends To Other Sheets",
+                    "description": "Open the source sheet. Run this script and select destination sheets. Select Legends and push Finish button on the properties bar. The selected legends will be added to the destination sheets. If the legend or schedule already exists on that sheet, the location and type will be updated",
+                    "icon": "",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "List TitleBlocks on Sheets",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/List TitleBlocks on Sheets.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Move Viewports (Model, Detail) To Other Sheets",
+                    "description": "Open the source sheet. Run this script and select destination sheet. Select Viewports and push Finish button on the properties bar. The selected views will be MOVED to the destination sheet",
+                    "icon": "",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Pin All Viewports",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Pin All Viewports.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Rename PDF Sheets",
+                    "description": "Renames PDF sheets printed from Revit and removes the Central model name from the PDF names. The tool will ask for a folder containing the file. Shift-Click: Rename files on Desktop",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Rename PDF Sheets.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "ReOrder Sheets",
+                    "description": "Print items in order from a sheet index This tool looks for sheet-project-instance-integer parameters with the title containing \"Order\" and sorts the sheets in the order of the integer value.",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/ReOrder Sheets.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Set Crop Region To Selected Shape",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Set Crop Region To Selected Shape.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Transfer Sheets To Open Documents",
+                    "description": "Copies selected or current sheet(s) to other projects currently open in Revit. For technical reasons the destination project requires at least one Legend view beforehand. NOTE: In some circumstances, this tool may be useful for quickly copying modeled elements from one project to another. Refer to Documentation for more information.",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Sheets.pulldown/Transfer Sheets.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pulldown",
+                "title": "Views",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Add Views to Sheets",
+                    "description": "Adds the selected views (callouts, sections, elevations) to the selected sheets. Model views will only be added to the first selected sheet since they can not exist on multiple sheets. The command defaults to active view if no views are selected Shift+Click: Pick source views from list instead of selection or active view",
+                    "icon": "",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Creates print set from selected views",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Create Print Set From Selected Views.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Duplicate Selected Views",
+                    "description": "Batch duplicates the selected views with or without detailing",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Duplicate Selected Views.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Open Refererring Views",
+                    "description": "List all view that are referring the selected viewports or active view",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Find Referring Views.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Search Views By Filter",
+                    "description": "Lists views based on a search option",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Find Views By Filter.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Query View Referencing",
+                    "description": "Query all selected views and determine if referenced or not",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Query View Referencing.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Remove Underlay From Selected Views",
+                    "description": "Removes Underlay From Selected Views",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Remove Underlay From Selected Views.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Rename Selected Views",
+                    "description": "Change the selected sheet names",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Rename Views.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Toggle Grid Bubbles",
+                    "description": "Toggle all grid bubbles in the active view",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Views.pulldown/Toggle All Grid Bubbles in Current View.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pushbutton",
+                "title": "Print Sheets",
+                "description": "Print sheets in order from a sheet index. Note: When using the `Combine into one file` option in Revit 2022 and earlier, the tool adds non-printable character u'\\u200e' (Left-To-Right Mark) at the start of the sheet names to push Revit's interenal printing engine to sort the sheets correctly per the drawing index order. Make sure your drawings indices consider this when filtering for sheet numbers. Shift-Click: Shift-Clicking the tool will remove all non-printable characters from the sheet numbers, in case an error in the tool causes these characters to remain.",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Print Sheets.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Viewport Lineweight",
+                "description": "Set Crop Box Line Weight for selected views and views placed on sheets",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Drawing Set.panel/Viewport Lineweight.pushbutton/icon.png",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "Family",
+            "description": "",
+            "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/icon.png",
+            "children": [
+              {
+                "type": "pulldown",
+                "title": "Load Save",
+                "description": "",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Family3.pulldown/icon.png",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Load Families",
+                    "description": "This tool gives you the option to load multiple Families from a folder and its subfolders. You can choose to load the Family with all its Types, or select Types for each Family.",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Family3.pulldown/Load Families.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Load More Types",
+                    "description": "Loads other types from selected family instance",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Family3.pulldown/Load More Types.pushbutton/icon.png",
+                    "children": []
+                  },
+                  {
+                    "type": "pushbutton",
+                    "title": "Save Families",
+                    "description": "Saves chosen families from the project",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Family3.pulldown/Save Families.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "pushbutton",
+                "title": "Cycle Types",
+                "description": "Cycle family types",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Families.panel/Cycle Family Types.pushbutton/icon.png",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "Keynotes",
+            "description": "",
+            "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Keynotes.panel/icon.png",
+            "children": [
+              {
+                "type": "pushbutton",
+                "title": "Keynotes Finder",
+                "description": "Lists keynotes that have not been used in this model",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Keynotes.panel/Find Unused Keynotes.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Super Keynotes",
+                "description": "Enchanced built-in keynote functions Shift+Click Reset window configurations and open.",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Keynotes.panel/Keynotes.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Keynotes File",
+                "description": "Open keynotes file",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Keynotes.panel/Open Keynotes File.pushbutton/icon.png",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "Modify",
+            "description": "",
+            "icon": "",
+            "children": [
+              {
+                "type": "stack",
+                "title": "edit1",
+                "description": "",
+                "icon": "",
+                "children": [
+                  {
+                    "type": "pushbutton",
+                    "title": "Flip",
+                    "description": "Provides options for flipping (Hand/Face) selected elements",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit1.stack/Flip.pushbutton/icon.png",
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "type": "stack",
+                "title": "Override",
+                "description": "",
+                "icon": "",
+                "children": [
+                  {
+                    "type": "pulldown",
+                    "title": "Edit",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Edit.pulldown/icon.png",
+                    "children": [
+                      {
+                        "type": "pushbutton",
+                        "title": "Export View As Image",
+                        "description": "",
+                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Edit.pulldown/Export View As Image.pushbutton/icon.png",
+                        "children": []
+                      },
+                      {
+                        "type": "pushbutton",
+                        "title": "Place Origin Marker",
+                        "description": "",
+                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Edit.pulldown/Place Origin Marker.pushbutton/icon.png",
+                        "children": []
+                      },
+                      {
+                        "type": "pushbutton",
+                        "title": "Shake filled regions",
+                        "description": "Moves all Filled Regions on the selected views back-and-forth by a tiny amount to push Revit to regenerate the filled region and update the display. This tool is meant to be used in conjunction with the \"Convert Line Styles\" tool. The convert tool updates the line styles inside Filled region but does not currently shake the filled regions (Revit crashes on large models.)",
+                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Edit.pulldown/Shake Filled Regions.pushbutton/icon.png",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "pulldown",
+                    "title": "Groups",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Groups.pulldown/icon.png",
+                    "children": [
+                      {
+                        "type": "pushbutton",
+                        "title": "Explode And Remove Selected Groups",
+                        "description": "",
+                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Groups.pulldown/Explode And Remove Selected Groups.pushbutton/icon.png",
+                        "children": []
+                      },
+                      {
+                        "type": "pushbutton",
+                        "title": "Find All Groups Containing Selected Group",
+                        "description": "",
+                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Groups.pulldown/Find All Groups Containing Selected Group.pushbutton/icon.png",
+                        "children": []
+                      }
+                    ]
+                  },
+                  {
+                    "type": "pulldown",
+                    "title": "Override",
+                    "description": "",
+                    "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Override.pulldown/icon.png",
+                    "children": [
+                      {
+                        "type": "pushbutton",
+                        "title": "Override Dims",
+                        "description": "",
+                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Override.pulldown/Override Dims.pushbutton/icon.png",
+                        "children": []
+                      },
+                      {
+                        "type": "pushbutton",
+                        "title": "Override Text",
+                        "description": "",
+                        "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/edit3.stack/Override.pulldown/Override Text.pushbutton/icon.png",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "pushbutton",
+                "title": "Easy Swap",
+                "description": "Changes element type of the selected elements to a the element type of a picked element, while maintaining the values of all instance parameters. First select all the elements that you want to change the type for and run this tool. Then select the element that has the source element type",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/Easy Swap.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Match properties",
+                "description": "Match instance or type properties between elements and their types Shift+Click: Reapply the previous matched properties",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/Match Properties.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Overkill",
+                "description": "Deletes the lines overlapped by other lines (similar to AutoCAD Overkill)",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/Overkill.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Renumber",
+                "description": "ReNumber numbered elements in order of selection",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/ReNumber.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "ReValue",
+                "description": "Reformat parameter string values (Super handy for renaming elements)",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/ReValue.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Sum Total",
+                "description": "Sums up the values of selected parameter on selected elements. This tool studies the selected elements and their associated types and presents the user with a list of parameters that are shared between the selected elements. Only parameters with Double or Integer values are included.",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/Modify.panel/Sum.pushbutton/icon.png",
+                "children": []
+              }
+            ]
+          },
+          {
+            "type": "panel",
+            "title": "UI",
+            "description": "",
+            "icon": "",
+            "children": [
+              {
+                "type": "smartbutton",
+                "title": "Minify Revit UI",
+                "description": "Reduce the list of open Revit tabs Shift+Click: Customize which tabs should be hidden in minified mode",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/MinifyUI.smartbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "Highlight 2D",
+                "description": "Higlight 2D elements in red",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/Override 2D.smartbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "ShowBox",
+                "description": "Toggles visibility of section box in current 3D view",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/ShowBox.smartbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Super Sync",
+                "description": "Replace the sync button Shift+Click: Enable or disable closing of inactive windows and activating the starting view",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/sync.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "Tabbly",
+                "description": "Organize open tabs by color, and group by project. Does its best at visually separating open documents",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Vega.extension/Vega.tab/UI.panel/Tabbly.smartbutton/icon.png",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "extension",
+    "title": "JPC Config",
+    "children": [
+      {
+        "type": "tab",
+        "title": "Vega",
+        "description": "",
+        "icon": "",
+        "children": [
+          {
+            "type": "panel",
+            "title": "Config",
+            "description": "",
+            "icon": "",
+            "children": [
+              {
+                "type": "pushbutton",
+                "title": "About",
+                "description": "About pyRevit. Opens the pyRevit blog website. You can find detailed information on how pyRevit works, updates about the new tools and changes, and a lot of other information there.",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/About.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "How To",
+                "description": "About pyRevit. Opens the internal resources directory for JPCVega user guides",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/How To.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Reload",
+                "description": "Searches the script folders and create buttons for the new script or newly installed extensions",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/Reload.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Search",
+                "description": "The best interface ever!",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/Search.pushbutton/icon.png",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "Settings",
+                "description": "Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here. Shift-Click: Shows config file in explorer.",
+                "icon": "C:/Tinker/pyRevit/Project Vega/JPCVega/pyRevit/extensions/JPC Config.extension/Vega.tab/Config.panel/Settings.smartbutton/icon.png",
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+];
+    
+    // Vertical tab switching logic
+    function showTab(e, tabId) {
+        e.preventDefault();
+        console.log('Switching to tab:', tabId);
+        document.querySelectorAll('.vertical-tab-list a').forEach(a => a.classList.remove('active'));
+        e.target.classList.add('active');
+        document.querySelectorAll('.tab-pane').forEach(pane => pane.style.display = 'none');
+        const tabEl = document.getElementById(tabId);
+        if (tabEl) {
+            tabEl.style.display = 'block';
+            console.log('Tab display set to block:', tabId);
+        } else {
+            console.error('Tab element not found:', tabId);
+        }
+    }
+
+    // Tree rendering logic
+    function createTreeItem(node) {
+        const li = document.createElement('li');
+        li.classList.add('item-' + node.type); // Add type-specific class e.g. item-panel
+
+        if (node.children && node.children.length) {
+            li.classList.add('has-children');
+        }
+
+        const div = document.createElement('div');
+        div.className = 'item-content';
+
+        // Icon
+        if (node.icon && node.icon.trim() !== "") {
+            const img = document.createElement('img');
+            img.src = node.icon;
+            img.className = 'icon';
+            img.alt = node.type + ' icon';
+            img.onerror = function() { 
+                const placeholder = document.createElement('div');
+                placeholder.className = 'icon-placeholder icon';
+                placeholder.style.width = '64px';
+                placeholder.style.height = '64px';
+                placeholder.style.visibility = 'hidden';
+                if(this.parentNode) { this.parentNode.replaceChild(placeholder, this); }
+            };
+            div.appendChild(img);
+        } else {
+            const placeholder = document.createElement('div');
+            placeholder.className = 'icon-placeholder icon';
+            placeholder.style.width = '64px';
+            placeholder.style.height = '64px';
+            placeholder.style.visibility = 'hidden';
+            div.appendChild(placeholder);
+        }
+        
+        const textContentDiv = document.createElement('div');
+        textContentDiv.className = 'text-content';
+
+        // Title
+        const spanTitle = document.createElement('span');
+        spanTitle.className = 'title';
+        spanTitle.textContent = node.title || 'Untitled';
+        
+        // Add superscript indicators for major heading types
+        const majorTypes = ['extension', 'tab', 'panel', 'pulldown', 'pushbutton', 'smartbutton']; 
+        if (majorTypes.includes(node.type)) {
+            const typeIndicator = document.createElement('span');
+            typeIndicator.className = 'type-indicator';
+            typeIndicator.textContent = node.type;
+            spanTitle.appendChild(typeIndicator);
+        }
+        
+        textContentDiv.appendChild(spanTitle);
+
+        // Description (if present and not empty)
+        if (node.description && node.description.trim() !== "") {
+            const spanDesc = document.createElement('span');
+            spanDesc.className = 'description';
+            spanDesc.textContent = node.description;
+            textContentDiv.appendChild(spanDesc);
+        }
+        div.appendChild(textContentDiv);
+        li.appendChild(div);
+
+        // Children
+        if (node.children && node.children.length) {
+            const ul = document.createElement('ul');
+            node.children.forEach(child => ul.appendChild(createTreeItem(child)));
+            li.appendChild(ul);
+            
+            // Collapsible logic with better click handling
+            div.style.cursor = 'pointer';
+            div.addEventListener('click', function(e) {
+                // Check if clicked on a link or button element
+                let targetElement = e.target;
+                let isInteractive = false;
+                while(targetElement && targetElement !== div) {
+                    if (targetElement.tagName === 'A' || targetElement.tagName === 'BUTTON') {
+                        isInteractive = true;
+                        break;
+                    }
+                    targetElement = targetElement.parentNode;
+                }
+
+                // Only handle click if not on interactive element
+                if (!isInteractive) {
+                    e.stopPropagation(); // Prevent bubbling to parent items
+                    li.classList.toggle('expanded'); // Simplified toggle
+                    
+                    // Log for debugging
+                    console.log('Toggled node:', node.title, 'Expanded:', li.classList.contains('expanded'));
+                }
+            });
+        }
+        return li;
+    }
+
+    // Wait for DOM to be fully loaded before touching the DOM
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('DOM loaded, processing tree data...');
+        
+        // Use direct ID selectors for tree containers
+        let treeContainers = {
+            'jpc-admin': document.getElementById('jpc-admin-tree'),
+            'jpc-vega': document.getElementById('jpc-vega-tree'),
+            'jpc-config': document.getElementById('jpc-config-tree')
+        };
+        
+        // Process the embedded tree data with the updated containers
+        try {
+            if (!treeData || !Array.isArray(treeData) || treeData.length === 0) {
+                throw new Error('Tree data is empty or invalid');
+            }
+            
+            treeData.forEach((ext, i) => {
+                const tabId = ['jpc-admin', 'jpc-vega', 'jpc-config'][i];
+                if (!tabId) return; // Skip if we have more data than tabs
+                
+                const treeRoot = treeContainers[tabId];
+                if (!treeRoot) {
+                    console.error('Tree container for ' + tabId + ' not found');
+                    return; // Skip this iteration
+                }
+                
+                // Clear loading message
+                treeRoot.innerHTML = '';
+                
+                // Add extension type class to the root ul
+                treeRoot.classList.add('item-' + ext.type + '-root');
+                
+                if (ext.children && ext.children.length) {
+                    console.log('Rendering ' + ext.children.length + ' child nodes for ' + tabId);
+                    ext.children.forEach(child => treeRoot.appendChild(createTreeItem(child)));
+                } else {
+                    treeRoot.innerHTML = '<li class="empty">No items found</li>';
+                    console.log('No children for ' + tabId);
+                }
+            });
+            
+            // Expand first level nodes automatically for better UX
+            document.querySelectorAll('.tree > li').forEach(node => {
+                node.classList.add('expanded');
+            });
+            
+            console.log('Tree rendering completed successfully');
+        } catch (error) {
+            console.error('Error processing tree data:', error);
+            Object.values(treeContainers).filter(Boolean).forEach(container => {
+                container.innerHTML = '<li class="error">Error processing data: ' + error.message + '</li>';
+            });
+        }
+    });
+    </script>
+
+</body></html>
