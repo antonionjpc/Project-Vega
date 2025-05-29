@@ -1,5 +1,6 @@
 # Script to generate documentation for pyRevit extensions
 
+# Enhance the YAML description extraction function with better regex patterns
 function Get-YamlDescription {
     param (
         [string]$FolderPath
@@ -15,17 +16,33 @@ function Get-YamlDescription {
     
     foreach ($file in $descriptionFiles) {
         if (Test-Path $file) {
-            Write-Host "Found description file: $file"
+            Write-Host "Found description file: $file" -ForegroundColor Cyan
             try {
-                # Simple YAML parsing - just get the description line
+                # Read the entire file content
                 $content = Get-Content $file -Raw
-                if ($content -match '(?m)^description:\s*(.+)$') {
-                    return $Matches[1].Trim()
-                } elseif ($content -match '(?m)^tooltip:\s*(.+)$') {
-                    return $Matches[1].Trim()
+                
+                # Try to match tooltip field first (preferred)
+                if ($content -match '(?ms)^\s*tooltip\s*:\s*["'']?(.*?)["'']?(\s*$|\s*#|\s*\n)') {
+                    $tooltip = $Matches[1].Trim()
+                    Write-Host "  Extracted tooltip: '$tooltip'" -ForegroundColor Green
+                    return $tooltip
                 }
-            } catch {
-                Write-Warning "Error reading description file $file`: $_"
+                # Fall back to description field if tooltip not found
+                elseif ($content -match '(?ms)^\s*description\s*:\s*["'']?(.*?)["'']?(\s*$|\s*#|\s*\n)') {
+                    $description = $Matches[1].Trim()
+                    Write-Host "  Extracted description: '$description'" -ForegroundColor Green
+                    return $description
+                }
+                else {
+                    Write-Host "  No tooltip or description found in $file" -ForegroundColor Yellow
+                    
+                    # Debug: Show the first few lines of the file to help diagnose format issues
+                    $firstLines = ($content -split '\r?\n')[0..5] -join "`n"
+                    Write-Host "  First few lines of ${file}:`n$firstLines" -ForegroundColor DarkGray
+                }
+            } 
+            catch {
+                Write-Warning "Error reading description file ${file}: $_"
             }
         }
     }
@@ -93,6 +110,133 @@ function Get-TreeData {
         Write-Warning "Error processing $Path`: $_"
         return @()
     }
+}
+
+# Add or enhance the function that processes button directories
+function Get-ButtonMetadata {
+    param (
+        [string]$buttonPath,
+        [string]$buttonType
+    )
+    
+    $metadata = [ordered]@{
+        type = $buttonType
+        title = (Split-Path -Leaf $buttonPath) -replace '\.[^.]+$', ''
+        description = $null
+        icon = $null
+        children = @()
+    }
+    
+    # Look for icon.png file
+    $iconPath = Join-Path $buttonPath "icon.png"
+    if (Test-Path $iconPath) {
+        $metadata.icon = $iconPath
+    }
+    
+    # Extract description using the enhanced function
+    $metadata.description = Get-YamlDescription -FolderPath $buttonPath
+    
+    # If no description found, try looking directly for config.yaml with additional patterns
+    if (-not $metadata.description) {
+        $yamlPath = Join-Path -Path $buttonPath -ChildPath "config.yaml"
+        if (Test-Path -Path $yamlPath) {
+            try {
+                Write-Host "Trying alternative YAML parsing for $yamlPath" -ForegroundColor Magenta
+                $yamlContent = Get-Content -Path $yamlPath -Raw -ErrorAction SilentlyContinue
+                
+                if ($yamlContent) {
+                    # First pattern: single or double quotes
+                    if ($yamlContent -match '[\r\n]tooltip\s*:\s*[''"]([^''"]+)[''"]') {
+                        $tooltip = $matches[1].Trim()
+                        $metadata.description = $tooltip
+                        Write-Host "  Found tooltip with quotes: '$tooltip'" -ForegroundColor Green
+                    }
+                    # Second pattern: no quotes
+                    elseif ($yamlContent -match '[\r\n]tooltip\s*:\s*([^\r\n#]+)') {
+                        $tooltip = $matches[1].Trim()
+                        $metadata.description = $tooltip
+                        Write-Host "  Found tooltip without quotes: '$tooltip'" -ForegroundColor Green
+                    }
+                    # Debug: If still not found, print the YAML content
+                    else {
+                        Write-Host "  No tooltip pattern matched in $yamlPath" -ForegroundColor Yellow
+                        # Limit output to first 200 chars to avoid console flooding
+                        $yamlPreview = if ($yamlContent.Length -gt 200) { $yamlContent.Substring(0, 200) + "..." } else { $yamlContent }
+                        Write-Host "  YAML content preview: $yamlPreview" -ForegroundColor DarkGray
+                    }
+                }
+            }
+            catch {
+                Write-Warning "Error with alternative YAML parsing: $_"
+            }
+        }
+    }
+    
+    return $metadata
+}
+
+# Modify the function that processes directories recursively to include tooltip extraction
+function Process-Directory {
+    param (
+        [string]$dirPath,
+        [string]$dirType
+    )
+    
+    Write-Host "Processing directory: $dirPath of type $dirType"
+    
+    $result = @()
+    
+    try {
+        # Get subdirectories
+        $subDirs = Get-ChildItem -Path $dirPath -Directory -ErrorAction Stop
+        
+        foreach ($subDir in $subDirs) {
+            $subDirType = if ($subDir.Name -match '\.([^.]+)$') { $matches[1] } else { "unknown" }
+            $subDirTitle = $subDir.Name -replace '\.[^.]+$', ''
+            
+            $subDirData = [ordered]@{
+                type = $subDirType
+                title = $subDirTitle
+                description = $null
+                icon = $null
+                children = @()
+            }
+            
+            # Enhanced button processing with more debug info
+            if ($subDirType -match '(pushbutton|smartbutton)$') {
+                Write-Host "  Processing button: $subDirTitle ($subDirType)" -ForegroundColor Cyan
+                $buttonMetadata = Get-ButtonMetadata -buttonPath $subDir.FullName -buttonType $subDirType
+                
+                $subDirData.description = $buttonMetadata.description
+                $subDirData.icon = $buttonMetadata.icon
+                
+                # Display debug info about description extraction
+                if ($buttonMetadata.description) {
+                    Write-Host "    ✅ Found description: '$($buttonMetadata.description)'" -ForegroundColor Green
+                } else {
+                    Write-Host "    ❌ No description found" -ForegroundColor Red
+                    # Check if config.yaml exists and suggest action
+                    $configPath = Join-Path $subDir.FullName "config.yaml"
+                    if (Test-Path $configPath) {
+                        Write-Host "    💡 config.yaml exists but no tooltip found. Add 'tooltip: Description here' to the file" -ForegroundColor Yellow
+                    } else {
+                        Write-Host "    💡 Consider creating config.yaml with tooltip field" -ForegroundColor Yellow
+                    }
+                }
+            }
+            
+            # Recursively process children
+            $subDirData.children = @(Process-Directory -dirPath $subDir.FullName -dirType $subDirType)
+            
+            $result += $subDirData
+            Write-Host "  - Added ${subDirType}: ${subDirTitle}"
+        }
+    }
+    catch {
+        Write-Warning "Error processing directory ${dirPath}: $_"
+    }
+    
+    return $result
 }
 
 # Setup paths with better validation
@@ -235,3 +379,5 @@ try {
 catch {
     Write-Warning "Error generating HTML: $_"
 }
+
+Write-Host "Enhanced documentation generation with YAML tooltip extraction completed" -ForegroundColor Green

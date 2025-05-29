@@ -240,59 +240,267 @@ document.addEventListener('DOMContentLoaded', function() {
         
         card.appendChild(header);
         
-        // Fixed description handling - problematic part
-        if (item.description !== undefined) {  // Change condition to check for undefined instead of falsy
-            // Create description element regardless of content
-            const descriptionEl = document.createElement('div');
-            descriptionEl.className = 'card-description';
-            
-            // Handle various forms of "null" values that might be in the data
-            if (item.description === "null" || 
-                item.description === null || 
-                item.description === "None" || 
-                item.description === "undefined" ||
-                (typeof item.description === 'string' && item.description.trim() === "")) {
-                // For empty descriptions, add a placeholder instead of hiding
-                descriptionEl.textContent = `No description available`;
-                descriptionEl.classList.add('placeholder-description');
-            } else {
-                // Set the text content for valid descriptions
-                descriptionEl.textContent = item.description;
-            }
-            
-            // Always make descriptions visible
-            descriptionEl.style.display = 'block';
-            card.appendChild(descriptionEl);
+        // Always create and add a description element for every item
+        const descriptionEl = document.createElement('div');
+        descriptionEl.className = 'card-description';
+        
+        // Handle null/empty descriptions with placeholder text
+        if (!item.description || 
+            item.description === "null" || 
+            item.description === null || 
+            item.description === "None" || 
+            item.description === "undefined" ||
+            (typeof item.description === 'string' && item.description.trim() === "")) {
+            descriptionEl.textContent = `No description available`;
+            descriptionEl.classList.add('placeholder-description');
+        } else {
+            descriptionEl.textContent = item.description;
         }
+        
+        // Always display the description
+        card.appendChild(descriptionEl);
         
         // Add children if present - show all without any cap
         if (item.children && item.children.length > 0) {
             const childrenContainer = document.createElement('div');
             childrenContainer.className = 'card-children';
             
+            // Add explanation box about YAML tooltips at the top of children section
+            if (item.type && (item.type.toLowerCase().includes('pulldown') || 
+                             item.type.toLowerCase().includes('stack'))) {
+                const yamlInfoBox = document.createElement('div');
+                yamlInfoBox.className = 'yaml-info-box';
+                yamlInfoBox.innerHTML = `
+                    <div class="yaml-info-title">📝 About Missing Descriptions</div>
+                    <p>Button descriptions are stored in <code>config.yaml</code> files within each button's folder. 
+                    These should be extracted during documentation generation.</p>
+                    <details>
+                        <summary>How to populate descriptions from YAML</summary>
+                        <div class="yaml-code-example">
+                            <p>For each button, check for a <code>config.yaml</code> file and extract the <code>tooltip</code> field:</p>
+                            <code>
+                            # Example config.yaml in a button folder:<br>
+                            title: "Button Name"<br>
+                            tooltip: "This text should appear as the description"<br>
+                            </code>
+                        </div>
+                    </details>
+                `;
+                childrenContainer.appendChild(yamlInfoBox);
+            }
+            
             // Show all children without limits
             item.children.forEach((child) => {
+                // Create the child element with expandable functionality
                 const childEl = document.createElement('div');
                 childEl.className = 'child-item';
-                childEl.dataset.type = child.type || 'unknown';
                 
-                // Add child title
-                const childTitle = document.createElement('span');
+                // Determine item type for special handling
+                const childType = child.type ? child.type.toLowerCase() : '';
+                childEl.dataset.type = childType;
+                
+                // Add special classes for button types
+                if (childType.includes('pushbutton')) {
+                    childEl.classList.add('pushbutton-item');
+                    // Store path for potential YAML fetching
+                    if (child.icon) {
+                        const pathParts = child.icon.split('\\');
+                        const buttonFolderIndex = pathParts.findIndex(part => part.endsWith('.pushbutton'));
+                        if (buttonFolderIndex !== -1) {
+                            const yamlPath = pathParts.slice(0, buttonFolderIndex + 1).join('\\') + '\\config.yaml';
+                            childEl.dataset.yamlPath = yamlPath;
+                        }
+                    }
+                } else if (childType.includes('smartbutton')) {
+                    childEl.classList.add('smartbutton-item');
+                    // Similar path extraction for smartbuttons
+                    if (child.icon) {
+                        const pathParts = child.icon.split('\\');
+                        const buttonFolderIndex = pathParts.findIndex(part => part.endsWith('.smartbutton'));
+                        if (buttonFolderIndex !== -1) {
+                            const yamlPath = pathParts.slice(0, buttonFolderIndex + 1).join('\\') + '\\config.yaml';
+                            childEl.dataset.yamlPath = yamlPath;
+                        }
+                    }
+                }
+                
+                // Add title
+                const childTitle = document.createElement('div');
                 childTitle.className = 'child-title';
                 childTitle.textContent = child.title || 'Untitled';
                 childEl.appendChild(childTitle);
                 
-                // Add child type badge
-                const childType = document.createElement('span');
-                childType.className = 'child-type';
-                childType.textContent = child.type || 'unknown';
-                childEl.appendChild(childType);
+                // Add description for child items as well
+                const childDesc = document.createElement('small');
+                childDesc.className = 'child-description';
                 
-                // Add description tooltip if available
-                if (child.description && child.description !== "null" && child.description !== null) {
-                    childEl.title = child.description;
-                    childEl.style.cursor = 'help';
+                if (!child.description || 
+                    child.description === "null" || 
+                    child.description === null) {
+                    childDesc.textContent = "(No description available)";
+                    childDesc.classList.add('placeholder-description');
+                } else {
+                    childDesc.textContent = child.description;
                 }
+                
+                // Create expandable details with enhanced button information
+                const expandedDetails = document.createElement('div');
+                expandedDetails.className = 'child-expanded-details';
+                
+                // Create a better layout for expanded content
+                const expandedLayout = document.createElement('div');
+                expandedLayout.className = 'expanded-layout';
+                
+                // Add icon with enhanced visibility and proper sizing
+                if (child.icon && child.icon !== "") {
+                    const iconContainer = document.createElement('div');
+                    iconContainer.className = 'expanded-icon-container';
+                    
+                    const childIcon = document.createElement('img');
+                    childIcon.className = 'child-icon';
+                    childIcon.src = child.icon.replace(/\\/g, '/');
+                    childIcon.alt = `${child.title} icon`;
+                    childIcon.setAttribute('loading', 'lazy');
+                    childIcon.onerror = function() {
+                        this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23aaa"%3E%3Cpath d="M12 2L2 22h20L12 2zm0 4l7 14H5l7-14z"%3E%3C/path%3E%3C/svg%3E';
+                        this.classList.add('icon-fallback');
+                    };
+                    
+                    iconContainer.appendChild(childIcon);
+                    expandedLayout.appendChild(iconContainer);
+                }
+                
+                // Create content container for text parts
+                const textContainer = document.createElement('div');
+                textContainer.className = 'expanded-text-container';
+                
+                // Add button-specific info and path details
+                if (childType.includes('button')) {
+                    const buttonTypeInfo = document.createElement('div');
+                    buttonTypeInfo.className = 'button-type-info';
+                    buttonTypeInfo.textContent = childType.includes('push') ? 'Push Button' : 
+                                               childType.includes('smart') ? 'Smart Button' : 'Button';
+                    textContainer.appendChild(buttonTypeInfo);
+                    
+                    // Add a note about YAML config if this is a button with missing description
+                    if ((childType.includes('pushbutton') || childType.includes('smartbutton')) && 
+                        (!child.description || child.description === "null" || child.description === null)) {
+                        
+                        const yamlInfo = document.createElement('div');
+                        yamlInfo.className = 'yaml-path-info';
+                        
+                        if (child.icon) {
+                            const pathParts = child.icon.split('\\');
+                            const buttonFolder = pathParts.find(part => 
+                                part.endsWith('.pushbutton') || part.endsWith('.smartbutton'));
+                                
+                            if (buttonFolder) {
+                                yamlInfo.innerHTML = `
+                                    <p>This button's description might be defined in a YAML file within:</p>
+                                    <code>${buttonFolder}</code>
+                                `;
+                                textContainer.appendChild(yamlInfo);
+                            }
+                        }
+                    }
+                }
+                
+                // Add description in the expanded view
+                const fullDesc = document.createElement('div');
+                fullDesc.className = 'child-full-description';
+                if (!child.description || 
+                    child.description === "null" || 
+                    child.description === null) {
+                    fullDesc.textContent = "No description available";
+                    fullDesc.classList.add('placeholder-description');
+                } else {
+                    fullDesc.textContent = child.description;
+                }
+                textContainer.appendChild(fullDesc);
+                
+                // Add script path info if available
+                if (child.icon && (childType.includes('pushbutton') || childType.includes('smartbutton'))) {
+                    const scriptInfo = document.createElement('div');
+                    scriptInfo.className = 'script-path-info';
+                    
+                    // Extract script path from icon path
+                    const iconPath = child.icon;
+                    const scriptPath = iconPath.replace(/icon\.png$/, 'script.py');
+                    
+                    scriptInfo.innerHTML = `
+                        <div class="script-path-title">Script Location:</div>
+                        <code>${scriptPath}</code>
+                    `;
+                    
+                    expandedDetails.appendChild(scriptInfo);
+                }
+                
+                // If child has children, add them recursively
+                if (child.children && child.children.length > 0) {
+                    const nestedChildrenContainer = document.createElement('div');
+                    nestedChildrenContainer.className = 'nested-children';
+                    
+                    const nestedTitle = document.createElement('div');
+                    nestedTitle.className = 'nested-children-title';
+                    nestedTitle.textContent = 'Contains:';
+                    nestedChildrenContainer.appendChild(nestedTitle);
+                    
+                    child.children.forEach(nestedChild => {
+                        const nestedItem = document.createElement('div');
+                        nestedItem.className = 'nested-child-item';
+                        
+                        const nestedName = document.createElement('span');
+                        nestedName.textContent = nestedChild.title;
+                        nestedItem.appendChild(nestedName);
+                        
+                        const nestedType = document.createElement('span');
+                        nestedType.className = 'nested-child-type';
+                        nestedType.textContent = nestedChild.type;
+                        nestedItem.appendChild(nestedType);
+                        
+                        nestedChildrenContainer.appendChild(nestedItem);
+                    });
+                    
+                    expandedDetails.appendChild(nestedChildrenContainer);
+                }
+                
+                childEl.appendChild(expandedDetails);
+                
+                // Enhanced event handlers - add ability to fetch YAML data on click
+                childEl.addEventListener('click', function(e) {
+                    // Close any other open items first
+                    document.querySelectorAll('.child-item.expanded').forEach(item => {
+                        if (item !== this) item.classList.remove('expanded');
+                    });
+                    
+                    // Toggle expanded state
+                    this.classList.toggle('expanded');
+                    e.stopPropagation();
+                    
+                    // If this is a button item and description is missing, we could
+                    // show a message suggesting how to include descriptions in the YAML
+                    if (this.classList.contains('expanded') && 
+                        (this.dataset.type.includes('pushbutton') || this.dataset.type.includes('smartbutton'))) {
+                        
+                        const descElement = this.querySelector('.child-full-description');
+                        if (descElement && descElement.classList.contains('placeholder-description')) {
+                            descElement.innerHTML += `<div class="yaml-tip">To add a description, edit the config.yaml file in the button's folder and add: <code>tooltip: Your description here</code></div>`;
+                        }
+                    }
+                    
+                    // Scroll to the expanded item smoothly
+                    this.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                });
+                
+                childEl.addEventListener('mouseenter', function() {
+                    // Add hover class to show preview
+                    this.classList.add('hover-preview');
+                });
+                
+                childEl.addEventListener('mouseleave', function() {
+                    // Remove hover preview class
+                    this.classList.remove('hover-preview');
+                });
                 
                 childrenContainer.appendChild(childEl);
             });

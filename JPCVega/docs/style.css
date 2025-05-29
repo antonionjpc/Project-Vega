@@ -440,7 +440,7 @@ footer {
     overflow: visible;
 }
 
-/* Fixed description styling to ensure visibility */
+/* Enhanced description styling to ensure visibility */
 .card-description {
     margin-top: 8px;
     padding: 12px;
@@ -455,10 +455,7 @@ footer {
     color: var(--color-text);
     display: block !important; /* Force display */
     visibility: visible !important; /* Ensure visibility */
-    height: auto !important; /* Prevent height restrictions */
-    overflow: visible;
     min-height: 40px; /* Ensure minimum height */
-    word-break: break-word;
 }
 
 /* Style for placeholder descriptions */
@@ -469,15 +466,194 @@ footer {
     background-color: rgba(31, 34, 40, 0.5);
 }
 
-/* Improved spacing for card components */
-.card-children {
-    margin-top: 10px; /* Consistent spacing */
-    border-top: 1px solid var(--color-secondary);
-    padding-top: 10px;
+/* Improved child item layout with special handling for buttons */
+.child-item {
+    margin: 3px 0;
+    padding: 8px 12px;
+    background: var(--color-secondary);
+    border-radius: 4px;
     display: flex;
-    flex-direction: column;
-    gap: 6px; /* Slightly tighter spacing between children */
-    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+/* Special styling for pushbutton and smartbutton items */
+.pushbutton-item {
+    border-left: 3px solid var(--color-pushbutton);
+}
+
+.smartbutton-item {
+    border-left: 3px solid var(--color-smartbutton);
+}
+
+/* Expanded child item details with improved styling for buttons */
+.child-expanded-details {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: all 0.3s ease;
+    background: var(--color-primary);
+    margin-top: 0;
+    padding: 0;
+    width: calc(100% - 2px); /* Account for border */
+    position: absolute;
+    left: 0;
+    top: 100%;
+    border-radius: 0 0 4px 4px;
+    z-index: 10;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    border: 1px solid var(--color-tertiary);
+    border-top: none;
+    overflow-y: auto;
+    max-height: 300px;
+}
+
+/* Style for expanded state with more space for button details */
+.pushbutton-item.expanded,
+.smartbutton-item.expanded {
+    margin-bottom: 180px !important; /* Extra space for YAML info */
+    border-radius: 4px 4px 0 0;
+    z-index: 20;
+}
+
+.pushbutton-item.expanded {
+    background: rgba(128, 200, 236, 0.2); /* Light blue background for pushbutton */
+}
+
+.smartbutton-item.expanded {
+    background: rgba(243, 112, 82, 0.2); /* Light red background for smartbutton */
+}
+
+/* Child item icon in expanded state - larger for buttons */
+.pushbutton-item .child-icon,
+.smartbutton-item .child-icon {
+    width: 64px;
+    height: 64px;
+    padding: 6px;
+    background: var(--color-background);
+}
+
+/* YAML path information styling */
+.yaml-path-info {
+    font-size: 0.85em;
+    margin-top: 8px;
+    padding: 8px;
+    background: var(--color-primary);
+    border-radius: 4px;
+    border-left: 3px solid var(--tab-highlight);
+}
+
+.yaml-path-info code {
+    display: block;
+    margin-top: 4px;
+    padding: 6px;
+    background: var(--color-disabled);
+    border-radius: 3px;
+    font-family: var(--font-family-mono);
+    overflow-wrap: break-word;
+    word-break: break-all;
+}
+
+/* Script path info styling */
+.script-path-info {
+    margin-top: 10px;
+    padding: 8px 12px;
+    background: var(--color-disabled);
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.script-path-title {
+    font-weight: var(--font-bold);
+    margin-bottom: 4px;
+    color: var(--color-tertiary-hover);
+}
+
+.script-path-info code {
+    display: block;
+    padding: 6px;
+    background: var(--color-primary);
+    border-radius: 3px;
+    font-family: var(--font-family-mono);
+    overflow-wrap: break-word;
+    word-break: break-all;
+}
+
+/* YAML tip styling */
+.yaml-tip {
+    margin-top: 8px;
+    padding: 8px;
+    background: var(--color-tertiary);
+    border-radius: 4px;
+    font-size: 0.9em;
+    color: var(--color-text-dark);
+}
+
+.yaml-tip code {
+    background: var(--color-primary);
+    padding: 2px 4px;
+    border-radius: 2px;
+    color: var(--color-text);
+    font-family: var(--font-family-mono);
+}
+
+/* Styles for YAML info box */
+.yaml-info-box {
+    margin: 0 0 15px 0;
+    padding: 10px;
+    background: rgba(60, 141, 188, 0.1);
+    border-left: 3px solid var(--color-link);
+    border-radius: 4px;
+    font-size: 0.9em;
+}
+
+.yaml-info-title {
+    font-weight: var(--font-bold);
+    color: var(--color-link);
+    margin-bottom: 5px;
+}
+
+.yaml-info-box details {
+    margin-top: 8px;
+    cursor: pointer;
+}
+
+.yaml-info-box summary {
+    color: var(--color-tertiary-hover);
+    font-weight: var(--font-bold);
+    margin-bottom: 8px;
+}
+
+.yaml-info-box summary:hover {
+    color: var(--color-link);
+}
+
+.yaml-code-example {
+    background: var(--color-disabled);
+    padding: 10px;
+    border-radius: 4px;
+    margin-top: 8px;
+}
+
+.yaml-code-example code {
+    display: block;
+    white-space: pre-wrap;
+    font-family: var(--font-family-mono);
+    padding: 10px;
+    background: var(--color-primary);
+    border-radius: 4px;
+    margin-top: 5px;
+}
+
+.yaml-example {
+    margin-top: 10px;
+    margin-bottom: 5px;
+    color: var(--color-tertiary-hover);
+    font-style: italic;
 }
 
 /* Animation keyframes */
