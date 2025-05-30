@@ -62,6 +62,13 @@ function Extract-YamlField {
         return $bundleTooltip
     }
     
+    # 7. More aggressive check for any tooltip: value pattern anywhere in the file
+    if ($FieldName -eq "tooltip" -and $YamlContent -match "tooltip:\s*['`"]?([^'`"\r\n]+)['`"]?") {
+        $anyTooltip = $matches[1].Trim()
+        Write-Host "  Found tooltip with general match: '$anyTooltip'" -ForegroundColor Yellow
+        return $anyTooltip
+    }
+    
     return $fieldValue
 }
 
@@ -176,7 +183,7 @@ function Get-YamlDescription {
                     }
                 }
             } catch {
-                Write-Warning "Error reading YAML file ${yamlFile}: $_"
+                Write-Warning "Error reading YAML file ${yamlFile}: ${_}"
             }
         }
     }
@@ -254,7 +261,7 @@ function Get-TreeData {
         return $result
     }
     catch {
-        Write-Warning "Error processing $Path`: $_"
+        Write-Warning "Error processing $Path`: ${_}"
         return @()
     }
 }
@@ -320,7 +327,7 @@ function Get-ButtonMetadata {
     return $metadata
 }
 
-# Modify the function that processes directories recursively to include tooltip extraction
+# Modify the function that processes directories recursively to include deeper level tooltip extraction
 function Process-Directory {
     param (
         [string]$dirPath,
@@ -347,25 +354,38 @@ function Process-Directory {
                 children = @()
             }
             
-            # Enhanced button processing with more debug info
-            if ($subDirType -match '(pushbutton|smartbutton)$') {
-                Write-Host "  Processing button: $subDirTitle ($subDirType)" -ForegroundColor Cyan
-                $buttonMetadata = Get-ButtonMetadata -buttonPath $subDir.FullName -buttonType $subDirType
+            # Get YAML metadata from current directory
+            $yamlInfo = Get-YamlDescription -FolderPath $subDir.FullName
+            if ($yamlInfo.Title) {
+                $subDirData.title = $yamlInfo.Title
+                Write-Host "  Using YAML title: $($yamlInfo.Title)" -ForegroundColor Cyan
+            }
+            
+            if ($yamlInfo.Description) {
+                $subDirData.description = $yamlInfo.Description
+                Write-Host "  Using YAML description: $($yamlInfo.Description.Substring(0, [Math]::Min(30, $yamlInfo.Description.Length)))..." -ForegroundColor Green
+            }
+            
+            # Check for icon at current level
+            $iconPath = Join-Path $subDir.FullName "icon.png"
+            if (Test-Path $iconPath) {
+                $subDirData.icon = $iconPath
+                Write-Host "  Found icon: $iconPath" -ForegroundColor Cyan
+            }
+            
+            # Process buttons, pulldowns, stacks or other elements at any level
+            if ($subDirType -imatch '(pushbutton|smartbutton|pulldown|stack|splitbutton|splitpushbutton|togglebutton)$') {
+                Write-Host "  Processing element: $subDirTitle ($subDirType)" -ForegroundColor Cyan
                 
-                $subDirData.description = $buttonMetadata.description
-                $subDirData.icon = $buttonMetadata.icon
-                
-                # Display debug info about description extraction
-                if ($buttonMetadata.description) {
-                    Write-Host "    ✅ Found description: '$($buttonMetadata.description)'" -ForegroundColor Green
-                } else {
-                    Write-Host "    ❌ No description found" -ForegroundColor Red
-                    # Check if config.yaml exists and suggest action
-                    $configPath = Join-Path $subDir.FullName "config.yaml"
-                    if (Test-Path $configPath) {
-                        Write-Host "    💡 config.yaml exists but no tooltip found. Add 'tooltip: Description here' to the file" -ForegroundColor Yellow
-                    } else {
-                        Write-Host "    💡 Consider creating config.yaml with tooltip field" -ForegroundColor Yellow
+                # Enhanced processing for element-specific metadata
+                if ($subDirType -imatch '(pulldown|stack)$') {
+                    # For container elements, process their child items too
+                    Write-Host "    Looking for child items in $subDirType" -ForegroundColor Magenta
+                    
+                    # Get sub-item descriptions from bundle.yaml or config.yaml if present
+                    $subItemTooltips = Extract-SubItemTooltips -FolderPath $subDir.FullName
+                    if ($subItemTooltips.Count -gt 0) {
+                        Write-Host "    Found $($subItemTooltips.Count) sub-item descriptions" -ForegroundColor Green
                     }
                 }
             }
@@ -382,6 +402,140 @@ function Process-Directory {
     }
     
     return $result
+}
+
+# Add a function to extract tooltips from all YAML files in a folder
+function Extract-SubItemTooltips {
+    param (
+        [string]$FolderPath
+    )
+    
+    $tooltips = @{
+    }
+    
+    # Define paths to check for YAML files
+    $yamlFiles = @(
+        (Join-Path $FolderPath "bundle.yaml"),
+        (Join-Path $FolderPath "config.yaml"),
+        (Join-Path $FolderPath "__init__.py")
+    )
+    
+    foreach ($yamlFile in $yamlFiles) {
+        if (Test-Path $yamlFile) {
+            try {
+                $content = Get-Content -Path $yamlFile -Raw
+                
+                # Check for Python scripts with docstrings
+                if ($yamlFile -match '__init__\.py$') {
+                    if ($content -match '"""(.+?)"""' -or $content -match "'''(.+?)'''") {
+                        $docstring = $matches[1].Trim()
+                        if ($docstring) {
+                            $tooltips["__default__"] = $docstring
+                            Write-Host "    Extracted docstring from $yamlFile" -ForegroundColor Green
+                        }
+                    }
+                    continue
+                }
+                
+                # Process YAML structure for sub-items
+                # Look for tooltips in various formats
+                
+                # 1. Check for items array with tooltip entries
+                if ($content -match "items:\s*") {
+                    $itemMatches = [regex]::Matches($content, "- name:\s*['`"]?([^'`"\r\n]+)['`"]?\s*(?:\r?\n|\s*)+tooltip:\s*['`"]?([^'`"\r\n]+)['`"]?")
+                    foreach ($match in $itemMatches) {
+                        $itemName = $match.Groups[1].Value.Trim()
+                        $itemTooltip = $match.Groups[2].Value.Trim()
+                        $tooltips[$itemName] = $itemTooltip
+                        Write-Host "    Found tooltip for $itemName in items section" -ForegroundColor Green
+                    }
+                }
+                
+                # 2. Check for bundle format tooltips
+                $bundleMatches = [regex]::Matches($content, "bundle:\s*(?:\r?\n|\s*)+name:\s*['`"]?([^'`"\r\n]+)['`"]?\s*(?:\r?\n|\s*)+tooltip:\s*['`"]?([^'`"\r\n]+)['`"]?")
+                foreach ($match in $bundleMatches) {
+                    $bundleName = $match.Groups[1].Value.Trim()
+                    $bundleTooltip = $match.Groups[2].Value.Trim()
+                    $tooltips[$bundleName] = $bundleTooltip
+                    Write-Host "    Found tooltip for $bundleName in bundle section" -ForegroundColor Green
+                }
+                
+                # 3. Check for top-level tooltip
+                if ($content -match "tooltip:\s*['`"]?([^'`"\r\n]+)['`"]?") {
+                    $tooltips["__default__"] = $matches[1].Trim()
+                    Write-Host "    Found default tooltip in $yamlFile" -ForegroundColor Green
+                }
+                
+                # 4. Check for multi-line tooltips with language tags
+                if ($content -match "tooltip:\s*(?:\r?\n\s*en(?:_us)?:\s*(?:[>|]-)?\s*\r?\n)((?:\s+[^\r\n]+\r?\n?)+)") {
+                    $multilineTooltip = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) -join ' '
+                    $tooltips["__default_multilingual__"] = $multilineTooltip
+                    Write-Host "    Found multilingual tooltip in $yamlFile" -ForegroundColor Green
+                }
+                
+            } catch {
+                Write-Warning "Error processing YAML file ${yamlFile}: ${_}"
+            }
+        }
+    }
+    
+    # Also check child button directories for tooltips
+    $buttonDirs = Get-ChildItem -Path $FolderPath -Directory | Where-Object { $_.Name -match '\.(pushbutton|smartbutton)$' }
+    foreach ($buttonDir in $buttonDirs) {
+        $buttonName = $buttonDir.Name -replace '\.[^.]+$', ''
+        $buttonYamlInfo = Get-YamlDescription -FolderPath $buttonDir.FullName
+        
+        if ($buttonYamlInfo.Description) {
+            $tooltips[$buttonName] = $buttonYamlInfo.Description
+            Write-Host "    Found description for child button: $buttonName" -ForegroundColor Green
+        }
+    }
+    
+    return $tooltips
+}
+
+# Improve the path conversion to ensure web-friendly paths
+function Convert-PathsToWeb {
+    param($item)
+    
+    # Check if item is an object with properties
+    if ($item -is [System.Management.Automation.PSCustomObject] -or $item -is [System.Collections.IDictionary]) {
+        # Only attempt to replace icon path if it exists and is a non-empty string
+        if ($item.PSObject.Properties.Name -contains 'icon' -and $item.icon -is [string] -and $item.icon) {
+            # Replace backslashes with forward slashes for web
+            $item.icon = $item.icon -replace '\\', '/'
+            
+            # Make path relative by removing the base path (only for HTML display)
+            # This makes paths work better in web context
+            $item.icon = $item.icon -replace '^C:/Tinker/pyRevit/Project Vega/JPCVega/', './'
+            
+            Write-Host "Converted icon path: $($item.icon)" -ForegroundColor Cyan
+        }
+        
+        # Process children recursively if they exist
+        if ($item.PSObject.Properties.Name -contains 'children') {
+            if ($item.children -is [array]) {
+                # Create a new array for children to avoid modifying while iterating
+                $newChildren = @()
+                foreach ($child in $item.children) {
+                    $newChildren += (Convert-PathsToWeb -item $child)
+                }
+                $item.children = $newChildren
+            } elseif ($item.children -is [System.Management.Automation.PSCustomObject] -or $item.children -is [System.Collections.IDictionary]) {
+                # Handle case where children is a single object
+                $item.children = Convert-PathsToWeb -item $item.children
+            }
+        }
+    } elseif ($item -is [array]) {
+        # If item is an array, process each element
+        $newArray = @()
+        foreach ($element in $item) {
+            $newArray += (Convert-PathsToWeb -item $element)
+        }
+        return $newArray
+    }
+    
+    return $item
 }
 
 # Setup paths with better validation
@@ -431,6 +585,7 @@ $extensionDirs = @(
     "JPC Config.extension"
 )
 
+# Modify the treeData generation process to fix icon paths for web
 foreach ($extDir in $extensionDirs) {
     $extPath = Join-Path $extensionsPath $extDir
     $title = $extDir -replace '\.extension$', ''
@@ -438,10 +593,64 @@ foreach ($extDir in $extensionDirs) {
     if (Test-Path $extPath) {
         Write-Host "Processing $title extension..."
         $children = @(Get-TreeData -Path $extPath -Type "extension")
+        
+        # Debug count of items with descriptions
+        $itemsWithDesc = ($children | ForEach-Object { 
+            if ($_.description) { 1 } 
+            $_.children | ForEach-Object { 
+                if ($_.description) { 1 } 
+                $_.children | ForEach-Object { if ($_.description) { 1 } }
+            }
+        } | Measure-Object).Count
+        
+        Write-Host "Found $itemsWithDesc items with descriptions" -ForegroundColor Green
+        
+        # Convert all Windows paths to web paths
+        function Convert-PathsToWeb {
+            param($item)
+            
+            # Check if item is an object with properties
+            if ($item -is [System.Management.Automation.PSCustomObject] -or $item -is [System.Collections.IDictionary]) {
+                # Only attempt to replace icon path if it exists and is a non-empty string
+                if ($item.PSObject.Properties.Name -contains 'icon' -and $item.icon -is [string] -and $item.icon) {
+                    # Replace backslashes with forward slashes for web
+                    $item.icon = $item.icon -replace '\\', '/'
+                    # Make path relative by removing the base path (only for HTML display)
+                    # This makes paths work better in web context
+                    $item.icon = $item.icon -replace '^C:/Tinker/pyRevit/Project Vega/JPCVega/', './'
+                    Write-Host "Converted icon path: $($item.icon)" -ForegroundColor Cyan
+                }
+                
+                # Process children recursively if they exist
+                if ($item.PSObject.Properties.Name -contains 'children') {
+                    if ($item.children -is [array]) {
+                        # Create a new array for children to avoid modifying while iterating
+                        $newChildren = @()
+                        foreach ($child in $item.children) {
+                            $newChildren += (Convert-PathsToWeb -item $child)
+                        }
+                        $item.children = $newChildren
+                    } elseif ($item.children -is [System.Management.Automation.PSCustomObject] -or $item.children -is [System.Collections.IDictionary]) {
+                        # Handle case where children is a single object
+                        $item.children = Convert-PathsToWeb -item $item.children
+                    }
+                }
+            } elseif ($item -is [array]) {
+                # If item is an array, process each element
+                $newArray = @()
+                foreach ($element in $item) {
+                    $newArray += (Convert-PathsToWeb -item $element)
+                }
+                return $newArray
+            }
+            
+            return $item
+        }
+        
         $treeData += [ordered]@{
             type = 'extension'
             title = $title
-            children = $children
+            children = Convert-PathsToWeb -item $children
         }
     } else {
         Write-Warning "$extDir not found, adding empty placeholder"
@@ -462,11 +671,11 @@ try {
     Write-Host "JSON data written to: $jsonPath (for reference only)"
 }
 catch {
-    Write-Warning "Error preparing JSON data: $_"
+    Write-Warning "Error preparing JSON data: ${_}"
     $treeJson = "[]"
 }
 
-# Generate HTML with embedded JSON data
+# Generate HTML with embedded JSON data and improved stylesheet references
 $html = @"
 <!DOCTYPE html>
 <html lang="en">
@@ -475,11 +684,45 @@ $html = @"
     <title>JPC Extensions Documentation</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* Ensure descriptions are visible */
+        .card-description {
+            display: block !important;
+            visibility: visible !important;
+            padding: 10px;
+            background-color: rgba(0,0,0,0.1);
+            margin-top: 10px;
+            border-left: 3px solid #80c8ec;
+        }
+        /* Fix icon display */
+        .card-icon {
+            max-width: 64px;
+            max-height: 64px;
+            display: block;
+        }
+        /* Debug information */
+        #debug-info {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 9999;
+            max-width: 400px;
+            max-height: 200px;
+            overflow: auto;
+        }
+    </style>
 </head>
 <body>
     <div class="header">
         <div class="title">JPC Extensions Documentation</div>
         <div class="date-info">Generated on: $timestamp</div>
+        <div class="stats">Found $(($treeData | ForEach-Object { $_.children.Count } | Measure-Object -Sum).Sum) components</div>
     </div>
 
     <div class="main-container">
@@ -502,6 +745,8 @@ $html = @"
         </div>
     </div>
 
+    <div id="debug-info" onclick="this.style.display='none';">Click to hide debug info</div>
+
     <footer>
         <p>Generated for pyRevit | Extensions Path: $extensionsPath</p>
     </footer>
@@ -512,6 +757,24 @@ $treeJson
     </script>
     
     <script src="script.js"></script>
+    <script>
+        // Add debugging capability
+        const debugInfo = document.getElementById('debug-info');
+        const originalConsoleLog = console.log;
+        const originalConsoleWarn = console.warn;
+        console.log = function() {
+            originalConsoleLog.apply(console, arguments);
+            const message = Array.from(arguments).join(' ');
+            debugInfo.innerHTML += `<div>\${message}</div>`;
+            debugInfo.scrollTop = debugInfo.scrollHeight;
+        };
+        console.warn = function() {
+            originalConsoleWarn.apply(console, arguments);
+            const message = Array.from(arguments).join(' ');
+            debugInfo.innerHTML += `<div style="color: orange;">\${message}</div>`;
+            debugInfo.scrollTop = debugInfo.scrollHeight;
+        };
+    </script>
 </body>
 </html>
 "@
@@ -522,7 +785,138 @@ try {
     Start-Process $outputPath
 }
 catch {
-    Write-Warning "Error generating HTML: $_"
+    Write-Warning "Error generating HTML: ${_}"
+}
+
+# Create a basic diagnostic page that shows raw data for troubleshooting
+$diagJsonPath = Join-Path $PSScriptRoot "diagnostics.html"
+$diagHtml = @"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Documentation Diagnostics</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+            margin: 20px;
+        }
+        h1 { color: #333; }
+        .item {
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .item-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .item-description {
+            color: #060;
+            margin: 5px 0;
+            padding: 5px;
+            background: #f8f8f8;
+        }
+        .item-icon {
+            color: #606;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        details { margin: 10px 0; }
+        summary { cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Documentation Diagnostics</h1>
+    <p>Time: $timestamp</p>
+    
+    <div id="diagnostics"></div>
+    
+    <script>
+        const treeData = $treeJson;
+        const output = document.getElementById('diagnostics');
+        
+        // Create a flattened list of all items with description info
+        const items = [];
+        function processItems(item, path = '') {
+            const newPath = path ? `${path} > ${item.title}` : item.title;
+            items.push({
+                title: item.title,
+                path: newPath,
+                type: item.type,
+                description: item.description || '(No description)',
+                icon: item.icon || '(No icon)',
+                hasDesc: !!item.description,
+                hasIcon: !!item.icon
+            });
+            
+            if (item.children && item.children.length) {
+                item.children.forEach(child => processItems(child, newPath));
+            }
+        }
+        
+        treeData.forEach(ext => processItems(ext));
+        
+        // Show statistics
+        const stats = document.createElement('div');
+        const withDesc = items.filter(i => i.hasDesc).length;
+        const withIcon = items.filter(i => i.hasIcon).length;
+        stats.innerHTML = `
+            <h2>Statistics</h2>
+            <p>Total items: ${items.length}</p>
+            <p>Items with descriptions: ${withDesc} (${(withDesc/items.length*100).toFixed(1)}%)</p>
+            <p>Items with icons: ${withIcon} (${(withIcon/items.length*100).toFixed(1)}%)</p>
+        `;
+        output.appendChild(stats);
+        
+        // Show items with no description for troubleshooting
+        const missingDescDiv = document.createElement('div');
+        missingDescDiv.innerHTML = `
+            <h2>Items Missing Descriptions (${items.length - withDesc})</h2>
+        `;
+        items.filter(i => !i.hasDesc).forEach(item => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'item';
+            itemDiv.innerHTML = `
+                <div class="item-title">${item.title} (${item.type})</div>
+                <div class="item-path">${item.path}</div>
+            `;
+            missingDescDiv.appendChild(itemDiv);
+        });
+        output.appendChild(missingDescDiv);
+        
+        // Display full item details for inspection
+        const allItems = document.createElement('div');
+        allItems.innerHTML = '<h2>All Items</h2>';
+        items.forEach(item => {
+            const itemDiv = document.createElement('div');
+            itemDiv.className = 'item';
+            itemDiv.innerHTML = `
+                <div class="item-title">${item.title} (${item.type})</div>
+                <div class="item-path"><small>${item.path}</small></div>
+                <div class="item-description">${item.description}</div>
+                <details>
+                    <summary>Show icon path</summary>
+                    <div class="item-icon">${item.icon}</div>
+                </details>
+            `;
+            allItems.appendChild(itemDiv);
+        });
+        output.appendChild(allItems);
+    </script>
+</body>
+</html>
+"@
+
+try {
+    [System.IO.File]::WriteAllText($diagJsonPath, $diagHtml, $utf8NoBom)
+    Write-Host "Diagnostic page created at: $diagJsonPath" -ForegroundColor Cyan
+}
+catch {
+    Write-Warning "Error creating diagnostic page: ${_}"
 }
 
 Write-Host "Enhanced documentation generation with YAML tooltip extraction completed" -ForegroundColor Green
