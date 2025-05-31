@@ -53,13 +53,14 @@ body {
   flex-direction: column;
   height: 100vh;
   margin: 0;
-  padding: 0;
+  padding: 16px; /* Added page edge margins */
   background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-family);
   font-weight: var(--font-regular);
-  font-size: 12pt; /* increased from 10pt */
+  font-size: 12pt;
   line-height: 1.4;
+  box-sizing: border-box; /* Ensure padding is included in total size */
 }
 
 /* Scrollbar styling - remove background, add glow */
@@ -79,56 +80,140 @@ body::-webkit-scrollbar-thumb:hover {
     box-shadow: var(--glow-medium); /* strengthened glow */
 }
 
-/* Header - enhanced with subtle accent */
+/* Hide debug overlay completely */
+#debug-info {
+    display: none !important;
+}
+
+/* Header - repositioned with larger margins */
 .header {
     background: transparent;
     color: var(--color-text);
-    padding: 16px 20px;
+    padding: 16px; /* Increased padding */
     flex-shrink: 0;
-    position: relative;
+    position: fixed;
+    top: 24px; /* Increased from 8px for more margin */
+    right: 24px; /* Increased from 8px for more margin */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    min-height: 104px;
+    z-index: 10;
+    pointer-events: none;
+    width: auto;
 }
 
 .header::before {
     content: '';
     position: absolute;
-    left: 0;
+    right: 0;
     top: 0;
     bottom: 0;
-    width: 3px;
+    width: 2px; /* Thinner accent line */
     background: linear-gradient(to bottom, var(--color-active), var(--color-accent));
-    opacity: 0.7;
+    opacity: 0.5; /* More subtle */
 }
 
 .title {
-    font-size: 20px; /* increased from 18px */
+    font-size: 28px; /* Significantly increased from 18px to be most prominent */
     font-weight: var(--font-bold);
     color: var(--color-text-bright);
-    margin-bottom: 4px;
-    text-shadow: 0 0 4px rgba(204, 204, 255, 0.3);
+    margin-bottom: 6px; /* Increased spacing */
+    text-shadow: 0 0 8px rgba(204, 204, 255, 0.5); /* Enhanced text shadow */
+    text-align: right;
+    pointer-events: auto;
+    letter-spacing: 0.5px; /* Added letter spacing for prominence */
 }
 
 .date-info, .stats {
-    font-size: 13px; /* increased from 11px */
+    font-size: 12px; /* Slightly increased from 11px */
     color: var(--color-text-secondary);
+    text-align: right;
+    margin: 2px 0; /* Increased spacing */
+    pointer-events: auto; /* Allow interaction with text */
 }
 
-/* Main layout - clean structure */
+/* Main layout - relative positioning for absolute header */
 .main-container {
     display: flex;
+    flex-direction: row;
     flex: 1;
     overflow: hidden;
     min-height: 0;
+    margin-top: 0; /* Remove top margin since header is fixed */
 }
 
-/* Navigation - enhanced with hover effects */
+/* Navigation - increased spacing between extension buttons */
 .package-nav {
-    width: 200px;
+    width: 140px;
+    min-width: 140px;
     background: transparent;
-    padding: 0;
+    padding: 8px 4px;
     overflow-y: auto;
+    overflow-x: hidden;
     flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Increased from 2px for more spacing between extension buttons */
 }
 
+.package-nav .package-button {
+    width: 124px;
+    height: 32px;
+    min-width: 124px;
+    min-height: 32px;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: var(--font-regular);
+    line-height: 1.2;
+    word-wrap: break-word;
+    border-radius: 6px;
+    transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1); /* Much slower, smoother transition */
+    order: 1;
+    transform: scale(1) translateY(0);
+    margin-bottom: 8px; /* Increased from 2px for more spacing between extension buttons */
+    position: relative;
+}
+
+/* Active extension button - slower, more natural transitions */
+.package-nav .package-button.active {
+    height: 80px; /* Reduced from 104px to allow spacing */
+    min-height: 80px;
+    padding: 12px;
+    font-size: 20px;
+    font-weight: var(--font-bold);
+    order: 0;
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: 0 0 24px rgba(213, 81, 56, 0.9);
+    transform: scale(1.01) translateY(0); /* Much smaller scale change */
+    margin-bottom: 8px; /* Increased for consistent spacing */
+    border: 2px solid rgba(213, 81, 56, 0.4);
+    transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1); /* Much slower, natural transition */
+}
+
+/* Inactive extension buttons - slower, more natural transitions */
+.package-nav .package-button:not(.active) {
+    height: 32px;
+    min-height: 32px;
+    padding: 8px 12px;
+    font-size: 18px;
+    font-weight: var(--font-regular);
+    order: 1;
+    opacity: 0.7;
+    margin-bottom: 8px; /* Increased for consistent spacing */
+    box-shadow: 0 0 18px rgba(60, 141, 188, 0.7);
+    transform: scale(0.99) translateY(0); /* Minimal scale difference */
+    transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1); /* Much slower, natural transition */
+}
+
+/* Content area - restore original margins between navigation elements */
 .content-area {
     flex: 1;
     display: flex;
@@ -136,90 +221,169 @@ body::-webkit-scrollbar-thumb:hover {
     overflow: hidden;
     min-height: 0;
     min-width: 0;
+    margin-left: 8px; /* Restored original gap from extension column */
+    margin-top: 8px; /* Restored original top margin */
+    margin-right: 8px; /* Restored original right margin */
+    margin-bottom: 8px; /* Keep bottom margin but restore to original */
 }
 
-/* Button styling - enhanced with hierarchy and glow */
+/* Tab navigation - aligned to active extension button top with spacing */
+.tab-flyout {
+    padding: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    transition: opacity 0.2s ease;
+    min-height: 48px; /* Reduced height to allow spacing */
+    max-height: 48px; /* Prevent expansion */
+    flex-shrink: 0;
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    align-items: stretch; /* Ensure buttons fill height */
+    margin-bottom: 12px; /* Added spacing between tab and panel flyouts */
+}
+
+.tab-flyout .tab-button {
+    width: auto;
+    min-width: 140px;
+    height: 100%; /* Fill the flyout height */
+    flex-shrink: 0;
+    padding: 14px 22px;
+    text-align: center;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: var(--font-regular);
+}
+
+/* Panel navigation - aligned dimensions with spacing from tabs */
+.panel-flyout {
+    padding: 0;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px; /* Reduced gap for alignment */
+    transition: opacity 0.2s ease;
+    min-height: 32px; /* Reduced height to fit with spacing */
+    max-height: 32px; /* Prevent expansion */
+    flex-shrink: 0;
+    position: relative;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    align-items: stretch; /* Ensure buttons fill height */
+}
+
+.panel-flyout .panel-button {
+    width: auto;
+    min-width: 140px; /* Match tab button width for alignment */
+    height: 100%; /* Fill the flyout height */
+    flex-shrink: 0;
+    padding: 6px 18px; /* Reduced padding for smaller height */
+    text-align: center;
+    border-radius: 5px;
+    font-size: 17px;
+    font-weight: var(--font-regular);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Button styling - corrected glow colors for active/passive states */
 .package-button, .tab-button, .panel-button {
     display: block;
-    width: 100%;
-    padding: 12px 16px;
     margin: 0;
     background: transparent;
     color: var(--color-text);
     border: none;
-    text-align: left;
     cursor: pointer;
     transition: all var(--transition-duration) var(--transition-function);
     font-family: inherit;
-    font-size: inherit;
     position: relative;
 }
 
-.package-button:hover, .tab-button:hover, .panel-button:hover {
-    background: transparent; /* removed background */
-    color: var(--color-text-bright);
-    box-shadow: var(--glow-medium); /* strengthened glow */
-    transform: translateX(2px);
+/* Inactive state - blue glow only */
+.package-button:not(.active), .tab-button:not(.active), .panel-button:not(.active) {
+    box-shadow: 0 0 16px rgba(60, 141, 188, 0.6); /* Increased blue glow intensity */
 }
 
-.package-button.active {
+/* Inactive state hover - enhanced blue glow only */
+.package-button:not(.active):hover, .tab-button:not(.active):hover, .panel-button:not(.active):hover {
     background: transparent;
     color: var(--color-text-bright);
-    box-shadow: var(--glow-active); /* strengthened glow */
+    box-shadow: 0 0 28px rgba(60, 141, 188, 0.8); /* Enhanced blue glow - increased intensity */
+    transform: translateY(-1px) scale(1.02);
 }
 
+/* Active state - red glow only */
+.package-button.active, .tab-button.active, .panel-button.active {
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: 0 0 20px rgba(213, 81, 56, 0.8); /* Red glow for active */
+    font-weight: var(--font-bold);
+}
+
+/* Active state hover - enhanced red glow only */
+.package-button.active:hover, .tab-button.active:hover, .panel-button.active:hover {
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: 0 0 28px rgba(213, 81, 56, 0.9); /* Enhanced red glow */
+    transform: translateY(-2px) scale(1.05);
+}
+
+/* Enhanced hover for extension buttons with much slower, natural movement */
+.package-nav .package-button:not(.active):hover {
+    box-shadow: 0 0 32px rgba(60, 141, 188, 0.9);
+    transform: scale(1.0) translateY(-2px); /* Subtle hover effect */
+    opacity: 0.9;
+    transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1); /* Slower hover response */
+}
+
+.package-nav .package-button.active:hover {
+    box-shadow: 0 0 36px rgba(213, 81, 56, 1.0);
+    transform: scale(1.02) translateY(-2px); /* Subtle active hover */
+    border-color: rgba(213, 81, 56, 0.6);
+    transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1); /* Slower hover response */
+}
+
+/* Specific active states with larger fonts */
 .tab-button.active {
-    background: transparent;
-    color: var(--color-text-bright);
-    box-shadow: var(--glow-medium); /* strengthened glow */
+    font-size: 21px; /* 2pt larger than inactive (19px + 2pt) */
+    font-weight: var(--font-bold);
+    box-shadow: 0 0 20px rgba(213, 81, 56, 0.8); /* Red glow for active tab */
 }
 
 .panel-button.active {
-    background: transparent;
-    color: var(--color-text-bright);
-    box-shadow: var(--glow-accent); /* strengthened glow */
+    font-size: 19px; /* 2pt larger than inactive (17px + 2pt) */
+    font-weight: var(--font-bold);
+    box-shadow: 0 0 18px rgba(213, 81, 56, 0.8); /* Red glow for active panel */
 }
 
-/* Flyout areas - enhanced visual separation */
-.tab-flyout, .panel-flyout {
-    padding: 8px 0;
+/* Tab and panel content - adjusted padding and overflow */
+.tab-content, .panel-content {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0;
-    transition: opacity 0.2s ease;
-    min-height: 40px;
-    flex-shrink: 0;
-    position: relative;
+    flex-direction: column;
+    gap: 12px;
 }
 
-.tab-flyout::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--color-active), transparent);
-    opacity: 0.5;
+/* Hide default scrollbars, use glowing custom scrollbar */
+.tab-content::-webkit-scrollbar, .panel-content::-webkit-scrollbar {
+    display: none;
 }
 
-.panel-flyout::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
-    opacity: 0.5;
-}
-
-/* Cards display - enhanced grid with better spacing */
+/* Cards display - increased top padding to move cards below nav elements */
 .cards-display {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 20px;
+    padding: 80px 20px 20px 20px; /* Increased top padding from 40px to 80px to move cards below nav */
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 20px;
@@ -478,25 +642,15 @@ body::-webkit-scrollbar-thumb:hover {
     opacity: 0.8;
 }
 
-/* Footer - enhanced with subtle accent */
+/* Footer - increased padding */
 footer {
     background: transparent;
-    padding: 12px 20px;
-    font-size: 13px; /* increased from 11px */
+    padding: 16px; /* Increased from 8px */
+    font-size: 11px;
     color: var(--color-text-secondary);
     flex-shrink: 0;
     position: relative;
-}
-
-footer::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--color-border), transparent);
-    opacity: 0.7;
+    margin-top: 8px; /* Added top margin */
 }
 
 /* Remove unused styles */

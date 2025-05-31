@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', function() {
         packageNav.innerHTML = '<div class="empty-message">Error loading extension data</div>';
     }
     
-    // Build package navigation
+    // Build package navigation - enhanced for smoother transitions
     function buildPackageNavigation() {
         packageNav.innerHTML = '';
         
@@ -53,28 +53,51 @@ document.addEventListener('DOMContentLoaded', function() {
             button.dataset.index = index;
             
             button.addEventListener('click', function() {
-                document.querySelectorAll('.package-button').forEach(btn => btn.classList.remove('active'));
-                this.classList.add('active');
+                // Much improved transition behavior - slower and more natural
+                const clickedIndex = parseInt(this.dataset.index);
+                const allButtons = document.querySelectorAll('.package-button');
                 
-                activePackage = parseInt(this.dataset.index);
-                activeTab = null;
-                activePanel = null;
+                // If clicking the already active button, do nothing
+                if (this.classList.contains('active')) {
+                    return;
+                }
                 
-                buildTabFlyout(activePackage);
-                resetPanelAndCards();
+                // Remove active class from all buttons with a small delay for natural transition
+                allButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Use a longer delay to allow the removal transition to start
+                setTimeout(() => {
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Update state
+                    activePackage = clickedIndex;
+                    activeTab = null;
+                    activePanel = null;
+                    
+                    // Build content with slight delay for smoother visual flow
+                    setTimeout(() => {
+                        buildTabFlyout(activePackage);
+                        resetPanelAndCards();
+                    }, 100);
+                }, 200); // Longer delay for much more natural transition timing
             });
             
             packageNav.appendChild(button);
         });
         
-        // Activate first package by default
+        // Activate first package by default with enhanced timing
         if (treeData.length > 0) {
-            const firstButton = packageNav.querySelector('.package-button');
-            if (firstButton) firstButton.click();
+            setTimeout(() => {
+                const firstButton = packageNav.querySelector('.package-button');
+                if (firstButton) firstButton.click();
+            }, 100); // Small delay for smoother initial load
         }
     }
-    
-    // Build tab navigation
+
+    // Build tab navigation - remove height update calls
     function buildTabFlyout(packageIndex) {
         fadeElement(tabFlyout, () => {
             tabFlyout.innerHTML = '';
@@ -133,10 +156,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 const firstButton = tabFlyout.querySelector('.tab-button');
                 if (firstButton) firstButton.click();
             }
+            
+            // Remove height update call - no longer needed
         });
     }
-    
-    // Build panel navigation - modified to handle nested object structure
+
+    // Build panel navigation - update for horizontal layout below tabs
     function buildPanelFlyout(packageIndex, tabIndex) {
         fadeElement(panelFlyout, () => {
             panelFlyout.innerHTML = '';
@@ -183,9 +208,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             if (panels.length === 0) {
                 panelFlyout.innerHTML = `<div class="empty-message">
-                    No panels found in ${tab.title}. Available types: 
-                    ${tab.children && typeof tab.children === 'object' && tab.children.type ? 
-                      tab.children.type : 'Unknown'}
+                    No panels found in ${tab.title}
                 </div>`;
                 return;
             }
@@ -271,15 +294,18 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             const panel = panels[panelIndex];
-            const items = getChildrenArray(panel.children);
+            let items = getChildrenArray(panel.children);
+            
+            // Filter items for English content only
+            items = filterEnglishItems(items);
             
             if (items.length === 0) {
-                cardsDisplay.innerHTML = '<div class="empty-message">No items in this panel</div>';
+                cardsDisplay.innerHTML = '<div class="empty-message">No English items in this panel</div>';
                 cardsDisplay.style.opacity = '1';
                 return;
             }
             
-            console.log(`Building ${items.length} cards for panel: ${panel.title}`);
+            console.log(`Building ${items.length} English-only cards for panel: ${panel.title}`);
             
             // Create cards synchronously to prevent layout issues
             items.forEach((item, index) => {
@@ -303,12 +329,14 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
+    // Enhanced fade with staggered timing for better visual flow
     function fadeElement(element, callback) {
+        element.style.transition = 'opacity 0.3s ease-out';
         element.style.opacity = 0;
         setTimeout(() => {
             callback();
             element.style.opacity = 1;
-        }, 100);
+        }, 150); // Slightly longer fade for smoother transition
     }
     
     function resetPanelAndCards() {
@@ -320,10 +348,64 @@ document.addEventListener('DOMContentLoaded', function() {
         cardsDisplay.innerHTML = '<div class="empty-message">Select a panel to view items</div>';
     }
     
-    // Enhanced card creation with expandable child items
+    // Helper function to check if text is English-only
+    function isEnglishText(text) {
+        if (!text || typeof text !== 'string') return false;
+        
+        // Filter out entries that start with language prefixes
+        const languagePrefixes = ['ru:', 'de:', 'fr:', 'es:', 'it:', 'pt:', 'zh:', 'ja:', 'ko:'];
+        const lowerText = text.toLowerCase().trim();
+        
+        // Check if starts with any language prefix
+        if (languagePrefixes.some(prefix => lowerText.startsWith(prefix))) {
+            return false;
+        }
+        
+        // Filter out entries that are just punctuation or empty
+        if (lowerText === '|-' || lowerText === '>-' || lowerText === '' || lowerText === '-') {
+            return false;
+        }
+        
+        return true;
+    }
+
+    // Helper function to filter out non-English items
+    function filterEnglishItems(items) {
+        if (!Array.isArray(items)) return items;
+        
+        return items.filter(item => {
+            if (!item || typeof item !== 'object') return false;
+            
+            // Check title for English content
+            if (!isEnglishText(item.title)) return false;
+            
+            // Recursively filter children
+            if (item.children && Array.isArray(item.children)) {
+                item.children = filterEnglishItems(item.children);
+                // Keep item even if no children remain (might be a container)
+            }
+            
+            return true;
+        });
+    }
+
+    // Enhanced card creation with English-only filtering
     function createItemCard(item) {
         if (!item || !item.type) {
             console.warn('Invalid item:', item);
+            return null;
+        }
+        
+        // Filter out non-English titles
+        if (!isEnglishText(item.title)) {
+            console.log(`Filtered out non-English item: ${item.title}`);
+            return null;
+        }
+        
+        // Filter out items without a valid type
+        const validTypes = ['pushbutton', 'smartbutton', 'pulldown', 'stack', 'splitbutton', 'togglebutton'];
+        if (!item.type || !validTypes.includes(item.type.toLowerCase())) {
+            console.log(`Filtered out item with invalid type: ${item.title} (${item.type})`);
             return null;
         }
         
@@ -386,33 +468,47 @@ document.addEventListener('DOMContentLoaded', function() {
         
         card.appendChild(descEl);
         
-        // Add children with expandable functionality
+        // Add children with expandable functionality and English filtering
         if (item.children && Array.isArray(item.children) && item.children.length > 0) {
-            const childrenContainer = document.createElement('div');
-            childrenContainer.className = 'card-children';
+            // Filter children for English content only
+            const englishChildren = filterEnglishItems(item.children);
             
-            // Create expandable child items
-            item.children.forEach((child, index) => {
-                if (!child || !child.type) return;
+            if (englishChildren.length > 0) {
+                const childrenContainer = document.createElement('div');
+                childrenContainer.className = 'card-children';
                 
-                const childItem = createChildItem(child, index);
-                childrenContainer.appendChild(childItem);
-            });
-            
-            card.appendChild(childrenContainer);
+                // Create expandable child items
+                englishChildren.forEach((child, index) => {
+                    const childItem = createChildItem(child, index);
+                    if (childItem) {
+                        childrenContainer.appendChild(childItem);
+                    }
+                });
+                
+                // Only add container if it has children
+                if (childrenContainer.children.length > 0) {
+                    card.appendChild(childrenContainer);
+                }
+            }
         }
         
         return card;
     }
     
-    // Create individual expandable child item
+    // Create individual expandable child item with English filtering
     function createChildItem(child, index) {
+        // Filter out non-English titles
+        if (!isEnglishText(child.title)) {
+            console.log(`Filtered out non-English child: ${child.title}`);
+            return null;
+        }
+        
         const childItem = document.createElement('div');
         childItem.className = 'child-item';
         childItem.dataset.childIndex = index;
         
         // Check if child has expandable content (description or nested children)
-        const hasExpandableContent = (child.description && child.description.trim()) || 
+        const hasExpandableContent = (child.description && child.description.trim() && isEnglishText(child.description)) || 
                                     (child.children && child.children.length > 0);
         
         if (hasExpandableContent) {
@@ -531,58 +627,62 @@ document.addEventListener('DOMContentLoaded', function() {
         const content = document.createElement('div');
         content.className = 'child-detail-content';
         
-        // Description
+        // Description - only show if English
         const description = document.createElement('div');
         description.className = 'child-detail-description';
         
-        if (childData.description && childData.description.trim()) {
+        if (childData.description && childData.description.trim() && isEnglishText(childData.description)) {
             description.innerHTML = childData.description.replace(/\n/g, '<br>');
         } else {
-            description.textContent = 'No description available.';
+            description.textContent = 'No English description available.';
             description.classList.add('empty');
         }
         
         content.appendChild(description);
         
-        // Nested children if any
+        // Nested children if any - filter for English
         if (childData.children && childData.children.length > 0) {
-            const nestedContainer = document.createElement('div');
-            nestedContainer.className = 'child-nested-items';
+            const englishChildren = filterEnglishItems(childData.children);
             
-            const nestedHeader = document.createElement('div');
-            nestedHeader.className = 'child-nested-header';
-            nestedHeader.textContent = `Nested Items (${childData.children.length})`;
-            nestedContainer.appendChild(nestedHeader);
-            
-            // Show up to 3 nested items
-            childData.children.slice(0, 3).forEach(nestedChild => {
-                if (!nestedChild || !nestedChild.type) return;
+            if (englishChildren.length > 0) {
+                const nestedContainer = document.createElement('div');
+                nestedContainer.className = 'child-nested-items';
                 
-                const nestedItem = document.createElement('div');
-                nestedItem.className = 'child-nested-item';
+                const nestedHeader = document.createElement('div');
+                nestedHeader.className = 'child-nested-header';
+                nestedHeader.textContent = `Nested Items (${englishChildren.length})`;
+                nestedContainer.appendChild(nestedHeader);
                 
-                const nestedType = document.createElement('span');
-                nestedType.className = 'child-nested-type';
-                nestedType.textContent = getTypeShortName(nestedChild.type);
+                // Show up to 3 nested items
+                englishChildren.slice(0, 3).forEach(nestedChild => {
+                    if (!nestedChild || !nestedChild.type) return;
+                    
+                    const nestedItem = document.createElement('div');
+                    nestedItem.className = 'child-nested-item';
+                    
+                    const nestedType = document.createElement('span');
+                    nestedType.className = 'child-nested-type';
+                    nestedType.textContent = getTypeShortName(nestedChild.type);
+                    
+                    const nestedTitle = document.createElement('span');
+                    nestedTitle.textContent = nestedChild.title || 'Untitled';
+                    
+                    nestedItem.appendChild(nestedType);
+                    nestedItem.appendChild(nestedTitle);
+                    nestedContainer.appendChild(nestedItem);
+                });
                 
-                const nestedTitle = document.createElement('span');
-                nestedTitle.textContent = nestedChild.title || 'Untitled';
+                if (englishChildren.length > 3) {
+                    const moreIndicator = document.createElement('div');
+                    moreIndicator.className = 'child-nested-item';
+                    moreIndicator.innerHTML = `<em>... and ${englishChildren.length - 3} more items</em>`;
+                    moreIndicator.style.fontStyle = 'italic';
+                    moreIndicator.style.opacity = '0.7';
+                    nestedContainer.appendChild(moreIndicator);
+                }
                 
-                nestedItem.appendChild(nestedType);
-                nestedItem.appendChild(nestedTitle);
-                nestedContainer.appendChild(nestedItem);
-            });
-            
-            if (childData.children.length > 3) {
-                const moreIndicator = document.createElement('div');
-                moreIndicator.className = 'child-nested-item';
-                moreIndicator.innerHTML = `<em>... and ${childData.children.length - 3} more items</em>`;
-                moreIndicator.style.fontStyle = 'italic';
-                moreIndicator.style.opacity = '0.7';
-                nestedContainer.appendChild(moreIndicator);
+                content.appendChild(nestedContainer);
             }
-            
-            content.appendChild(nestedContainer);
         }
         
         panel.appendChild(content);
