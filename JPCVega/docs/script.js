@@ -163,10 +163,23 @@ document.addEventListener('DOMContentLoaded', function() {
             const tab = tabs[tabIndex];
             if (!tab) return;
             
-            const panels = processChildren(tab.children).filter(item => 
-                item.type && (item.type.toLowerCase() === 'panel' || 
-                item.type.toLowerCase().endsWith('.panel'))
-            );
+            // Enhanced handling for both array and object children
+            let panels = [];
+            if (tab.children) {
+                if (Array.isArray(tab.children)) {
+                    // Standard case: children is an array
+                    panels = tab.children.filter(item => 
+                        item.type && (item.type.toLowerCase() === 'panel' || 
+                        item.type.toLowerCase().endsWith('.panel'))
+                    );
+                } else if (typeof tab.children === 'object' && tab.children.type) {
+                    // Special case: children is a single object (like Config panel)
+                    if (tab.children.type.toLowerCase() === 'panel' || 
+                        tab.children.type.toLowerCase().endsWith('.panel')) {
+                        panels = [tab.children];
+                    }
+                }
+            }
             
             if (panels.length === 0) {
                 panelFlyout.innerHTML = `<div class="empty-message">
@@ -236,9 +249,20 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             const tab = tabs[tabIndex];
-            const panels = getChildrenArray(tab.children).filter(item => 
-                item && item.type && item.type.toLowerCase().includes('panel')
-            );
+            
+            // Enhanced panel handling to match the buildPanelFlyout logic
+            let panels = [];
+            if (tab.children) {
+                if (Array.isArray(tab.children)) {
+                    panels = tab.children.filter(item => 
+                        item && item.type && item.type.toLowerCase().includes('panel')
+                    );
+                } else if (typeof tab.children === 'object' && tab.children.type) {
+                    if (tab.children.type.toLowerCase().includes('panel')) {
+                        panels = [tab.children];
+                    }
+                }
+            }
             
             if (panelIndex >= panels.length || !panels[panelIndex]) {
                 cardsDisplay.innerHTML = '<div class="empty-message">Panel not found</div>';
@@ -367,11 +391,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const childrenContainer = document.createElement('div');
             childrenContainer.className = 'card-children';
             
-            const childrenHeader = document.createElement('div');
-            childrenHeader.className = 'children-header';
-            childrenHeader.innerHTML = `<h4>Contains ${item.children.length} item(s)</h4>`;
-            childrenContainer.appendChild(childrenHeader);
-            
             // Create expandable child items
             item.children.forEach((child, index) => {
                 if (!child || !child.type) return;
@@ -392,26 +411,44 @@ document.addEventListener('DOMContentLoaded', function() {
         childItem.className = 'child-item';
         childItem.dataset.childIndex = index;
         
-        // Check if child has expandable content (description, icon, or nested children)
+        // Check if child has expandable content (description or nested children)
         const hasExpandableContent = (child.description && child.description.trim()) || 
-                                    (child.icon && child.icon.trim()) || 
                                     (child.children && child.children.length > 0);
         
         if (hasExpandableContent) {
             childItem.classList.add('expandable');
         }
         
-        // Create child item content
-        const typeIndicator = document.createElement('span');
-        typeIndicator.className = 'child-type-indicator';
-        typeIndicator.textContent = getTypeShortName(child.type);
+        // Add icon if available
+        if (child.icon && child.icon.trim()) {
+            const iconImg = document.createElement('img');
+            iconImg.className = 'child-detail-icon';
+            iconImg.src = child.icon;
+            iconImg.alt = `${child.title} icon`;
+            iconImg.style.width = '24px';
+            iconImg.style.height = '24px';
+            iconImg.style.objectFit = 'contain';
+            iconImg.style.flexShrink = '0';
+            
+            iconImg.onerror = function() {
+                this.style.display = 'none';
+                console.warn(`Child icon failed to load: ${child.icon}`);
+            };
+            
+            childItem.appendChild(iconImg);
+        }
         
+        // Create child item content with detailed info
         const titleSpan = document.createElement('span');
         titleSpan.className = 'child-title';
         titleSpan.textContent = child.title || 'Untitled';
         
-        childItem.appendChild(typeIndicator);
+        const typeIndicator = document.createElement('span');
+        typeIndicator.className = 'child-detail-type';
+        typeIndicator.textContent = child.type;
+        
         childItem.appendChild(titleSpan);
+        childItem.appendChild(typeIndicator);
         
         // Add expansion indicator if expandable
         if (hasExpandableContent) {
@@ -493,42 +530,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const content = document.createElement('div');
         content.className = 'child-detail-content';
-        
-        // Header with icon and title
-        const header = document.createElement('div');
-        header.className = 'child-detail-header';
-        
-        // Add icon if available
-        if (childData.icon && childData.icon.trim()) {
-            const iconImg = document.createElement('img');
-            iconImg.className = 'child-detail-icon';
-            iconImg.src = childData.icon;
-            iconImg.alt = `${childData.title} icon`;
-            
-            iconImg.onerror = function() {
-                this.style.display = 'none';
-                console.warn(`Child icon failed to load: ${childData.icon}`);
-            };
-            
-            header.appendChild(iconImg);
-        }
-        
-        // Info section
-        const info = document.createElement('div');
-        info.className = 'child-detail-info';
-        
-        const title = document.createElement('div');
-        title.className = 'child-detail-title';
-        title.textContent = childData.title || 'Untitled';
-        
-        const type = document.createElement('span');
-        type.className = 'child-detail-type';
-        type.textContent = childData.type;
-        
-        info.appendChild(title);
-        info.appendChild(type);
-        header.appendChild(info);
-        content.appendChild(header);
         
         // Description
         const description = document.createElement('div');

@@ -1,6 +1,6 @@
 @charset "UTF-8";
 
-/* LCARS color palette and core variables */
+/* LCARS color palette - enhanced with strategic color usage */
 :root {
   /* -- gaps, sizes */
   --gap: 1.6rem;
@@ -12,64 +12,42 @@
   --radius50: var(--gap50);
   --radius25: var(--gap25);
   --border-width: calc(var(--gap) / 8);
-  --border-width-thick: calc(var(--gap) / 2);
 
-  /* -- LCARS color palette */
+  /* -- Enhanced LCARS color palette with strategic red/blue */
   --color-background: #000;
-  --color-primary: #313748;
-  --color-primary-text: #9fa5b8;
-  --color-secondary: #53596c;
-  --color-secondary-hover: #9fa5b8;
-  --color-tertiary: #6e748a;
-  --color-tertiary-hover: #80c8ec;
-  --color-quaternary: #915e4d;
-  --color-quinternary: #8e4437;
-  --color-text: #9fa5b8;
-  --color-text-dark: #000;
-  --color-link: #3c8dbc;
-  --color-danger: #d55138;
-  --color-danger-bright: #f37052;
-  --color-red-alert: #ea3323;
-  --color-success: #0bd08a;        /* Keeping for future use but not using in UI */
-  --color-success-dark: #024b3b;   /* Keeping for future use but not using in UI */
-  --color-disabled: #1f2228;
-  --tab-highlight: #f37052;        /* Using this for selected tab highlighting */
-  --tab-active-border: #80c8ec;    /* Border highlight color */
-
-  /* -- Type colors mapped to our needs */
-  --color-extension: var(--color-link);
-  --color-tab: var(--color-tertiary-hover);    /* Using tertiary-hover */
-  --color-panel: var(--color-quaternary); 
-  --color-pushbutton: var(--color-tertiary-hover);
-  --color-smartbutton: var(--color-danger-bright);
-  --color-pulldown: var(--color-link);
-  --color-stack: var(--color-primary-text);
+  --color-primary: #1a1a1a;           /* Very dark grey */
+  --color-secondary: #2a2a2a;         /* Dark grey */
+  --color-tertiary: #3a3a3a;          /* Medium grey */
+  --color-text: #9999cc;              /* Muted blue-grey text */
+  --color-text-secondary: #666699;    /* Dimmer text */
+  --color-text-bright: #ccccff;       /* Bright text for emphasis */
+  --color-accent: #f37052;            /* Updated orange accent */
+  --color-border: #333366;            /* Subtle borders */
+  --color-active: #80c8ec;            /* Updated blue for active states */
+  --color-red: #d55138;               /* Updated red accent for warnings/alerts */
+  --color-blue: #3c8dbc;              /* Updated deep blue for interactive elements */
+  
+  /* -- Glow effects - decreased radius values */
+  --glow-subtle: 0 0 8px rgba(128, 200, 236, 0.4);
+  --glow-medium: 0 0 12px rgba(128, 200, 236, 0.6);
+  --glow-active: 0 0 16px rgba(128, 200, 236, 0.8);
+  --glow-accent: 0 0 8px rgba(243, 112, 82, 0.6);
+  --glow-red: 0 0 8px rgba(213, 81, 56, 0.6);
 
   /* -- typography */
-  --font-family: Antonio, Oswald, "Myriad Pro Cond", "Roboto Condensed", "Futura Condensed",
-  "Helvetica Condensed", "Arial Narrow", sans-serif;
-  --font-family-mono: "Ubuntu Mono", Consolas, "Courier New", monospace;
+  --font-family: "Helvetica Neue", Arial, sans-serif;
+  --font-family-mono: "Courier New", monospace;
   --font-light: 300;
   --font-regular: 400;
   --font-bold: 600;
   
   /* -- animations*/
-  --transition-duration: 0.6s;
-  --transition-duration-fast: 0.25s;
-  --transition-duration-slow: 1.6s;
-  --transition-function: cubic-bezier(0.33, 1, 0.68, 1);
+  --transition-duration: 0.2s;
+  --transition-function: ease-out;
   --transition: var(--transition-duration) var(--transition-function);
-  --transition-fast: var(--transition-duration-fast) var(--transition-function);
-  --transition-slow: var(--transition-duration-slow) var(--transition-function);
-
-  /* Additional LCARS panel variables */
-  --sidebar-width: calc(var(--gap) * 14);
-  --border-panel-width: calc(var(--border-width) * 40);
-  --background-grid: linear-gradient(var(--color-quinternary) 0.1rem, transparent 0.1rem),
-    linear-gradient(90deg, var(--color-quinternary) 0.1rem, transparent 0.1rem);
 }
 
-/* Global styling */
+/* Global styling - minimal */
 body {
   display: flex;
   flex-direction: column;
@@ -80,102 +58,75 @@ body {
   color: var(--color-text);
   font-family: var(--font-family);
   font-weight: var(--font-regular);
-  font-size: 10pt;
-  scrollbar-color: var(--color-primary) var(--color-disabled);
-  color-scheme: dark;
-  letter-spacing: 0.025rem; /* LCARS typography typically has slight letter spacing */
-  overflow-y: auto; /* Allow body to scroll if needed */
+  font-size: 12pt; /* increased from 10pt */
+  line-height: 1.4;
 }
 
-/* Scrollbar styling */
-body::-webkit-scrollbar,
-.tree::-webkit-scrollbar {
-  width: var(--gap50);
-  height: var(--gap50);
+/* Scrollbar styling - remove background, add glow */
+body::-webkit-scrollbar-track {
+    background: transparent; /* removed background */
 }
 
-body::-webkit-scrollbar-thumb,
-.tree::-webkit-scrollbar-thumb {
-  background: var(--color-primary);
-  border-radius: var(--radius25);
+body::-webkit-scrollbar-thumb {
+    background: var(--color-blue);
+    border-radius: 4px;
+    transition: var(--transition);
+    box-shadow: var(--glow-subtle); /* added glow */
 }
 
-body::-webkit-scrollbar-track,
-.tree::-webkit-scrollbar-track {
-  background: var(--color-disabled);
+body::-webkit-scrollbar-thumb:hover {
+    background: var(--color-active);
+    box-shadow: var(--glow-medium); /* strengthened glow */
 }
 
-/* LCARS header frame styling */
-.wrap-standard {
-  margin: 20px;
-  padding: 20px;
-}
-
-.left-frame-top {
-  background: var(--color-tertiary);
-  border-radius: 0 20px 20px 0;
-  padding: 10px;
-}
-
-.right-frame-top {
-  background: var(--color-primary);
-  border-radius: 0 20px 20px 0;
-}
-
-.banner {
-  color: var(--color-text);
-  font-size: 36pt;
-  padding: 10px;
-  margin: 20px;
-}
-
-h1 {
-  color: var(--color-tertiary-hover);
-  font-size: 24pt;
-  border-bottom: 2px solid var(--color-quaternary);
-  padding-bottom: 10px;
-  font-weight: var(--font-light);
-}
-
-/* Add missing header styling */
+/* Header - enhanced with subtle accent */
 .header {
-    background: var(--color-primary);
+    background: transparent;
     color: var(--color-text);
-    padding: 20px;
-    position: relative;
-    border-left: 6px solid var(--color-danger-bright);
+    padding: 16px 20px;
     flex-shrink: 0;
+    position: relative;
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--color-active), var(--color-accent));
+    opacity: 0.7;
 }
 
 .title {
-    font-size: 24px;
+    font-size: 20px; /* increased from 18px */
     font-weight: var(--font-bold);
-    margin-bottom: 5px;
+    color: var(--color-text-bright);
+    margin-bottom: 4px;
+    text-shadow: 0 0 4px rgba(204, 204, 255, 0.3);
 }
 
 .date-info, .stats {
-    font-size: 12px;
-    opacity: 0.8;
+    font-size: 13px; /* increased from 11px */
+    color: var(--color-text-secondary);
 }
 
-/* Reset and fix the main layout structure */
+/* Main layout - clean structure */
 .main-container {
     display: flex;
     flex: 1;
     overflow: hidden;
     min-height: 0;
-    height: calc(100vh - 120px); /* Account for header and footer */
 }
 
+/* Navigation - enhanced with hover effects */
 .package-nav {
-    width: 220px;
-    background: var(--color-primary);
-    padding: 10px 0;
+    width: 200px;
+    background: transparent;
+    padding: 0;
     overflow-y: auto;
-    border-right: 1px solid var(--color-tertiary);
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0; /* Prevent shrinking */
+    flex-shrink: 0;
 }
 
 .content-area {
@@ -184,440 +135,391 @@ h1 {
     flex-direction: column;
     overflow: hidden;
     min-height: 0;
-    min-width: 0; /* Allow shrinking */
+    min-width: 0;
 }
 
-/* Enhanced vertical tab styling with LCARS colors */
-.vertical-tabs {
-  display: flex;
-  height: 100%;
-}
-
-.vertical-tab-list {
-  min-width: 220px;
-  background: var(--color-quaternary); /* Changed to more vibrant LCARS color */
-  border-radius: 12px 0 0 12px;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  position: relative; /* For pseudo-elements */
-  overflow: hidden; /* Contains pseudo-elements */
-}
-
-/* LCARS panel lines */
-.vertical-tab-list::after {
-  content: "";
-  position: absolute;
-  height: var(--border-width);
-  background: var(--tab-active-border); /* Changed from color-text-dark to maintain theme */
-  left: 0;
-  right: 0;
-  top: 25%;
-  opacity: 0.5;
-}
-
-.vertical-tab-list li {
-  margin: 0;
-  border-bottom: var(--border-width) solid var(--color-background);
-  position: relative;
-}
-
-/* Distinctive tab styling */
-.vertical-tab-list a {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end; /* Right-aligned text like LCARS */
-  padding: 18px 24px;
-  color: var(--color-background); /* Dark text on light background - corrected */
-  text-decoration: none;
-  font-size: 1.2em;
-  font-weight: var(--font-bold);
-  border-left: 4px solid transparent;
-  transition: background var(--transition-fast), border-color var(--transition-fast);
-  text-transform: uppercase;
-  letter-spacing: 0.025rem;
-  position: relative; /* For positioning pseudo elements */
-}
-
-/* LCARS colored tabs with consistent styling */
-.vertical-tab-list li a {
-  background-color: var(--color-tertiary-hover);  /* Light background for better contrast with dark text - corrected */
-}
-
-/* Selected tab styling */
-.vertical-tab-list a.active, 
-.vertical-tab-list a:focus {
-  background-color: var(--tab-highlight);  /* Use our new highlight color */
-  border-left: 4px solid var(--tab-active-border);
-  color: var(--color-text-dark); /* Black text on highlighted tab for contrast */
-  transform: translateX(4px);
-}
-
-/* Hover effect for tabs */
-.vertical-tab-list a:hover:not(.active) {
-  background-color: var(--color-secondary-hover);
-  color: var(--color-text-dark); /* Dark text on light background for legibility - corrected */
-  transform: translateX(2px);
-}
-
-.vertical-tab-content {
-  flex: 1;
-  padding: 32px 32px 32px 48px;
-  background: var(--color-background);
-  border-radius: 0 12px 12px 0;
-  min-height: 600px;
-  position: relative;
-  overflow: hidden;
-}
-
-/* Add LCARS grid background to tab content */
-.vertical-tab-content::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: var(--background-grid);
-  background-size: calc(var(--gap) * 2) calc(var(--gap) * 2);
-  opacity: 0.03;
-  pointer-events: none;
-}
-
-/* Fix button styling to prevent overlap */
+/* Button styling - enhanced with hierarchy and glow */
 .package-button, .tab-button, .panel-button {
     display: block;
     width: 100%;
     padding: 12px 16px;
-    margin: 2px 0;
-    background: var(--color-secondary);
+    margin: 0;
+    background: transparent;
     color: var(--color-text);
     border: none;
-    border-radius: 0;
     text-align: left;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all var(--transition-duration) var(--transition-function);
     font-family: inherit;
     font-size: inherit;
     position: relative;
-    z-index: 1;
 }
 
 .package-button:hover, .tab-button:hover, .panel-button:hover {
-    background: var(--color-tertiary);
-    transform: none; /* Remove transform that could cause overlap */
+    background: transparent; /* removed background */
+    color: var(--color-text-bright);
+    box-shadow: var(--glow-medium); /* strengthened glow */
+    transform: translateX(2px);
 }
 
-.package-button.active, .tab-button.active, .panel-button.active {
-    background: var(--color-tertiary-hover);
-    color: var(--color-text-dark);
-    border-left: 4px solid var(--color-danger-bright);
+.package-button.active {
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: var(--glow-active); /* strengthened glow */
 }
 
-/* Fix flyout areas */
+.tab-button.active {
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: var(--glow-medium); /* strengthened glow */
+}
+
+.panel-button.active {
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: var(--glow-accent); /* strengthened glow */
+}
+
+/* Flyout areas - enhanced visual separation */
 .tab-flyout, .panel-flyout {
-    padding: 10px;
+    padding: 8px 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    transition: opacity 0.3s ease;
-    min-height: 60px; /* Ensure minimum height */
-    flex-shrink: 0; /* Prevent shrinking */
-    overflow: visible; /* Allow content to be visible */
+    gap: 0;
+    transition: opacity 0.2s ease;
+    min-height: 40px;
+    flex-shrink: 0;
+    position: relative;
 }
 
-.tab-flyout {
-    background: var(--color-tertiary);
-    border-bottom: 2px solid var(--tab-highlight);
+.tab-flyout::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-active), transparent);
+    opacity: 0.5;
 }
 
-.panel-flyout {
-    background: var(--color-secondary);
+.panel-flyout::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    opacity: 0.5;
 }
 
-/* Fix the cards display grid */
+/* Cards display - enhanced grid with better spacing */
 .cards-display {
     flex: 1;
     overflow-y: auto;
-    overflow-x: hidden; /* Prevent horizontal scroll */
+    overflow-x: hidden;
     padding: 20px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 20px;
-    align-content: start; /* Align to top */
-    grid-auto-rows: min-content; /* Let rows size to content */
+    align-content: start;
+    grid-auto-rows: min-content;
 }
 
-/* Fix card styling to prevent overlap */
+/* Card styling - remove backgrounds, strengthen glows */
 .item-card {
-    background: var(--color-primary);
+    background: transparent;
     border-radius: 6px;
-    padding: 15px;
-    border-left: 4px solid var(--color-tertiary);
-    transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
+    padding: 16px;
+    transition: all var(--transition-duration) var(--transition-function);
     position: relative;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     box-sizing: border-box;
     margin: 0;
-    min-height: auto; /* Remove fixed heights that cause issues */
-    max-width: 100%; /* Prevent overflow */
-    overflow: visible; /* Allow content to be visible */
+    min-height: auto;
+    max-width: 100%;
+    overflow: visible;
 }
 
-/* Ensure card hover doesn't cause layout shifts */
 .item-card:hover {
-    transform: translateY(-2px); /* Reduced movement */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    z-index: 2; /* Bring to front without affecting layout */
+    box-shadow: var(--glow-active); /* strengthened glow */
+    transform: translateY(-2px);
 }
 
-/* Fix card header layout */
+/* Type-specific card styling - remove colored borders */
+.pushbutton-card {
+    /* border-left: 3px solid var(--color-blue); removed */
+}
+
+.pushbutton-card:hover {
+    box-shadow: var(--glow-active), 0 0 12px rgba(51, 102, 204, 0.6); /* strengthened */
+}
+
+.smartbutton-card {
+    /* border-left: 3px solid var(--color-red); removed */
+}
+
+.smartbutton-card:hover {
+    box-shadow: var(--glow-active), var(--glow-red); /* strengthened */
+}
+
+.pulldown-card {
+    /* border-left: 3px solid var(--color-accent); removed */
+}
+
+.pulldown-card:hover {
+    box-shadow: var(--glow-active), var(--glow-accent); /* strengthened */
+}
+
+/* Card header - enhanced layout */
 .card-header {
     display: flex;
-    align-items: flex-start; /* Align to top */
-    margin-bottom: 10px;
+    align-items: flex-start;
+    margin-bottom: 12px;
     flex-shrink: 0;
-    gap: 10px; /* Add gap between icon and title */
+    gap: 12px;
 }
 
 .card-title {
     margin: 0;
-    font-size: 1.1em;
+    font-size: 16px; /* increased from 14px */
     font-weight: var(--font-bold);
-    color: var(--color-text);
-    flex: 1; /* Take remaining space */
+    color: var(--color-text-bright);
+    flex: 1;
     line-height: 1.3;
 }
 
-/* Ensure descriptions are properly styled and visible */
+/* Description - remove background, strengthen border glow */
 .card-description {
     display: block !important;
     visibility: visible !important;
     opacity: 1 !important;
-    margin-top: 10px !important;
+    margin-top: 8px !important;
     padding: 12px !important;
-    background-color: var(--color-disabled) !important;
-    border-left: 3px solid var(--color-tertiary-hover) !important;
-    border-radius: 4px !important;
+    background-color: transparent !important; /* removed background */
+    border-radius: 3px !important;
     color: var(--color-text) !important;
-    font-size: 0.9em !important;
+    font-size: 14px !important;
     line-height: 1.4 !important;
     box-sizing: border-box !important;
-    position: relative !important;
-    z-index: 1 !important;
-    min-height: 20px !important;
-    max-width: 100% !important;
-    overflow-wrap: break-word !important;
-    word-wrap: break-word !important;
+    transition: all var(--transition);
+    box-shadow: inset var(--glow-subtle) !important; /* added inner glow */
 }
 
-/* Fix child items to prevent overlap */
+.card-description:hover {
+    background-color: transparent !important; /* keep transparent */
+    box-shadow: inset var(--glow-medium) !important; /* strengthened inner glow */
+}
+
+/* Child items - enhanced with increased padding */
 .card-children {
-    margin-top: 15px;
-    border-top: 1px solid var(--color-secondary);
-    padding-top: 10px;
-    position: relative;
-    z-index: 1;
+    margin-top: 24px; /* increased from 16px */
+    padding-top: 18px; /* increased from 12px */
 }
 
 .children-header h4 {
-    margin: 0 0 10px 0;
-    font-size: 0.9em;
-    color: var(--color-tertiary-hover);
-    font-weight: var(--font-bold);
+    margin: 0 0 12px 0; /* increased from 8px */
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    font-weight: var(--font-regular);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .child-item {
-    margin: 4px 0;
-    padding: 8px 12px;
-    background: var(--color-secondary);
-    border-radius: 4px;
+    margin: 4px 0; /* increased from 2px */
+    padding: 12px 16px; /* increased from 8px 12px */
+    background: transparent; /* removed background */
+    border-radius: 3px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    transition: all 0.2s ease;
+    gap: 12px; /* increased from 8px */
+    transition: all var(--transition-duration) var(--transition-function);
     position: relative;
     cursor: pointer;
-    z-index: 1;
-    border: 1px solid transparent;
 }
 
 .child-item:hover {
-    background: var(--color-tertiary);
-    border-color: var(--color-tertiary-hover);
-    transform: none;
+    background: transparent; /* removed background */
+    box-shadow: var(--glow-medium); /* strengthened glow */
+    transform: translateX(4px);
 }
 
 .child-item.expandable {
-    cursor: pointer;
-    border-left: 3px solid var(--color-link);
+    /* border-left: 2px solid var(--color-accent); removed */
 }
 
 .child-item.expandable:hover {
-    border-left-color: var(--color-tertiary-hover);
+    box-shadow: var(--glow-medium);
 }
 
 .child-item.expanded {
-    background: var(--color-tertiary-hover);
-    border-color: var(--color-tertiary-hover);
-    border-radius: 4px 4px 0 0;
-    margin-bottom: 0;
-    z-index: 10;
-    color: var(--color-text-dark);
+    background: transparent; /* removed background */
+    border-radius: 3px 3px 0 0;
+    color: var(--color-text-bright);
+    box-shadow: var(--glow-active), inset var(--glow-subtle); /* strengthened */
 }
 
-/* Expansion indicator */
+/* Expansion indicator - enhanced visibility */
 .child-expand-indicator {
     margin-left: auto;
-    font-size: 0.8em;
-    color: var(--color-primary-text);
-    transition: transform 0.2s ease;
+    font-size: 10px;
+    color: var(--color-text-secondary);
+    transition: all 0.3s ease;
     user-select: none;
 }
 
 .child-item.expanded .child-expand-indicator {
     transform: rotate(180deg);
-    color: var(--color-text-dark);
+    color: var(--color-active);
+    text-shadow: 0 0 4px var(--color-active);
 }
 
-/* Expanded details container */
+/* Expanded details - remove background, strengthen glows */
 .child-expanded-details {
-    position: relative;
-    background: var(--color-disabled);
-    border: 1px solid var(--color-tertiary-hover);
-    border-top: none;
-    border-radius: 0 0 4px 4px;
+    background: transparent; /* removed background */
+    border-radius: 0 0 3px 3px;
     margin-bottom: 8px;
     overflow: hidden;
     transition: all 0.3s ease;
-    z-index: 9;
+    box-shadow: inset var(--glow-medium), var(--glow-subtle); /* strengthened */
 }
 
-.child-expanded-details.show {
-    animation: expandDetails 0.3s ease-out forwards;
-}
-
-.child-expanded-details.hide {
-    animation: collapseDetails 0.3s ease-out forwards;
-}
-
-/* Child detail content */
 .child-detail-content {
-    padding: 12px;
+    padding: 18px; /* increased from 12px */
 }
 
 .child-detail-header {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    margin-bottom: 8px;
+    display: none; /* Hide the redundant header */
 }
 
 .child-detail-icon {
-    width: 32px;
-    height: 32px;
+    width: 24px !important;
+    height: 24px !important;
     object-fit: contain;
     flex-shrink: 0;
-    border-radius: 3px;
-    background: var(--color-secondary);
-    padding: 4px;
-}
-
-.child-detail-info {
-    flex: 1;
-    min-width: 0;
+    border-radius: 2px;
+    background: transparent; /* removed background */
+    padding: 2px;
+    box-shadow: var(--glow-subtle); /* added glow for visibility */
 }
 
 .child-detail-title {
     font-weight: var(--font-bold);
-    color: var(--color-text);
+    color: var(--color-text-bright);
     margin: 0 0 4px 0;
-    font-size: 0.9em;
+    font-size: 14px; /* increased from 12px */
 }
 
 .child-detail-type {
-    font-size: 0.7em;
+    font-size: 10px;
     padding: 2px 6px;
-    background: var(--color-primary);
-    border-radius: 3px;
-    color: var(--color-text);
-    text-transform: uppercase;
-    display: inline-block;
-}
-
-.child-detail-description {
-    margin-top: 8px;
-    padding: 8px;
-    background: var(--color-primary);
-    border-radius: 3px;
-    font-size: 0.85em;
-    line-height: 1.4;
-    color: var(--color-text);
-    border-left: 2px solid var(--color-link);
-}
-
-.child-detail-description.empty {
-    font-style: italic;
-    opacity: 0.7;
-    border-left-color: var(--color-secondary);
-}
-
-/* Nested children handling */
-.child-nested-items {
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px solid var(--color-secondary);
-}
-
-.child-nested-header {
-    font-size: 0.8em;
-    color: var(--color-primary-text);
-    margin-bottom: 6px;
-    font-weight: var(--font-bold);
-}
-
-.child-nested-item {
-    padding: 4px 8px;
-    margin: 2px 0;
-    background: var(--color-primary);
-    border-radius: 3px;
-    font-size: 0.8em;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.child-nested-type {
-    font-size: 0.7em;
-    padding: 1px 4px;
-    background: var(--color-secondary);
+    background: transparent; /* removed background */
     border-radius: 2px;
     color: var(--color-text);
     text-transform: uppercase;
-    min-width: 40px;
-    text-align: center;
+    display: inline-block;
+    margin-left: auto; /* Push to the right */
 }
 
-/* Animation keyframes for expansion */
+.child-detail-description {
+    margin-top: 12px;
+    padding: 12px;
+    background: transparent; /* removed background */
+    border-radius: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-text);
+    box-shadow: inset var(--glow-subtle); /* added inner glow */
+}
+
+/* Type indicators - remove backgrounds */
+.item-type {
+    font-size: 10px;
+    padding: 2px 6px;
+    background: transparent; /* removed background */
+    border-radius: 2px;
+    margin-left: 8px;
+    font-weight: var(--font-regular);
+    vertical-align: middle;
+    text-transform: uppercase;
+    color: var(--color-text);
+    transition: var(--transition);
+}
+
+.pushbutton-card .item-type {
+    background: transparent; /* removed blue background */
+    color: var(--color-blue);
+}
+
+.smartbutton-card .item-type {
+    background: transparent; /* removed red background */
+    color: var(--color-red);
+}
+
+.pulldown-card .item-type {
+    background: transparent; /* removed orange background */
+    color: var(--color-accent);
+}
+
+/* Empty messages - enhanced visibility */
+.empty-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--color-text-secondary);
+    font-style: italic;
+    text-align: center;
+    min-height: 60px;
+    font-size: 14px; /* increased from 12px */
+    opacity: 0.8;
+}
+
+/* Footer - enhanced with subtle accent */
+footer {
+    background: transparent;
+    padding: 12px 20px;
+    font-size: 13px; /* increased from 11px */
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+    position: relative;
+}
+
+footer::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-border), transparent);
+    opacity: 0.7;
+}
+
+/* Remove unused styles */
+.vertical-tabs, .vertical-tab-list, .vertical-tab-content,
+.tree, .tree li, .tree .item-content {
+    display: none !important;
+}
+
+/* Animation keyframes - keep only essential ones */
 @keyframes expandDetails {
     from {
         max-height: 0;
         opacity: 0;
     }
     to {
-        max-height: 300px;
+        max-height: 200px;
         opacity: 1;
     }
 }
 
 @keyframes collapseDetails {
     from {
-        max-height: 300px;
+        max-height: 200px;
         opacity: 1;
     }
     to {
@@ -626,152 +528,31 @@ h1 {
     }
 }
 
-/* Dynamic button animations */
-.package-button, .tab-button, .panel-button {
-    position: relative;
-    overflow: hidden;
+.child-expanded-details.show {
+    animation: expandDetails 0.2s ease-out forwards;
 }
 
-.package-button::after, 
-.tab-button::after, 
-.panel-button::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-    transition: left 0.5s;
-}
-
-.package-button:hover::after, 
-.tab-button:hover::after, 
-.panel-button:hover::after {
-    left: 100%;
-}
-
-/* Ensure empty messages are visible */
-.empty-message {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    color: var(--color-secondary-hover);
-    font-style: italic;
-    text-align: center;
-    min-height: 60px;
-}
-
-/* Remove problematic vertical tab styling that's not being used */
-.vertical-tabs,
-.vertical-tab-list,
-.vertical-tab-content {
-    display: none !important; /* These aren't used in the current layout */
-}
-
-/* Remove tree styling that's not being used */
-.tree,
-.tree li,
-.tree .item-content {
-    display: none !important; /* These aren't used in the current layout */
-}
-
-/* Footer styling */
-footer {
-    background: var(--color-primary);
-    padding: 10px 20px;
-    font-size: 12px;
-    border-top: 1px solid var(--color-tertiary);
-    color: var(--color-primary-text);
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-start;
-    gap: var(--gap);
-    flex-shrink: 0;
-    margin-top: auto;
-    z-index: 10;
-}
-
-/* Fix item type badge styling */
-.item-type {
-    font-size: 0.7em;
-    padding: 2px 6px;
-    background: var(--color-primary);
-    border-radius: 3px;
-    margin-left: 8px;
-    font-weight: var(--font-light);
-    vertical-align: middle;
-    text-transform: uppercase;
-}
-
-/* Enhanced child item styling */
-.child-type-indicator {
-    display: inline-block;
-    min-width: 60px;
-    text-align: center;
-    padding: 2px 6px;
-    margin-right: 8px;
-    background: var(--color-tertiary);
-    border-radius: 3px;
-    font-size: 0.8em;
-    font-weight: var(--font-bold);
-    text-transform: uppercase;
-    color: var(--color-text-dark);
-}
-
-.child-title {
-    flex: 1;
-    font-weight: var(--font-regular);
+.child-expanded-details.hide {
+    animation: collapseDetails 0.2s ease-out forwards;
 }
 
 /* Placeholder description styling */
 .placeholder-description {
     opacity: 0.7 !important;
     font-style: italic !important;
-    background-color: rgba(31, 34, 40, 0.3) !important;
-    border-left-color: var(--color-secondary) !important;
+    background-color: transparent !important; /* removed background */
+    box-shadow: inset var(--glow-subtle) !important; /* maintain subtle glow */
 }
 
-/* Animation keyframes */
-@keyframes chartScanner {
-  0%, 100% { left: 0; }
-  50% { left: calc(100% - (var(--gap) * 3)); }
+/* Focus states for accessibility - enhanced glows */
+.package-button:focus, .tab-button:focus, .panel-button:focus {
+    box-shadow: var(--glow-active); /* enhanced */
 }
 
-@keyframes pulseBg {
-  0% { background-color: var(--pulse-color); }
-  100% { background-color: var(--pulse-color-background); }
+.child-item:focus {
+    box-shadow: var(--glow-medium); /* enhanced from subtle */
 }
 
-@keyframes topSmallScanner {
-  0% { background-position: 0 0; }
-  100% { background-position: var(--gap) 0; }
-}
-
-@keyframes runningDots {
-  0% { content: "■ □ □ □ □"; }
-  20% { content: "□ ■ □ □ □"; }
-  40% { content: "□ □ ■ □ □"; }
-  60% { content: "□ □ □ ■ □"; }
-  80% { content: "□ □ □ □ ■"; }
-  100% { content: "■ □ □ □ □"; }
-}
-
-@keyframes cardAppear {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@keyframes pulseHighlight {
-    0% { opacity: 0.6; }
-    100% { opacity: 1; }
+.item-card:focus-within {
+    box-shadow: var(--glow-active); /* enhanced */
 }
