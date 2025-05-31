@@ -202,74 +202,81 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Build cards display - modified to handle nested structure
+    // Build cards display - simplified to prevent overlapping issues
     function buildCardsDisplay(packageIndex, tabIndex, panelIndex) {
-        cardsDisplay.innerHTML = '<div class="empty-message">Loading items...</div>';
+        // Clear immediately to prevent flicker
+        cardsDisplay.innerHTML = '';
+        cardsDisplay.style.opacity = '0.5';
         
-        // Delay rendering to allow for transition effect
-        setTimeout(() => {
-            fadeElement(cardsDisplay, () => {
-                cardsDisplay.innerHTML = '';
-                
-                const pkg = treeData[packageIndex];
-                if (!pkg) return;
-                
-                // Process children, handling both arrays and objects
-                const processChildren = (child) => {
-                    if (Array.isArray(child)) return child;
-                    if (child && typeof child === 'object' && child.type) {
-                        return [child];
-                    }
-                    return [];
-                };
-                
-                const tabs = processChildren(pkg.children).filter(item => 
-                    item.type && (item.type.toLowerCase() === 'tab' || 
-                    item.type.toLowerCase().endsWith('.tab'))
-                );
-                
-                if (tabIndex >= tabs.length) return;
-                
-                const tab = tabs[tabIndex];
-                if (!tab) return;
-                
-                const panels = processChildren(tab.children).filter(item => 
-                    item.type && (item.type.toLowerCase() === 'panel' || 
-                    item.type.toLowerCase().endsWith('.panel'))
-                );
-                
-                if (panelIndex >= panels.length) return;
-                
-                const panel = panels[panelIndex];
-                if (!panel) return;
-                
-                const items = processChildren(panel.children);
-                
-                if (items.length === 0) {
-                    cardsDisplay.innerHTML = '<div class="empty-message">No items in this panel</div>';
-                    return;
-                }
-                
-                // Use a document fragment for better performance
-                const fragment = document.createDocumentFragment();
-                
-                // Create and append cards without any limits or delays between cards
-                items.forEach((item) => {
+        try {
+            const pkg = treeData[packageIndex];
+            if (!pkg) {
+                cardsDisplay.innerHTML = '<div class="empty-message">Package not found</div>';
+                cardsDisplay.style.opacity = '1';
+                return;
+            }
+            
+            // Handle children structure more robustly
+            const getChildrenArray = (obj) => {
+                if (!obj) return [];
+                if (Array.isArray(obj)) return obj;
+                if (obj.children) return getChildrenArray(obj.children);
+                if (obj.type) return [obj]; // Single object
+                return [];
+            };
+            
+            const tabs = getChildrenArray(pkg.children).filter(item => 
+                item && item.type && item.type.toLowerCase().includes('tab')
+            );
+            
+            if (tabIndex >= tabs.length || !tabs[tabIndex]) {
+                cardsDisplay.innerHTML = '<div class="empty-message">Tab not found</div>';
+                cardsDisplay.style.opacity = '1';
+                return;
+            }
+            
+            const tab = tabs[tabIndex];
+            const panels = getChildrenArray(tab.children).filter(item => 
+                item && item.type && item.type.toLowerCase().includes('panel')
+            );
+            
+            if (panelIndex >= panels.length || !panels[panelIndex]) {
+                cardsDisplay.innerHTML = '<div class="empty-message">Panel not found</div>';
+                cardsDisplay.style.opacity = '1';
+                return;
+            }
+            
+            const panel = panels[panelIndex];
+            const items = getChildrenArray(panel.children);
+            
+            if (items.length === 0) {
+                cardsDisplay.innerHTML = '<div class="empty-message">No items in this panel</div>';
+                cardsDisplay.style.opacity = '1';
+                return;
+            }
+            
+            console.log(`Building ${items.length} cards for panel: ${panel.title}`);
+            
+            // Create cards synchronously to prevent layout issues
+            items.forEach((item, index) => {
+                try {
                     const card = createItemCard(item);
-                    fragment.appendChild(card);
-                });
-                
-                // Append all cards at once for smoother rendering
-                cardsDisplay.appendChild(fragment);
-                
-                // Add visibility class after a short delay for animation
-                setTimeout(() => {
-                    document.querySelectorAll('.item-card').forEach(card => {
-                        card.classList.add('card-visible');
-                    });
-                }, 50);
+                    if (card) {
+                        cardsDisplay.appendChild(card);
+                    }
+                } catch (error) {
+                    console.error(`Error creating card ${index}:`, error);
+                }
             });
-        }, 200);
+            
+            // Restore opacity
+            cardsDisplay.style.opacity = '1';
+            
+        } catch (error) {
+            console.error('Error building cards display:', error);
+            cardsDisplay.innerHTML = '<div class="empty-message">Error loading items</div>';
+            cardsDisplay.style.opacity = '1';
+        }
     }
     
     function fadeElement(element, callback) {
@@ -289,243 +296,87 @@ document.addEventListener('DOMContentLoaded', function() {
         cardsDisplay.innerHTML = '<div class="empty-message">Select a panel to view items</div>';
     }
     
-    // Helper function to create cards for each item
+    // Enhanced card creation with expandable child items
     function createItemCard(item) {
+        if (!item || !item.type) {
+            console.warn('Invalid item:', item);
+            return null;
+        }
+        
         const card = document.createElement('div');
         card.className = 'item-card';
         card.dataset.type = item.type;
         
-        // Add type-specific class for styling
+        // Add type-specific class
         const typeClass = item.type.toLowerCase().replace(/[^\w-]/g, '');
         card.classList.add(`${typeClass}-card`);
         
-        // Create card header with icon and title
+        // Create header with icon and title
         const cardHeader = document.createElement('div');
         cardHeader.className = 'card-header';
         
-        // Add icon if available with enhanced error handling
-        if (item.icon) {
+        // Add icon with proper error handling
+        if (item.icon && item.icon.trim()) {
             const iconImg = document.createElement('img');
             iconImg.className = 'card-icon';
-            
-            // Fix icon path - convert backslashes to forward slashes and make relative
-            let fixedIconPath = item.icon.replace(/\\/g, '/');
-            
-            // Adjust the path to correctly locate the icons - fix the path structure
-            // The current path conversion seems to be incorrect
-            fixedIconPath = fixedIconPath.replace(/^C:\/Tinker\/pyRevit\/Project Vega\/JPCVega\/pyRevit\/extensions\//, './');
-            // If that doesn't work, try a simpler approach
-            if (fixedIconPath.includes('/pyRevit/extensions/')) {
-                fixedIconPath = './' + fixedIconPath.split('/pyRevit/extensions/')[1];
-            }
-            
-            console.log(`Fixed icon path: ${fixedIconPath}`);
-            
-            iconImg.src = fixedIconPath;
-            iconImg.alt = `${item.title} icon`;
+            iconImg.src = item.icon;
+            iconImg.alt = `${item.title || 'Item'} icon`;
+            iconImg.style.width = '48px';
+            iconImg.style.height = '48px';
+            iconImg.style.objectFit = 'contain';
+            iconImg.style.flexShrink = '0';
             
             iconImg.onerror = function() {
-                console.warn(`Failed to load icon: ${fixedIconPath} for ${item.title}`);
-                this.onerror = null;
-                this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24"%3E%3Cpath fill="%23666" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/%3E%3C/svg%3E';
-                this.style.opacity = '0.5';
+                this.style.display = 'none';
+                console.warn(`Icon failed to load: ${item.icon}`);
             };
+            
             cardHeader.appendChild(iconImg);
-        } else {
-            const iconPlaceholder = document.createElement('div');
-            iconPlaceholder.className = 'card-icon-placeholder';
-            iconPlaceholder.innerHTML = `<div class="placeholder-icon ${typeClass}-icon"></div>`;
-            cardHeader.appendChild(iconPlaceholder);
         }
         
-        // Add title with type indicator
+        // Add title
         const titleEl = document.createElement('h3');
         titleEl.className = 'card-title';
-        titleEl.innerHTML = `${item.title || 'Untitled'} <span class="item-type">${item.type}</span>`;
-        cardHeader.appendChild(titleEl);
+        titleEl.textContent = item.title || 'Untitled';
         
+        // Add type badge
+        const typeBadge = document.createElement('span');
+        typeBadge.className = 'item-type';
+        typeBadge.textContent = item.type;
+        titleEl.appendChild(typeBadge);
+        
+        cardHeader.appendChild(titleEl);
         card.appendChild(cardHeader);
         
-        // Add description if available with better formatting and YAML hint for missing descriptions
-        if (item.description) {
-            console.log(`Adding description for ${item.title}: ${item.description.substring(0, 50)}...`);
-            const descEl = document.createElement('div');
-            descEl.className = 'card-description';
-            
-            // Format description text - handle newlines and URLs
-            const formattedDesc = item.description
-                .replace(/\n/g, '<br>')
-                .replace(/\b(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
-                
-            descEl.innerHTML = formattedDesc;
-            card.appendChild(descEl);
+        // Add description with forced visibility
+        const descEl = document.createElement('div');
+        descEl.className = 'card-description';
+        
+        if (item.description && item.description.trim()) {
+            descEl.innerHTML = item.description.replace(/\n/g, '<br>');
+            console.log(`Added description for ${item.title}`);
         } else {
-            // Show placeholder with YAML tip
-            const placeholderDesc = document.createElement('div');
-            placeholderDesc.className = 'card-description placeholder-description';
-            
-            // Add specific guidance based on item type
-            let yamlTip = '';
-            if (item.type.toLowerCase().includes('button')) {
-                yamlTip = `Add a <code>tooltip:</code> field to the config.yaml or bundle.yaml file in:<br>
-                <code>${item.icon ? item.icon.replace(/\/icon\.png$/i, '') : 'the button directory'}</code>`;
-            } else if (item.type.toLowerCase().includes('pulldown') || item.type.toLowerCase().includes('stack')) {
-                yamlTip = `Add a <code>tooltip:</code> field to the config.yaml or bundle.yaml file for this ${item.type}`;
-            } else {
-                yamlTip = 'Add a tooltip field to the YAML configuration file.';
-            }
-            
-            placeholderDesc.innerHTML = `
-                <p>No description available.</p>
-                <div class="yaml-tip">${yamlTip}</div>
-            `;
-            card.appendChild(placeholderDesc);
+            descEl.innerHTML = '<em>No description available.</em>';
+            descEl.classList.add('placeholder-description');
         }
         
-        // Add children if present with enhanced visualization
-        if (item.children && item.children.length > 0) {
+        card.appendChild(descEl);
+        
+        // Add children with expandable functionality
+        if (item.children && Array.isArray(item.children) && item.children.length > 0) {
             const childrenContainer = document.createElement('div');
             childrenContainer.className = 'card-children';
             
-            // Add a header for the children section
             const childrenHeader = document.createElement('div');
             childrenHeader.className = 'children-header';
-            childrenHeader.innerHTML = `<h4>Contained Items (${item.children.length})</h4>`;
+            childrenHeader.innerHTML = `<h4>Contains ${item.children.length} item(s)</h4>`;
             childrenContainer.appendChild(childrenHeader);
             
-            // Process children, handling both arrays and objects
-            const processChildren = (child) => {
-                if (Array.isArray(child)) return child;
-                if (child && typeof child === 'object' && child.type) {
-                    return [child];
-                }
-                return [];
-            };
-            
-            const children = processChildren(item.children);
-            
-            // Create a collapsed list of child items with better type visualization
-            children.forEach(child => {
-                const childItem = document.createElement('div');
-                const childTypeClass = child.type.toLowerCase().replace(/[^\w-]/g, '');
-                childItem.className = `child-item ${childTypeClass}-item`;
+            // Create expandable child items
+            item.children.forEach((child, index) => {
+                if (!child || !child.type) return;
                 
-                // Add type indicator
-                const typeIndicator = document.createElement('span');
-                typeIndicator.className = `child-type-indicator ${childTypeClass}-indicator`;
-                typeIndicator.textContent = getTypeShortName(child.type);
-                childItem.appendChild(typeIndicator);
-                
-                // Add title
-                const childTitle = document.createElement('span');
-                childTitle.className = 'child-title';
-                childTitle.textContent = child.title || 'Untitled';
-                childItem.appendChild(childTitle);
-                
-                // Add indicator for expandable content
-                if (child.description || child.icon) {
-                    const expandIndicator = document.createElement('span');
-                    expandIndicator.className = 'expand-indicator';
-                    expandIndicator.innerHTML = '▼';
-                    childItem.appendChild(expandIndicator);
-                }
-                
-                // Add expand/collapse functionality for child items
-                childItem.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    this.classList.toggle('expanded');
-                    
-                    // Update expand indicator
-                    const indicator = this.querySelector('.expand-indicator');
-                    if (indicator) {
-                        indicator.innerHTML = this.classList.contains('expanded') ? '▲' : '▼';
-                    }
-                    
-                    // Create and populate expanded details if not already done
-                    if (!this.querySelector('.child-expanded-details')) {
-                        const details = document.createElement('div');
-                        details.className = 'child-expanded-details';
-                        
-                        // Add child icon if available with better error handling
-                        if (child.icon) {
-                            const childIcon = document.createElement('img');
-                            childIcon.className = 'child-icon';
-                            childIcon.src = child.icon;
-                            childIcon.alt = `${child.title} icon`;
-                            childIcon.onerror = function() {
-                                this.onerror = null;
-                                this.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"%3E%3Cpath fill="%23666" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8s8 3.59 8 8s-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/%3E%3C/svg%3E';
-                                this.style.opacity = '0.3';
-                            };
-                            details.appendChild(childIcon);
-                        }
-                        
-                        // Add child type info
-                        const typeInfo = document.createElement('div');
-                        typeInfo.className = 'child-type-info';
-                        typeInfo.innerHTML = `<span class="child-type-label">${child.type}</span>`;
-                        details.appendChild(typeInfo);
-                        
-                        // Add child description if available with better formatting
-                        if (child.description) {
-                            const childDesc = document.createElement('div');
-                            childDesc.className = 'child-description';
-                            
-                            // Format description text - handle newlines and URLs
-                            const formattedChildDesc = child.description
-                                .replace(/\n/g, '<br>')
-                                .replace(/\b(https?:\/\/[^\s]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
-                                
-                            childDesc.innerHTML = formattedChildDesc;
-                            details.appendChild(childDesc);
-                        } else {
-                            const placeholderChildDesc = document.createElement('div');
-                            placeholderChildDesc.className = 'child-description placeholder-description';
-                            placeholderChildDesc.textContent = 'No description available';
-                            details.appendChild(placeholderChildDesc);
-                        }
-                        
-                        // Add the YAML path info for developers
-                        const yamlPathInfo = document.createElement('div');
-                        yamlPathInfo.className = 'yaml-path-info';
-                        
-                        // Extract path from icon if available
-                        let yamlPath = '';
-                        if (child.icon) {
-                            yamlPath = child.icon.replace(/\/icon\.png$/i, '');
-                            yamlPath = `${yamlPath}/config.yaml or ${yamlPath}/bundle.yaml`;
-                        } else {
-                            yamlPath = "Button or element directory";
-                        }
-                        
-                        yamlPathInfo.innerHTML = `
-                            <div class="yaml-path-title">Developer Info</div>
-                            <code>${yamlPath}</code>
-                        `;
-                        details.appendChild(yamlPathInfo);
-                        
-                        this.appendChild(details);
-                        
-                        // Animate the details expansion
-                        setTimeout(() => {
-                            details.style.maxHeight = details.scrollHeight + 'px';
-                            details.style.opacity = '1';
-                            details.style.padding = '10px';
-                        }, 10);
-                    } else {
-                        const details = this.querySelector('.child-expanded-details');
-                        if (this.classList.contains('expanded')) {
-                            details.style.maxHeight = details.scrollHeight + 'px';
-                            details.style.opacity = '1';
-                            details.style.padding = '10px';
-                        } else {
-                            details.style.maxHeight = '0';
-                            details.style.opacity = '0';
-                            details.style.padding = '0 10px';
-                        }
-                    }
-                });
-                
+                const childItem = createChildItem(child, index);
                 childrenContainer.appendChild(childItem);
             });
             
@@ -535,6 +386,208 @@ document.addEventListener('DOMContentLoaded', function() {
         return card;
     }
     
+    // Create individual expandable child item
+    function createChildItem(child, index) {
+        const childItem = document.createElement('div');
+        childItem.className = 'child-item';
+        childItem.dataset.childIndex = index;
+        
+        // Check if child has expandable content (description, icon, or nested children)
+        const hasExpandableContent = (child.description && child.description.trim()) || 
+                                    (child.icon && child.icon.trim()) || 
+                                    (child.children && child.children.length > 0);
+        
+        if (hasExpandableContent) {
+            childItem.classList.add('expandable');
+        }
+        
+        // Create child item content
+        const typeIndicator = document.createElement('span');
+        typeIndicator.className = 'child-type-indicator';
+        typeIndicator.textContent = getTypeShortName(child.type);
+        
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'child-title';
+        titleSpan.textContent = child.title || 'Untitled';
+        
+        childItem.appendChild(typeIndicator);
+        childItem.appendChild(titleSpan);
+        
+        // Add expansion indicator if expandable
+        if (hasExpandableContent) {
+            const expandIndicator = document.createElement('span');
+            expandIndicator.className = 'child-expand-indicator';
+            expandIndicator.textContent = '▼';
+            childItem.appendChild(expandIndicator);
+            
+            // Add click handler for expansion
+            childItem.addEventListener('click', function(e) {
+                e.stopPropagation();
+                toggleChildExpansion(this, child);
+            });
+        }
+        
+        return childItem;
+    }
+    
+    // Toggle child item expansion
+    function toggleChildExpansion(childElement, childData) {
+        const isExpanded = childElement.classList.contains('expanded');
+        
+        // Close any other expanded children in the same container
+        const container = childElement.closest('.card-children');
+        const otherExpanded = container.querySelectorAll('.child-item.expanded');
+        otherExpanded.forEach(item => {
+            if (item !== childElement) {
+                collapseChildItem(item);
+            }
+        });
+        
+        if (isExpanded) {
+            collapseChildItem(childElement);
+        } else {
+            expandChildItem(childElement, childData);
+        }
+    }
+    
+    // Expand child item with details
+    function expandChildItem(childElement, childData) {
+        childElement.classList.add('expanded');
+        
+        // Create or show details panel
+        let detailsPanel = childElement.nextElementSibling;
+        if (!detailsPanel || !detailsPanel.classList.contains('child-expanded-details')) {
+            detailsPanel = createChildDetailsPanel(childData);
+            childElement.insertAdjacentElement('afterend', detailsPanel);
+        }
+        
+        // Animate expansion
+        detailsPanel.classList.remove('hide');
+        detailsPanel.classList.add('show');
+        
+        console.log(`Expanded child: ${childData.title}`);
+    }
+    
+    // Collapse child item
+    function collapseChildItem(childElement) {
+        childElement.classList.remove('expanded');
+        
+        const detailsPanel = childElement.nextElementSibling;
+        if (detailsPanel && detailsPanel.classList.contains('child-expanded-details')) {
+            detailsPanel.classList.remove('show');
+            detailsPanel.classList.add('hide');
+            
+            // Remove after animation
+            setTimeout(() => {
+                if (detailsPanel.parentNode) {
+                    detailsPanel.parentNode.removeChild(detailsPanel);
+                }
+            }, 300);
+        }
+    }
+    
+    // Create detailed panel for child item
+    function createChildDetailsPanel(childData) {
+        const panel = document.createElement('div');
+        panel.className = 'child-expanded-details';
+        
+        const content = document.createElement('div');
+        content.className = 'child-detail-content';
+        
+        // Header with icon and title
+        const header = document.createElement('div');
+        header.className = 'child-detail-header';
+        
+        // Add icon if available
+        if (childData.icon && childData.icon.trim()) {
+            const iconImg = document.createElement('img');
+            iconImg.className = 'child-detail-icon';
+            iconImg.src = childData.icon;
+            iconImg.alt = `${childData.title} icon`;
+            
+            iconImg.onerror = function() {
+                this.style.display = 'none';
+                console.warn(`Child icon failed to load: ${childData.icon}`);
+            };
+            
+            header.appendChild(iconImg);
+        }
+        
+        // Info section
+        const info = document.createElement('div');
+        info.className = 'child-detail-info';
+        
+        const title = document.createElement('div');
+        title.className = 'child-detail-title';
+        title.textContent = childData.title || 'Untitled';
+        
+        const type = document.createElement('span');
+        type.className = 'child-detail-type';
+        type.textContent = childData.type;
+        
+        info.appendChild(title);
+        info.appendChild(type);
+        header.appendChild(info);
+        content.appendChild(header);
+        
+        // Description
+        const description = document.createElement('div');
+        description.className = 'child-detail-description';
+        
+        if (childData.description && childData.description.trim()) {
+            description.innerHTML = childData.description.replace(/\n/g, '<br>');
+        } else {
+            description.textContent = 'No description available.';
+            description.classList.add('empty');
+        }
+        
+        content.appendChild(description);
+        
+        // Nested children if any
+        if (childData.children && childData.children.length > 0) {
+            const nestedContainer = document.createElement('div');
+            nestedContainer.className = 'child-nested-items';
+            
+            const nestedHeader = document.createElement('div');
+            nestedHeader.className = 'child-nested-header';
+            nestedHeader.textContent = `Nested Items (${childData.children.length})`;
+            nestedContainer.appendChild(nestedHeader);
+            
+            // Show up to 3 nested items
+            childData.children.slice(0, 3).forEach(nestedChild => {
+                if (!nestedChild || !nestedChild.type) return;
+                
+                const nestedItem = document.createElement('div');
+                nestedItem.className = 'child-nested-item';
+                
+                const nestedType = document.createElement('span');
+                nestedType.className = 'child-nested-type';
+                nestedType.textContent = getTypeShortName(nestedChild.type);
+                
+                const nestedTitle = document.createElement('span');
+                nestedTitle.textContent = nestedChild.title || 'Untitled';
+                
+                nestedItem.appendChild(nestedType);
+                nestedItem.appendChild(nestedTitle);
+                nestedContainer.appendChild(nestedItem);
+            });
+            
+            if (childData.children.length > 3) {
+                const moreIndicator = document.createElement('div');
+                moreIndicator.className = 'child-nested-item';
+                moreIndicator.innerHTML = `<em>... and ${childData.children.length - 3} more items</em>`;
+                moreIndicator.style.fontStyle = 'italic';
+                moreIndicator.style.opacity = '0.7';
+                nestedContainer.appendChild(moreIndicator);
+            }
+            
+            content.appendChild(nestedContainer);
+        }
+        
+        panel.appendChild(content);
+        return panel;
+    }
+
     // Helper function to get short name for type indicators
     function getTypeShortName(type) {
         const typeMap = {

@@ -137,6 +137,56 @@ h1 {
   font-weight: var(--font-light);
 }
 
+/* Add missing header styling */
+.header {
+    background: var(--color-primary);
+    color: var(--color-text);
+    padding: 20px;
+    position: relative;
+    border-left: 6px solid var(--color-danger-bright);
+    flex-shrink: 0;
+}
+
+.title {
+    font-size: 24px;
+    font-weight: var(--font-bold);
+    margin-bottom: 5px;
+}
+
+.date-info, .stats {
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* Reset and fix the main layout structure */
+.main-container {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+    height: calc(100vh - 120px); /* Account for header and footer */
+}
+
+.package-nav {
+    width: 220px;
+    background: var(--color-primary);
+    padding: 10px 0;
+    overflow-y: auto;
+    border-right: 1px solid var(--color-tertiary);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0; /* Prevent shrinking */
+}
+
+.content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+    min-width: 0; /* Allow shrinking */
+}
+
 /* Enhanced vertical tab styling with LCARS colors */
 .vertical-tabs {
   display: flex;
@@ -237,164 +287,46 @@ h1 {
   pointer-events: none;
 }
 
-/* Enhanced tree styling with LCARS elements */
-.tree {
-  background: var(--color-background);
-  border-left: 80px solid var(--color-quaternary);
-  border-radius: 0 20px 20px 0;
-  color: var(--color-text);
-  position: relative;
-}
-
-/* Add LCARS-style top panel to tree section */
-.tree::before {
-  content: "";
-  position: absolute;
-  top: -var(--gap);
-  left: 0;
-  right: 30%;
-  height: var(--gap50);
-  background-color: var(--color-danger-bright);
-  border-radius: 0 var(--radius100) var(--radius100) 0;
-}
-
-/* Top-level tree items with LCARS styling */
-.tree > li > .item-content {
-  position: relative;
-  background-color: var(--color-primary);
-  border-radius: 0 var(--radius100) var(--radius100) 0;
-  padding: var(--gap50);
-  margin-bottom: var(--gap);
-}
-
-/* Tree item card styling - using enhanced LCARS panel design */
-.tree li > ul > li .item-content {
-  background: var(--color-disabled);
-  border-left: var(--border-width) solid var(--color-quaternary);
-  margin: 8px 0;
-  padding: 12px;
-  border-radius: 0 var(--radius100) var(--radius100) 0;
-  transition: all var(--transition-fast);
-  display: flex;
-  align-items: center;
-  position: relative;
-}
-
-.tree li > ul > li .item-content:hover {
-  background: var(--color-primary);
-  transform: translateX(4px);
-}
-
-/* LCARS-style trim on tree items */
-.tree li > ul > li .item-content::after {
-  content: "";
-  position: absolute;
-  right: var(--gap50);
-  top: 0;
-  bottom: 0;
-  width: var(--gap50);
-  background-color: var(--color-background);
-  opacity: 0.2;
-}
-
-/* Tree item icons with LCARS styling */
-.tree .icon, .tree .icon-placeholder {
-  width: 64px;
-  height: 64px;
-  min-width: 64px;
-  margin-right: var(--gap);
-  display: block;
-  object-fit: contain;
-  transition: transform var(--transition-fast);
-  position: relative;
-  z-index: 1;
-}
-
-/* Icon background styling */
-.tree .icon::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-color: rgba(0, 0, 0, 0.3);
-  border-radius: var(--radius50);
-  z-index: -1;
-}
-
-.tree li > ul > li .item-content:hover .icon {
-  transform: scale(1.1);
-}
-
-/* Footer styling */
-footer {
-  background: var(--color-primary);
-  padding: 10px 20px;
-  font-size: 12px;
-  border-top: 1px solid var(--color-tertiary);
-  color: var(--color-primary-text);
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  gap: var(--gap);
-  flex-shrink: 0; /* Prevent footer from shrinking */
-  margin-top: auto; /* Push footer to bottom */
-  z-index: 10; /* Ensure footer stays above other content */
-}
-
-/* Keep existing CSS variables and base styles */
-
-/* Add these new styles */
-.header {
-    background: var(--color-primary);
+/* Fix button styling to prevent overlap */
+.package-button, .tab-button, .panel-button {
+    display: block;
+    width: 100%;
+    padding: 12px 16px;
+    margin: 2px 0;
+    background: var(--color-secondary);
     color: var(--color-text);
-    padding: 20px;
+    border: none;
+    border-radius: 0;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    font-size: inherit;
     position: relative;
-    border-left: 6px solid var(--color-danger-bright);
+    z-index: 1;
 }
 
-.title {
-    font-size: 24px;
-    font-weight: var(--font-bold);
-    margin-bottom: 5px;
+.package-button:hover, .tab-button:hover, .panel-button:hover {
+    background: var(--color-tertiary);
+    transform: none; /* Remove transform that could cause overlap */
 }
 
-.date-info {
-    font-size: 12px;
-    opacity: 0.8;
+.package-button.active, .tab-button.active, .panel-button.active {
+    background: var(--color-tertiary-hover);
+    color: var(--color-text-dark);
+    border-left: 4px solid var(--color-danger-bright);
 }
 
-.main-container {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
-    min-height: 0; /* Allow container to size naturally */
-}
-
-.package-nav {
-    width: 220px;
-    background: var(--color-primary);
-    padding: 0;
-    overflow-y: auto;
-    border-right: 1px solid var(--color-tertiary);
-    display: flex;
-    flex-direction: column;
-}
-
-.content-area {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    min-height: 0; /* Allow container to properly size */
-}
-
+/* Fix flyout areas */
 .tab-flyout, .panel-flyout {
     padding: 10px;
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     transition: opacity 0.3s ease;
+    min-height: 60px; /* Ensure minimum height */
+    flex-shrink: 0; /* Prevent shrinking */
+    overflow: visible; /* Allow content to be visible */
 }
 
 .tab-flyout {
@@ -406,295 +338,364 @@ footer {
     background: var(--color-secondary);
 }
 
-/* Cards display with improved consistent spacing */
+/* Fix the cards display grid */
 .cards-display {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden; /* Prevent horizontal scroll */
     padding: 20px;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 15px; /* More consistent gap between cards */
-    transition: opacity 0.3s ease;
-    align-items: stretch; /* Make all cards in a row the same height */
-    grid-auto-rows: auto; /* Let rows size naturally */
-    padding-bottom: 40px;
-    margin-bottom: 20px;
+    gap: 20px;
+    align-content: start; /* Align to top */
+    grid-auto-rows: min-content; /* Let rows size to content */
 }
 
-/* Card with consistent spacing and better box model */
+/* Fix card styling to prevent overlap */
 .item-card {
     background: var(--color-primary);
     border-radius: 6px;
-    padding: 15px; /* Consistent padding */
+    padding: 15px;
     border-left: 4px solid var(--color-tertiary);
     transition: transform 0.2s ease-out, box-shadow 0.2s ease-out;
-    animation: cardAppear 0.3s ease-out;
     position: relative;
     display: flex;
     flex-direction: column;
-    height: 100%; /* Fill available height in grid cell */
-    width: 100%;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
     box-sizing: border-box;
-    margin: 0; /* Remove individual card margins to rely on grid gap */
-    overflow: visible;
+    margin: 0;
+    min-height: auto; /* Remove fixed heights that cause issues */
+    max-width: 100%; /* Prevent overflow */
+    overflow: visible; /* Allow content to be visible */
 }
 
-/* Additional fixes for description visibility */
+/* Ensure card hover doesn't cause layout shifts */
+.item-card:hover {
+    transform: translateY(-2px); /* Reduced movement */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 2; /* Bring to front without affecting layout */
+}
+
+/* Fix card header layout */
+.card-header {
+    display: flex;
+    align-items: flex-start; /* Align to top */
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    gap: 10px; /* Add gap between icon and title */
+}
+
+.card-title {
+    margin: 0;
+    font-size: 1.1em;
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+    flex: 1; /* Take remaining space */
+    line-height: 1.3;
+}
+
+/* Ensure descriptions are properly styled and visible */
 .card-description {
     display: block !important;
     visibility: visible !important;
     opacity: 1 !important;
-    height: auto !important;
-    overflow: visible !important;
-    min-height: 40px !important;
-    margin-top: 15px !important;
-    border-radius: 4px !important;
+    margin-top: 10px !important;
+    padding: 12px !important;
     background-color: var(--color-disabled) !important;
     border-left: 3px solid var(--color-tertiary-hover) !important;
-    padding: 12px !important;
+    border-radius: 4px !important;
     color: var(--color-text) !important;
     font-size: 0.9em !important;
-    line-height: 1.5 !important;
+    line-height: 1.4 !important;
     box-sizing: border-box !important;
-    width: 100% !important;
     position: relative !important;
-    z-index: 2 !important;
+    z-index: 1 !important;
+    min-height: 20px !important;
+    max-width: 100% !important;
+    overflow-wrap: break-word !important;
+    word-wrap: break-word !important;
 }
 
-/* Ensure icons display properly */
-.card-icon, .child-icon {
-    max-width: 64px;
-    max-height: 64px;
-    display: block;
-    background-color: rgba(0, 0, 0, 0.2);
-    border-radius: 4px;
-    padding: 4px;
-    object-fit: contain;
+/* Fix child items to prevent overlap */
+.card-children {
+    margin-top: 15px;
+    border-top: 1px solid var(--color-secondary);
+    padding-top: 10px;
+    position: relative;
+    z-index: 1;
 }
 
-/* Ensure the card body has enough space for content */
-.item-card {
-    min-height: 200px;
-    display: flex;
-    flex-direction: column;
-    padding: 15px;
-}
-
-/* Fix card header to make room for description */
-.card-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 10px;
-    flex-shrink: 0;
-}
-
-/* Debug outline for troubleshooting - remove in production */
-.debug-outline {
-    outline: 2px dashed red !important;
-}
-
-/* Enhanced description styling to ensure visibility */
-.card-description {
-    margin-top: 8px;
-    padding: 12px;
-    background: var(--color-disabled);
-    border-radius: 4px;
-    font-style: italic;
+.children-header h4 {
+    margin: 0 0 10px 0;
     font-size: 0.9em;
-    line-height: 1.5;
-    width: 100%;
-    box-sizing: border-box;
-    border-left: 2px solid var(--color-tertiary-hover);
-    color: var(--color-text);
-    display: block !important; /* Force display */
-    visibility: visible !important; /* Ensure visibility */
-    min-height: 40px; /* Ensure minimum height */
+    color: var(--color-tertiary-hover);
+    font-weight: var(--font-bold);
 }
 
-/* Style for placeholder descriptions */
-.placeholder-description {
-    opacity: 0.6;
-    font-style: italic;
-    color: var(--color-secondary-hover);
-    background-color: rgba(31, 34, 40, 0.5);
-}
-
-/* Improved child item layout with special handling for buttons */
 .child-item {
-    margin: 3px 0;
+    margin: 4px 0;
     padding: 8px 12px;
     background: var(--color-secondary);
     border-radius: 4px;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    transition: all 0.3s ease;
+    gap: 8px;
+    transition: all 0.2s ease;
     position: relative;
     cursor: pointer;
-    overflow: hidden;
+    z-index: 1;
+    border: 1px solid transparent;
 }
 
-/* Special styling for pushbutton and smartbutton items */
-.pushbutton-item {
-    border-left: 3px solid var(--color-pushbutton);
+.child-item:hover {
+    background: var(--color-tertiary);
+    border-color: var(--color-tertiary-hover);
+    transform: none;
 }
 
-.smartbutton-item {
-    border-left: 3px solid var(--color-smartbutton);
+.child-item.expandable {
+    cursor: pointer;
+    border-left: 3px solid var(--color-link);
 }
 
-/* Expanded child item details with improved styling for buttons */
-.child-expanded-details {
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: all 0.3s ease;
-    background: var(--color-primary);
-    margin-top: 0;
-    padding: 0;
-    width: calc(100% - 2px); /* Account for border */
-    position: absolute;
-    left: 0;
-    top: 100%;
-    border-radius: 0 0 4px 4px;
-    z-index: 10;
-    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
-    border: 1px solid var(--color-tertiary);
-    border-top: none;
-    overflow-y: auto;
-    max-height: 300px;
+.child-item.expandable:hover {
+    border-left-color: var(--color-tertiary-hover);
 }
 
-/* Style for expanded state with more space for button details */
-.pushbutton-item.expanded,
-.smartbutton-item.expanded {
-    margin-bottom: 180px !important; /* Extra space for YAML info */
+.child-item.expanded {
+    background: var(--color-tertiary-hover);
+    border-color: var(--color-tertiary-hover);
     border-radius: 4px 4px 0 0;
-    z-index: 20;
+    margin-bottom: 0;
+    z-index: 10;
+    color: var(--color-text-dark);
 }
 
-.pushbutton-item.expanded {
-    background: rgba(128, 200, 236, 0.2); /* Light blue background for pushbutton */
+/* Expansion indicator */
+.child-expand-indicator {
+    margin-left: auto;
+    font-size: 0.8em;
+    color: var(--color-primary-text);
+    transition: transform 0.2s ease;
+    user-select: none;
 }
 
-.smartbutton-item.expanded {
-    background: rgba(243, 112, 82, 0.2); /* Light red background for smartbutton */
+.child-item.expanded .child-expand-indicator {
+    transform: rotate(180deg);
+    color: var(--color-text-dark);
 }
 
-/* Child item icon in expanded state - larger for buttons */
-.pushbutton-item .child-icon,
-.smartbutton-item .child-icon {
-    width: 64px;
-    height: 64px;
-    padding: 6px;
-    background: var(--color-background);
+/* Expanded details container */
+.child-expanded-details {
+    position: relative;
+    background: var(--color-disabled);
+    border: 1px solid var(--color-tertiary-hover);
+    border-top: none;
+    border-radius: 0 0 4px 4px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    z-index: 9;
 }
 
-/* Enhanced styling for different element types */
-.pushbutton-card, .pushbutton-item {
-    border-left: 4px solid var(--color-pushbutton);
+.child-expanded-details.show {
+    animation: expandDetails 0.3s ease-out forwards;
 }
 
-.smartbutton-card, .smartbutton-item {
-    border-left: 4px solid var(--color-smartbutton);
+.child-expanded-details.hide {
+    animation: collapseDetails 0.3s ease-out forwards;
 }
 
-.pulldown-card, .pulldown-item {
-    border-left: 4px solid var(--color-pulldown);
+/* Child detail content */
+.child-detail-content {
+    padding: 12px;
 }
 
-.stack-card, .stack-item {
-    border-left: 4px solid var(--color-stack);
+.child-detail-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
 }
 
-/* Type indicators in child items */
-.child-type-indicator {
-    display: inline-block;
-    min-width: 50px;
-    text-align: center;
-    padding: 2px 5px;
-    margin-right: 8px;
+.child-detail-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 3px;
+    background: var(--color-secondary);
+    padding: 4px;
+}
+
+.child-detail-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.child-detail-title {
+    font-weight: var(--font-bold);
+    color: var(--color-text);
+    margin: 0 0 4px 0;
+    font-size: 0.9em;
+}
+
+.child-detail-type {
+    font-size: 0.7em;
+    padding: 2px 6px;
     background: var(--color-primary);
     border-radius: 3px;
-    font-size: 0.7em;
-    font-weight: var(--font-bold);
+    color: var(--color-text);
     text-transform: uppercase;
-}
-
-.pushbutton-indicator {
-    background: var(--color-pushbutton);
-    color: var(--color-text-dark);
-}
-
-.smartbutton-indicator {
-    background: var(--color-smartbutton);
-    color: var(--color-text-dark);
-}
-
-.pulldown-indicator {
-    background: var(--color-pulldown);
-    color: var(--color-text-dark);
-}
-
-.stack-indicator {
-    background: var(--color-stack);
-    color: var(--color-text-dark);
-}
-
-/* Enhanced expand indicator */
-.expand-indicator {
-    margin-left: auto;
-    padding-left: 10px;
-    font-size: 10px;
-    opacity: 0.7;
-    transition: transform 0.3s ease;
-}
-
-.child-item:hover .expand-indicator {
-    opacity: 1;
-}
-
-.child-item.expanded .expand-indicator {
-    transform: rotate(180deg);
-}
-
-/* Improved child expanded details */
-.child-expanded-details {
-    padding: 0;
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: all 0.3s ease;
-    border-top: 1px solid var(--color-primary);
-    background: var(--color-disabled);
-    border-radius: 0 0 4px 4px;
-}
-
-.child-type-info {
-    margin-bottom: 10px;
-}
-
-.child-type-label {
     display: inline-block;
-    padding: 3px 6px;
-    background: var(--color-tertiary);
+}
+
+.child-detail-description {
+    margin-top: 8px;
+    padding: 8px;
+    background: var(--color-primary);
+    border-radius: 3px;
+    font-size: 0.85em;
+    line-height: 1.4;
+    color: var(--color-text);
+    border-left: 2px solid var(--color-link);
+}
+
+.child-detail-description.empty {
+    font-style: italic;
+    opacity: 0.7;
+    border-left-color: var(--color-secondary);
+}
+
+/* Nested children handling */
+.child-nested-items {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--color-secondary);
+}
+
+.child-nested-header {
+    font-size: 0.8em;
+    color: var(--color-primary-text);
+    margin-bottom: 6px;
+    font-weight: var(--font-bold);
+}
+
+.child-nested-item {
+    padding: 4px 8px;
+    margin: 2px 0;
+    background: var(--color-primary);
     border-radius: 3px;
     font-size: 0.8em;
-    font-weight: var(--font-bold);
+    display: flex;
+    align-items: center;
+    gap: 6px;
 }
 
-/* Item card improvements */
-.item-card {
+.child-nested-type {
+    font-size: 0.7em;
+    padding: 1px 4px;
+    background: var(--color-secondary);
+    border-radius: 2px;
+    color: var(--color-text);
+    text-transform: uppercase;
+    min-width: 40px;
+    text-align: center;
+}
+
+/* Animation keyframes for expansion */
+@keyframes expandDetails {
+    from {
+        max-height: 0;
+        opacity: 0;
+    }
+    to {
+        max-height: 300px;
+        opacity: 1;
+    }
+}
+
+@keyframes collapseDetails {
+    from {
+        max-height: 300px;
+        opacity: 1;
+    }
+    to {
+        max-height: 0;
+        opacity: 0;
+    }
+}
+
+/* Dynamic button animations */
+.package-button, .tab-button, .panel-button {
     position: relative;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
 }
 
-.item-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+.package-button::after, 
+.tab-button::after, 
+.panel-button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    transition: left 0.5s;
 }
 
+.package-button:hover::after, 
+.tab-button:hover::after, 
+.panel-button:hover::after {
+    left: 100%;
+}
+
+/* Ensure empty messages are visible */
+.empty-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--color-secondary-hover);
+    font-style: italic;
+    text-align: center;
+    min-height: 60px;
+}
+
+/* Remove problematic vertical tab styling that's not being used */
+.vertical-tabs,
+.vertical-tab-list,
+.vertical-tab-content {
+    display: none !important; /* These aren't used in the current layout */
+}
+
+/* Remove tree styling that's not being used */
+.tree,
+.tree li,
+.tree .item-content {
+    display: none !important; /* These aren't used in the current layout */
+}
+
+/* Footer styling */
+footer {
+    background: var(--color-primary);
+    padding: 10px 20px;
+    font-size: 12px;
+    border-top: 1px solid var(--color-tertiary);
+    color: var(--color-primary-text);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: var(--gap);
+    flex-shrink: 0;
+    margin-top: auto;
+    z-index: 10;
+}
+
+/* Fix item type badge styling */
 .item-type {
     font-size: 0.7em;
     padding: 2px 6px;
@@ -706,62 +707,32 @@ footer {
     text-transform: uppercase;
 }
 
-/* YAML path info */
-.yaml-path-info {
-    margin-top: 12px;
-    padding: 8px;
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 4px;
-    font-size: 0.8em;
-}
-
-.yaml-path-title {
-    font-weight: var(--font-bold);
-    margin-bottom: 4px;
-    color: var(--color-tertiary-hover);
-}
-
-.yaml-path-info code {
-    display: block;
-    overflow-wrap: break-word;
-    word-break: break-all;
-    padding: 6px;
-    background: rgba(0, 0, 0, 0.2);
+/* Enhanced child item styling */
+.child-type-indicator {
+    display: inline-block;
+    min-width: 60px;
+    text-align: center;
+    padding: 2px 6px;
+    margin-right: 8px;
+    background: var(--color-tertiary);
     border-radius: 3px;
-    font-family: var(--font-family-mono);
-    font-size: 0.9em;
+    font-size: 0.8em;
+    font-weight: var(--font-bold);
+    text-transform: uppercase;
+    color: var(--color-text-dark);
 }
 
-/* Enhanced placeholder icon styling */
-.placeholder-icon {
-    width: 48px;
-    height: 48px;
-    background-color: rgba(255, 255, 255, 0.05);
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.child-title {
+    flex: 1;
+    font-weight: var(--font-regular);
 }
 
-/* Type-specific placeholder icon styling */
-.pushbutton-icon::before {
-    content: "BTN";
-    color: var(--color-pushbutton);
-}
-
-.smartbutton-icon::before {
-    content: "S";
-    color: var(--color-smartbutton);
-}
-
-.pulldown-icon::before {
-    content: "▼";
-    color: var(--color-pulldown);
-}
-
-.stack-icon::before {
-    content: "≡";
-    color: var(--color-stack);
+/* Placeholder description styling */
+.placeholder-description {
+    opacity: 0.7 !important;
+    font-style: italic !important;
+    background-color: rgba(31, 34, 40, 0.3) !important;
+    border-left-color: var(--color-secondary) !important;
 }
 
 /* Animation keyframes */
@@ -803,29 +774,4 @@ footer {
 @keyframes pulseHighlight {
     0% { opacity: 0.6; }
     100% { opacity: 1; }
-}
-
-/* Dynamic button animations */
-.package-button, .tab-button, .panel-button {
-    position: relative;
-    overflow: hidden;
-}
-
-.package-button::after, 
-.tab-button::after, 
-.panel-button::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
-    transition: left 0.5s;
-}
-
-.package-button:hover::after, 
-.tab-button:hover::after, 
-.panel-button:hover::after {
-    left: 100%;
 }

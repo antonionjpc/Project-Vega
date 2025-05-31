@@ -1,5 +1,13 @@
 # Script to generate documentation for pyRevit extensions
 
+# Ensure-ChildrenArray: always returns an array (wraps single object or null)
+function Ensure-ChildrenArray {
+    param($item)
+    if ($null -eq $item) { return @() }
+    if ($item -is [System.Collections.IEnumerable] -and -not ($item -is [string])) { return $item }
+    return @($item)
+}
+
 # Extract a field from YAML content with support for all formats
 function Extract-YamlField {
     param (
@@ -227,10 +235,9 @@ function Get-TreeData {
             $iconPath = Join-Path $item.FullName "icon.png"
             $iconRelPath = if (Test-Path $iconPath) { $iconPath } else { "" }
             
-            # Enhanced description extraction with improved logging
+            # Enhanced description extraction
             $yamlInfo = Get-YamlDescription -FolderPath $item.FullName
             
-            # Use YAML title if available, otherwise use folder name
             if ($yamlInfo.Title) {
                 $itemTitle = $yamlInfo.Title
                 Write-Host "    - Using title from YAML: '$itemTitle'" -ForegroundColor Cyan
@@ -246,16 +253,17 @@ function Get-TreeData {
                 title = $itemTitle
                 description = $description
                 icon = $iconRelPath
-                children = @()
+                children = @()  # Always initialize as empty array
             }
             
-            # Process children recursively if appropriate folder types
+            # Process children recursively - ensure result is always an array
             if ($itemType -in @('tab', 'panel', 'pulldown', 'stack')) {
-                $itemData.children = @(Get-TreeData -Path $item.FullName -Type $itemType)
+                $childResults = Get-TreeData -Path $item.FullName -Type $itemType
+                $itemData.children = if ($childResults -is [array]) { $childResults } else { @($childResults) }
             }
             
             $result += $itemData
-            Write-Host "  - Added ${itemType}: $itemTitle"
+            Write-Host "  - Added ${itemType}: $itemTitle (children: $($itemData.children.Count))"
         }
         
         return $result
@@ -363,7 +371,7 @@ function Process-Directory {
             
             if ($yamlInfo.Description) {
                 $subDirData.description = $yamlInfo.Description
-                Write-Host "  Using YAML description: $($yamlInfo.Description.Substring(0, [Math]::Min(30, $yamlInfo.Description.Length)))..." -ForegroundColor Green
+                Write-Host "  Using YAML description: $($subDirData.description.Substring(0, [Math]::Min(30, $subDirData.description.Length)))..." -ForegroundColor Green
             }
             
             # Check for icon at current level
@@ -494,45 +502,57 @@ function Extract-SubItemTooltips {
     return $tooltips
 }
 
+# Recursively ensure all 'children' fields are arrays (never objects or null)
+function Normalize-ChildrenArrays {
+    param($item)
+    
+    if ($item -is [System.Collections.IDictionary] -or $item -is [PSCustomObject]) {
+        if ($item.PSObject.Properties.Name -contains 'children') {
+            # If children is null, make it an empty array
+            if ($null -eq $item.children) {
+                $item.children = @()
+            }
+            # If children is not an array, wrap it in an array
+            elseif ($item.children -isnot [System.Array]) {
+                $item.children = @($item.children)
+            }
+            # Recursively normalize each child
+            if ($item.children -is [System.Array]) {
+                for ($i = 0; $i -lt $item.children.Count; $i++) {
+                    $item.children[$i] = Normalize-ChildrenArrays $item.children[$i]
+                }
+            }
+        }
+    }
+    return $item
+}
+
 # Improve the path conversion to ensure web-friendly paths
 function Convert-PathsToWeb {
     param($item)
     
-    # Check if item is an object with properties
-    if ($item -is [System.Management.Automation.PSCustomObject] -or $item -is [System.Collections.IDictionary]) {
-        # Only attempt to replace icon path if it exists and is a non-empty string
+    if ($item -is [System.Collections.IDictionary] -or $item -is [PSCustomObject]) {
+        # Fix icon paths - make them relative to the docs directory
         if ($item.PSObject.Properties.Name -contains 'icon' -and $item.icon -is [string] -and $item.icon) {
-            # Replace backslashes with forward slashes for web
+            # Convert Windows paths to web paths and make relative
             $item.icon = $item.icon -replace '\\', '/'
             
-            # Make path relative by removing the base path (only for HTML display)
-            # This makes paths work better in web context
-            $item.icon = $item.icon -replace '^C:/Tinker/pyRevit/Project Vega/JPCVega/', './'
+            # Remove the base path and make it relative from docs folder
+            if ($item.icon -match 'JPCVega/pyRevit/extensions/(.+)') {
+                $item.icon = "../pyRevit/extensions/$($matches[1])"
+            } elseif ($item.icon -match 'pyRevit/extensions/(.+)') {
+                $item.icon = "../pyRevit/extensions/$($matches[1])"
+            }
             
             Write-Host "Converted icon path: $($item.icon)" -ForegroundColor Cyan
         }
         
-        # Process children recursively if they exist
-        if ($item.PSObject.Properties.Name -contains 'children') {
-            if ($item.children -is [array]) {
-                # Create a new array for children to avoid modifying while iterating
-                $newChildren = @()
-                foreach ($child in $item.children) {
-                    $newChildren += (Convert-PathsToWeb -item $child)
-                }
-                $item.children = $newChildren
-            } elseif ($item.children -is [System.Management.Automation.PSCustomObject] -or $item.children -is [System.Collections.IDictionary]) {
-                # Handle case where children is a single object
-                $item.children = Convert-PathsToWeb -item $item.children
+        # Process children if they exist
+        if ($item.PSObject.Properties.Name -contains 'children' -and $item.children -is [System.Array]) {
+            for ($i = 0; $i -lt $item.children.Count; $i++) {
+                $item.children[$i] = Convert-PathsToWeb -item $item.children[$i]
             }
         }
-    } elseif ($item -is [array]) {
-        # If item is an array, process each element
-        $newArray = @()
-        foreach ($element in $item) {
-            $newArray += (Convert-PathsToWeb -item $element)
-        }
-        return $newArray
     }
     
     return $item
@@ -585,7 +605,7 @@ $extensionDirs = @(
     "JPC Config.extension"
 )
 
-# Modify the treeData generation process to fix icon paths for web
+# Modify the treeData generation process to fix structure
 foreach ($extDir in $extensionDirs) {
     $extPath = Join-Path $extensionsPath $extDir
     $title = $extDir -replace '\.extension$', ''
@@ -594,63 +614,10 @@ foreach ($extDir in $extensionDirs) {
         Write-Host "Processing $title extension..."
         $children = @(Get-TreeData -Path $extPath -Type "extension")
         
-        # Debug count of items with descriptions
-        $itemsWithDesc = ($children | ForEach-Object { 
-            if ($_.description) { 1 } 
-            $_.children | ForEach-Object { 
-                if ($_.description) { 1 } 
-                $_.children | ForEach-Object { if ($_.description) { 1 } }
-            }
-        } | Measure-Object).Count
-        
-        Write-Host "Found $itemsWithDesc items with descriptions" -ForegroundColor Green
-        
-        # Convert all Windows paths to web paths
-        function Convert-PathsToWeb {
-            param($item)
-            
-            # Check if item is an object with properties
-            if ($item -is [System.Management.Automation.PSCustomObject] -or $item -is [System.Collections.IDictionary]) {
-                # Only attempt to replace icon path if it exists and is a non-empty string
-                if ($item.PSObject.Properties.Name -contains 'icon' -and $item.icon -is [string] -and $item.icon) {
-                    # Replace backslashes with forward slashes for web
-                    $item.icon = $item.icon -replace '\\', '/'
-                    # Make path relative by removing the base path (only for HTML display)
-                    # This makes paths work better in web context
-                    $item.icon = $item.icon -replace '^C:/Tinker/pyRevit/Project Vega/JPCVega/', './'
-                    Write-Host "Converted icon path: $($item.icon)" -ForegroundColor Cyan
-                }
-                
-                # Process children recursively if they exist
-                if ($item.PSObject.Properties.Name -contains 'children') {
-                    if ($item.children -is [array]) {
-                        # Create a new array for children to avoid modifying while iterating
-                        $newChildren = @()
-                        foreach ($child in $item.children) {
-                            $newChildren += (Convert-PathsToWeb -item $child)
-                        }
-                        $item.children = $newChildren
-                    } elseif ($item.children -is [System.Management.Automation.PSCustomObject] -or $item.children -is [System.Collections.IDictionary]) {
-                        # Handle case where children is a single object
-                        $item.children = Convert-PathsToWeb -item $item.children
-                    }
-                }
-            } elseif ($item -is [array]) {
-                # If item is an array, process each element
-                $newArray = @()
-                foreach ($element in $item) {
-                    $newArray += (Convert-PathsToWeb -item $element)
-                }
-                return $newArray
-            }
-            
-            return $item
-        }
-        
         $treeData += [ordered]@{
             type = 'extension'
             title = $title
-            children = Convert-PathsToWeb -item $children
+            children = $children
         }
     } else {
         Write-Warning "$extDir not found, adding empty placeholder"
@@ -661,6 +628,12 @@ foreach ($extDir in $extensionDirs) {
         }
     }
 }
+
+# Fix the normalization and path conversion order
+Write-Host "Normalizing data structure..." -ForegroundColor Yellow
+$treeData = Normalize-ChildrenArrays $treeData
+Write-Host "Converting paths..." -ForegroundColor Yellow  
+$treeData = Convert-PathsToWeb -item $treeData
 
 # Instead of saving JSON to separate file, we'll embed it directly in the HTML
 try {
@@ -675,7 +648,7 @@ catch {
     $treeJson = "[]"
 }
 
-# Generate HTML with embedded JSON data and improved stylesheet references
+# Generate HTML with corrected debug script
 $html = @"
 <!DOCTYPE html>
 <html lang="en">
@@ -758,20 +731,20 @@ $treeJson
     
     <script src="script.js"></script>
     <script>
-        // Add debugging capability
+        // Add debugging capability with proper string interpolation
         const debugInfo = document.getElementById('debug-info');
         const originalConsoleLog = console.log;
         const originalConsoleWarn = console.warn;
         console.log = function() {
             originalConsoleLog.apply(console, arguments);
             const message = Array.from(arguments).join(' ');
-            debugInfo.innerHTML += `<div>\${message}</div>`;
+            debugInfo.innerHTML += '<div>' + message + '</div>';
             debugInfo.scrollTop = debugInfo.scrollHeight;
         };
         console.warn = function() {
             originalConsoleWarn.apply(console, arguments);
             const message = Array.from(arguments).join(' ');
-            debugInfo.innerHTML += `<div style="color: orange;">\${message}</div>`;
+            debugInfo.innerHTML += '<div style="color: orange;">' + message + '</div>';
             debugInfo.scrollTop = debugInfo.scrollHeight;
         };
     </script>
