@@ -18,9 +18,9 @@
   --color-primary: #1a1a1a;           /* Very dark grey */
   --color-secondary: #2a2a2a;         /* Dark grey */
   --color-tertiary: #3a3a3a;          /* Medium grey */
-  --color-text: #9999cc;              /* Muted blue-grey text */
-  --color-text-secondary: #666699;    /* Dimmer text */
-  --color-text-bright: #ccccff;       /* Bright text for emphasis */
+  --color-text: #ffffff;              /* Pure white text */
+  --color-text-secondary: #cccccc;    /* Light grey text */
+  --color-text-bright: #ffffff;       /* Bright white for emphasis */
   --color-accent: #f37052;            /* Updated orange accent */
   --color-border: #333366;            /* Subtle borders */
   --color-active: #80c8ec;            /* Updated blue for active states */
@@ -34,8 +34,8 @@
   --glow-accent: 0 0 8px rgba(243, 112, 82, 0.6);
   --glow-red: 0 0 8px rgba(213, 81, 56, 0.6);
 
-  /* -- typography */
-  --font-family: "Helvetica Neue", Arial, sans-serif;
+  /* -- typography - changed to Segoe UI */
+  --font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-family-mono: "Courier New", monospace;
   --font-light: 300;
   --font-regular: 400;
@@ -53,7 +53,7 @@ body {
   flex-direction: column;
   height: 100vh;
   margin: 0;
-  padding: 16px; /* Added page edge margins */
+  padding: 16px;
   background: var(--color-background);
   color: var(--color-text);
   font-family: var(--font-family);
@@ -116,14 +116,14 @@ body::-webkit-scrollbar-thumb:hover {
 }
 
 .title {
-    font-size: 28px; /* Significantly increased from 18px to be most prominent */
+    font-size: 31px; /* Increased from 28px by 3pts */
     font-weight: var(--font-bold);
     color: var(--color-text-bright);
-    margin-bottom: 6px; /* Increased spacing */
-    text-shadow: 0 0 8px rgba(204, 204, 255, 0.5); /* Enhanced text shadow */
+    margin-bottom: 6px;
+    text-shadow: 0 0 8px rgba(204, 204, 255, 0.5);
     text-align: right;
     pointer-events: auto;
-    letter-spacing: 0.5px; /* Added letter spacing for prominence */
+    letter-spacing: 0.5px;
 }
 
 .date-info, .stats {
@@ -144,18 +144,35 @@ body::-webkit-scrollbar-thumb:hover {
     margin-top: 0; /* Remove top margin since header is fixed */
 }
 
-/* Navigation - increased spacing between extension buttons */
+/* Navigation - increased spacing between extension buttons with indicator */
 .package-nav {
     width: 140px;
     min-width: 140px;
     background: transparent;
-    padding: 8px 4px;
+    padding: 24px 4px 8px 4px; /* Increased top padding to make room for indicator */
     overflow-y: auto;
     overflow-x: hidden;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 8px; /* Increased from 2px for more spacing between extension buttons */
+    gap: 8px;
+    position: relative;
+}
+
+/* Add navigation level indicator for packages - make more visible */
+.package-nav::before {
+    content: 'PACKAGES';
+    position: absolute;
+    top: 4px; /* Position at top of container */
+    left: 0;
+    right: 0;
+    font-size: 11px; /* Slightly larger */
+    font-weight: var(--font-bold);
+    color: var(--color-active); /* Changed to blue for better visibility */
+    text-align: center;
+    letter-spacing: 1px;
+    opacity: 0.9; /* More visible */
+    z-index: 10;
 }
 
 .package-nav .package-button {
@@ -177,8 +194,9 @@ body::-webkit-scrollbar-thumb:hover {
     transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1); /* Much slower, smoother transition */
     order: 1;
     transform: scale(1) translateY(0);
-    margin-bottom: 8px; /* Increased from 2px for more spacing between extension buttons */
+    margin-bottom: 8px;
     position: relative;
+    color: var(--color-text);
 }
 
 /* Active extension button - slower, more natural transitions */
@@ -227,22 +245,36 @@ body::-webkit-scrollbar-thumb:hover {
     margin-bottom: 8px; /* Keep bottom margin but restore to original */
 }
 
-/* Tab navigation - aligned to active extension button top with spacing */
+/* Tab navigation - aligned to active extension button top with spacing and indicator */
 .tab-flyout {
-    padding: 0;
+    padding: 16px 0 0 0; /* Added top padding for indicator */
     display: flex;
     flex-wrap: nowrap;
     gap: 2px;
     transition: opacity 0.2s ease;
-    min-height: 48px; /* Reduced height to allow spacing */
-    max-height: 48px; /* Prevent expansion */
+    min-height: 48px;
+    max-height: 48px;
     flex-shrink: 0;
     position: relative;
     overflow-x: auto;
     overflow-y: hidden;
     white-space: nowrap;
-    align-items: stretch; /* Ensure buttons fill height */
-    margin-bottom: 12px; /* Added spacing between tab and panel flyouts */
+    align-items: stretch;
+    margin-bottom: 12px;
+}
+
+/* Add navigation level indicator for tabs - make more visible */
+.tab-flyout::before {
+    content: 'TABS';
+    position: absolute;
+    top: 0px; /* Position at very top */
+    left: 0;
+    font-size: 11px; /* Slightly larger */
+    font-weight: var(--font-bold);
+    color: var(--color-active); /* Changed to blue for better visibility */
+    letter-spacing: 1px;
+    opacity: 0.9; /* More visible */
+    z-index: 10;
 }
 
 .tab-flyout .tab-button {
@@ -258,23 +290,38 @@ body::-webkit-scrollbar-thumb:hover {
     justify-content: center;
     font-size: 19px;
     font-weight: var(--font-regular);
+    color: var(--color-text);
 }
 
-/* Panel navigation - aligned dimensions with spacing from tabs */
+/* Panel navigation - aligned dimensions with spacing from tabs and indicator */
 .panel-flyout {
-    padding: 0;
+    padding: 16px 0 0 0; /* Added top padding for indicator */
     display: flex;
     flex-wrap: nowrap;
-    gap: 2px; /* Reduced gap for alignment */
+    gap: 2px;
     transition: opacity 0.2s ease;
-    min-height: 32px; /* Reduced height to fit with spacing */
-    max-height: 32px; /* Prevent expansion */
+    min-height: 32px;
+    max-height: 32px;
     flex-shrink: 0;
     position: relative;
     overflow-x: auto;
     overflow-y: hidden;
     white-space: nowrap;
-    align-items: stretch; /* Ensure buttons fill height */
+    align-items: stretch;
+}
+
+/* Add navigation level indicator for panels - make more visible */
+.panel-flyout::before {
+    content: 'PANELS';
+    position: absolute;
+    top: 0px; /* Position at very top */
+    left: 0;
+    font-size: 11px; /* Slightly larger */
+    font-weight: var(--font-bold);
+    color: var(--color-active); /* Changed to blue for better visibility */
+    letter-spacing: 1px;
+    opacity: 0.9; /* More visible */
+    z-index: 10;
 }
 
 .panel-flyout .panel-button {
@@ -290,9 +337,10 @@ body::-webkit-scrollbar-thumb:hover {
     display: flex;
     align-items: center;
     justify-content: center;
+    color: var(--color-text);
 }
 
-/* Button styling - corrected glow colors for active/passive states */
+/* Button styling - white text */
 .package-button, .tab-button, .panel-button {
     display: block;
     margin: 0;
@@ -391,7 +439,7 @@ body::-webkit-scrollbar-thumb:hover {
     grid-auto-rows: min-content;
 }
 
-/* Card styling - remove backgrounds, strengthen glows */
+/* Card styling - white text */
 .item-card {
     background: transparent;
     border-radius: 6px;
@@ -405,6 +453,7 @@ body::-webkit-scrollbar-thumb:hover {
     min-height: auto;
     max-width: 100%;
     overflow: visible;
+    color: var(--color-text);
 }
 
 .item-card:hover {
@@ -448,28 +497,28 @@ body::-webkit-scrollbar-thumb:hover {
 
 .card-title {
     margin: 0;
-    font-size: 16px; /* increased from 14px */
+    font-size: 16px;
     font-weight: var(--font-bold);
     color: var(--color-text-bright);
     flex: 1;
     line-height: 1.3;
 }
 
-/* Description - remove background, strengthen border glow */
+/* Description - white text */
 .card-description {
     display: block !important;
     visibility: visible !important;
     opacity: 1 !important;
     margin-top: 8px !important;
     padding: 12px !important;
-    background-color: transparent !important; /* removed background */
+    background-color: transparent !important;
     border-radius: 3px !important;
     color: var(--color-text) !important;
     font-size: 14px !important;
     line-height: 1.4 !important;
     box-sizing: border-box !important;
     transition: all var(--transition);
-    box-shadow: inset var(--glow-subtle) !important; /* added inner glow */
+    box-shadow: inset var(--glow-subtle) !important;
 }
 
 .card-description:hover {
@@ -477,7 +526,7 @@ body::-webkit-scrollbar-thumb:hover {
     box-shadow: inset var(--glow-medium) !important; /* strengthened inner glow */
 }
 
-/* Child items - enhanced with increased padding */
+/* Child items - white text */
 .card-children {
     margin-top: 24px; /* increased from 16px */
     padding-top: 18px; /* increased from 12px */
@@ -503,6 +552,7 @@ body::-webkit-scrollbar-thumb:hover {
     transition: all var(--transition-duration) var(--transition-function);
     position: relative;
     cursor: pointer;
+    color: var(--color-text);
 }
 
 .child-item:hover {
@@ -599,7 +649,7 @@ body::-webkit-scrollbar-thumb:hover {
     box-shadow: inset var(--glow-subtle); /* added inner glow */
 }
 
-/* Type indicators - remove backgrounds */
+/* Type indicators - white text */
 .item-type {
     font-size: 10px;
     padding: 2px 6px;
@@ -628,7 +678,7 @@ body::-webkit-scrollbar-thumb:hover {
     color: var(--color-accent);
 }
 
-/* Empty messages - enhanced visibility */
+/* Empty messages - white text */
 .empty-message {
     display: flex;
     align-items: center;
@@ -642,7 +692,7 @@ body::-webkit-scrollbar-thumb:hover {
     opacity: 0.8;
 }
 
-/* Footer - increased padding */
+/* Footer - white text */
 footer {
     background: transparent;
     padding: 16px; /* Increased from 8px */
@@ -690,12 +740,13 @@ footer {
     animation: collapseDetails 0.2s ease-out forwards;
 }
 
-/* Placeholder description styling */
+/* Placeholder description styling - white text */
 .placeholder-description {
     opacity: 0.7 !important;
     font-style: italic !important;
-    background-color: transparent !important; /* removed background */
-    box-shadow: inset var(--glow-subtle) !important; /* maintain subtle glow */
+    background-color: transparent !important;
+    box-shadow: inset var(--glow-subtle) !important;
+    color: var(--color-text) !important;
 }
 
 /* Focus states for accessibility - enhanced glows */
