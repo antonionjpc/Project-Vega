@@ -486,6 +486,39 @@ body::-webkit-scrollbar-thumb:hover {
     box-shadow: var(--glow-active), var(--glow-accent); /* strengthened */
 }
 
+/* Fix icon display - always 32x32px for all icons */
+.card-icon,
+.child-detail-icon,
+.child-nested-item img,
+.child-item img {
+    display: block;
+    width: 32px !important;
+    height: 32px !important;
+    max-width: 32px !important;
+    max-height: 32px !important;
+    object-fit: contain !important;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background: transparent;
+    padding: 2px;
+    box-shadow: var(--glow-subtle);
+}
+
+/* Child icon - always 1:1 size, up to max */
+.child-detail-icon {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-width: 24px !important;
+    max-height: 24px !important;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background: transparent;
+    padding: 2px;
+    box-shadow: var(--glow-subtle);
+}
+
 /* Card header - enhanced layout */
 .card-header {
     display: flex;
