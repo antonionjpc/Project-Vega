@@ -859,6 +859,13 @@
               },
               {
                 "type": "pushbutton",
+                "title": "InPlace to\\nLoadable",
+                "description": "Select an In-Place element to convert into a Loadable family and place in the same location. Subcategories will be respected. Will assign a Category. Author: '{{author}}'",
+                "icon": "",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
                 "title": "Match properties",
                 "description": "Match instance or type properties between elements and their types Shift+Click: Reapply the previous matched properties",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Modify.panel\\Match Properties.pushbutton\\icon.png",

@@ -7,43 +7,43 @@ Below is a flowchart for new users to follow when troubleshooting common issues 
 ```mermaid
 flowchart TD
     Start([Start])
-    GFXQ{Display / Graphics\nIssue?}
-    GFX1[Check View Template\n- Correct template applied?\n- Element/category overrides?]
-    GFX2{Resolved?}
-    GFX3[Check Visibility/Graphics VG\n- Worksets links CAD backgrounds visible?\n- Annotation categories visible?]
-    GFX4{Resolved?}
-    GFX5[Check Phase & Discipline settings\n- Correct phase?\n- View set to correct discipline?]
-    GFX6{Resolved?}
-    GFX7[Contact BIM Manager]
-    PERFQ{Model Performance\nIssue (Slow Lag Crash)?}
-    PERF1[Audit & Purge Model\n- Remove unused families\n- Compact file]
-    PERF2[Check for linked DWG/SKP files\n- Remove/unload unnecessary links]
-    PERF3[Check hardware resources]
-    PERF4{Resolved?}
-    PERF5[Contact IT or escalate]
-    LINKQ{Linked Models or Backgrounds Problem?}
-    LINK1[Check Link Status & Paths\n- Links loaded and correct paths?]
-    LINK2[Check Workset & VG settings\n- Links/backgrounds on visible worksets?]
-    LINK3{Resolved?}
-    LINK4[Reload or re-path backgrounds]
-    LINK5[Consult template standards]
-    SPQ{Using Space Planning or Light Template?}
-    SP1[Correct light template used?\n- Missing content/schedules?]
-    SP2{Resolved?}
-    SP3[Reload template/families\n- Check placeholder content]
-    SP4[Consult template documentation]
-    VISQ{Visualization/Rendering (Enscape/SketchUp) Issues?}
-    VIS1[Check plugin installation/updates\n- Up-to-date?]
-    VIS2[Check GPU drivers\n- Review materials/settings]
-    VIS3{Resolved?}
-    VIS4[Reduce model complexity,\nuse proxies, restart software]
-    VIS5[Consult Enscape/SketchUp support]
-    FAMQ{Families, Schedules, or Keynotes Problem?}
-    FAM1[Check parameter assignments\n- Reload family with Overwrite Parameters]
-    FAM2{Resolved?}
-    FAM3[Audit model\n- Check for corrupt/duplicate families]
-    FAM4[Consult BIM manager or restore from backup]
-    KB[Check Autodesk Knowledge Base or Contact Support]
+    GFXQ["Display / Graphics Issue?"]
+    GFX1["Check View Template<br/>- Correct template applied?<br/>- Element/category overrides?"]
+    GFX2["Resolved?"]
+    GFX3["Check Visibility/Graphics VG<br/>- Worksets links CAD visible?<br/>- Annotation categories visible?"]
+    GFX4["Resolved?"]
+    GFX5["Check Phase & Discipline<br/>- Correct phase?<br/>- View set to discipline?"]
+    GFX6["Resolved?"]
+    GFX7["Contact BIM Manager"]
+    PERFQ{"Model Performance\nIssue Slow Lag Crash?"}
+    PERF1["Audit & Purge Model\n- Remove unused families\n- Compact file"]
+    PERF2["Check for linked DWG/SKP\n- Remove/unload links"]
+    PERF3["Check hardware resources"]
+    PERF4{"Resolved?"}
+    PERF5["Contact IT or escalate"]
+    LINKQ{"Linked Models or\nBackgrounds Problem?"}
+    LINK1["Check Link Status & Paths\n- Links loaded correctly?"]
+    LINK2["Check Workset & VG settings\n- Links on visible worksets?"]
+    LINK3{"Resolved?"}
+    LINK4["Reload or re-path backgrounds"]
+    LINK5["Consult template standards"]
+    SPQ{"Using Space Planning or\nLight Template?"}
+    SP1["Correct light template used?\n- Missing content/schedules?"]
+    SP2{"Resolved?"}
+    SP3["Reload template/families\n- Check placeholder content"]
+    SP4["Consult template documentation"]
+    VISQ{"Visualization/Rendering\nEnscape/SketchUp Issues?"}
+    VIS1["Check plugin updates\n- Up-to-date?"]
+    VIS2["Check GPU drivers\n- Review materials/settings"]
+    VIS3{"Resolved?"}
+    VIS4["Reduce model complexity\nuse proxies restart software"]
+    VIS5["Consult Enscape/SketchUp support"]
+    FAMQ{"Families Schedules\nor Keynotes Problem?"}
+    FAM1["Check parameter assignments\n- Reload family"]
+    FAM2{"Resolved?"}
+    FAM3["Audit model\n- Check corrupt families"]
+    FAM4["Consult BIM manager\nor restore from backup"]
+    KB["Check Autodesk Knowledge Base\nor Contact Support"]
     DONE([Issue Resolved!])
 
     Start --> GFXQ
