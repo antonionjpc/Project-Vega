@@ -1,2 +1,5 @@
 title:
   en_us: Inspect
+tooltip:
+  en_us: |-
+    Tools for inspecting and analyzing model elements and properties

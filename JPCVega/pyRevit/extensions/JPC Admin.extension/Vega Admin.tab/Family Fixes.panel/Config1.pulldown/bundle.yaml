@@ -3,6 +3,9 @@ title:
     Family 
     
     Config
+tooltip:
+  en_us: |-
+    Tools for exporting and importing family configurations
 layout: 
     - Export Family Config
     - Import Family Config

@@ -1,2 +1,8 @@
 title:
   en_us: Schedules
+tooltip:
+  en_us: |-
+    Tools for managing and working with schedules
+layout:
+    - Schedule from CSV
+    - Export Schedules To CSV

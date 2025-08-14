@@ -1,3 +1,6 @@
+tooltip:
+  en_us: |-
+    Tools for interoperability between different formats and family types
 layout:
     - Family to Face Based
     - CAD to DirectShape

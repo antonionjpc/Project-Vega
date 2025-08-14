@@ -2,6 +2,9 @@ title:
   en_us: |- 
     Legend
     Components
+tooltip:
+  en_us: |-
+    Tools for creating legend components with various view orientations
 layout:
     - 3D
     - Section

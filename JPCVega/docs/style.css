@@ -456,6 +456,17 @@ body::-webkit-scrollbar-thumb:hover {
     color: var(--color-text);
 }
 
+/* Dimming effect for non-focused cards */
+.cards-display.has-focus .item-card:not(.card-focused) {
+    opacity: 0.3;
+    transition: opacity 0.15s ease-out;
+}
+
+.cards-display.has-focus .item-card.card-focused {
+    opacity: 1;
+    transition: opacity 0.15s ease-out;
+}
+
 .item-card:hover {
     box-shadow: var(--glow-active); /* strengthened glow */
     transform: translateY(-2px);
@@ -595,11 +606,23 @@ body::-webkit-scrollbar-thumb:hover {
 }
 
 .child-item.expandable {
-    /* border-left: 2px solid var(--color-accent); removed */
+    border-left: 2px solid var(--color-accent); /* Restore border for expandable items */
 }
 
 .child-item.expandable:hover {
     box-shadow: var(--glow-medium);
+    border-left: 2px solid var(--color-text-bright); /* Brighten border on hover */
+}
+
+.child-item.expandable .child-expand-indicator {
+    color: var(--color-accent);
+    font-weight: bold;
+    transition: all var(--transition-duration) ease;
+}
+
+.child-item.expandable:hover .child-expand-indicator {
+    color: var(--color-text-bright);
+    transform: scale(1.1);
 }
 
 .child-item.expanded {
@@ -629,7 +652,8 @@ body::-webkit-scrollbar-thumb:hover {
     background: transparent; /* removed background */
     border-radius: 0 0 3px 3px;
     margin-bottom: 8px;
-    overflow: hidden;
+    overflow-y: auto; /* Allow scrolling if content is too tall */
+    max-height: 400px; /* Increased max height for splitpushbutton content */
     transition: all 0.3s ease;
     box-shadow: inset var(--glow-medium), var(--glow-subtle); /* strengthened */
 }
@@ -682,6 +706,20 @@ body::-webkit-scrollbar-thumb:hover {
     box-shadow: inset var(--glow-subtle); /* added inner glow */
 }
 
+/* Nested child items container - ensure proper spacing and containment */
+.child-nested-items {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+}
+
+.child-nested-items .child-item {
+    margin: 6px 0; /* Slightly more spacing for nested items */
+    padding: 10px 14px; /* Adjusted padding for nested context */
+    border-left: 2px solid var(--color-accent); /* Visual indicator for nesting */
+    margin-left: 8px; /* Indent nested items */
+}
+
 /* Type indicators - white text */
 .item-type {
     font-size: 10px;
@@ -728,12 +766,13 @@ body::-webkit-scrollbar-thumb:hover {
 /* Footer - white text */
 footer {
     background: transparent;
-    padding: 16px; /* Increased from 8px */
-    font-size: 11px;
+    padding: 2px 8px; /* Minimal padding - reduced from 4px 16px */
+    font-size: 9px; /* Reduced from 10px */
     color: var(--color-text-secondary);
     flex-shrink: 0;
     position: relative;
-    margin-top: 8px; /* Added top margin */
+    margin-top: 2px; /* Reduced from 4px */
+    line-height: 1.2; /* Compact line height */
 }
 
 /* Remove unused styles */
@@ -749,14 +788,14 @@ footer {
         opacity: 0;
     }
     to {
-        max-height: 200px;
+        max-height: 600px; /* Increased from 200px to accommodate splitpushbutton content */
         opacity: 1;
     }
 }
 
 @keyframes collapseDetails {
     from {
-        max-height: 200px;
+        max-height: 600px; /* Increased from 200px to match expand animation */
         opacity: 1;
     }
     to {

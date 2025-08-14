@@ -1,5 +1,8 @@
 title:
   en_us: Sanitize
+tooltip:
+  en_us: |-
+    Tools for cleaning and sanitizing model components and data
 layout:
     - Sanitize Model Components
     - Sanitize Unpurgable Viewport Types

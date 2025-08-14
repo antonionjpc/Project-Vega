@@ -1,5 +1,8 @@
 title:
   en_us: Legends
+tooltip:
+  en_us: |-
+    Tools for managing legends and converting between legend and drafting views
 layout:
     - Transfer Legends
     - Transfer Legends as Drafting to Other Documents

@@ -1,6 +1,8 @@
 title:
   en_us: Override
+tooltip:
+  en_us: |-
+    Tools for overriding element properties and managing groups
 layout:
-    - Edit
     - Override
     - Groups

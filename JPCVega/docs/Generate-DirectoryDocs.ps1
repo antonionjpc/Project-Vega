@@ -221,7 +221,7 @@ function Get-TreeData {
     try {
         # Find directories with known extensions
         $items = Get-ChildItem -LiteralPath $Path -Directory | Where-Object {
-            $_.Name -match '\.(tab|panel|pulldown|stack|pushbutton|smartbutton)$'
+            $_.Name -match '\.(tab|panel|pulldown|stack|pushbutton|smartbutton|splitpushbutton)$'
         }
         
         Write-Host "Found $($items.Count) items in $Path"
@@ -257,7 +257,7 @@ function Get-TreeData {
             }
             
             # Process children recursively - ensure result is always an array
-            if ($itemType -in @('tab', 'panel', 'pulldown', 'stack')) {
+            if ($itemType -in @('tab', 'panel', 'pulldown', 'stack', 'splitpushbutton')) {
                 $childResults = Get-TreeData -Path $item.FullName -Type $itemType
                 $itemData.children = if ($childResults -is [array]) { $childResults } else { @($childResults) }
             }
