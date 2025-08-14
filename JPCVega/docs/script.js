@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', function() {
     let activePackage = null;
     let activeTab = null;
     let activePanel = null;
+    let autoScrollInProgress = false;
+    let autoScrollTimeoutId = null;
     
     // Load data from embedded JSON instead of fetch
     try {
@@ -640,12 +642,38 @@ document.addEventListener('DOMContentLoaded', function() {
                 e.stopPropagation();
                 console.log(`CLICK EVENT: ${child.title} (${child.type}) - children: ${child.children?.length || 0}`);
                 
-                // Special debug for Override items
+                // Check if this is a nested item
+                const isNestedItem = this.closest('.child-nested-items') !== null;
+                if (isNestedItem) {
+                    console.log(`=== NESTED ITEM CLICK ===`);
+                    console.log(`Nested item: "${child.title}"`);
+                    const parentExpanded = this.closest('.child-expanded-details');
+                    if (parentExpanded) {
+                        const parentTitle = parentExpanded.previousElementSibling?.querySelector('.child-title')?.textContent || 'Unknown';
+                        console.log(`Parent item: "${parentTitle}"`);
+                    }
+                }
+                
+                // Special debug for Override items - both primary and nested
                 if (child.title && child.title.toLowerCase().includes('override')) {
                     console.log(`OVERRIDE CLICK: Attempting to expand "${child.title}"`);
+                    console.log(`Override has expandable content: ${child.description ? 'YES (description)' : 'NO'}`);
+                    console.log(`Override description: "${child.description?.substring(0, 50) || 'None'}..."`);
                     if (child.children && child.children.length > 0) {
                         console.log(`Override has ${child.children.length} children to show`);
                         child.children.forEach((c, idx) => console.log(`  ${idx}: ${c.title} (${c.type})`));
+                    }
+                    
+                    // Check if this is a nested Override item (Override Dimensions/Override text)
+                    if (isNestedItem) {
+                        console.log(`=== NESTED OVERRIDE CLICK ===`);
+                        console.log(`This is a nested Override item that should expand with description and auto-scroll`);
+                    }
+                    
+                    // Check if this is a nested Override item (Override Dimensions/Override text)
+                    const parentCard = this.closest('.package-card');
+                    if (parentCard) {
+                        console.log(`Override item is inside card: ${parentCard.querySelector('.card-title')?.textContent || 'Unknown'}`);
                     }
                 }
                 
@@ -659,17 +687,62 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Auto-scroll function to ensure expanded content is fully visible
     function scrollToEnsureVisible(childElement, detailsPanel) {
+        console.log(`=== AUTO-SCROLL FUNCTION CALLED ===`);
+        console.log(`childElement:`, childElement);
+        console.log(`detailsPanel:`, detailsPanel);
+        
+        // Set auto-scroll state tracking
+        autoScrollInProgress = true;
+        console.log(`Auto-scroll flag set to true - dimming will be delayed`);
+        
+        if (!childElement || !detailsPanel) {
+            console.error(`Missing elements - childElement: ${!!childElement}, detailsPanel: ${!!detailsPanel}`);
+            autoScrollInProgress = false;
+            return;
+        }
+        
         const viewport = window;
         const viewportHeight = viewport.innerHeight;
         const viewportTop = viewport.pageYOffset || document.documentElement.scrollTop;
         
-        console.log(`=== AUTO-SCROLL DEBUG ===`);
+        const childTitle = childElement.querySelector('.child-title')?.textContent || 'Unknown item';
+        const isOverrideItem = childTitle.toLowerCase().includes('override');
+        
+        // Check if this is a nested Override item (nested inside another expanded item)
+        const isNestedItem = childElement.closest('.child-nested-items') !== null;
+        const parentExpandedItem = childElement.closest('.child-expanded-details');
+        
+        console.log(`=== AUTO-SCROLL DEBUG${isOverrideItem ? ' (OVERRIDE ITEM)' : ''}${isNestedItem ? ' (NESTED)' : ''} ===`);
+        console.log(`Item being scrolled: "${childTitle}"`);
+        console.log(`Is nested item: ${isNestedItem}`);
+        if (isNestedItem && parentExpandedItem) {
+            const parentTitle = parentExpandedItem.previousElementSibling?.querySelector('.child-title')?.textContent || 'Unknown parent';
+            console.log(`Parent expanded item: "${parentTitle}"`);
+        }
         console.log(`Viewport height: ${viewportHeight}`);
         console.log(`Current scroll position: ${viewportTop}`);
+        
+        // Check if page is scrollable
+        const pageHeight = Math.max(
+            document.body.scrollHeight,
+            document.body.offsetHeight,
+            document.documentElement.clientHeight,
+            document.documentElement.scrollHeight,
+            document.documentElement.offsetHeight
+        );
+        console.log(`Page height: ${pageHeight}, viewport height: ${viewportHeight}, scrollable: ${pageHeight > viewportHeight}`);
+        
+        if (pageHeight <= viewportHeight) {
+            console.warn(`Page is not scrollable - content fits within viewport`);
+            return;
+        }
         
         // Get the bounds of the expanded content
         const childRect = childElement.getBoundingClientRect();
         const panelRect = detailsPanel.getBoundingClientRect();
+        
+        console.log(`Child element rect:`, childRect);
+        console.log(`Panel rect:`, panelRect);
         
         // Calculate the total expanded area
         const expandedTop = childRect.top + viewportTop;
@@ -687,18 +760,149 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log(`Target scroll position: ${targetScrollTop}`);
         
         // Always scroll - don't check if it's "optimally positioned" as this was too conservative
-        viewport.scrollTo({
-            top: Math.max(0, targetScrollTop), // Don't scroll above page top
-            behavior: 'smooth'
-        });
+        const finalScrollTop = Math.max(0, targetScrollTop);
+        console.log(`Executing scroll to position ${finalScrollTop}`);
         
-        const childTitle = childElement.querySelector('.child-title')?.textContent || 'Unknown item';
+        // Store current scroll position to verify if scroll actually happened
+        const scrollBefore = window.pageYOffset || document.documentElement.scrollTop;
+        console.log(`Current scroll position before attempt: ${scrollBefore}`);
+        
+        // Add comprehensive scroll debugging
+        console.log(`=== SCROLL ENVIRONMENT DEBUG ===`);
+        console.log(`window.pageYOffset: ${window.pageYOffset}`);
+        console.log(`document.documentElement.scrollTop: ${document.documentElement.scrollTop}`);
+        console.log(`document.body.scrollTop: ${document.body.scrollTop}`);
+        console.log(`document.documentElement.scrollHeight: ${document.documentElement.scrollHeight}`);
+        console.log(`document.documentElement.clientHeight: ${document.documentElement.clientHeight}`);
+        console.log(`document.body.scrollHeight: ${document.body.scrollHeight}`);
+        console.log(`document.body.clientHeight: ${document.body.clientHeight}`);
+        console.log(`document.body.style.overflow: "${document.body.style.overflow}"`);
+        console.log(`document.documentElement.style.overflow: "${document.documentElement.style.overflow}"`);
+        const bodyComputedStyle = window.getComputedStyle(document.body);
+        const htmlComputedStyle = window.getComputedStyle(document.documentElement);
+        console.log(`Computed body overflow: "${bodyComputedStyle.overflow}"`);
+        console.log(`Computed html overflow: "${htmlComputedStyle.overflow}"`);
+        console.log(`=== END SCROLL ENVIRONMENT DEBUG ===`);
+        
+        // Try multiple scroll methods to ensure it works
+        let scrollSuccess = false;
+        try {
+            // Method 1: scrollTo with smooth behavior
+            window.scrollTo({
+                top: finalScrollTop,
+                behavior: 'smooth'
+            });
+            console.log(`Method 1 (scrollTo smooth) executed - target: ${finalScrollTop}`);
+            
+            // Verify scroll happened after a delay
+            setTimeout(() => {
+                const scrollAfter = window.pageYOffset || document.documentElement.scrollTop;
+                console.log(`SCROLL VERIFICATION: before=${scrollBefore}, after=${scrollAfter}, target=${finalScrollTop}`);
+                const scrollDiff = Math.abs(scrollAfter - scrollBefore);
+                if (scrollDiff < 10 && Math.abs(scrollAfter - finalScrollTop) > 50) {
+                    console.warn(`Smooth scroll appears to have failed - trying instant scroll backup`);
+                    // Try instant scroll as backup
+                    try {
+                        window.scrollTo(0, finalScrollTop);
+                        console.log(`Backup instant scroll executed to position: ${finalScrollTop}`);
+                        
+                        // Double-check after instant scroll
+                        setTimeout(() => {
+                            const scrollFinal = window.pageYOffset || document.documentElement.scrollTop;
+                            console.log(`Final scroll position after backup: ${scrollFinal}`);
+                            
+                            if (Math.abs(scrollFinal - finalScrollTop) > 50) {
+                                console.error(`Both smooth and instant scroll failed! Trying alternative methods...`);
+                                
+                                // Try scrolling the main container directly
+                                const mainContainer = document.querySelector('.main-container');
+                                if (mainContainer) {
+                                    console.log(`Trying to scroll main container...`);
+                                    mainContainer.scrollTop = finalScrollTop;
+                                    console.log(`Main container scrollTop set to: ${finalScrollTop}`);
+                                }
+                                
+                                // Try document.body.scrollTop
+                                document.body.scrollTop = finalScrollTop;
+                                console.log(`Document body scrollTop set to: ${finalScrollTop}`);
+                                
+                                // Final verification
+                                setTimeout(() => {
+                                    const scrollUltimate = window.pageYOffset || document.documentElement.scrollTop;
+                                    console.log(`Ultimate scroll position after all attempts: ${scrollUltimate}`);
+                                }, 100);
+                            }
+                        }, 100);
+                    } catch (e) {
+                        console.error(`Backup instant scroll failed:`, e);
+                    }
+                } else {
+                    console.log(`Scroll appears successful - moved ${scrollDiff} pixels`);
+                }
+            }, 600); // Wait longer for smooth scroll to complete
+            
+            scrollSuccess = true;
+        } catch (e) {
+            console.error(`Method 1 failed:`, e);
+            try {
+                // Method 2: scrollTo instant
+                window.scrollTo(0, finalScrollTop);
+                console.log(`Method 2 (scrollTo instant) executed`);
+                scrollSuccess = true;
+            } catch (e2) {
+                console.error(`Method 2 failed:`, e2);
+                try {
+                    // Method 3: document.documentElement.scrollTop
+                    document.documentElement.scrollTop = finalScrollTop;
+                    console.log(`Method 3 (documentElement.scrollTop) executed`);
+                    scrollSuccess = true;
+                } catch (e3) {
+                    console.error(`All scroll methods failed:`, e3);
+                }
+            }
+        }
+        
+        // Fallback: Try scrollIntoView on the clicked element
+        if (!scrollSuccess) {
+            try {
+                console.log(`Trying fallback scrollIntoView method`);
+                childElement.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start',
+                    inline: 'nearest'
+                });
+                console.log(`Fallback scrollIntoView executed`);
+            } catch (e4) {
+                console.error(`Fallback scrollIntoView failed:`, e4);
+            }
+        }
+        
         console.log(`Auto-scrolled to position "${childTitle}" content at top of viewport`);
+        if (isOverrideItem) {
+            console.log(`=== OVERRIDE AUTO-SCROLL COMPLETED ===`);
+        }
+        if (isNestedItem) {
+            console.log(`=== NESTED ITEM AUTO-SCROLL COMPLETED ===`);
+        }
+        
+        // Clear any existing timeout and set a 3-second delay before enabling dimming
+        if (autoScrollTimeoutId) {
+            clearTimeout(autoScrollTimeoutId);
+        }
+        autoScrollTimeoutId = setTimeout(() => {
+            autoScrollInProgress = false;
+            console.log(`Auto-scroll delay complete - dimming now enabled`);
+        }, 3000); // 3 second delay
+        
         console.log(`=== END AUTO-SCROLL DEBUG ===`);
     }
 
     // Auto-scroll function to ensure a main card is fully visible
     function scrollToEnsureCardVisible(cardElement) {
+        // Set auto-scroll state tracking
+        autoScrollInProgress = true;
+        console.log(`Card auto-scroll flag set to true - dimming will be delayed`);
+        
         const viewport = window;
         const viewportHeight = viewport.innerHeight;
         const viewportTop = viewport.pageYOffset || document.documentElement.scrollTop;
@@ -720,6 +924,15 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const cardTitle = cardElement.querySelector('.card-title')?.textContent || 'Unknown card';
         console.log(`Auto-scrolled to position "${cardTitle}" card optimally in viewport`);
+        
+        // Clear any existing timeout and set a 3-second delay before enabling dimming
+        if (autoScrollTimeoutId) {
+            clearTimeout(autoScrollTimeoutId);
+        }
+        autoScrollTimeoutId = setTimeout(() => {
+            autoScrollInProgress = false;
+            console.log(`Card auto-scroll delay complete - dimming now enabled`);
+        }, 3000); // 3 second delay
     }
 
     // Toggle child item expansion with nested accordion behavior
@@ -760,6 +973,15 @@ document.addEventListener('DOMContentLoaded', function() {
     function expandChildItem(childElement, childData) {
         childElement.classList.add('expanded');
         
+        // Enhanced debug for Override items
+        if (childData.title && childData.title.toLowerCase().includes('override')) {
+            console.log(`=== EXPANDING OVERRIDE ITEM: "${childData.title}" ===`);
+            console.log(`Item type: ${childData.type}`);
+            console.log(`Has description: ${childData.description ? 'YES' : 'NO'}`);
+            console.log(`Description length: ${childData.description?.length || 0}`);
+            console.log(`Has children: ${childData.children?.length || 0}`);
+        }
+        
         // Create or show details panel
         let detailsPanel = childElement.nextElementSibling;
         if (!detailsPanel || !detailsPanel.classList.contains('child-expanded-details')) {
@@ -773,8 +995,14 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Auto-scroll to ensure expanded content is visible
         setTimeout(() => {
-            scrollToEnsureVisible(childElement, detailsPanel);
-        }, 300); // Wait for expansion animation to complete
+            console.log(`Setting up auto-scroll timeout for: ${childData.title}`);
+            // Check if element is still visible and expanded before scrolling
+            if (childElement.classList.contains('expanded') && detailsPanel.classList.contains('show')) {
+                scrollToEnsureVisible(childElement, detailsPanel);
+            } else {
+                console.warn(`Element not properly expanded, skipping auto-scroll for: ${childData.title}`);
+            }
+        }, 300); // Increased timeout to allow expansion animation to complete
         
         console.log(`Expanded child: ${childData.title}`);
     }
@@ -843,10 +1071,28 @@ document.addEventListener('DOMContentLoaded', function() {
                     if (!nestedChild || !nestedChild.type) return;
                     
                     console.log(`Creating nested child card: ${nestedChild.title} (${nestedChild.type})`);
+                    
+                    // Special debug for Override nested items
+                    if (nestedChild.title && nestedChild.title.toLowerCase().includes('override')) {
+                        console.log(`=== CREATING NESTED OVERRIDE ITEM ===`);
+                        console.log(`Title: "${nestedChild.title}"`);
+                        console.log(`Type: ${nestedChild.type}`);
+                        console.log(`Has description: ${!!nestedChild.description}`);
+                        console.log(`Description length: ${nestedChild.description?.length || 0}`);
+                        console.log(`Parent item: ${childData.title}`);
+                    }
+                    
                     const nestedCard = createChildItem(nestedChild, index);
                     if (nestedCard) {
                         nestedContainer.appendChild(nestedCard);
                         actualNestedCreated++;
+                        
+                        // Special verification for Override nested items
+                        if (nestedChild.title && nestedChild.title.toLowerCase().includes('override')) {
+                            console.log(`Nested Override item created successfully: ${nestedChild.title}`);
+                            console.log(`Has expandable class: ${nestedCard.classList.contains('expandable')}`);
+                            console.log(`Has click handler: ${nestedCard.onclick ? 'YES' : 'NO'}`);
+                        }
                     } else {
                         console.warn(`Failed to create nested child card for: ${nestedChild.title}`);
                     }
@@ -894,6 +1140,32 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (!cards.length || !cardsContainer) return;
         
+        // Helper function to apply focus with auto-scroll delay check
+        function applyCardFocus(targetCard) {
+            if (autoScrollInProgress) {
+                console.log(`Auto-scroll in progress - delaying dimming effect`);
+                return; // Don't apply dimming while auto-scroll is active
+            }
+            
+            // Clear any existing focused card
+            cards.forEach(c => c.classList.remove('card-focused'));
+            
+            // Set target card as focused
+            targetCard.classList.add('card-focused');
+            cardsContainer.classList.add('has-focus');
+        }
+        
+        // Helper function to clear focus with auto-scroll delay check
+        function clearCardFocus() {
+            if (autoScrollInProgress) {
+                console.log(`Auto-scroll in progress - maintaining current focus state`);
+                return; // Don't clear focus while auto-scroll is active
+            }
+            
+            cards.forEach(card => card.classList.remove('card-focused'));
+            cardsContainer.classList.remove('has-focus');
+        }
+        
         // Remove any existing focus states
         cardsContainer.classList.remove('has-focus');
         cards.forEach(card => card.classList.remove('card-focused'));
@@ -901,31 +1173,20 @@ document.addEventListener('DOMContentLoaded', function() {
         cards.forEach(card => {
             // Add mouseenter event for fast focus
             card.addEventListener('mouseenter', function() {
-                // Clear any existing focused card
-                cards.forEach(c => c.classList.remove('card-focused'));
-                
-                // Set this card as focused
-                this.classList.add('card-focused');
-                cardsContainer.classList.add('has-focus');
+                applyCardFocus(this);
             });
         });
         
         // Add mouseleave for the entire cards container to clear focus
         cardsContainer.addEventListener('mouseleave', function() {
-            cards.forEach(card => card.classList.remove('card-focused'));
-            this.classList.remove('has-focus');
+            clearCardFocus();
         });
         
         // Handle child item interactions to maintain card focus
         document.addEventListener('click', function(event) {
             const clickedCard = event.target.closest('.item-card');
             if (clickedCard) {
-                // Clear any existing focused card
-                cards.forEach(c => c.classList.remove('card-focused'));
-                
-                // Set clicked card as focused
-                clickedCard.classList.add('card-focused');
-                cardsContainer.classList.add('has-focus');
+                applyCardFocus(clickedCard);
                 
                 // Auto-scroll to ensure the clicked card is fully visible
                 setTimeout(() => {

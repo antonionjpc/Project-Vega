@@ -51,7 +51,7 @@
 body {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh; /* Changed from height: 100vh to allow content expansion */
   margin: 0;
   padding: 16px;
   background: var(--color-background);
@@ -139,8 +139,7 @@ body::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-direction: row;
     flex: 1;
-    overflow: hidden;
-    min-height: 0;
+    min-height: calc(100vh - 32px); /* Account for body padding */
     margin-top: 0; /* Remove top margin since header is fixed */
 }
 
@@ -156,7 +155,9 @@ body::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    position: relative;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
 }
 
 /* Add navigation level indicator for packages - make more visible */
@@ -236,7 +237,6 @@ body::-webkit-scrollbar-thumb:hover {
     flex: 1;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
     min-height: 0;
     min-width: 0;
     margin-left: 8px; /* Restored original gap from extension column */
@@ -255,7 +255,10 @@ body::-webkit-scrollbar-thumb:hover {
     min-height: 48px;
     max-height: 48px;
     flex-shrink: 0;
-    position: relative;
+    position: sticky;
+    top: 0;
+    background: var(--color-background);
+    z-index: 9;
     overflow-x: auto;
     overflow-y: hidden;
     white-space: nowrap;
@@ -303,7 +306,10 @@ body::-webkit-scrollbar-thumb:hover {
     min-height: 32px;
     max-height: 32px;
     flex-shrink: 0;
-    position: relative;
+    position: sticky;
+    top: 48px; /* Position below the tab flyout */
+    background: var(--color-background);
+    z-index: 8;
     overflow-x: auto;
     overflow-y: hidden;
     white-space: nowrap;

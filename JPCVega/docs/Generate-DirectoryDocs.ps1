@@ -534,17 +534,33 @@ function Convert-PathsToWeb {
     if ($item -is [System.Collections.IDictionary] -or $item -is [PSCustomObject]) {
         # Fix icon paths - make them relative to the docs directory
         if ($item.PSObject.Properties.Name -contains 'icon' -and $item.icon -is [string] -and $item.icon) {
-            # Convert Windows paths to web paths and make relative
+            $originalPath = $item.icon
+            
+            # Convert Windows paths to web paths
             $item.icon = $item.icon -replace '\\', '/'
             
             # Remove the base path and make it relative from docs folder
-            if ($item.icon -match 'JPCVega/pyRevit/extensions/(.+)') {
+            # Handle various path patterns
+            if ($item.icon -match 'Project Vega/JPCVega/pyRevit/extensions/(.+)') {
+                $item.icon = "../pyRevit/extensions/$($matches[1])"
+            } elseif ($item.icon -match 'JPCVega/pyRevit/extensions/(.+)') {
                 $item.icon = "../pyRevit/extensions/$($matches[1])"
             } elseif ($item.icon -match 'pyRevit/extensions/(.+)') {
                 $item.icon = "../pyRevit/extensions/$($matches[1])"
+            } elseif ($item.icon -match '.*/pyRevit/extensions/(.+)') {
+                # Catch any path that ends with pyRevit/extensions/...
+                $item.icon = "../pyRevit/extensions/$($matches[1])"
+            } else {
+                # If no pattern matches, check if it's an absolute path and try to extract the relevant part
+                if ($item.icon -match '([A-Z]:.+)') {
+                    # Extract just the filename if it's an absolute path we can't convert
+                    $filename = Split-Path -Leaf $item.icon
+                    Write-Warning "Could not convert absolute path: $originalPath -> using filename: $filename"
+                    $item.icon = $filename
+                }
             }
             
-            Write-Host "Converted icon path: $($item.icon)" -ForegroundColor Cyan
+            Write-Host "Converted icon path: $originalPath -> $($item.icon)" -ForegroundColor Cyan
         }
         
         # Process children if they exist
