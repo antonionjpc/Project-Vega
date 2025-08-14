@@ -981,49 +981,51 @@
         "title": "Vega",
         "description": "",
         "icon": "",
-        "children": {
-          "type": "panel",
-          "title": "Config",
-          "description": "",
-          "icon": "",
-          "children": [
-            {
-              "type": "pushbutton",
-              "title": "About",
-              "description": "About pyRevit. Opens the pyRevit blog website. You can find detailed information on how pyRevit works, updates about the new tools and changes, and a lot of other information there.",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\About.pushbutton\\icon.png",
-              "children": []
-            },
-            {
-              "type": "pushbutton",
-              "title": "How To",
-              "description": "About pyRevit. Opens the internal resources directory for JPCVega user guides",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\How To.pushbutton\\icon.png",
-              "children": []
-            },
-            {
-              "type": "pushbutton",
-              "title": "Reload",
-              "description": "Searches the script folders and create buttons for the new script or newly installed extensions",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Reload.pushbutton\\icon.png",
-              "children": []
-            },
-            {
-              "type": "pushbutton",
-              "title": "Search",
-              "description": "The best interface ever!",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Search.pushbutton\\icon.png",
-              "children": []
-            },
-            {
-              "type": "smartbutton",
-              "title": "Settings",
-              "description": "Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here. Shift-Click: Shows config file in explorer.",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Settings.smartbutton\\icon.png",
-              "children": []
-            }
-          ]
-        }
+        "children": [
+          {
+            "type": "panel",
+            "title": "Config",
+            "description": "",
+            "icon": "",
+            "children": [
+              {
+                "type": "pushbutton",
+                "title": "About",
+                "description": "About pyRevit. Opens the pyRevit blog website. You can find detailed information on how pyRevit works, updates about the new tools and changes, and a lot of other information there.",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\About.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "How To",
+                "description": "About pyRevit. Opens the internal resources directory for JPCVega user guides",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\How To.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Reload",
+                "description": "Searches the script folders and create buttons for the new script or newly installed extensions",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Reload.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Search",
+                "description": "The best interface ever!",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Search.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "Settings",
+                "description": "Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here. Shift-Click: Shows config file in explorer.",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Settings.smartbutton\\icon.png",
+                "children": []
+              }
+            ]
+          }
+        ]
       }
     ]
   }

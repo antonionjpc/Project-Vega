@@ -79,6 +79,13 @@ document.addEventListener('DOMContentLoaded', function() {
             button.dataset.index = index;
             
             button.addEventListener('click', function() {
+                // Override delayed dimming on new click
+                if (autoScrollTimeoutId) {
+                    clearTimeout(autoScrollTimeoutId);
+                    autoScrollInProgress = false;
+                    console.log(`New package click - override delayed dimming`);
+                }
+                
                 // Much improved transition behavior - slower and more natural
                 const clickedIndex = parseInt(this.dataset.index);
                 const allButtons = document.querySelectorAll('.package-button');
@@ -164,6 +171,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 button.dataset.index = index;
                 
                 button.addEventListener('click', function() {
+                    // Override delayed dimming on new click
+                    if (autoScrollTimeoutId) {
+                        clearTimeout(autoScrollTimeoutId);
+                        autoScrollInProgress = false;
+                        console.log(`New tab click - override delayed dimming`);
+                    }
+                    
                     document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
                     this.classList.add('active');
                     
@@ -246,6 +260,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 button.dataset.index = index;
                 
                 button.addEventListener('click', function() {
+                    // Override delayed dimming on new click
+                    if (autoScrollTimeoutId) {
+                        clearTimeout(autoScrollTimeoutId);
+                        autoScrollInProgress = false;
+                        console.log(`New panel click - override delayed dimming`);
+                    }
+                    
                     document.querySelectorAll('.panel-button').forEach(btn => btn.classList.remove('active'));
                     this.classList.add('active');
                     
@@ -640,6 +661,14 @@ document.addEventListener('DOMContentLoaded', function() {
             // Add click handler for expansion
             childItem.addEventListener('click', function(e) {
                 e.stopPropagation();
+                
+                // Override delayed dimming on new click
+                if (autoScrollTimeoutId) {
+                    clearTimeout(autoScrollTimeoutId);
+                    autoScrollInProgress = false;
+                    console.log(`New child item click - override delayed dimming`);
+                }
+                
                 console.log(`CLICK EVENT: ${child.title} (${child.type}) - children: ${child.children?.length || 0}`);
                 
                 // Check if this is a nested item
@@ -693,7 +722,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Set auto-scroll state tracking
         autoScrollInProgress = true;
-        console.log(`Auto-scroll flag set to true - dimming will be delayed`);
+        console.log(`Auto-scroll flag set to true - dimming will be delayed for 2 seconds`);
         
         if (!childElement || !detailsPanel) {
             console.error(`Missing elements - childElement: ${!!childElement}, detailsPanel: ${!!detailsPanel}`);
@@ -885,14 +914,14 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log(`=== NESTED ITEM AUTO-SCROLL COMPLETED ===`);
         }
         
-        // Clear any existing timeout and set a 3-second delay before enabling dimming
+        // Clear any existing timeout and set a 2-second delay before enabling dimming
         if (autoScrollTimeoutId) {
             clearTimeout(autoScrollTimeoutId);
         }
         autoScrollTimeoutId = setTimeout(() => {
             autoScrollInProgress = false;
             console.log(`Auto-scroll delay complete - dimming now enabled`);
-        }, 3000); // 3 second delay
+        }, 2000); // 2 second delay
         
         console.log(`=== END AUTO-SCROLL DEBUG ===`);
     }
@@ -901,7 +930,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function scrollToEnsureCardVisible(cardElement) {
         // Set auto-scroll state tracking
         autoScrollInProgress = true;
-        console.log(`Card auto-scroll flag set to true - dimming will be delayed`);
+        console.log(`Card auto-scroll flag set to true - dimming will be delayed for 2 seconds`);
         
         const viewport = window;
         const viewportHeight = viewport.innerHeight;
@@ -925,14 +954,14 @@ document.addEventListener('DOMContentLoaded', function() {
         const cardTitle = cardElement.querySelector('.card-title')?.textContent || 'Unknown card';
         console.log(`Auto-scrolled to position "${cardTitle}" card optimally in viewport`);
         
-        // Clear any existing timeout and set a 3-second delay before enabling dimming
+        // Clear any existing timeout and set a 2-second delay before enabling dimming
         if (autoScrollTimeoutId) {
             clearTimeout(autoScrollTimeoutId);
         }
         autoScrollTimeoutId = setTimeout(() => {
             autoScrollInProgress = false;
             console.log(`Card auto-scroll delay complete - dimming now enabled`);
-        }, 3000); // 3 second delay
+        }, 2000); // 2 second delay
     }
 
     // Toggle child item expansion with nested accordion behavior
@@ -1143,7 +1172,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // Helper function to apply focus with auto-scroll delay check
         function applyCardFocus(targetCard) {
             if (autoScrollInProgress) {
-                console.log(`Auto-scroll in progress - delaying dimming effect`);
+                console.log(`Auto-scroll in progress - delaying dimming effect for 2 seconds`);
                 return; // Don't apply dimming while auto-scroll is active
             }
             
@@ -1186,6 +1215,13 @@ document.addEventListener('DOMContentLoaded', function() {
         document.addEventListener('click', function(event) {
             const clickedCard = event.target.closest('.item-card');
             if (clickedCard) {
+                // Override delayed dimming on new click
+                if (autoScrollTimeoutId) {
+                    clearTimeout(autoScrollTimeoutId);
+                    autoScrollInProgress = false;
+                    console.log(`New card click - override delayed dimming`);
+                }
+                
                 applyCardFocus(clickedCard);
                 
                 // Auto-scroll to ensure the clicked card is fully visible
