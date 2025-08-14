@@ -4,46 +4,21 @@
     <meta charset="UTF-8">
     <title>Documentation Diagnostics</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.5;
-            margin: 20px;
-        }
-        h1 { color: #333; }
-        .item {
-            margin-bottom: 20px;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-        }
-        .item-title {
-            font-weight: bold;
-            font-size: 18px;
-            margin-bottom: 5px;
-        }
-        .item-description {
-            color: #060;
-            margin: 5px 0;
-            padding: 5px;
-            background: #f8f8f8;
-        }
-        .item-icon {
-            color: #606;
-            font-family: monospace;
-            word-break: break-all;
-        }
-        details { margin: 10px 0; }
-        summary { cursor: pointer; }
+        body { font-family: 'Segoe UI', sans-serif; margin: 20px; line-height: 1.5; }
+        .stats { background: #f0f0f0; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .missing { background: #ffe6e6; padding: 10px; border-left: 4px solid #ff0000; margin: 5px 0; }
+        .item { margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .title { font-weight: bold; color: #333; }
+        .path { color: #666; font-size: 0.9em; }
+        .desc { color: #060; background: #f8f8f8; padding: 5px; margin-top: 5px; }
     </style>
 </head>
 <body>
     <h1>Documentation Diagnostics</h1>
-    <p>Time: 2025-08-14 10:51:00</p>
-    
-    <div id="diagnostics"></div>
-    
+    <p>Generated: 2025-08-14 11:08:36</p>
+    <div id="content"></div>
     <script>
-        const treeData = [
+        const data = [
   {
     "type": "extension",
     "title": "JPC Admin",
@@ -1026,122 +1001,85 @@
         "title": "Vega",
         "description": "",
         "icon": "",
-        "children": {
-          "type": "panel",
-          "title": "Config",
-          "description": "",
-          "icon": "",
-          "children": [
-            {
-              "type": "pushbutton",
-              "title": "About",
-              "description": "About pyRevit. Opens the pyRevit blog website. You can find detailed information on how pyRevit works, updates about the new tools and changes, and a lot of other information there.",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\About.pushbutton\\icon.png",
-              "children": []
-            },
-            {
-              "type": "pushbutton",
-              "title": "How To",
-              "description": "About pyRevit. Opens the internal resources directory for JPCVega user guides",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\How To.pushbutton\\icon.png",
-              "children": []
-            },
-            {
-              "type": "pushbutton",
-              "title": "Reload",
-              "description": "Searches the script folders and create buttons for the new script or newly installed extensions",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Reload.pushbutton\\icon.png",
-              "children": []
-            },
-            {
-              "type": "pushbutton",
-              "title": "Search",
-              "description": "The best interface ever!",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Search.pushbutton\\icon.png",
-              "children": []
-            },
-            {
-              "type": "smartbutton",
-              "title": "Settings",
-              "description": "Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here. Shift-Click: Shows config file in explorer.",
-              "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Settings.smartbutton\\icon.png",
-              "children": []
-            }
-          ]
-        }
+        "children": [
+          {
+            "type": "panel",
+            "title": "Config",
+            "description": "",
+            "icon": "",
+            "children": [
+              {
+                "type": "pushbutton",
+                "title": "About",
+                "description": "About pyRevit. Opens the pyRevit blog website. You can find detailed information on how pyRevit works, updates about the new tools and changes, and a lot of other information there.",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\About.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "How To",
+                "description": "About pyRevit. Opens the internal resources directory for JPCVega user guides",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\How To.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Reload",
+                "description": "Searches the script folders and create buttons for the new script or newly installed extensions",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Reload.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Search",
+                "description": "The best interface ever!",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Search.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "smartbutton",
+                "title": "Settings",
+                "description": "Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here. Shift-Click: Shows config file in explorer.",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Settings.smartbutton\\icon.png",
+                "children": []
+              }
+            ]
+          }
+        ]
       }
     ]
   }
 ];
-        const output = document.getElementById('diagnostics');
-        
-        // Create a flattened list of all items with description info
         const items = [];
-        function processItems(item, path = '') {
+        function flattenItems(item, path = '') {
             const newPath = path ? ${path} >  : item.title;
             items.push({
-                title: item.title,
-                path: newPath,
-                type: item.type,
+                title: item.title, path: newPath, type: item.type,
                 description: item.description || '(No description)',
-                icon: item.icon || '(No icon)',
-                hasDesc: !!item.description,
-                hasIcon: !!item.icon
+                hasDesc: !!item.description
             });
-            
-            if (item.children && item.children.length) {
-                item.children.forEach(child => processItems(child, newPath));
+            if (item.children?.length) {
+                item.children.forEach(child => flattenItems(child, newPath));
             }
         }
+        data.forEach(ext => flattenItems(ext));
         
-        treeData.forEach(ext => processItems(ext));
-        
-        // Show statistics
-        const stats = document.createElement('div');
         const withDesc = items.filter(i => i.hasDesc).length;
-        const withIcon = items.filter(i => i.hasIcon).length;
-        stats.innerHTML = 
-            <h2>Statistics</h2>
-            <p>Total items: </p>
-            <p>Items with descriptions:  (%)</p>
-            <p>Items with icons:  (%)</p>
+        const content = document.getElementById('content');
+        content.innerHTML = 
+            <div class="stats">
+                <h2>Statistics</h2>
+                <p>Total items: ${items.length}</p>
+                <p>Items with descriptions: ${withDesc} (${(withDesc/items.length*100).toFixed(1)}%)</p>
+            </div>
+            <h2>Items Missing Descriptions</h2>
+            ${items.filter(i => !i.hasDesc).map(item => 
+                <div class="missing">
+                    <div class="title">${item.title} (${item.type})</div>
+                    <div class="path">${item.path}</div>
+                </div>
+            ).join('')}
         ;
-        output.appendChild(stats);
-        
-        // Show items with no description for troubleshooting
-        const missingDescDiv = document.createElement('div');
-        missingDescDiv.innerHTML = 
-            <h2>Items Missing Descriptions ()</h2>
-        ;
-        items.filter(i => !i.hasDesc).forEach(item => {
-            const itemDiv = document.createElement('div');
-            itemDiv.className = 'item';
-            itemDiv.innerHTML = 
-                <div class="item-title"> ()</div>
-                <div class="item-path"></div>
-            ;
-            missingDescDiv.appendChild(itemDiv);
-        });
-        output.appendChild(missingDescDiv);
-        
-        // Display full item details for inspection
-        const allItems = document.createElement('div');
-        allItems.innerHTML = '<h2>All Items</h2>';
-        items.forEach(item => {
-            const itemDiv = document.createElement('div');
-            itemDiv.className = 'item';
-            itemDiv.innerHTML = 
-                <div class="item-title"> ()</div>
-                <div class="item-path"><small></small></div>
-                <div class="item-description"></div>
-                <details>
-                    <summary>Show icon path</summary>
-                    <div class="item-icon"></div>
-                </details>
-            ;
-            allItems.appendChild(itemDiv);
-        });
-        output.appendChild(allItems);
     </script>
 </body>
 </html>
