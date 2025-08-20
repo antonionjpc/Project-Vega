@@ -1,7 +1,7 @@
 title:
-  en_us: Copy Legends To Other Sheets
+  en: Copy Legends To Other Sheets
 tooltip:
-  en_us: |-
+  en: |-
     Open the source sheet. Run this script and select destination sheets. Select
     Legends and push Finish button on the properties bar. The selected legends
     will be added to the destination sheets. If the legend or schedule already

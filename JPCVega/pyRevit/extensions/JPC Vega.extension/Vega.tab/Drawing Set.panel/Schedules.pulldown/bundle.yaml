@@ -1,7 +1,7 @@
 title:
-  en_us: Schedules
+  en: Schedules
 tooltip:
-  en_us: |-
+  en: |-
     Tools for managing and working with schedules
 layout:
     - Schedule from CSV

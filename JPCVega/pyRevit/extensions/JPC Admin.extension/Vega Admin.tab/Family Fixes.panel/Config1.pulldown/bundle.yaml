@@ -1,10 +1,10 @@
 title:   
-  en_us: |-
+  en: |-
     Family 
     
     Config
 tooltip:
-  en_us: |-
+  en: |-
     Tools for exporting and importing family configurations
 layout: 
     - Export Family Config

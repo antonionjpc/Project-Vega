@@ -1,9 +1,9 @@
 title:
-  en_us: 
+  en: 
     Explode and remove 
     selected groups
 tooltip:
-  en_us: >-
+  en: >-
     Explodes all instances of the selected groups and removes
     the group definition from project browser
 context: selection

@@ -1,6 +1,6 @@
 title:
-  en_us: Override text
+  en: Override text
 tooltip:
-  en_us: |-
+  en: |-
     Provides options for overriding Visibility/Graphics on selected text notes
 context: OST_TextNotes

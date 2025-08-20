@@ -1,9 +1,9 @@
 title:
-  en_us: 
+  en: 
     Load
     Save
 tooltip:
-  en_us: |-
+  en: |-
     Tools for loading and saving families and family types
 layout:
     - Load More Types

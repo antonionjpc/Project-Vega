@@ -1,7 +1,7 @@
 title:
-  en_us: Load Families
+  en: Load Families
 tooltip:
-  en_us: |-
+  en: |-
     This tool gives you the option to load multiple Families from a folder and its subfolders.
     
     You can choose to load the Family with all its Types, or select Types for each Family.

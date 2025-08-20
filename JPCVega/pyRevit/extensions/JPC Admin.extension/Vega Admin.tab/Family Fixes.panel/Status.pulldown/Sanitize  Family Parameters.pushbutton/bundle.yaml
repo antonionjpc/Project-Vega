@@ -1,10 +1,10 @@
 title:
-  en_us: |-
+  en: |-
     Sanitize
     Family
     Parameters
 tooltip:
-  en_us: |-
+  en: |-
     This script removes all custom parameters that has not been used
     
     in dimensions as labels and also resets the value for the other
