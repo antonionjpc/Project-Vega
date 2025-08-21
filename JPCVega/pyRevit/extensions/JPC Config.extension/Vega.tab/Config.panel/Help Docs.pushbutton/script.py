@@ -3,9 +3,7 @@ import webbrowser
 import os
 from pyrevit import script
 
-
-
-__title__ = "How To"
+__title__ = "Help Docs"
 __author__ = "Antonio Norsworthy: JPC Architects, LLC"
 __doc__ = """Opens JPCVega documentation and user guides.
 
@@ -36,34 +34,39 @@ def main():
     # Try to open primary documentation first
     if os.path.exists(primary_doc_path):
         try:
-            webbrowser.open(f"file:///{primary_doc_path.replace(os.sep, '/')}")
-            script.get_logger().info(f"Opened documentation: {primary_doc_path}")
+            file_url = "file:///" + primary_doc_path.replace(os.sep, '/')
+            webbrowser.open(file_url)
+            script.get_logger().info("Opened documentation: {}".format(primary_doc_path))
             return
         except (OSError, ImportError, AttributeError) as e:
-            script.get_logger().error(f"Failed to open primary documentation: {e}")
+            script.get_logger().error("Failed to open primary documentation: {}".format(e))
     
     # Try fallback documentation files
     for doc_path in fallback_paths:
         if os.path.exists(doc_path):
             try:
-                webbrowser.open(f"file:///{doc_path.replace(os.sep, '/')}")
-                script.get_logger().info(f"Opened fallback documentation: {doc_path}")
+                file_url = "file:///" + doc_path.replace(os.sep, '/')
+                webbrowser.open(file_url)
+                script.get_logger().info("Opened fallback documentation: {}".format(doc_path))
                 return
             except (OSError, ImportError, AttributeError) as e:
-                script.get_logger().error(f"Failed to open fallback documentation: {e}")
+                script.get_logger().error("Failed to open fallback documentation: {}".format(e))
                 continue
     
     # If no documentation found, show helpful error message
     script.get_logger().error("No documentation files found")
     from pyrevit import forms
     
+    error_msg = ("JPCVega documentation files could not be located.\n\n"
+                "Expected locations:\n"
+                "• {}\n"
+                "• {}\\docs\\\n\n"
+                "Please ensure the documentation files are properly installed.").format(
+                    primary_doc_path, extension_root)
+    
     forms.alert(
         "Documentation Not Found",
-        msg="JPCVega documentation files could not be located.\n\n"
-            "Expected locations:\n"
-            f"• {primary_doc_path}\n"
-            f"• {extension_root}\\docs\\\n\n"
-            "Please ensure the documentation files are properly installed.",
+        msg=error_msg,
         title="Documentation Error"
     )
 
