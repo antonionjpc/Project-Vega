@@ -17,19 +17,29 @@ Click to access comprehensive documentation including:
 def main():
     """Open the JPCVega documentation in the default web browser."""
     
-    # Get the extension's root directory
-    script_dir = os.path.dirname(__file__)
-    extension_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(script_dir))))
+    # Get the extension's root directory - go up to JPCVega folder
+    script_dir = os.path.dirname(__file__)  # Help Docs.pushbutton
+    config_panel = os.path.dirname(script_dir)  # Config.panel
+    vega_tab = os.path.dirname(config_panel)  # Vega.tab
+    jpc_config_ext = os.path.dirname(vega_tab)  # JPC Config.extension
+    extensions_dir = os.path.dirname(jpc_config_ext)  # extensions
+    pyrevit_dir = os.path.dirname(extensions_dir)  # pyRevit
+    jpcvega_root = os.path.dirname(pyrevit_dir)  # JPCVega
     
     # Primary documentation path - main interactive documentation
-    primary_doc_path = os.path.join(extension_root, "docs", "directories.html")
+    primary_doc_path = os.path.join(jpcvega_root, "docs", "directories.html")
     
     # Fallback documentation paths
     fallback_paths = [
-        os.path.join(extension_root, "docs", "v1_JPCVega Extensions Documentation.html"),
-        os.path.join(extension_root, "docs", "v4_JPCVega Extensions Documentation.html"),
-        os.path.join(extension_root, "docs", "diagnostics.html")
+        os.path.join(jpcvega_root, "docs", "v1_JPCVega Extensions Documentation.html"),
+        os.path.join(jpcvega_root, "docs", "v4_JPCVega Extensions Documentation.html"),
+        os.path.join(jpcvega_root, "docs", "diagnostics.html")
     ]
+    
+    # Debug: Print paths for troubleshooting
+    script.get_logger().info("Script directory: {}".format(script_dir))
+    script.get_logger().info("JPCVega root: {}".format(jpcvega_root))
+    script.get_logger().info("Primary doc path: {}".format(primary_doc_path))
     
     # Try to open primary documentation first
     if os.path.exists(primary_doc_path):
@@ -62,12 +72,11 @@ def main():
                 "• {}\n"
                 "• {}\\docs\\\n\n"
                 "Please ensure the documentation files are properly installed.").format(
-                    primary_doc_path, extension_root)
+                    primary_doc_path, jpcvega_root)
     
     forms.alert(
-        "Documentation Not Found",
-        msg=error_msg,
-        title="Documentation Error"
+        title="Documentation Error",
+        msg=error_msg
     )
 
 if __name__ == '__main__':
