@@ -1,8 +1,9 @@
+# -*- coding: utf-8 -*-
 import webbrowser
 import os
 from pyrevit import script
 
-# -*- coding: utf-8 -*-
+
 
 __title__ = "How To"
 __author__ = "Antonio Norsworthy: JPC Architects, LLC"
