@@ -1,4 +1,12 @@
 # -*- coding: utf-8 -*-
+
+# TODO
+# Update this script to point to the directories.html,
+# style.css, and other dependent files from the documentation
+# Also, need to resolve a production friendly way to deploy
+# these support files so the directories.html file is updated 
+# with each package/clone update
+
 import webbrowser
 import os
 from pyrevit import script
