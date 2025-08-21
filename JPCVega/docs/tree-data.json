@@ -419,8 +419,8 @@
                   },
                   {
                     "type": "pushbutton",
-                    "title": "ru: Копировать легенды в другие документы",
-                    "description": "ru: Копирует легенды в другие документы.",
+                    "title": "Copy legends to others documents",
+                    "description": "",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legends.pulldown\\Transfer Legends.pushbutton\\icon.png",
                     "children": []
                   }
@@ -435,7 +435,7 @@
               },
               {
                 "type": "pulldown",
-                "title": "ru: Изменения",
+                "title": "Revision",
                 "description": "Tools for managing revisions, revision clouds, and revised sheets",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\icon.png",
                 "children": [
@@ -455,8 +455,8 @@
                   },
                   {
                     "type": "pushbutton",
-                    "title": "ru: Найти все пометочные облака на видах",
-                    "description": "ru: Показывает все пометочные облака в данной модели, которая была размещена на виде, но не на листе.",
+                    "title": "Find All Revision Clouds On Views",
+                    "description": "Lists all revision clouds in this model that have been placed on a view and not on sheet",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Find All Revision Clouds On Views.pushbutton\\icon.png",
                     "children": []
                   },
@@ -490,8 +490,8 @@
                   },
                   {
                     "type": "pushbutton",
-                    "title": "ru: Установить изменение на листах",
-                    "description": "ru: Выделите изменение и данный скрипт установит данное изменение для всех листов в модели как дополнительное изменение.",
+                    "title": "Set Revision On Sheets",
+                    "description": "Select a revision from the list of revisions and this script set that revision on all sheets in the model as an additional revision",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Revision.pulldown\\Set Revision On Sheets.pushbutton\\icon.png",
                     "children": []
                   },
@@ -534,8 +534,8 @@
                 "children": [
                   {
                     "type": "pushbutton",
-                    "title": "ru: Пакетное создание листов",
-                    "description": "ru: >-",
+                    "title": "Batch Sheet Maker",
+                    "description": "Enter sheet names and numbers in the text box and this tool will create all at once",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\Batch Sheet Maker.pushbutton\\icon.png",
                     "children": []
                   },
@@ -548,8 +548,8 @@
                   },
                   {
                     "type": "pushbutton",
-                    "title": "ru: Показать/Выделить основные надписи на листах",
-                    "description": "ru: Показывает основные надписи на выделенных листах для просмотра или выделения.",
+                    "title": "List/Select TitleBlocks on Sheets",
+                    "description": "Lists title blocks on selected sheets for review or selection",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\List TitleBlocks on Sheets.pushbutton\\icon.png",
                     "children": []
                   },
@@ -562,8 +562,8 @@
                   },
                   {
                     "type": "pushbutton",
-                    "title": "ru: Прикрепить все видовые экраны",
-                    "description": "ru: |-",
+                    "title": "Pin All Viewports",
+                    "description": "Pins all viewports on selected sheets. Shift-Click: Pin all viewports on active sheet",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\Pin All Viewports.pushbutton\\icon.png",
                     "children": []
                   },
@@ -583,8 +583,8 @@
                   },
                   {
                     "type": "pushbutton",
-                    "title": "ru: Установить границу обрезки на выделенной форме",
-                    "description": "ru: >-",
+                    "title": "Set Crop Region To Selected Shape",
+                    "description": "Draw the desired crop boundary as a closed polygon on your sheet (using detail lines). Then select the bounday and the destination viewport and run the script. This script will apply the drafted boundary to the view of the selected viewport",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Sheets.pulldown\\Set Crop Region To Selected Shape.pushbutton\\icon.png",
                     "children": []
                   },
@@ -712,7 +712,7 @@
                   },
                   {
                     "type": "pushbutton",
-                    "title": "ru: Сохранить семейства",
+                    "title": "Save Families",
                     "description": "Saves chosen families from the project",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Vega.extension\\Vega.tab\\Families.panel\\Family3.pulldown\\Save Families.pushbutton\\icon.png",
                     "children": []
@@ -997,9 +997,9 @@
               },
               {
                 "type": "pushbutton",
-                "title": "How To",
-                "description": "About pyRevit. Opens the internal resources directory for JPCVega user guides",
-                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\How To.pushbutton\\icon.png",
+                "title": "Help Docs",
+                "description": "Opens the internal resources directory for JPCVega user guide and instructions for use.",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\JPCVega\\pyRevit\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Help Docs.pushbutton\\icon.png",
                 "children": []
               },
               {
