@@ -17,28 +17,52 @@ Click to access comprehensive documentation including:
 def main():
     """Open the JPCVega documentation in the default web browser."""
     
-    # Get the extension's root directory - go up to JPCVega folder
+    # Get the current script path to determine the clone directory
     script_dir = os.path.dirname(__file__)  # Help Docs.pushbutton
-    config_panel = os.path.dirname(script_dir)  # Config.panel
-    vega_tab = os.path.dirname(config_panel)  # Vega.tab
-    jpc_config_ext = os.path.dirname(vega_tab)  # JPC Config.extension
-    extensions_dir = os.path.dirname(jpc_config_ext)  # extensions
-    pyrevit_dir = os.path.dirname(extensions_dir)  # pyRevit
-    jpcvega_root = os.path.dirname(pyrevit_dir)  # JPCVega
+    
+    # Navigate up to find the pyRevit root (C:\pyRevit\<clone>\)
+    current_path = script_dir
+    pyrevit_clone_root = None
+    
+    # Walk up the directory tree to find the pyRevit clone root
+    while current_path and current_path != os.path.dirname(current_path):
+        parent = os.path.dirname(current_path)
+        if os.path.basename(parent).lower() == 'pyrevit' and os.path.dirname(parent) == 'C:\\':
+            pyrevit_clone_root = current_path
+            break
+        current_path = parent
+    
+    # If we couldn't find it through path traversal, try to detect from script path
+    if not pyrevit_clone_root:
+        # Extract clone name from the known script path pattern
+        # C:\pyRevit\<clone>\extensions\JPC Config.extension\...
+        path_parts = script_dir.split(os.sep)
+        if len(path_parts) >= 3 and path_parts[1].lower() == 'pyrevit':
+            clone_name = path_parts[2]
+            pyrevit_clone_root = os.path.join('C:', 'pyRevit', clone_name)
+    
+    if not pyrevit_clone_root:
+        script.get_logger().error("Could not determine pyRevit clone directory")
+        from pyrevit import forms
+        forms.alert(
+            title="Path Error",
+            msg="Could not determine the pyRevit clone directory.\nPlease check the installation path."
+        )
+        return
     
     # Primary documentation path - main interactive documentation
-    primary_doc_path = os.path.join(jpcvega_root, "docs", "directories.html")
+    primary_doc_path = os.path.join(pyrevit_clone_root, "docs", "directories.html")
     
     # Fallback documentation paths
     fallback_paths = [
-        os.path.join(jpcvega_root, "docs", "v1_JPCVega Extensions Documentation.html"),
-        os.path.join(jpcvega_root, "docs", "v4_JPCVega Extensions Documentation.html"),
-        os.path.join(jpcvega_root, "docs", "diagnostics.html")
+        os.path.join(pyrevit_clone_root, "docs", "v1_JPCVega Extensions Documentation.html"),
+        os.path.join(pyrevit_clone_root, "docs", "v4_JPCVega Extensions Documentation.html"),
+        os.path.join(pyrevit_clone_root, "docs", "diagnostics.html")
     ]
     
     # Debug: Print paths for troubleshooting
     script.get_logger().info("Script directory: {}".format(script_dir))
-    script.get_logger().info("JPCVega root: {}".format(jpcvega_root))
+    script.get_logger().info("pyRevit clone root: {}".format(pyrevit_clone_root))
     script.get_logger().info("Primary doc path: {}".format(primary_doc_path))
     
     # Try to open primary documentation first
@@ -72,7 +96,7 @@ def main():
                 "• {}\n"
                 "• {}\\docs\\\n\n"
                 "Please ensure the documentation files are properly installed.").format(
-                    primary_doc_path, jpcvega_root)
+                    primary_doc_path, pyrevit_clone_root)
     
     forms.alert(
         title="Documentation Error",
