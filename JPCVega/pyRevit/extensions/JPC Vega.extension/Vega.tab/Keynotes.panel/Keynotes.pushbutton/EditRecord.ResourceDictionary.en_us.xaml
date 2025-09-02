@@ -1,6 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:system="clr-namespace:System;assembly=mscorlib">
+                    xmlns:system="clr-namespace:System;assembly=System.Private.CoreLib">
     <system:String x:Key="Title">Edit Keynote</system:String>
     <system:String x:Key="KeynoteTitle">Keynote Key</system:String>
     <system:String x:Key="ParentTitle">Keynote Parent</system:String>
