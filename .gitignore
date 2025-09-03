@@ -7,6 +7,10 @@
 !Themes/
 !Themes/**
 
+# Keep pyRevit directory and its contents
+!pyRevit/
+!pyRevit/**
+
 # Keep the parent test deployment directory itself
 !00_Test Deployments/
 # Ignore everything inside 00_Test Deployments by default
