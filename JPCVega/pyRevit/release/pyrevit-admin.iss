@@ -1,6 +1,6 @@
 #define MyAppName "pyRevit"
 #define MyAppUUID "6f430f6a-c452-4aa1-bb00-b690c50bea01"
-#define MyAppVersion "4.8.15.24089"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "pyRevitLabs"
 #define MyAppURL "pyrevitlabs.io"
 
