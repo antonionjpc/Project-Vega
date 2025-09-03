@@ -1,7 +1,0 @@
-title:
-  en: Find all groups containing selected group
-tooltip:
-  en: |-
-    List all groups that include the selected 
-    group element as a nested group
-context: selection

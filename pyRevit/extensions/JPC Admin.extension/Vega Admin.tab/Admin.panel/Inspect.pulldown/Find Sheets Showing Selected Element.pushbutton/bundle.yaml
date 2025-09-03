@@ -1,7 +1,0 @@
-title:
-  en: Find sheets showing selected element
-tooltip:
-  en: |-
-    Lists all sheets and views that the 
-    selected element is visible in.
-context: selection

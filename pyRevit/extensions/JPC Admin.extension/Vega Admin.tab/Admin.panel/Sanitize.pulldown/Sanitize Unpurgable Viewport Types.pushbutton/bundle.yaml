@@ -1,7 +1,0 @@
-title:
-  en: Sanitize Unpurgeable Viewport Types
-tooltip:
-  en: |-
-    Asks user to select the viewport types to be converted 
-    and the viewport type to be replaced with; Removes unpurgable 
-    viewport types

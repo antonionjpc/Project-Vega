@@ -1,6 +1,0 @@
-tooltip:
-  en: |-
-    Tools for checking and fixing family status and parameters
-layout:
-    - Family Checkup
-    - Sanitize Family Parameters

@@ -1,7 +1,0 @@
-tooltip:
-  en_us: |-
-    Tools for managing and working with tags
-layout:
-  - Match Tags
-  - Clear Tags
-  - Export Tagged

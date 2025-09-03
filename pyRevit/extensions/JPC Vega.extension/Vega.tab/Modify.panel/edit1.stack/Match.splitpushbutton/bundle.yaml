@@ -1,9 +1,0 @@
-title:
-  en: Match
-layout:
-    - Match
-    - Match Paint
-    - Compare Properties
-tooltip:
-  en: |-
-    Tools for matching and comparing elements in the model
