@@ -1,0 +1,18 @@
+title:
+  en: Sheets
+tooltip:
+  en: |-
+    Tools for managing sheets, viewports, and sheet organization
+layout:
+    - Copy Views
+    - Move Views
+    - Pin All Viewports
+    - -----
+    - Transfer Sheets
+    - Batch Sheet Maker
+    - -----
+    - List TitleBlocks on Sheets
+    - Set Crop Region To Selected Shape
+    - -----
+    - ReOrder Sheets
+    - Rename PDF Sheets

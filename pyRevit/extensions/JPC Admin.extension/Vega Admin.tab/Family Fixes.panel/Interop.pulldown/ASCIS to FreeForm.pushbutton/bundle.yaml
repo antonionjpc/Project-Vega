@@ -1,0 +1,11 @@
+context: doc-family
+title:
+  en: 
+    ASCIS to 
+    FreeForm
+tooltip:
+  en: |-
+    Convert ACIS Solid to FreeForm Element creates FreeForm elements from your
+    selected imported acis SAT solid geometry, so you can turn it into
+    Void/Solid apply materials easily and get access to its shape handles
+authors: {{author}}

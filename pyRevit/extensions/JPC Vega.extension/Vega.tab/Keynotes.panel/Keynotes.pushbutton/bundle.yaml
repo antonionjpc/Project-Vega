@@ -1,0 +1,16 @@
+help_url: >-
+
+tooltip:
+   en: |-
+    Enchanced built-in keynote functions
+
+    Shift+Click
+
+    Reset window configurations and open.
+title:
+  en: |-
+    Super
+    Keynotes
+min_revit_version: 2014
+author: '{{author}}'
+edited: '{{edited}}'

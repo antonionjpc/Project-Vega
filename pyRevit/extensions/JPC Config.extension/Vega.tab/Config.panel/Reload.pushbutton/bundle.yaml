@@ -1,0 +1,8 @@
+tooltip:
+  en: Searches the script folders and create buttons for the new script or newly installed extensions
+engine:
+  clean: true
+title:
+  en: Reload
+context: zero-doc
+#background: '#333333'
