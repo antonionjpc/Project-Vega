@@ -67,7 +67,7 @@ try:
     HOME_DIR = op.dirname(op.dirname(op.dirname(__file__)))
 except NameError:
     raise Exception('Critical Error. Can not find home directory.')
-
+"""pyRevit root level config for all pyrevit sub-modules.
 # BIN directory
 BIN_DIR = op.join(HOME_DIR, 'bin')
 
