@@ -1,13 +1,13 @@
-site_name: pyRevit
-repo_url: https://github.com/pyrevitlabs/pyRevit
-repo_name: pyrevitlabs/pyRevit
+site_name: JPCVega
+repo_url: https://github.com/anorsworthy/project-vega
+repo_name: anorsworthy/project-vega
 
 extra:
-  homepage: https://pyrevitlabs.io
+  homepage: https://JPCVega.io
 
 theme:
   name: material
-  logo: static/pyRevitLogo.svg
+  logo: static/JPCVegalogo.svg
   favicon: images/favicon.ico
   features:
     - content.code.select
