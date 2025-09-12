@@ -30,3 +30,6 @@ file_sizes.txt
 
 # Keep the .gitignore file itself
 !.gitignore
+
+# Keep the README file
+!README.md
