@@ -1,6 +1,6 @@
 title:
-  en_us: Set Legend Component to Right orientation
+  en: Set Legend Component to Right orientation
 tooltip: 
-  en_us: Legend Component Right view !!! Not all legend components support any type of view orientation !!!
+  en: Legend Component Right view !!! Not all legend components support any type of view orientation !!!
 author: Jean-Marc Couffin
 context: selection

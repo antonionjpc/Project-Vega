@@ -1,7 +1,9 @@
 title:
-  en_us: Match
+  en: Match
 layout:
     - Match
     - Match Paint
-    - Match Properties
     - Compare Properties
+tooltip:
+  en: |-
+    Tools for matching and comparing elements in the model

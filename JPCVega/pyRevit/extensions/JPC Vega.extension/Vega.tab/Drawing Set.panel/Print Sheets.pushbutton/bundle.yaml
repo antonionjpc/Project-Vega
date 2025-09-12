@@ -1,5 +1,5 @@
 tooltip:
-  en_us: |-
+  en: |-
     Print sheets in order from a sheet index.
 
     Note:
@@ -19,6 +19,6 @@ tooltip:
     in case an error in the tool causes these characters
     to remain.
 title:
-  en_us: |-
+  en: |-
     Print
     Sheets

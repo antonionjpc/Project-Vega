@@ -51,7 +51,7 @@
 body {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  min-height: 100vh; /* Changed from height: 100vh to allow content expansion */
   margin: 0;
   padding: 16px;
   background: var(--color-background);
@@ -134,14 +134,14 @@ body::-webkit-scrollbar-thumb:hover {
     pointer-events: auto; /* Allow interaction with text */
 }
 
-/* Main layout - relative positioning for absolute header */
+/* Main layout - relative positioning for absolute header and fixed footer */
 .main-container {
     display: flex;
     flex-direction: row;
     flex: 1;
-    overflow: hidden;
-    min-height: 0;
+    min-height: calc(100vh - 32px); /* Account for body padding */
     margin-top: 0; /* Remove top margin since header is fixed */
+    padding-bottom: 24px; /* Add bottom padding to account for fixed footer */
 }
 
 /* Navigation - increased spacing between extension buttons with indicator */
@@ -156,7 +156,9 @@ body::-webkit-scrollbar-thumb:hover {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    position: relative;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
 }
 
 /* Add navigation level indicator for packages - make more visible */
@@ -236,7 +238,6 @@ body::-webkit-scrollbar-thumb:hover {
     flex: 1;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
     min-height: 0;
     min-width: 0;
     margin-left: 8px; /* Restored original gap from extension column */
@@ -255,7 +256,10 @@ body::-webkit-scrollbar-thumb:hover {
     min-height: 48px;
     max-height: 48px;
     flex-shrink: 0;
-    position: relative;
+    position: sticky;
+    top: 0;
+    background: var(--color-background);
+    z-index: 9;
     overflow-x: auto;
     overflow-y: hidden;
     white-space: nowrap;
@@ -303,7 +307,10 @@ body::-webkit-scrollbar-thumb:hover {
     min-height: 32px;
     max-height: 32px;
     flex-shrink: 0;
-    position: relative;
+    position: sticky;
+    top: 48px; /* Position below the tab flyout */
+    background: var(--color-background);
+    z-index: 8;
     overflow-x: auto;
     overflow-y: hidden;
     white-space: nowrap;
@@ -431,7 +438,7 @@ body::-webkit-scrollbar-thumb:hover {
     flex: 1;
     overflow-y: auto;
     overflow-x: hidden;
-    padding: 80px 20px 20px 20px; /* Increased top padding from 40px to 80px to move cards below nav */
+    padding: 80px 20px 32px 20px; /* Increased bottom padding from 20px to 32px to account for fixed footer */
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 20px;
@@ -454,6 +461,17 @@ body::-webkit-scrollbar-thumb:hover {
     max-width: 100%;
     overflow: visible;
     color: var(--color-text);
+}
+
+/* Dimming effect for non-focused cards */
+.cards-display.has-focus .item-card:not(.card-focused) {
+    opacity: 0.3;
+    transition: opacity 0.15s ease-out;
+}
+
+.cards-display.has-focus .item-card.card-focused {
+    opacity: 1;
+    transition: opacity 0.15s ease-out;
 }
 
 .item-card:hover {
@@ -595,11 +613,23 @@ body::-webkit-scrollbar-thumb:hover {
 }
 
 .child-item.expandable {
-    /* border-left: 2px solid var(--color-accent); removed */
+    border-left: 2px solid var(--color-accent); /* Restore border for expandable items */
 }
 
 .child-item.expandable:hover {
     box-shadow: var(--glow-medium);
+    border-left: 2px solid var(--color-text-bright); /* Brighten border on hover */
+}
+
+.child-item.expandable .child-expand-indicator {
+    color: var(--color-accent);
+    font-weight: bold;
+    transition: all var(--transition-duration) ease;
+}
+
+.child-item.expandable:hover .child-expand-indicator {
+    color: var(--color-text-bright);
+    transform: scale(1.1);
 }
 
 .child-item.expanded {
@@ -629,7 +659,8 @@ body::-webkit-scrollbar-thumb:hover {
     background: transparent; /* removed background */
     border-radius: 0 0 3px 3px;
     margin-bottom: 8px;
-    overflow: hidden;
+    overflow-y: auto; /* Allow scrolling if content is too tall */
+    max-height: 400px; /* Increased max height for splitpushbutton content */
     transition: all 0.3s ease;
     box-shadow: inset var(--glow-medium), var(--glow-subtle); /* strengthened */
 }
@@ -682,6 +713,20 @@ body::-webkit-scrollbar-thumb:hover {
     box-shadow: inset var(--glow-subtle); /* added inner glow */
 }
 
+/* Nested child items container - ensure proper spacing and containment */
+.child-nested-items {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+}
+
+.child-nested-items .child-item {
+    margin: 6px 0; /* Slightly more spacing for nested items */
+    padding: 10px 14px; /* Adjusted padding for nested context */
+    border-left: 2px solid var(--color-accent); /* Visual indicator for nesting */
+    margin-left: 8px; /* Indent nested items */
+}
+
 /* Type indicators - white text */
 .item-type {
     font-size: 10px;
@@ -725,15 +770,20 @@ body::-webkit-scrollbar-thumb:hover {
     opacity: 0.8;
 }
 
-/* Footer - white text */
+/* Footer - white text - fixed position */
 footer {
-    background: transparent;
-    padding: 16px; /* Increased from 8px */
-    font-size: 11px;
+    background: var(--color-background);
+    padding: 2px 8px; /* Minimal padding - reduced from 4px 16px */
+    font-size: 9px; /* Reduced from 10px */
     color: var(--color-text-secondary);
-    flex-shrink: 0;
-    position: relative;
-    margin-top: 8px; /* Added top margin */
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin-top: 2px; /* Reduced from 4px */
+    line-height: 1.2; /* Compact line height */
+    z-index: 1000; /* Ensure it stays above other content */
+    border-top: 1px solid var(--color-border);
 }
 
 /* Remove unused styles */
@@ -749,14 +799,14 @@ footer {
         opacity: 0;
     }
     to {
-        max-height: 200px;
+        max-height: 600px; /* Increased from 200px to accommodate splitpushbutton content */
         opacity: 1;
     }
 }
 
 @keyframes collapseDetails {
     from {
-        max-height: 200px;
+        max-height: 600px; /* Increased from 200px to match expand animation */
         opacity: 1;
     }
     to {

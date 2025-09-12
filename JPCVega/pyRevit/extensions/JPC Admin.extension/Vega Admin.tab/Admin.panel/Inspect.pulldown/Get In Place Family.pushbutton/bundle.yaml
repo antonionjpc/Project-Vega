@@ -1,6 +1,6 @@
 title:
-  en_us: Get in place families
+  en: Get in place families
 tooltip:
-  en_us: Get a total count and types of In Place Family in the current document and create a new 3D view named InPlace Families to isolate them
+  en: Get a total count and types of In Place Family in the current document and create a new 3D view named InPlace Families to isolate them
 author: 'Jean-Marc Couffin'
 contact: 'https://github.com/jmcouffin'

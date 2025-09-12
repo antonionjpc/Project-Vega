@@ -1,5 +1,8 @@
 title:
-  en_us: Views
+  en: Views
+tooltip:
+  en: |-
+    Tools for managing, searching, and modifying views
 layout:
     - Find Referring Views
     - -----

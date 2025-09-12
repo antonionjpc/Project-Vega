@@ -1,8 +1,8 @@
 title:
-  en_us: 
+  en: 
     Tabbly
 tooltip:
-  en_us: |-
+  en: |-
     Organize open tabs by color, and group by project.
     Does its best at visually separating open documents
 min_revit_version: 2019

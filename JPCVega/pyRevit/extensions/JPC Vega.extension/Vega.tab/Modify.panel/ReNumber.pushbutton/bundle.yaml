@@ -1,6 +1,6 @@
 title:
-  en_us: Renumber
+  en: Renumber
 tooltip:
-  en_us: ReNumber numbered elements in order of selection
-author: '{{author}}'
+  en: ReNumber numbered elements in order of selection
+author: {{author}}
 

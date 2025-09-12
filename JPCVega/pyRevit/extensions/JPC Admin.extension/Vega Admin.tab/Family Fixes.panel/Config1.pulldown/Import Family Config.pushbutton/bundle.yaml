@@ -1,10 +1,10 @@
 title:
-  en_us: |-
+  en: |-
     Import
     
     Config
 tooltip:
-  en_us: |-
+  en: |-
     Import family configurations from yaml file and modify current family.
     
     Family configuration file is expected to be a yaml file,

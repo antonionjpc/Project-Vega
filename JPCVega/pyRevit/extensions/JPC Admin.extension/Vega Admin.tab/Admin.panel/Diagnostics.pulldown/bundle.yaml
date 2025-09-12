@@ -1,2 +1,5 @@
 title:
-  en_us: Diagnostics
+  en: Diagnostics
+tooltip:
+  en: |-
+    Diagnostic tools for troubleshooting and system information

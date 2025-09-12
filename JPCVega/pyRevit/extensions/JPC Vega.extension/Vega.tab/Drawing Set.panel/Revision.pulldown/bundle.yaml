@@ -1,7 +1,8 @@
 title:
-  ru: Изменения
-  en_us: Revision
-  fr_fr: Révision
+  en: Revision
+tooltip:
+  en: |-
+    Tools for managing revisions, revision clouds, and revised sheets
 layout:
     - Create Revised Sheet Set
     - Copy Revisions to Open Documents

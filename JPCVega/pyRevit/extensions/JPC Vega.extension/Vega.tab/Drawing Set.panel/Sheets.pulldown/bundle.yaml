@@ -1,5 +1,8 @@
 title:
-  en_us: Sheets
+  en: Sheets
+tooltip:
+  en: |-
+    Tools for managing sheets, viewports, and sheet organization
 layout:
     - Copy Views
     - Move Views

@@ -1,2 +1,5 @@
 title:
-  en_us: Links
+  en: Links
+tooltip:
+  en: |-
+    Tools for managing Revit links and linked files

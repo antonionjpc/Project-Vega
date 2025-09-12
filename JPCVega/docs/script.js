@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', function() {
     let activePackage = null;
     let activeTab = null;
     let activePanel = null;
+    let autoScrollInProgress = false;
+    let autoScrollTimeoutId = null;
     
     // Load data from embedded JSON instead of fetch
     try {
@@ -31,6 +33,30 @@ document.addEventListener('DOMContentLoaded', function() {
         
         treeData = JSON.parse(jsonText);
         console.log('Data loaded successfully:', treeData);
+        
+        // Debug Override structure
+        if (treeData && treeData.tabs) {
+            const vegaTab = treeData.tabs.find(tab => tab.title === 'Vega');
+            if (vegaTab) {
+                const modifyPanel = vegaTab.children.find(panel => panel.title === 'Modify');
+                if (modifyPanel) {
+                    const overrideStack = modifyPanel.children.find(item => item.title === 'Override');
+                    if (overrideStack) {
+                        console.log('=== OVERRIDE STRUCTURE DEBUG ===');
+                        console.log(`Override stack found with ${overrideStack.children?.length || 0} children`);
+                        overrideStack.children?.forEach((child, idx) => {
+                            console.log(`  Child ${idx}: "${child.title}" (${child.type}) - ${child.children?.length || 0} nested children`);
+                            if (child.children && child.children.length > 0) {
+                                child.children.forEach((nested, nestedIdx) => {
+                                    console.log(`    Nested ${nestedIdx}: "${nested.title}" (${nested.type})`);
+                                });
+                            }
+                        });
+                    }
+                }
+            }
+        }
+        
         buildPackageNavigation();
     } catch (error) {
         console.error('Error loading data:', error);
@@ -53,6 +79,13 @@ document.addEventListener('DOMContentLoaded', function() {
             button.dataset.index = index;
             
             button.addEventListener('click', function() {
+                // Override delayed dimming on new click
+                if (autoScrollTimeoutId) {
+                    clearTimeout(autoScrollTimeoutId);
+                    autoScrollInProgress = false;
+                    console.log(`New package click - override delayed dimming`);
+                }
+                
                 // Much improved transition behavior - slower and more natural
                 const clickedIndex = parseInt(this.dataset.index);
                 const allButtons = document.querySelectorAll('.package-button');
@@ -138,6 +171,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 button.dataset.index = index;
                 
                 button.addEventListener('click', function() {
+                    // Override delayed dimming on new click
+                    if (autoScrollTimeoutId) {
+                        clearTimeout(autoScrollTimeoutId);
+                        autoScrollInProgress = false;
+                        console.log(`New tab click - override delayed dimming`);
+                    }
+                    
                     document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
                     this.classList.add('active');
                     
@@ -220,6 +260,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 button.dataset.index = index;
                 
                 button.addEventListener('click', function() {
+                    // Override delayed dimming on new click
+                    if (autoScrollTimeoutId) {
+                        clearTimeout(autoScrollTimeoutId);
+                        autoScrollInProgress = false;
+                        console.log(`New panel click - override delayed dimming`);
+                    }
+                    
                     document.querySelectorAll('.panel-button').forEach(btn => btn.classList.remove('active'));
                     this.classList.add('active');
                     
@@ -319,6 +366,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             });
             
+            // Add focus management for dimming effect
+            setupCardFocusManagement();
+            
             // Restore opacity
             cardsDisplay.style.opacity = '1';
             
@@ -403,7 +453,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         
         // Filter out items without a valid type
-        const validTypes = ['pushbutton', 'smartbutton', 'pulldown', 'stack', 'splitbutton', 'togglebutton'];
+        const validTypes = ['pushbutton', 'smartbutton', 'pulldown', 'stack', 'splitbutton', 'splitpushbutton', 'togglebutton'];
         if (!item.type || !validTypes.includes(item.type.toLowerCase())) {
             console.log(`Filtered out item with invalid type: ${item.title} (${item.type})`);
             return null;
@@ -473,22 +523,35 @@ document.addEventListener('DOMContentLoaded', function() {
             // Filter children for English content only
             const englishChildren = filterEnglishItems(item.children);
             
+            console.log(`Processing children for ${item.title}: ${item.children.length} total, ${englishChildren.length} English`);
+            
+            // Only proceed if we have valid English children
             if (englishChildren.length > 0) {
                 const childrenContainer = document.createElement('div');
                 childrenContainer.className = 'card-children';
                 
-                // Create expandable child items
+                // Create expandable child items directly without header
+                let actualChildrenCreated = 0;
                 englishChildren.forEach((child, index) => {
+                    console.log(`Creating child item: ${child.title} (${child.type})`);
                     const childItem = createChildItem(child, index);
                     if (childItem) {
                         childrenContainer.appendChild(childItem);
+                        actualChildrenCreated++;
+                    } else {
+                        console.warn(`Failed to create child item for: ${child.title}`);
                     }
                 });
                 
-                // Only add container if it has children
-                if (childrenContainer.children.length > 0) {
+                // Only add container if we actually created child items
+                if (actualChildrenCreated > 0) {
                     card.appendChild(childrenContainer);
+                    console.log(`Added children container with ${actualChildrenCreated} items for ${item.title}`);
+                } else {
+                    console.warn(`No child items were successfully created for ${item.title}`);
                 }
+            } else {
+                console.log(`No English children found for ${item.title}`);
             }
         }
         
@@ -503,16 +566,42 @@ document.addEventListener('DOMContentLoaded', function() {
             return null;
         }
         
+        console.log(`Creating child item: ${child.title} (${child.type})`);
+        
         const childItem = document.createElement('div');
         childItem.className = 'child-item';
         childItem.dataset.childIndex = index;
         
         // Check if child has expandable content (description or nested children)
-        const hasExpandableContent = (child.description && child.description.trim() && isEnglishText(child.description)) || 
-                                    (child.children && child.children.length > 0);
+        // Enhanced to ensure proper detection of expandable Override items and pushbuttons with descriptions
+        let hasExpandableContent = false;
+        
+        // Check for description - pushbuttons with descriptions should be expandable
+        if (child.description && child.description.trim() && isEnglishText(child.description)) {
+            hasExpandableContent = true;
+            console.log(`Item "${child.title}" marked expandable due to description`);
+        }
+        
+        // Check for children - with special handling for Override items
+        if (child.children && Array.isArray(child.children) && child.children.length > 0) {
+            // For Override-related items, be more lenient about expandable detection
+            if (child.title && child.title.toLowerCase().includes('override')) {
+                hasExpandableContent = true;
+                console.log(`Override item "${child.title}" marked as expandable (${child.children.length} children)`);
+            } else {
+                // For non-Override items, filter children first to ensure there are English children
+                const englishChildren = filterEnglishItems(child.children);
+                if (englishChildren && englishChildren.length > 0) {
+                    hasExpandableContent = true;
+                }
+            }
+        }
         
         if (hasExpandableContent) {
             childItem.classList.add('expandable');
+            console.log(`Child ${child.title} is expandable`);
+        } else {
+            console.log(`Child ${child.title} is NOT expandable - no description or children`);
         }
         
         // Add icon if available
@@ -531,17 +620,29 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.warn(`Child icon failed to load: ${child.icon}`);
             };
             
+            iconImg.onload = function() {
+                console.log(`Child icon loaded successfully: ${child.title}`);
+            };
+            
             childItem.appendChild(iconImg);
+        } else {
+            console.log(`No icon for child: ${child.title}`);
         }
         
         // Create child item content with detailed info
         const titleSpan = document.createElement('span');
         titleSpan.className = 'child-title';
         titleSpan.textContent = child.title || 'Untitled';
+        titleSpan.style.color = 'var(--color-text)';
+        titleSpan.style.fontWeight = 'var(--font-regular)';
         
         const typeIndicator = document.createElement('span');
         typeIndicator.className = 'child-detail-type';
         typeIndicator.textContent = child.type;
+        typeIndicator.style.color = 'var(--color-text-secondary)';
+        typeIndicator.style.fontSize = '11px';
+        typeIndicator.style.textTransform = 'uppercase';
+        typeIndicator.style.marginLeft = 'auto';
         
         childItem.appendChild(titleSpan);
         childItem.appendChild(typeIndicator);
@@ -551,28 +652,342 @@ document.addEventListener('DOMContentLoaded', function() {
             const expandIndicator = document.createElement('span');
             expandIndicator.className = 'child-expand-indicator';
             expandIndicator.textContent = '▼';
+            expandIndicator.style.marginLeft = '8px';
+            expandIndicator.style.fontSize = '12px';
+            expandIndicator.style.color = 'var(--color-accent)';
+            expandIndicator.style.transition = 'all 0.2s ease';
             childItem.appendChild(expandIndicator);
             
             // Add click handler for expansion
             childItem.addEventListener('click', function(e) {
                 e.stopPropagation();
+                
+                // Override delayed dimming on new click
+                if (autoScrollTimeoutId) {
+                    clearTimeout(autoScrollTimeoutId);
+                    autoScrollInProgress = false;
+                    console.log(`New child item click - override delayed dimming`);
+                }
+                
+                console.log(`CLICK EVENT: ${child.title} (${child.type}) - children: ${child.children?.length || 0}`);
+                
+                // Check if this is a nested item
+                const isNestedItem = this.closest('.child-nested-items') !== null;
+                if (isNestedItem) {
+                    console.log(`=== NESTED ITEM CLICK ===`);
+                    console.log(`Nested item: "${child.title}"`);
+                    const parentExpanded = this.closest('.child-expanded-details');
+                    if (parentExpanded) {
+                        const parentTitle = parentExpanded.previousElementSibling?.querySelector('.child-title')?.textContent || 'Unknown';
+                        console.log(`Parent item: "${parentTitle}"`);
+                    }
+                }
+                
+                // Special debug for Override items - both primary and nested
+                if (child.title && child.title.toLowerCase().includes('override')) {
+                    console.log(`OVERRIDE CLICK: Attempting to expand "${child.title}"`);
+                    console.log(`Override has expandable content: ${child.description ? 'YES (description)' : 'NO'}`);
+                    console.log(`Override description: "${child.description?.substring(0, 50) || 'None'}..."`);
+                    if (child.children && child.children.length > 0) {
+                        console.log(`Override has ${child.children.length} children to show`);
+                        child.children.forEach((c, idx) => console.log(`  ${idx}: ${c.title} (${c.type})`));
+                    }
+                    
+                    // Check if this is a nested Override item (Override Dimensions/Override text)
+                    if (isNestedItem) {
+                        console.log(`=== NESTED OVERRIDE CLICK ===`);
+                        console.log(`This is a nested Override item that should expand with description and auto-scroll`);
+                    }
+                    
+                    // Check if this is a nested Override item (Override Dimensions/Override text)
+                    const parentCard = this.closest('.package-card');
+                    if (parentCard) {
+                        console.log(`Override item is inside card: ${parentCard.querySelector('.card-title')?.textContent || 'Unknown'}`);
+                    }
+                }
+                
                 toggleChildExpansion(this, child);
             });
         }
         
+        console.log(`Successfully created child item: ${child.title}`);
         return childItem;
     }
     
-    // Toggle child item expansion
+    // Auto-scroll function to ensure expanded content is fully visible
+    function scrollToEnsureVisible(childElement, detailsPanel) {
+        console.log(`=== AUTO-SCROLL FUNCTION CALLED ===`);
+        console.log(`childElement:`, childElement);
+        console.log(`detailsPanel:`, detailsPanel);
+        
+        // Set auto-scroll state tracking
+        autoScrollInProgress = true;
+        console.log(`Auto-scroll flag set to true - dimming will be delayed for 2 seconds`);
+        
+        if (!childElement || !detailsPanel) {
+            console.error(`Missing elements - childElement: ${!!childElement}, detailsPanel: ${!!detailsPanel}`);
+            autoScrollInProgress = false;
+            return;
+        }
+        
+        const viewport = window;
+        const viewportHeight = viewport.innerHeight;
+        const viewportTop = viewport.pageYOffset || document.documentElement.scrollTop;
+        
+        const childTitle = childElement.querySelector('.child-title')?.textContent || 'Unknown item';
+        const isOverrideItem = childTitle.toLowerCase().includes('override');
+        
+        // Check if this is a nested Override item (nested inside another expanded item)
+        const isNestedItem = childElement.closest('.child-nested-items') !== null;
+        const parentExpandedItem = childElement.closest('.child-expanded-details');
+        
+        console.log(`=== AUTO-SCROLL DEBUG${isOverrideItem ? ' (OVERRIDE ITEM)' : ''}${isNestedItem ? ' (NESTED)' : ''} ===`);
+        console.log(`Item being scrolled: "${childTitle}"`);
+        console.log(`Is nested item: ${isNestedItem}`);
+        if (isNestedItem && parentExpandedItem) {
+            const parentTitle = parentExpandedItem.previousElementSibling?.querySelector('.child-title')?.textContent || 'Unknown parent';
+            console.log(`Parent expanded item: "${parentTitle}"`);
+        }
+        console.log(`Viewport height: ${viewportHeight}`);
+        console.log(`Current scroll position: ${viewportTop}`);
+        
+        // Check if page is scrollable
+        const pageHeight = Math.max(
+            document.body.scrollHeight,
+            document.body.offsetHeight,
+            document.documentElement.clientHeight,
+            document.documentElement.scrollHeight,
+            document.documentElement.offsetHeight
+        );
+        console.log(`Page height: ${pageHeight}, viewport height: ${viewportHeight}, scrollable: ${pageHeight > viewportHeight}`);
+        
+        if (pageHeight <= viewportHeight) {
+            console.warn(`Page is not scrollable - content fits within viewport`);
+            return;
+        }
+        
+        // Get the bounds of the expanded content
+        const childRect = childElement.getBoundingClientRect();
+        const panelRect = detailsPanel.getBoundingClientRect();
+        
+        console.log(`Child element rect:`, childRect);
+        console.log(`Panel rect:`, panelRect);
+        
+        // Calculate the total expanded area
+        const expandedTop = childRect.top + viewportTop;
+        const expandedBottom = panelRect.bottom + viewportTop;
+        const expandedHeight = expandedBottom - expandedTop;
+        
+        console.log(`Child element top: ${childRect.top} (absolute: ${expandedTop})`);
+        console.log(`Panel bottom: ${panelRect.bottom} (absolute: ${expandedBottom})`);
+        console.log(`Total expanded height: ${expandedHeight}`);
+        
+        // Always scroll to position expanded content in the upper portion for better visibility
+        // This is more aggressive than before - we want the content clearly visible
+        const targetScrollTop = expandedTop - (viewportHeight * 0.1); // 10% from top
+        
+        console.log(`Target scroll position: ${targetScrollTop}`);
+        
+        // Always scroll - don't check if it's "optimally positioned" as this was too conservative
+        const finalScrollTop = Math.max(0, targetScrollTop);
+        console.log(`Executing scroll to position ${finalScrollTop}`);
+        
+        // Store current scroll position to verify if scroll actually happened
+        const scrollBefore = window.pageYOffset || document.documentElement.scrollTop;
+        console.log(`Current scroll position before attempt: ${scrollBefore}`);
+        
+        // Add comprehensive scroll debugging
+        console.log(`=== SCROLL ENVIRONMENT DEBUG ===`);
+        console.log(`window.pageYOffset: ${window.pageYOffset}`);
+        console.log(`document.documentElement.scrollTop: ${document.documentElement.scrollTop}`);
+        console.log(`document.body.scrollTop: ${document.body.scrollTop}`);
+        console.log(`document.documentElement.scrollHeight: ${document.documentElement.scrollHeight}`);
+        console.log(`document.documentElement.clientHeight: ${document.documentElement.clientHeight}`);
+        console.log(`document.body.scrollHeight: ${document.body.scrollHeight}`);
+        console.log(`document.body.clientHeight: ${document.body.clientHeight}`);
+        console.log(`document.body.style.overflow: "${document.body.style.overflow}"`);
+        console.log(`document.documentElement.style.overflow: "${document.documentElement.style.overflow}"`);
+        const bodyComputedStyle = window.getComputedStyle(document.body);
+        const htmlComputedStyle = window.getComputedStyle(document.documentElement);
+        console.log(`Computed body overflow: "${bodyComputedStyle.overflow}"`);
+        console.log(`Computed html overflow: "${htmlComputedStyle.overflow}"`);
+        console.log(`=== END SCROLL ENVIRONMENT DEBUG ===`);
+        
+        // Try multiple scroll methods to ensure it works
+        let scrollSuccess = false;
+        try {
+            // Method 1: scrollTo with smooth behavior
+            window.scrollTo({
+                top: finalScrollTop,
+                behavior: 'smooth'
+            });
+            console.log(`Method 1 (scrollTo smooth) executed - target: ${finalScrollTop}`);
+            
+            // Verify scroll happened after a delay
+            setTimeout(() => {
+                const scrollAfter = window.pageYOffset || document.documentElement.scrollTop;
+                console.log(`SCROLL VERIFICATION: before=${scrollBefore}, after=${scrollAfter}, target=${finalScrollTop}`);
+                const scrollDiff = Math.abs(scrollAfter - scrollBefore);
+                if (scrollDiff < 10 && Math.abs(scrollAfter - finalScrollTop) > 50) {
+                    console.warn(`Smooth scroll appears to have failed - trying instant scroll backup`);
+                    // Try instant scroll as backup
+                    try {
+                        window.scrollTo(0, finalScrollTop);
+                        console.log(`Backup instant scroll executed to position: ${finalScrollTop}`);
+                        
+                        // Double-check after instant scroll
+                        setTimeout(() => {
+                            const scrollFinal = window.pageYOffset || document.documentElement.scrollTop;
+                            console.log(`Final scroll position after backup: ${scrollFinal}`);
+                            
+                            if (Math.abs(scrollFinal - finalScrollTop) > 50) {
+                                console.error(`Both smooth and instant scroll failed! Trying alternative methods...`);
+                                
+                                // Try scrolling the main container directly
+                                const mainContainer = document.querySelector('.main-container');
+                                if (mainContainer) {
+                                    console.log(`Trying to scroll main container...`);
+                                    mainContainer.scrollTop = finalScrollTop;
+                                    console.log(`Main container scrollTop set to: ${finalScrollTop}`);
+                                }
+                                
+                                // Try document.body.scrollTop
+                                document.body.scrollTop = finalScrollTop;
+                                console.log(`Document body scrollTop set to: ${finalScrollTop}`);
+                                
+                                // Final verification
+                                setTimeout(() => {
+                                    const scrollUltimate = window.pageYOffset || document.documentElement.scrollTop;
+                                    console.log(`Ultimate scroll position after all attempts: ${scrollUltimate}`);
+                                }, 100);
+                            }
+                        }, 100);
+                    } catch (e) {
+                        console.error(`Backup instant scroll failed:`, e);
+                    }
+                } else {
+                    console.log(`Scroll appears successful - moved ${scrollDiff} pixels`);
+                }
+            }, 600); // Wait longer for smooth scroll to complete
+            
+            scrollSuccess = true;
+        } catch (e) {
+            console.error(`Method 1 failed:`, e);
+            try {
+                // Method 2: scrollTo instant
+                window.scrollTo(0, finalScrollTop);
+                console.log(`Method 2 (scrollTo instant) executed`);
+                scrollSuccess = true;
+            } catch (e2) {
+                console.error(`Method 2 failed:`, e2);
+                try {
+                    // Method 3: document.documentElement.scrollTop
+                    document.documentElement.scrollTop = finalScrollTop;
+                    console.log(`Method 3 (documentElement.scrollTop) executed`);
+                    scrollSuccess = true;
+                } catch (e3) {
+                    console.error(`All scroll methods failed:`, e3);
+                }
+            }
+        }
+        
+        // Fallback: Try scrollIntoView on the clicked element
+        if (!scrollSuccess) {
+            try {
+                console.log(`Trying fallback scrollIntoView method`);
+                childElement.scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start',
+                    inline: 'nearest'
+                });
+                console.log(`Fallback scrollIntoView executed`);
+            } catch (e4) {
+                console.error(`Fallback scrollIntoView failed:`, e4);
+            }
+        }
+        
+        console.log(`Auto-scrolled to position "${childTitle}" content at top of viewport`);
+        if (isOverrideItem) {
+            console.log(`=== OVERRIDE AUTO-SCROLL COMPLETED ===`);
+        }
+        if (isNestedItem) {
+            console.log(`=== NESTED ITEM AUTO-SCROLL COMPLETED ===`);
+        }
+        
+        // Clear any existing timeout and set a 2-second delay before enabling dimming
+        if (autoScrollTimeoutId) {
+            clearTimeout(autoScrollTimeoutId);
+        }
+        autoScrollTimeoutId = setTimeout(() => {
+            autoScrollInProgress = false;
+            console.log(`Auto-scroll delay complete - dimming now enabled`);
+        }, 2000); // 2 second delay
+        
+        console.log(`=== END AUTO-SCROLL DEBUG ===`);
+    }
+
+    // Auto-scroll function to ensure a main card is fully visible
+    function scrollToEnsureCardVisible(cardElement) {
+        // Set auto-scroll state tracking
+        autoScrollInProgress = true;
+        console.log(`Card auto-scroll flag set to true - dimming will be delayed for 2 seconds`);
+        
+        const viewport = window;
+        const viewportHeight = viewport.innerHeight;
+        const viewportTop = viewport.pageYOffset || document.documentElement.scrollTop;
+        
+        // Get the bounds of the card
+        const cardRect = cardElement.getBoundingClientRect();
+        const cardTop = cardRect.top + viewportTop;
+        const cardHeight = cardRect.height;
+        
+        // Always scroll to position card in upper portion for optimal viewing
+        // More aggressive positioning - always scroll to bring card to top area
+        const targetScrollTop = cardTop - (viewportHeight * 0.15); // 15% from top
+        
+        // Always scroll - don't check positioning conditions
+        viewport.scrollTo({
+            top: Math.max(0, targetScrollTop), // Don't scroll above page top
+            behavior: 'smooth'
+        });
+        
+        const cardTitle = cardElement.querySelector('.card-title')?.textContent || 'Unknown card';
+        console.log(`Auto-scrolled to position "${cardTitle}" card optimally in viewport`);
+        
+        // Clear any existing timeout and set a 2-second delay before enabling dimming
+        if (autoScrollTimeoutId) {
+            clearTimeout(autoScrollTimeoutId);
+        }
+        autoScrollTimeoutId = setTimeout(() => {
+            autoScrollInProgress = false;
+            console.log(`Card auto-scroll delay complete - dimming now enabled`);
+        }, 2000); // 2 second delay
+    }
+
+    // Toggle child item expansion with nested accordion behavior
     function toggleChildExpansion(childElement, childData) {
         const isExpanded = childElement.classList.contains('expanded');
         
-        // Close any other expanded children in the same container
-        const container = childElement.closest('.card-children');
-        const otherExpanded = container.querySelectorAll('.child-item.expanded');
-        otherExpanded.forEach(item => {
+        // Find all currently expanded items
+        const allExpanded = document.querySelectorAll('.child-item.expanded');
+        
+        // Only close items that are not nested within each other
+        allExpanded.forEach(item => {
             if (item !== childElement) {
-                collapseChildItem(item);
+                // Check if the clicked item is nested inside this expanded item
+                const clickedIsNested = item.nextElementSibling && 
+                                       item.nextElementSibling.contains && 
+                                       item.nextElementSibling.contains(childElement);
+                
+                // Check if this item is nested inside the clicked item's expansion area
+                const thisIsNested = childElement.nextElementSibling && 
+                                    childElement.nextElementSibling.contains && 
+                                    childElement.nextElementSibling.contains(item);
+                
+                // Only collapse if they're not in a nested relationship
+                if (!clickedIsNested && !thisIsNested) {
+                    collapseChildItem(item);
+                }
             }
         });
         
@@ -587,6 +1002,15 @@ document.addEventListener('DOMContentLoaded', function() {
     function expandChildItem(childElement, childData) {
         childElement.classList.add('expanded');
         
+        // Enhanced debug for Override items
+        if (childData.title && childData.title.toLowerCase().includes('override')) {
+            console.log(`=== EXPANDING OVERRIDE ITEM: "${childData.title}" ===`);
+            console.log(`Item type: ${childData.type}`);
+            console.log(`Has description: ${childData.description ? 'YES' : 'NO'}`);
+            console.log(`Description length: ${childData.description?.length || 0}`);
+            console.log(`Has children: ${childData.children?.length || 0}`);
+        }
+        
         // Create or show details panel
         let detailsPanel = childElement.nextElementSibling;
         if (!detailsPanel || !detailsPanel.classList.contains('child-expanded-details')) {
@@ -597,6 +1021,17 @@ document.addEventListener('DOMContentLoaded', function() {
         // Animate expansion
         detailsPanel.classList.remove('hide');
         detailsPanel.classList.add('show');
+        
+        // Auto-scroll to ensure expanded content is visible
+        setTimeout(() => {
+            console.log(`Setting up auto-scroll timeout for: ${childData.title}`);
+            // Check if element is still visible and expanded before scrolling
+            if (childElement.classList.contains('expanded') && detailsPanel.classList.contains('show')) {
+                scrollToEnsureVisible(childElement, detailsPanel);
+            } else {
+                console.warn(`Element not properly expanded, skipping auto-scroll for: ${childData.title}`);
+            }
+        }, 300); // Increased timeout to allow expansion animation to complete
         
         console.log(`Expanded child: ${childData.title}`);
     }
@@ -640,48 +1075,67 @@ document.addEventListener('DOMContentLoaded', function() {
         
         content.appendChild(description);
         
-        // Nested children if any - filter for English
+        // Nested children if any - filter for English with special handling for Override items
         if (childData.children && childData.children.length > 0) {
-            const englishChildren = filterEnglishItems(childData.children);
+            let englishChildren;
+            
+            // Special handling for Override items - be more permissive
+            if (childData.title && childData.title.toLowerCase().includes('override')) {
+                console.log(`Processing Override item "${childData.title}" with ${childData.children.length} children`);
+                // For Override items, include all children (they should be English anyway)
+                englishChildren = childData.children.filter(child => 
+                    child && child.title && child.type
+                );
+            } else {
+                englishChildren = filterEnglishItems(childData.children);
+            }
             
             if (englishChildren.length > 0) {
                 const nestedContainer = document.createElement('div');
                 nestedContainer.className = 'child-nested-items';
                 
-                const nestedHeader = document.createElement('div');
-                nestedHeader.className = 'child-nested-header';
-                nestedHeader.textContent = `Nested Items (${englishChildren.length})`;
-                nestedContainer.appendChild(nestedHeader);
-                
-                // Show up to 3 nested items
-                englishChildren.slice(0, 3).forEach(nestedChild => {
+                // Create nested child items directly without header
+                let actualNestedCreated = 0;
+                englishChildren.forEach((nestedChild, index) => {
                     if (!nestedChild || !nestedChild.type) return;
                     
-                    const nestedItem = document.createElement('div');
-                    nestedItem.className = 'child-nested-item';
+                    console.log(`Creating nested child card: ${nestedChild.title} (${nestedChild.type})`);
                     
-                    const nestedType = document.createElement('span');
-                    nestedType.className = 'child-nested-type';
-                    nestedType.textContent = getTypeShortName(nestedChild.type);
+                    // Special debug for Override nested items
+                    if (nestedChild.title && nestedChild.title.toLowerCase().includes('override')) {
+                        console.log(`=== CREATING NESTED OVERRIDE ITEM ===`);
+                        console.log(`Title: "${nestedChild.title}"`);
+                        console.log(`Type: ${nestedChild.type}`);
+                        console.log(`Has description: ${!!nestedChild.description}`);
+                        console.log(`Description length: ${nestedChild.description?.length || 0}`);
+                        console.log(`Parent item: ${childData.title}`);
+                    }
                     
-                    const nestedTitle = document.createElement('span');
-                    nestedTitle.textContent = nestedChild.title || 'Untitled';
-                    
-                    nestedItem.appendChild(nestedType);
-                    nestedItem.appendChild(nestedTitle);
-                    nestedContainer.appendChild(nestedItem);
+                    const nestedCard = createChildItem(nestedChild, index);
+                    if (nestedCard) {
+                        nestedContainer.appendChild(nestedCard);
+                        actualNestedCreated++;
+                        
+                        // Special verification for Override nested items
+                        if (nestedChild.title && nestedChild.title.toLowerCase().includes('override')) {
+                            console.log(`Nested Override item created successfully: ${nestedChild.title}`);
+                            console.log(`Has expandable class: ${nestedCard.classList.contains('expandable')}`);
+                            console.log(`Has click handler: ${nestedCard.onclick ? 'YES' : 'NO'}`);
+                        }
+                    } else {
+                        console.warn(`Failed to create nested child card for: ${nestedChild.title}`);
+                    }
                 });
                 
-                if (englishChildren.length > 3) {
-                    const moreIndicator = document.createElement('div');
-                    moreIndicator.className = 'child-nested-item';
-                    moreIndicator.innerHTML = `<em>... and ${englishChildren.length - 3} more items</em>`;
-                    moreIndicator.style.fontStyle = 'italic';
-                    moreIndicator.style.opacity = '0.7';
-                    nestedContainer.appendChild(moreIndicator);
+                // Only add container if we actually created nested items
+                if (actualNestedCreated > 0) {
+                    content.appendChild(nestedContainer);
+                    console.log(`Added nested container with ${actualNestedCreated} items for ${childData.title}`);
+                } else {
+                    console.warn(`No nested items were successfully created for ${childData.title}`);
                 }
-                
-                content.appendChild(nestedContainer);
+            } else {
+                console.log(`No valid English children found for ${childData.title}`);
             }
         }
         
@@ -706,5 +1160,75 @@ document.addEventListener('DOMContentLoaded', function() {
         
         // Return the mapped type or first 3 characters if not found
         return typeMap[baseType] || baseType.substring(0, 3).toUpperCase();
+    }
+    
+    // Setup focus management for card dimming effect
+    function setupCardFocusManagement() {
+        const cards = document.querySelectorAll('.item-card');
+        const cardsContainer = document.getElementById('cards-display');
+        
+        if (!cards.length || !cardsContainer) return;
+        
+        // Helper function to apply focus with auto-scroll delay check
+        function applyCardFocus(targetCard) {
+            if (autoScrollInProgress) {
+                console.log(`Auto-scroll in progress - delaying dimming effect for 2 seconds`);
+                return; // Don't apply dimming while auto-scroll is active
+            }
+            
+            // Clear any existing focused card
+            cards.forEach(c => c.classList.remove('card-focused'));
+            
+            // Set target card as focused
+            targetCard.classList.add('card-focused');
+            cardsContainer.classList.add('has-focus');
+        }
+        
+        // Helper function to clear focus with auto-scroll delay check
+        function clearCardFocus() {
+            if (autoScrollInProgress) {
+                console.log(`Auto-scroll in progress - maintaining current focus state`);
+                return; // Don't clear focus while auto-scroll is active
+            }
+            
+            cards.forEach(card => card.classList.remove('card-focused'));
+            cardsContainer.classList.remove('has-focus');
+        }
+        
+        // Remove any existing focus states
+        cardsContainer.classList.remove('has-focus');
+        cards.forEach(card => card.classList.remove('card-focused'));
+        
+        cards.forEach(card => {
+            // Add mouseenter event for fast focus
+            card.addEventListener('mouseenter', function() {
+                applyCardFocus(this);
+            });
+        });
+        
+        // Add mouseleave for the entire cards container to clear focus
+        cardsContainer.addEventListener('mouseleave', function() {
+            clearCardFocus();
+        });
+        
+        // Handle child item interactions to maintain card focus
+        document.addEventListener('click', function(event) {
+            const clickedCard = event.target.closest('.item-card');
+            if (clickedCard) {
+                // Override delayed dimming on new click
+                if (autoScrollTimeoutId) {
+                    clearTimeout(autoScrollTimeoutId);
+                    autoScrollInProgress = false;
+                    console.log(`New card click - override delayed dimming`);
+                }
+                
+                applyCardFocus(clickedCard);
+                
+                // Auto-scroll to ensure the clicked card is fully visible
+                setTimeout(() => {
+                    scrollToEnsureCardVisible(clickedCard);
+                }, 50); // Reduced delay for more responsive scrolling
+            }
+        });
     }
 });
