@@ -64,5 +64,14 @@ all_files_with_sizes.txt
 sorted_file_sizes.txt
 file_sizes.txt
 
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
 # Keep the .gitignore file itself
 !.gitignore
+
+# Keep GitHub workflows and configuration
+!.github/
+!.github/**
