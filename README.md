@@ -1,32 +1,243 @@
-<img src="static/logo/pyRevitLogo R5_WithTitle.svg" width="640" />
+# Project Vega - Advanced Revit Tools Suite
 
-&nbsp;
+![Project Vega](https://img.shields.io/badge/Version-1.0.2-blue.svg) ![pyRevit](https://img.shields.io/badge/pyRevit-4.8.16-green.svg) ![Revit](https://img.shields.io/badge/Revit-2022%2B-red.svg)
 
-[![GitHub issues](https://img.shields.io/github/issues/pyrevitlabs/pyRevit.svg?style=for-the-badge)](https://github.com/pyrevitlabs/pyRevit/issues)
-[![GitHub forks](https://img.shields.io/github/forks/pyrevitlabs/pyRevit.svg?style=for-the-badge)](https://github.com/pyrevitlabs/pyRevit/network)
-[![GitHub stars](https://img.shields.io/github/stars/pyrevitlabs/pyRevit.svg?style=for-the-badge&colorB=red)](https://github.com/pyrevitlabs/pyRevit/stargazers)
-[![License: GPL v3](https://img.shields.io/badge/License-GPL%20v3-blue.svg?style=for-the-badge)](http://www.gnu.org/licenses/gpl-3.0)
-[![made with love in portland](https://img.shields.io/badge/%3C%2F%3E%20with%20%3C3-Portland%2C%20OR-green.svg?style=for-the-badge)](https://en.wikipedia.org/wiki/Portland,_Oregon)
+Project Vega is a comprehensive suite of advanced Revit tools built on the pyRevit framework, designed to enhance productivity and streamline workflows for architectural and engineering professionals. The project includes powerful automation tools, custom UI themes, and robust deployment infrastructure.
 
-&nbsp;
+## 🚀 Quick Start
 
-pyRevit helps you quickly sketch out your automation and addon ideas, in whichever language that you are most comfortable with, inside the Revit environment and using its APIs. It also ships with an extensive set of powerful tools that showcase its capabilities as a development environment. Download and install pyRevit, launch Revit, and note the new pyRevit tab that includes these tools. pyRevit also ships with a handy CLI utility for customized configuration and deployment of your tools, and a telemetry server to monitor pyRevit usage across your teams.
+### Prerequisites
+- Windows 10/11
+- Autodesk Revit 2022 or later
+- .NET Framework 4.8+
+- Network access for deployment (if using shared deployment)
 
-&nbsp;
+### Installation
+1. Navigate to the deployment directory: `00_Test Deployments/00_Deployment Stack/`
+2. Run the deployment script using one of these methods:
 
-### pyRevit can help you
+**Method 1: One-Line Execution (Recommended)**
+```powershell
+PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; & '.\config-JPCtools-AI.ps1'}"
+```
 
-- Add a **powerful set of free tools to your Revit workflows**.
-- **Sketch out** your automation **ideas quickly** in python
-- **Write your own Revit addons** for Revit using python ([IronPython](https://ironpython.net/) or [CPython](https://www.python.org/)), C#, VB.Net
-- **Distribute your tools** (pyRevit, [Dynamo](https://dynamobim.org/), or [Grasshopper](https://www.rhino3d.com/inside)) easily to your teams using a unified interface
-- **Share your tools** with the community
+**Method 2: Override Script**
+```powershell
+.\execpol-override.ps1
+```
 
-&nbsp;
+**Method 3: Batch File**
+```cmd
+.\execpol-override.bat
+```
 
-# Getting Started
+## 📁 Directory Structure
 
-## Get Started Using pyRevit
+### Root Level
+```
+Project-Vega/
+├── JPCVega/                    # Main project directory
+├── Themes/                     # UI themes and styling
+├── 00_Test Deployments/        # Deployment testing infrastructure
+├── .vscode/                    # VS Code configuration
+└── README.md                   # This file
+```
+
+### JPCVega Directory
+```
+JPCVega/
+├── pyRevit/                    # pyRevit core and extensions
+│   ├── extensions/             # Vega extension suite
+│   │   ├── JPC Vega.extension/      # Main tools collection
+│   │   ├── JPC Admin.extension/     # Administrative tools
+│   │   └── JPC Config.extension/    # Configuration utilities
+│   ├── pyrevitlib/            # pyRevit library modules
+│   └── site-packages/         # Python dependencies
+├── docs/                       # Documentation and generators
+│   ├── Generate-DirectoryDocs-Optimized.ps1  # Fast doc generator
+│   ├── v10/                    # Legacy documentation scripts
+│   └── *.md                    # Various documentation files
+└── tests/                      # Deployment and testing files
+    ├── deployment_test_instructions.md
+    ├── deployment_script_reference.md
+    └── deployment_test_log.md
+```
+
+### Deployment Infrastructure
+```
+00_Test Deployments/
+└── 00_Deployment Stack/
+    ├── config-JPCtools-AI.ps1      # Main deployment script
+    ├── deploy-JPCtools-AI.ps1      # Orchestration script
+    ├── PathResolver.ps1             # Path resolution module
+    ├── execpol-override.ps1         # Execution policy handler
+    ├── Dependencies/                # Installation dependencies
+    │   ├── NDP481-x86-x64-AllOS-ENU.exe     # .NET Framework
+    │   └── pyRevit_CLI_4.8.16.24121_admin_signed.exe
+    └── version.txt                  # Version tracking
+```
+
+### Themes Directory
+```
+Themes/
+├── LCARS-24/                   # Star Trek LCARS theme
+├── JPCVega-UserGuide.ai        # Design assets
+├── *.css                       # Theme stylesheets
+├── *.html                      # Theme demos
+└── *.png                       # Theme assets
+```
+
+## 🔧 Tools and Extensions
+
+### JPC Vega Extension (Main Tools)
+- **Modify Panel**: Pattern creation, element modification tools
+- **Keynotes Panel**: Keynote management and automation
+- **Drawing Set Panel**: Schedule creation, drawing set utilities
+- **Families Panel**: Family management and loading tools
+- **UI Panel**: Interface customization and utilities
+
+### JPC Config Extension
+- **Settings**: Configuration management
+- **Help Docs**: Documentation access
+- **About**: Version and system information
+- **Search**: Tool search functionality
+- **Reload**: Extension reload utilities
+
+### JPC Admin Extension (Optional)
+- **Admin Panel**: Administrative tools and utilities
+- **Family Fixes Panel**: Family repair and maintenance tools
+- **Links**: External link management and utilities
+
+## 🚢 Deployment
+
+### Deployment Logic
+The deployment system uses a modular PowerShell architecture:
+
+1. **PathResolver Module**: Dynamically resolves deployment paths
+2. **Version Management**: Tracks versions using `10.txt` and `version.txt`
+3. **Dependency Installation**: Automated .NET and pyRevit CLI setup
+4. **Extension Management**: Handles extension extraction and configuration
+5. **Error Handling**: Comprehensive error handling and retry logic
+
+### Deployment Flow
+```
+1. PathResolver validates and sets paths
+2. Dependencies are checked and installed
+3. pyRevit core is cloned (beta{version}JPCVega)
+4. Extensions are extracted and configured
+5. User prompt for admin extension installation
+6. Revit configuration is applied
+7. Installation is validated and logged
+```
+
+### Network Deployment
+- Supports shared drive deployment via `%SYSTEM%` mapping
+- Handles network disconnections gracefully
+- Includes retry logic for network-dependent operations
+
+## 🧪 Testing
+
+### Test Infrastructure
+Located in `JPCVega/tests/` and `00_Test Deployments/`:
+
+### Testing Methods
+1. **VM-Based Testing**: Clean Windows VM with snapshot capability
+2. **Multiple Installation Methods**: Tests all deployment approaches
+3. **Error Handling Validation**: Network disconnection and retry testing
+4. **Clean Installation Testing**: Fresh Revit installation validation
+
+### Test Scenarios
+- **Basic Installation**: Single extension deployment
+- **Full Installation**: All extensions with admin tools
+- **Error Handling**: Network failures and recovery
+- **Policy Validation**: PowerShell execution policy handling
+
+### Validation Checklist
+- [ ] Dependencies installed (.NET 4.8, CLI)
+- [ ] pyRevit core cloned successfully
+- [ ] Extensions extracted correctly
+- [ ] User prompt functions properly
+- [ ] Tabs load in Revit
+- [ ] Configuration settings applied
+- [ ] Logging works correctly
+- [ ] Error handling functions
+- [ ] Network issues handled gracefully
+
+## 📚 Documentation Generation
+
+### Optimized Documentation System
+The project includes an optimized documentation generation system:
+
+**Script**: `JPCVega/docs/Generate-DirectoryDocs-Optimized.ps1`
+
+**Features**:
+- **Performance**: 97% faster than legacy scripts (0.79s vs 30s)
+- **YAML Parsing**: Automatic bundle.yaml processing
+- **HTML Output**: Generates comprehensive HTML documentation
+- **Configurable**: Command-line parameters for customization
+
+**Usage**:
+```powershell
+.\Generate-DirectoryDocs-Optimized.ps1 -Debug -Verbose -SkipBrowser
+```
+
+**Parameters**:
+- `-Debug`: Enable detailed debugging output
+- `-Verbose`: Show progress messages
+- `-ExtensionsPath`: Custom extensions directory
+- `-OutputPath`: Custom output file location
+- `-SkipBrowser`: Don't auto-open browser
+
+## 🔄 Version Management
+
+### Current Version: Vega-1.0.2
+- **Core Version**: 10 (from `10.txt`)
+- **Build Version**: 12 (from `version.txt`)
+- **pyRevit CLI**: 4.8.16.24121
+- **Target Framework**: .NET 4.8
+
+### Upcoming Merges
+This README assumes the integration of:
+- **Vega-1.0.2 branch**: Latest stable features
+- **Dev-Documentation branch**: Enhanced documentation
+
+### Version Tracking
+- `10.txt`: Major version number
+- `version.txt`: Build/patch version
+- Extensions use semantic versioning
+- Clone naming: `beta{version}JPCVega`
+
+## 🛠️ Development
+
+### Development Environment Setup
+1. Clone the repository
+2. Install pyRevit CLI
+3. Configure development environment:
+   ```powershell
+   pyrevit env create vega-dev --python 2.7
+   pyrevit extend ui "JPC Vega" JPCVega/pyRevit/extensions/
+   ```
+
+### Extension Development
+- Follow pyRevit extension structure
+- Use `bundle.yaml` for configuration
+- Implement proper error handling
+- Follow existing code patterns
+
+### Contributing Guidelines
+1. **Fork** the repository
+2. **Create** a feature branch
+3. **Test** thoroughly using the test infrastructure
+4. **Document** changes appropriately
+5. **Submit** a pull request
+
+### Code Standards
+- Follow pyRevit coding conventions
+- Use proper YAML formatting in bundle files
+- Include comprehensive error handling
+- Document all public functions
+
+## 🔍 Troubleshooting
 
 [Install pyRevit](https://www.notion.so/Install-pyRevit-98ca4359920a42c3af5c12a7c99a196d)
 
@@ -63,88 +274,39 @@ pyRevit helps you quickly sketch out your automation and addon ideas, in whichev
 
 [pyRevit For Teams](https://www.notion.so/pyRevit-For-Teams-ddc6c312d6f6488691eed2ec7704fd97)
 
-&nbsp;
 
-# Staying Updated
+### Common Issues
+1. **PowerShell Execution Policy**: Use provided override scripts
+2. **Network Connectivity**: Check `%SYSTEM%` drive mapping
+3. **Dependencies**: Ensure .NET 4.8+ is installed
+4. **Revit Version**: Verify Revit 2022+ compatibility
 
-Follow [pyRevit on Twitter](https://twitter.com/pyrevit) to stay notified about the upcoming changes and follow [pyRevit Release Notes](https://github.com/pyrevitlabs/pyRevit/releases) for the breaking changes
+### Diagnostic Tools
+- Check `deploy.log` for detailed installation logs
+- Use deployment test scripts for validation
+- Review error messages in PowerShell output
+- Verify extensions appear in Revit tabs
 
-**↓** Check out the blog for news
+### Support Resources
+- **Documentation**: `JPCVega/docs/` directory
+- **Test Scripts**: `JPCVega/tests/` directory
+- **Deployment Logs**: Located in deployment directory
+- **Configuration Help**: `Understanding YAML Configuration.md`
 
-[Blog](https://www.notion.so/Blog-5bcadb69d8ab43c8ba5ee547e42a129f)
+## 📄 License
 
-**↓** And the future plans for pyRevit are laid out here
+Copyright © 2024 JPC Tools. All rights reserved.
 
-[Roadmap](https://www.notion.so/Roadmap-8f353f66ffe94a5ea6676f0d3c5df5bd)
+This project is part of the JPC Tools suite for Autodesk Revit. Unauthorized distribution or modification is prohibited.
 
-&nbsp;
+## 🤝 Acknowledgments
 
-# Dealing with Issues
-
-Check the list of [Currently Open](https://github.com/pyrevitlabs/pyRevit/issues) and [Previously Reported Issues](https://github.com/pyrevitlabs/pyRevit/issues?q=is%3Aissue+is%3Aclosed) for anything similar to yours.
-
-**↓** See the FAQ page for questions
-
-[FAQs](https://www.notion.so/FAQs-70774c29e0ed41388f9a7857bc2e24dc)
-
-**↓** See the guide below on how to report new issues
-
-[Reporting New Issues](https://www.notion.so/Reporting-New-Issues-f1fdd62cf6074b318bfe8ddfbc2d8d98)
-
-&nbsp;
-
-# Getting Involved
-
-**↓** Get involved with the community of developers, creating tools with and for pyRevit
-
-[Community](https://www.notion.so/Community-eb501192c78c4d2f884f0cc34532058e)
-
-## Share Your Passion
-
-**↓** Help making pyRevit better
-
-[Help with Documentation](https://www.notion.so/Help-with-Documentation-3ad04b6431a046a3bc9ca584eeea51fa)
-
-[Help Translate pyRevit](https://www.notion.so/Help-Translate-pyRevit-c26063a6c9824667a07c6a40b28c70d4)
-
-[Create Tutorials](https://www.notion.so/Create-Tutorials-d25685ddb11d4eb6a76001325715cfb5)
-
-[Share Revit Build Numbers](https://www.notion.so/Share-Revit-Build-Numbers-90817d95875c48d0accb802035bfcb68)
-
-## Share Your Code
-
-**↓** Help making pyRevit core and tools better
-
-[Improve pyRevit Core](https://www.notion.so/Improve-pyRevit-Core-109f014ece0043ed8e523605312b1305)
-
-[Contribute New Tools](https://www.notion.so/Contribute-New-Tools-800ecc0cee8e47b484f22359c4fe4307)
-
-[Share Your Extensions](https://www.notion.so/Share-Your-Extensions-48ff84d4eae846f4aa9567fca32ff4fe)
-
-[Bundle Shelf](https://www.notion.so/Bundle-Shelf-d1b57b18fd33426aa77d29de2e8b6cf7)
-
-## Share Your Coins
-
-**↓** Help making pyRevit financially stronger
-
-[Support on OpenCollective](https://opencollective.com/pyrevitlabs)
-
-[Support on Patreon](https://www.notion.so/Support-on-Patreon-cdf92ba547154f7a85d32b526dc5e59b)
-
-[Supporters](https://www.notion.so/Supporters-4f3350243ba24dcd8228df6262723629)
-
-# Contributors
-
-Made with [contrib.rocks](https://contrib.rocks)
-
-<a href="https://github.com/pyrevitlabs/pyRevit/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=pyrevitlabs/pyRevit" />
-</a>&nbsp;
+- Built on the [pyRevit](https://github.com/pyrevitlabs/pyRevit) framework
+- LCARS theme inspired by Star Trek design language
+- Community contributions and feedback
 
 ---
 
-**</>** with 🖤 in [Portland](https://en.m.wikipedia.org/wiki/Portland,_Oregon), Oregon
+**Made with ❤️ for the Revit community**
 
-Copyright © 2014-2024 by Ehsan Iran-Nejad (pyrevitlabs.io) - All Rights Reserved
-
-No part of this publication may be reproduced, distributed, or transmitted in any form or by any means, including photocopying, recording, or other electronic or mechanical methods, without the prior written permission of the publisher.
+For more information, visit the documentation in `JPCVega/docs/` or run the help tools from the Vega Config tab in Revit.

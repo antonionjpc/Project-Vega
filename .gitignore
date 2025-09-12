@@ -72,6 +72,11 @@ __pycache__/
 # Keep the .gitignore file itself
 !.gitignore
 
+
 # Keep GitHub workflows and configuration
 !.github/
 !.github/**
+
+# Keep the README file
+!README.md
+
