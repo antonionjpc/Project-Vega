@@ -1,0 +1,92 @@
+name: Issue Management
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
+
+jobs:
+  issue-triage:
+    runs-on: ubuntu-latest
+    if: github.repository == 'anorsworthy/Project-Vega'
+    
+    steps:
+      - name: Add needs-triage label to new issues
+        if: github.event.action == 'opened'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.addLabels({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: ['needs-triage']
+            });
+
+      - name: Auto-label bug reports
+        if: github.event.action == 'opened' && contains(github.event.issue.title, 'bug') || contains(github.event.issue.body, 'bug')
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.addLabels({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: ['bug']
+            });
+
+      - name: Auto-label feature requests
+        if: github.event.action == 'opened' && (contains(github.event.issue.title, 'feature') || contains(github.event.issue.title, 'enhancement') || contains(github.event.issue.body, 'feature request'))
+        uses: actions/github-script@v7
+        with:
+          script: |
+            github.rest.issues.addLabels({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: ['enhancement']
+            });
+
+      - name: Welcome first-time contributors
+        if: github.event.action == 'opened'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: issues } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              creator: context.issue.user.login,
+              state: 'all'
+            });
+            
+            if (issues.length === 1) {
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: `👋 Welcome to Project Vega! Thank you for opening your first issue. 
+
+Please make sure you've provided all the necessary information to help us understand and address your issue:
+- Clear description of the problem or feature request
+- Steps to reproduce (for bugs)
+- Expected vs actual behavior
+- Environment details (Revit version, pyRevit version, etc.)
+
+A maintainer will review your issue soon. Thank you for contributing to Project Vega! 🚀`
+              });
+            }
+
+      - name: Thank contributors for feedback
+        if: github.event.action == 'created' && github.event.issue.user.login != github.event.comment.user.login
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const comment = context.payload.comment.body.toLowerCase();
+            if (comment.includes('thank') || comment.includes('fix') || comment.includes('work')) {
+              await github.rest.reactions.createForIssueComment({
+                comment_id: context.payload.comment.id,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                content: 'heart'
+              });
+            }

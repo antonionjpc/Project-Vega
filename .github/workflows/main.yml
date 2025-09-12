@@ -1,0 +1,207 @@
+name: Project Vega CI/CD
+on:
+  # when PRs from forked repos are merged
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'bin/**'
+      - 'dev/**'
+      - 'extensions/**'
+      - 'pyrevitlib/**'
+      - 'release/**'
+      - 'site-packages/**'
+      - '.github/workflows/**'
+  # when PR to main is created
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'bin/**'
+      - 'dev/**'
+      - 'extensions/**'
+      - 'pyrevitlib/**'
+      - 'release/**'
+      - 'site-packages/**'
+      - '.github/workflows/**'
+  # manual run
+  workflow_dispatch:
+
+env:
+  ReleaseBranch: "main"
+  MainRepo: "anorsworthy/Project-Vega"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Report Context
+        run: |
+          echo "run: ${{ github.run_number }}"
+          echo "job: ${{ github.job }}"
+          echo "event_name: ${{ github.event_name }}"
+          echo "event_path: ${{ github.event_path }}"
+          echo "repository: ${{ github.repository }}"
+          echo "ref: ${{ github.ref }}"
+          echo "head_ref: ${{ github.head_ref }}"
+          echo "base_ref: ${{ github.base_ref }}"
+          echo "commit: ${{ github.sha }}"
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Prepare Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare Python Dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pipenv
+          pip install docopt requests pygount pyyaml setuptools black ruff
+
+      # needed for .NET projects if any
+      - name: Prepare .NET 8.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Prepare msbuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Prepare git
+        if: (github.repository == env.MainRepo)
+        uses: fregante/setup-git-user@v2
+
+      - name: Check Build Environment
+        if: (github.repository == env.MainRepo)
+        run: python dev/pyrevit.py check
+
+      - name: Update Copyright Info
+        if: (github.repository == env.MainRepo)
+        run: |
+          python dev/pyrevit.py set year
+
+      # WIP only - for develop branch and PR builds
+      - name: Update Build Info (WIP)
+        if: (github.base_ref != env.ReleaseBranch && github.repository == env.MainRepo)
+        run: |
+          python dev/pyrevit.py set build wip
+
+      # RELEASE only - for main branch builds
+      - name: Update Build Info (Release)
+        if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)
+        run: |
+          python dev/pyrevit.py set build release
+
+      - name: Publish Build Info
+        if: (github.repository == env.MainRepo)
+        run: |
+          python dev/pyrevit.py set products
+
+      - name: Build Products
+        run: |
+          python dev/pyrevit.py build products
+
+      - name: Get Build Version
+        if: (github.repository == env.MainRepo)
+        id: buildversion
+        shell: powershell
+        run: |
+          if (Test-Path "pyrevitlib/pyrevit/version") {
+            $version = Get-Content "pyrevitlib/pyrevit/version" -Raw
+            $version = $version.Trim()
+            Write-Output "content=$version" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Output "content=unknown" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Get Install Version
+        id: installversion
+        shell: powershell
+        run: |
+          if (Test-Path "release/version") {
+            $version = Get-Content "release/version" -Raw
+            $version = $version.Trim()
+            Write-Output "content=$version" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Output "content=unknown" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Build Installers
+        run: |
+          python dev/pyrevit.py build installers
+
+      # Upload build artifacts for both WIP and Release builds
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-vega-build-${{ github.run_number }}
+          path: |
+            dist/*
+            release/*
+          retention-days: 30
+
+      - name: Generate Release Notes (Release)
+        if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python dev/pyrevit.py report releasenotes > release_notes.md
+
+      - name: Commit & Tag Changes (Release)
+        if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)
+        # configure git and commit changes
+        run: |
+          python dev/pyrevit.py build commit
+          git push
+          git push --tags
+
+      - name: Publish Release (Release)
+        id: publish_release
+        if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v${{ steps.buildversion.outputs.content }}
+          name: Project Vega v${{ steps.installversion.outputs.content }}
+          body_path: release_notes.md
+          draft: true
+          prerelease: false
+          files: |
+            dist/*
+
+      - name: Merge To Main (Release)
+        if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)
+        # configure git and commit changes
+        run: |
+          git checkout ${{ github.base_ref }}
+          git merge ${{ github.head_ref }}
+          git push
+          git checkout ${{ github.head_ref }}
+
+      - name: Notify Issue Threads (WIP)
+        if: (github.ref == 'refs/heads/develop' && github.repository == env.MainRepo)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python dev/pyrevit.py notify wip https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+      - name: Notify Issue Threads (Release)
+        if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python dev/pyrevit.py notify release ${{ steps.publish_release.outputs.url }}
+
+      - name: Increment Version & Commit (Release)
+        if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)
+        run: |
+          python dev/pyrevit.py set next-version
+          git push

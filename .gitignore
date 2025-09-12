@@ -7,6 +7,42 @@
 !Themes/
 !Themes/**
 
+# Keep pyRevit core files and directories in root
+!bin/
+!bin/**
+!extensions/
+!extensions/**
+!pyrevitlib/
+!pyrevitlib/**
+!site-packages/
+!site-packages/**
+!release/
+!release/**
+!static/
+!static/**
+!docs/
+!docs/**
+!dev/
+!dev/**
+!extras/
+!extras/**
+!licenses/
+!licenses/**
+!todo/
+!todo/**
+
+# Keep pyRevit configuration files
+!pyRevitfile
+!pyproject.toml
+!mkdocs.yml
+!Pipfile
+!Pipfile.lock
+!README.md
+!LICENSE.*
+!CODE_OF_CONDUCT.md
+!CONTRIBUTING.md
+!CREDITS.md
+
 # Keep the parent test deployment directory itself
 !00_Test Deployments/
 # Ignore everything inside 00_Test Deployments by default
@@ -28,8 +64,19 @@ all_files_with_sizes.txt
 sorted_file_sizes.txt
 file_sizes.txt
 
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
 # Keep the .gitignore file itself
 !.gitignore
 
+
+# Keep GitHub workflows and configuration
+!.github/
+!.github/**
+
 # Keep the README file
 !README.md
+
