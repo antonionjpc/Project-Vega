@@ -7,9 +7,41 @@
 !Themes/
 !Themes/**
 
-# Keep pyRevit directory and its contents
-!pyRevit/
-!pyRevit/**
+# Keep pyRevit core files and directories in root
+!bin/
+!bin/**
+!extensions/
+!extensions/**
+!pyrevitlib/
+!pyrevitlib/**
+!site-packages/
+!site-packages/**
+!release/
+!release/**
+!static/
+!static/**
+!docs/
+!docs/**
+!dev/
+!dev/**
+!extras/
+!extras/**
+!licenses/
+!licenses/**
+!todo/
+!todo/**
+
+# Keep pyRevit configuration files
+!pyRevitfile
+!pyproject.toml
+!mkdocs.yml
+!Pipfile
+!Pipfile.lock
+!README.md
+!LICENSE.*
+!CODE_OF_CONDUCT.md
+!CONTRIBUTING.md
+!CREDITS.md
 
 # Keep the parent test deployment directory itself
 !00_Test Deployments/
