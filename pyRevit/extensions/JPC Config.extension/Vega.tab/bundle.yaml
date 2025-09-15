@@ -1,0 +1,6 @@
+layout:
+    - Config[beforeall:]
+#background: 
+  #panel: '#333333'
+  #title: 'CCFFFF'
+  #slideout: 'FFCCFF'

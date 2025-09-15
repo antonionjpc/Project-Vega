@@ -1,0 +1,8 @@
+title:
+  en: Override
+tooltip:
+  en: |-
+    Tools for overriding element graphics and text
+layout:
+    - Override Dims
+    - Override Text

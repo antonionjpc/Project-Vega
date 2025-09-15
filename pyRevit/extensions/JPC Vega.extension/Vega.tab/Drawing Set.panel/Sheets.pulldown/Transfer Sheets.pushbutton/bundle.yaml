@@ -1,0 +1,12 @@
+help_url: 
+title:
+  en: Transfer Sheets To Open Documents
+tooltip:
+  en: |-
+    Copies selected or current sheet(s) to other projects currently open in
+    Revit. For technical reasons the destination project requires at least one 
+    Legend view beforehand.
+    
+    NOTE: In some circumstances, this tool may be useful for quickly
+    copying modeled elements from one project to another. Refer to Documentation
+    for more information.

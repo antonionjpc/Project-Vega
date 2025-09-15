@@ -1,0 +1,12 @@
+layout:
+    - Search
+    - -----
+    - Help Docs
+    - ">>>>>"
+    - Settings
+    - Reload
+    - About
+#background: 
+  #panel: '#333333'
+  #title: 'CCFFFF'
+  #slideout: 'FFCCFF'
