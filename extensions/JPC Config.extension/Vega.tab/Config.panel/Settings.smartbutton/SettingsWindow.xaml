@@ -1,13 +1,13 @@
 ﻿<!--https://stackoverflow.com/questions/6850713/weird-xaml-parsing-error-when-trying-to-set-textbox-isreadonly-->
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:s="clr-namespace:System;assembly=mscorlib"
         Title="{DynamicResource Title}"
         Height="800" Width="710" MinWidth="600" MinHeight="700"
         ShowInTaskbar="False" ResizeMode="CanResizeWithGrip"
         WindowStartupLocation="CenterScreen" HorizontalContentAlignment="Center">
     <Window.Resources>
-        <x:Boolean x:Key="BooleanTrue">True</x:Boolean>
+        <s:Boolean x:Key="BooleanTrue">True</s:Boolean>
 
         <Style x:Key="AnimatedSwitch" TargetType="{x:Type ToggleButton}">
             <Setter Property="Foreground" Value="Black" />
@@ -447,36 +447,18 @@
                 <Expander Header="{DynamicResource SupportedRevitVersions.Title}" IsExpanded="False" Margin="10px">
                     <StackPanel Margin="10px">
                         <TextBlock x:Name="revitversions_tb" TextWrapping="WrapWithOverflow" Text="{DynamicResource SupportedRevitVersions.Description}"/>
-                        <CheckBox x:Name="revit2026_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2026
-                        </CheckBox>
-                        <CheckBox x:Name="revit2025_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2025
-                        </CheckBox>
-                        <CheckBox x:Name="revit2024_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2024
-                        </CheckBox>
-                        <CheckBox x:Name="revit2023_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2023
-                        </CheckBox>
-                        <CheckBox x:Name="revit2022_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2022
-                        </CheckBox>
-                        <CheckBox x:Name="revit2021_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2021
-                        </CheckBox>
-                        <CheckBox x:Name="revit2020_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2020
-                        </CheckBox>
-                        <CheckBox x:Name="revit2019_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2019
-                        </CheckBox>
-                        <CheckBox x:Name="revit2018_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2018
-                        </CheckBox>
-                        <CheckBox x:Name="revit2017_cb" Style="{StaticResource RevitCheckbox}" Margin="0,10,0,0" IsChecked="False" IsEnabled="False">
-                            Autodesk Revit 2017
-                        </CheckBox>
+                        <!--Link the list 'supported_revit_versions_CB' from python to the xaml-->
+                        <ItemsControl ItemsSource="{Binding supported_revit_versions_CB}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Content}"
+                                        IsChecked="{Binding IsChecked}"
+                                        IsEnabled="{Binding IsEnabled}"
+                                        Margin="0,10,0,0"
+                                        Style="{StaticResource RevitCheckbox}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
                 </Expander>
                 <Separator Margin="10,0,10,0" Background="#dfdfdf"/>
