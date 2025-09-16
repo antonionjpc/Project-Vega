@@ -1004,10 +1004,17 @@ def __selfinit__(script_cmp, ui_button_cmp, __rvt__):
 # if Shift-Click on the tool, opens the pyRevit config file in
 # windows explorer
 # otherwise, will show the Settings user interface
+# Entry point: When run directly, this script shows the pyRevit Settings UI,
+# or opens the config file if Shift-Click is detected.
+
 if __name__ == "__main__":
     if __shiftclick__:  # pylint: disable=E0602
         script.show_file_in_explorer(user_config.config_file)
     elif user_config.is_readonly:
         forms.alert("pyRevit settings are set by your admin.", exitscript=True)
     else:
-        SettingsWindow("SettingsWindow.xaml").show_dialog()
+        try:
+            SettingsWindow("SettingsWindow.xaml").show_dialog()
+        except Exception as e:
+            logger.error("Failed to open Settings window: {}".format(e))
+            forms.alert("An error occurred while opening the Settings window:\n{}".format(e), exitscript=True)
