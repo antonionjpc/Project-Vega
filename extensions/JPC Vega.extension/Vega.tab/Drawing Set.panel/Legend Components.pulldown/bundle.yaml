@@ -1,9 +1,9 @@
 title:
-  en: |- 
+  en: >- 
     Legend
     Components
 tooltip:
-  en: |-
+  en: >-
     Tools for creating legend components with various view orientations
 layout:
     - 3D
