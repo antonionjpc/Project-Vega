@@ -125,7 +125,7 @@ jobs:
 
       - name: Create Release Archive
         run: |
-          # Create a comprehensive release archive
+          # Create a comprehensive release archive with contents at root level
           mkdir release_package
           
           # Copy main files
@@ -136,8 +136,14 @@ jobs:
           Copy-Item README.md release_package/
           Copy-Item LICENSE.* release_package/
           
-          # Create archive
-          Compress-Archive -Path release_package/* -DestinationPath "ProjectVega-v${{ steps.installversion.outputs.content }}.zip"
+          # Create archive with contents at root level (not in a subdirectory)
+          # Change to release_package directory and compress its contents
+          Push-Location release_package
+          try {
+            Compress-Archive -Path * -DestinationPath "../ProjectVega-v${{ steps.installversion.outputs.content }}.zip"
+          } finally {
+            Pop-Location
+          }
         shell: powershell
 
       - name: Commit & Tag Changes
