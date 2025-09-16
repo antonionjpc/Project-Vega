@@ -12,6 +12,16 @@ Project Vega is a comprehensive suite of advanced Revit tools built on the pyRev
 - .NET Framework 4.8+
 - Network access for deployment (if using shared deployment)
 
+### Download Options
+
+**For Latest Release (Recommended):**
+- Download the latest release ZIP from the [Releases page](https://github.com/anorsworthy/Project-Vega/releases)
+- Release archives contain project files at the root level for easier deployment
+
+**For Development Version:**
+- Use Git: `git clone https://github.com/anorsworthy/Project-Vega.git`
+- Or download ZIP from the main branch (note: will contain a subfolder that needs to be extracted)
+
 ### Installation
 1. Navigate to the deployment directory: `00_Test Deployments/00_Deployment Stack/`
 2. Run the deployment script using one of these methods:
