@@ -21,6 +21,7 @@ file_sizes.txt
 
 # Keep the .gitignore file itself
 !.gitignore
+!.vs
 
 # Make sure local backup and restore folders are tracked (do not ignore)
 !restore-backups/
