@@ -14,6 +14,6 @@ layout:
     - Diagnostics
     - ----
     - Inspect
-background: 
+#background: 
   #panel: '#333333'
   #title: 'CCFFFF'
