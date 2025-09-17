@@ -1,8 +1,6 @@
 context: doc-family
 title:
-  en: 
-    ASCIS to 
-    FreeForm
+  en: ASCIS to FreeForm
 tooltip:
   en: |-
     Convert ACIS Solid to FreeForm Element creates FreeForm elements from your
