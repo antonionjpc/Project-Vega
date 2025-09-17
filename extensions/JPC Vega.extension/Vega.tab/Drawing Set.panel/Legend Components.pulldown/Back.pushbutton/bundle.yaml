@@ -1,6 +1,9 @@
 title:
-  en: Set Legend Component to Back orientation
+  en: |-
+    Set Legend Component to Back orientation
 tooltip: 
-  en: Legend Component Back view !!! Not all legend components support any type of view orientation !!!
+  en: |-
+    Legend Component Back view.
+    Note: Not all legend components support all view orientations.
 author: Jean-Marc Couffin
 context: selection

@@ -1,7 +1,10 @@
+title:
+  en: |-
+    Vega Admin
 layout:
     - Admin
     - -----
     - Family Fixes
-background: 
+#background: 
   #panel: '#333333'
   #title: 'CCFFFF'

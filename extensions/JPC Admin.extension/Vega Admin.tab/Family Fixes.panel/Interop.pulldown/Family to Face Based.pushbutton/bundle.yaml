@@ -1,6 +1,10 @@
 title:
   en: |-
     Family to 
-    Face Baced
+    Face Based
 tooltip:
-   en: This script removes all instances of the selected element Family and tries to convert the family into face host based. Only families of CommunicationDevices, DataDevices, DuctTerminal, ElectricalEquipment, ElectricalFixtures, FireAlarmDevices, LightingDevices, LightingFixtures, MechanicalEquipment, NurseCallDevices, PlumbingFixtures, SecurityDevices, Sprinklers, TelephoneDevices can be converted
+  en: |-
+    Remove all instances of the selected family and try to convert it to face-hosted.
+    Only families of CommunicationDevices, DataDevices, DuctTerminal, ElectricalEquipment,
+    ElectricalFixtures, FireAlarmDevices, LightingDevices, LightingFixtures, MechanicalEquipment,
+    NurseCallDevices, PlumbingFixtures, SecurityDevices, Sprinklers, TelephoneDevices can be converted.

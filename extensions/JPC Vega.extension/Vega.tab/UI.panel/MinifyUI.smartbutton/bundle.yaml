@@ -1,7 +1,8 @@
 title:
-  en: Minify Revit UI
+  en: |-
+    Minify Revit UI
 tooltip:
-  en: >-
+  en: |-
     Reduce the list of open Revit tabs
     
     Shift+Click:

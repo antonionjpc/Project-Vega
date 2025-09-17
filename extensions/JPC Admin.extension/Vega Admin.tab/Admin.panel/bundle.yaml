@@ -1,3 +1,8 @@
+title:
+  en: Admin
+tooltip:
+  en: |-
+    Administrative tools for project information and debugging
 layout:
     - Preview
     - Preflight

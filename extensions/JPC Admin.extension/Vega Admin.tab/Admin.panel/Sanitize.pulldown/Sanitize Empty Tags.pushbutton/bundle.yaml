@@ -1,5 +1,6 @@
 title:
-  en: Remove Empty Tags
+  en: |-
+    Remove Empty Tags
 tooltip:
   en: |-
     Removes empty tags in current view

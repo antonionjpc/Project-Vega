@@ -1,6 +1,9 @@
 title:
-  en: Set Legend Component to Section orientation
+  en: |-
+    Set Legend Component to Section orientation
 tooltip: 
-  en: Legend Component Section view !!! Not all legend components support any type of view orientation !!!
+  en: |-
+    Legend Component Section view.
+    Note: Not all legend components support all view orientations.
 author: Jean-Marc Couffin
 context: selection

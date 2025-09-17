@@ -1,4 +1,6 @@
 title:
-  en: Batch import PAT files
+  en: |-
+    Batch import PAT files
 tooltip:
-  en: Batch import AutoCAD PAT files into Revit model
+  en: |-
+    Batch import AutoCAD PAT files into Revit model

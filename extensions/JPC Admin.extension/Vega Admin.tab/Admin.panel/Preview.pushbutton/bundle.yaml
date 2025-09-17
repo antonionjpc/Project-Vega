@@ -1,5 +1,6 @@
 tooltip:
-  en: Previews the current output window stylesheet
+  en: |-
+    Previews the current output window stylesheet
 engine:
   clean: true
 title:

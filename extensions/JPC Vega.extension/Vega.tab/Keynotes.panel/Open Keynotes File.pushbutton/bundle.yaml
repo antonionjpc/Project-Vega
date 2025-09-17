@@ -1,9 +1,10 @@
 title:
-  en: >- 
+  en: |-
     Keynotes 
     File
 tooltip:
-  en: Open keynotes file
-  min_revit_version: 2014
+  en: |-
+    Open keynotes file
+min_revit_version: 2014
 author: '{{author}}'
 edited: '{{edited}}'

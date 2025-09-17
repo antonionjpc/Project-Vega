@@ -1,6 +1,7 @@
-
 title:
-  en: Find monitored Revit links
+  en: |-
+    Find Monitored Revit Links
 tooltip:
-  en: List Revit link that is being monitored by selected element(s)
-  context: selection
+  en: |-
+    List any Revit link that is being monitored by selected element(s)
+context: selection

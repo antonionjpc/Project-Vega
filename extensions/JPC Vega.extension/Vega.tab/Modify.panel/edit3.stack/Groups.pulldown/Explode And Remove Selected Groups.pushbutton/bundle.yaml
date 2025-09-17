@@ -1,9 +1,8 @@
 title:
-  en: 
-    Explode and remove 
-    selected groups
+  en: |-
+    Explode and Remove Selected Groups
 tooltip:
-  en: >-
+  en: |-
     Explodes all instances of the selected groups and removes
-    the group definition from project browser
+    the group definition from Project Browser
 context: selection

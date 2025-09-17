@@ -1,7 +1,8 @@
 title:
-  en: |- 
+  en: |-
     Viewport
     Lineweight
 tooltip:
-  en: Set Crop Box Line Weight for selected views and views placed on sheets
+  en: |-
+    Set Crop Box Line Weight for selected views and views placed on sheets
 author: Jean-Marc Couffin

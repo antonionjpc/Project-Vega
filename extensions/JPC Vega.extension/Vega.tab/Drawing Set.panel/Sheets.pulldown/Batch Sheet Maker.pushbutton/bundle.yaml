@@ -1,7 +1,8 @@
 help_url: '{{docpath}}SJzs9ZxqRYc'
 title:
-  en: Batch Sheet Maker
+  en: |-
+    Batch Sheet Maker
 tooltip:
-  en: >-
-    Enter sheet names and numbers in the text box and this tool will create all
-    at once
+  en: |-
+    Enter sheet names and numbers in the text box and this tool will create them
+    all at once

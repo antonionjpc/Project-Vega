@@ -1,5 +1,7 @@
 help_url: '{{docpath}}ThzcRM_Tj8g'
 title:
-  en: Transfer Legends as Drafting to Other Documents
+  en: |-
+    Transfer Legends as Drafting to Other Documents
 tooltip:
-  en: Converts selected legend views to detail views and transfers them to all projects currently open in Revit
+  en: |-
+    Converts selected legend views to drafting views and transfers them to all projects currently open in Revit

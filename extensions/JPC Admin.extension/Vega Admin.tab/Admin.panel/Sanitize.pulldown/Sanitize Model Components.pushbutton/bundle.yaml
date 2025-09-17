@@ -1,5 +1,6 @@
 title:
-  en: Sanitize Model Components
+  en: |-
+    Sanitize Model Components
 tooltip:
   en: |-
     Removes selected model components from the current Revit model.

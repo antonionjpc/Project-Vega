@@ -1,4 +1,6 @@
 title:
-  en: Turn Off all revisions
+  en: |-
+    Turn Off All Revisions
 tooltip:
-  en: Sets the revision visibility parameter to None for all revisions
+  en: |-
+    Sets the revision visibility parameter to None for all revisions

@@ -1,6 +1,7 @@
 help_url: 
 title:
-  en: Transfer Sheets To Open Documents
+  en: |-
+    Transfer Sheets To Open Documents
 tooltip:
   en: |-
     Copies selected or current sheet(s) to other projects currently open in
