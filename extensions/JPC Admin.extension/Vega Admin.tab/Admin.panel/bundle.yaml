@@ -1,19 +1,18 @@
-title:
-  en: Admin
-tooltip:
-  en: |-
-    Administrative tools for project information and debugging
+title: Admin
+tooltip: >-
+  Administrative tools for project 
+  information and debugging
 layout:
-    - Preview
-    - Preflight
-    - Sanitize
-    - Links 
-    - Extensions
-    - ----
-    - Admin
-    - Diagnostics
-    - ----
-    - Inspect
+  - Preview
+  - Preflight
+  - Sanitize
+  - Links
+  - Extensions
+  - ----
+  - Admin Stack
+  - Diagnostics
+  - ----
+  - Inspect
 #background: 
   #panel: '#333333'
   #title: 'CCFFFF'

@@ -1,10 +1,9 @@
-title:   
-  en: |-
-    Family 
-    Config
-tooltip:
-  en: |-
-    Tools for exporting and importing family configurations
+title: >-
+  Family 
+  Config
+tooltip: >-
+  Tools for exporting and importing 
+  family configurations
 layout: 
-    - Export Family Config
-    - Import Family Config
+  - Export Family Config
+  - Import Family Config
