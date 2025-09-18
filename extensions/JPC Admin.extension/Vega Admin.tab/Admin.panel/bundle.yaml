@@ -1,7 +1,4 @@
 title: Admin
-tooltip: >-
-  Administrative tools for project 
-  information and debugging
 layout:
   - Preview
   - Preflight
@@ -13,6 +10,9 @@ layout:
   - Diagnostics
   - ----
   - Inspect
+tooltip: >-
+  Administrative tools for project 
+  information and debugging
 #background: 
   #panel: '#333333'
   #title: 'CCFFFF'
