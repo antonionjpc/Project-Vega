@@ -1,7 +1,5 @@
-title:
-  en: Renumber
-tooltip:
-  en: |-
-    ReNumber numbered elements in order of selection
+title: Renumber
+tooltip: >-
+    ReNumber numbered elements in order 
+    of selection
 author: {{author}}
-
