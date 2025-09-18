@@ -1,10 +1,8 @@
-title:
-  en: Settings
-tooltip:
-  en: |-
-    Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here.
-
-    Shift-Click:
-
-    Shows config file in explorer.
+title: Settings
+tooltip: >-
+  Shows the preferences window for pyRevit. 
+  You can customize how pyRevit loads and set 
+  some basic parameters here.
+  Shift-Click:
+  Shows config file in explorer.
 context: zero-doc

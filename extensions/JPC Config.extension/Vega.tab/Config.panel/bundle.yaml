@@ -1,13 +1,12 @@
-title:
-  en: Config
+title: Config
 layout:
-    - Search
-    - -----
-    - Help Docs
-    - ">>>>>"
-    - Settings
-    - Reload
-    - About
+  - Search
+  - -----
+  - Help Docs
+  - ">>>>>"
+  - Settings
+  - Reload
+  - About
 #background: 
   #panel: '#333333'
   #title: 'CCFFFF'
