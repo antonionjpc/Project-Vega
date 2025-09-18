@@ -1,6 +1,4 @@
-title: |-
-  Preflight
-  Checks
+title: Preflight
 tooltip: >-
   Run builtin or custom preflight checks on
   your models
