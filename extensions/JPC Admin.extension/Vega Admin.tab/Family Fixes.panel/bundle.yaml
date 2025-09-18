@@ -1,8 +1,8 @@
 title: Family Fixes
-tooltip: >-
-  Tools for family diagnostics, configuration 
-  import/export, and interoperability
 layout: 
   - Config1
   - Interop 
   - Status
+tooltip: >-
+  Tools for family diagnostics, configuration 
+  import/export, and interoperability

@@ -1,8 +1,7 @@
-title:
-  en: |-
-    Remove Empty Tags
-tooltip:
-  en: |-
-    Removes empty tags in current view
-    Shift+Click:
-    Remove tags in selected views
+title: >-
+  Remove Empty 
+  Tags
+tooltip: >-
+  Removes empty tags in current view
+  Shift+Click:
+  Remove tags in selected views

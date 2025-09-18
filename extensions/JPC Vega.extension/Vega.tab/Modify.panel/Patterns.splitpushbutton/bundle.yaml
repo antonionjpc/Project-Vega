@@ -1,8 +1,6 @@
-title:
-  en: Patterns
-tooltip:
-  en: |-
-    Tools for creating and importing fill patterns
+title: Patterns
+tooltip: >-
+  Tools for creating and importing fill patterns
 layout:
-    - Make Pattern
-    - Batch Import PAT Files
+  - Make Pattern
+  - Batch Import PAT Files

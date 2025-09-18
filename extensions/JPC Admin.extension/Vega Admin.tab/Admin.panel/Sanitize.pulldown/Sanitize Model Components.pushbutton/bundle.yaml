@@ -1,9 +1,8 @@
-title:
-  en: |-
-    Sanitize Model Components
-tooltip:
-  en: |-
-    Removes selected model components from the current Revit model.
-    Shift+Click:
-    Removes all components in the current model.
+title: >-
+  Sanitize Model 
+  Components
+tooltip: >-
+  Removes selected model components from the current Revit model.
+  Shift+Click:
+  Removes all components in the current model.
     

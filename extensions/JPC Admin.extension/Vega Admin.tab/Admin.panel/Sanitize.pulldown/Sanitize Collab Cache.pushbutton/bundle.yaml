@@ -1,7 +1,6 @@
-title:
-  en: |-
-    Sanitize Collab Cache
-tooltip:
-  en: |-
-    Erase selected BIM360 collaboration cache
+title: >-
+  Sanitize Collab 
+  Cache
+tooltip: >-
+  Erase selected BIM360 collaboration cache
 context: zero-doc

@@ -1,11 +1,10 @@
-title:
-  en: Sanitize
-tooltip:
-  en: |-
-    Tools for cleaning and sanitizing model components and data
+title: Sanitize
+tooltip: >-
+  Tools for cleaning and sanitizing
+  model contents
 layout:
-    - Sanitize Model Components
-    - Sanitize Unpurgable Viewport Types
-    - Sanitize Data Schema
-    - Sanitize Collab Cache
-    - Sanitize Empty Tags
+  - Sanitize Model Components
+  - Sanitize Unpurgable Viewport Types
+  - Sanitize Data Schema
+  - Sanitize Collab Cache
+  - Sanitize Empty Tags

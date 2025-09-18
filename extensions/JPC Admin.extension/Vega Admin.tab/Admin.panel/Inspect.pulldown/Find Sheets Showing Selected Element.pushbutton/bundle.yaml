@@ -1,7 +1,5 @@
-title:
-  en: |-
-    Find Sheets Showing Selected Element
-tooltip:
-  en: |-
-    Lists all sheets and views that the selected element is visible in.
+title: >-
+  Find Sheets Showing Selected Element
+tooltip: >-
+  Lists all sheets and views that the selected element is visible in.
 context: selection

@@ -1,15 +1,12 @@
-title:
-  en: |-
-    Super
-    Keynotes
-tooltip:
-  en: |-
-    Enchanced built-in keynote functions
-
-    Shift+Click
-
-    Reset window configurations and open.
+title: >-
+  Super
+  Keynotes
+tooltip: >-
+  Enchanced built-in keynote 
+  functions
+  Shift+Click
+  Reset window configurations and open.
 min_revit_version: 2014
-author: '{{author}}'
-edited: '{{edited}}'
-help_url: >-
+author: "{{author}}"
+edited: "{{edited}}"
+help_url:
