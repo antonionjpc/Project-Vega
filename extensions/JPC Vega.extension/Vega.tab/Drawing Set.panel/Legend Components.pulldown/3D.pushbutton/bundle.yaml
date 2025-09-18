@@ -1,9 +1,8 @@
-title:
-  en: |-
-    Set Legend Component to 3D orientation
-tooltip: 
-  en: |-
-    Legend Component 3D view.
-    Note: Not all legend components support all view orientations.
+title: >-
+  Set Legend Component to 3D orientation
+tooltip: >-
+  Legend Component 3D view.
+  Note: Not all legend components support 
+  all view orientations.
 author: Jean-Marc Couffin
 context: selection

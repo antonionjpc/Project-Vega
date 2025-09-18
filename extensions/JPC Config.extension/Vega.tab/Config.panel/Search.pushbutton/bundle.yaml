@@ -1,7 +1,4 @@
-tooltip:
-  en: |-
-    The best interface ever!
-title:
-  en: |-
-    Search
+title: Search
+tooltip: >-
+  The best interface ever!
 context: zero-doc

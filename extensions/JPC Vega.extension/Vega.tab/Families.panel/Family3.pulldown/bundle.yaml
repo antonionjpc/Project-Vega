@@ -1,13 +1,12 @@
-title:
-  en: |-
-    Load
-    Save
-tooltip:
-  en: |-
-    Tools for loading and saving families and family types
+title: >-
+  Load
+  Save
+tooltip: >-
+  Tools for loading and saving families 
+  and family types
 layout:
-    - Load More Types
-    - -----
-    - Load Families
-    - Save Families
+  - Load More Types
+  - -----
+  - Load Families
+  - Save Families
 #Background: '#504277'

@@ -1,8 +1,6 @@
-title:
-  en: About
-tooltip:
-  en: |-
-      About pyRevit. Opens the pyRevit blog website. You can find
-      detailed information on how pyRevit works, updates about the
-      new tools and changes, and a lot of other information there.
+title: About
+tooltip: >-
+  About pyRevit. Opens the pyRevit blog website. You can find
+  detailed information on how pyRevit works, updates about the
+  new tools and changes, and a lot of other information there.
 context: zero-doc

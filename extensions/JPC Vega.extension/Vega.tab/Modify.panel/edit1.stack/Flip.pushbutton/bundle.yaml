@@ -1,6 +1,5 @@
-title:
-  en: Flip
-tooltip:
-  en: |-
-    Provides options for flipping (Hand/Face) selected elements
+title: Flip
+tooltip: >-
+  Provides options for flipping 
+  (Hand/Face) selected elements
 context: selection

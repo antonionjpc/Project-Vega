@@ -1,16 +1,14 @@
-title:
-  en: |-
-    Drawing set
+title: Drawing set
 layout:
-    - Sheets
-    - Revision
-    - -----
-    - Views
-    - Schedules
-    - Legends
-    - Legend Components
-    - -----
-    - Viewport Lineweight
-    - -----
-    - Print Sheets
+  - Sheets
+  - Revision
+  - -----
+  - Views
+   - Schedules
+  - Legends
+  - Legend Components
+  - -----
+  - Viewport Lineweight
+  - -----
+  - Print Sheets
 #background: '#333333'

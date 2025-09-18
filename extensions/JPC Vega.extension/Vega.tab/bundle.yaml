@@ -1,10 +1,10 @@
 title: Vega
 layout:
-    - UI
-    - Modify
-    - Keynotes
-    - Drawing Set
-    - Families
+  - UI
+  - Modify
+  - Keynotes
+  - Drawing Set
+  - Families
 #background: 
   #panel: '#333333'
   #title: 'CCFFFF'

@@ -1,16 +1,15 @@
-title:
-  en: Modify
+title: Modify
 layout:
-    - Sum
-    - ReValue
-    - ReNumber
-    - Patterns
-    - -----
-    - Easy Swap
-    - Match Properties
-    - Overkill
-    - -----
-    - InPlace to Loadable
-    - edit1
-    - edit3
+  - Sum
+  - ReValue
+  - ReNumber
+  - Patterns
+  - -----
+  - Easy Swap
+  - Match Properties
+  - Overkill
+  - -----
+  - InPlace to Loadable
+  - edit1
+  - edit3
 #background: '#333333'

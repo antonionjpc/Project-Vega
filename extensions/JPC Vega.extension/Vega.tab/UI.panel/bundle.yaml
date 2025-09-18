@@ -1,11 +1,10 @@
-title:
-  en: UI
+title: UI
 layout:
-    - Super Sync
-    - Tabbly
-    - ShowBox
-    - Override 2D
-    - MinifyUI
+  - sync
+  - Tabbly
+  - ShowBox
+  - Highlight 2D
+  - MinifyUI
 #background: 
   #panel: '#333333'
   #title: 'CCFFFF'

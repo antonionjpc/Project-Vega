@@ -1,6 +1,4 @@
-title:
-  en: |-
-    ShowBox
-tooltip:
-  en: |-
-    Toggles visibility of section box in current 3D view
+title: ShowBox
+tooltip: >-
+  Toggles visibility of section box 
+  in current 3D view

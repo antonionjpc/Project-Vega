@@ -1,9 +1,5 @@
-title:
-  en: |-
-    Match
-tooltip:
-  en: |-
-    Pick the source object that has the element graphics override you'd like to match to,
-    then pick destination objects one by one and this tool will match the graphics overrides.
-    
-    Shift-Click: Shows Match Config window
+title: Match
+tooltip: >-
+  Pick the source object that has the element graphics override you'd like to match to,
+  then pick destination objects one by one and this tool will match the graphics overrides.
+  Shift-Click: Shows Match Config window
