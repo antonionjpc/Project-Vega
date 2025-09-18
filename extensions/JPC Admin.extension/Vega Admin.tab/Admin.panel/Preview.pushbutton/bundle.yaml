@@ -1,9 +1,7 @@
-tooltip:
-  en: |-
-    Previews the current output window stylesheet
+title: Preview
+tooltip: >-
+  Previews the current output window stylesheet
 engine:
   clean: true
-title:
-  en: Preview
 context: zero-doc
 #background: '#333333'

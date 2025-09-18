@@ -1,6 +1,4 @@
-title:
-  en: Extensions
-tooltip:
-  en: |-
-    Add or remove pyRevit extensions
+title: Extensions
+tooltip: >-
+  Add or remove pyRevit extensions
 context: zero-doc
