@@ -1,5 +1,0 @@
-builtin: true
-default_enabled: true
-type: extension
-rocket_mode_compatible: true
-name: JPC Config
