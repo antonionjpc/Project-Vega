@@ -7,5 +7,5 @@ tooltip:
 
     Shift+Click:
     Reapply the previous matched properties
-author: {{author}}
+author: "{{author}}"
 

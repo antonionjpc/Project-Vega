@@ -1,8 +1,4 @@
-title:
-  en: |-
-    Cycle Types
-tooltip:
-  en: |-
-    Cycle family types
+title: Cycle Types
+tooltip: Cycle family types
 context: doc-family
-authors: {{author}}
+authors: "{{author}}"
