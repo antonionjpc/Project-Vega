@@ -1,19 +1,18 @@
-title:
-  en: Revision
-tooltip:
-  en: |-
-    Tools for managing revisions, revision clouds, and revised sheets
+title: Revision
 layout:
-    - Create Revised Sheet Set
-    - Copy Revisions to Open Documents
-    - Generate Revision Report
-    - -----
-    - Find All Revised Sheets
-    - Find All Revision Clouds On Views
-    - Find All Sheets Missing Revision Number
-    - Find All Sheets With Selected Revision
-    - Find Rev Clouded Legends
-    - -----
-    - Set Revision On Sheets
-    - Remove Revision From Sheets
-    - Turn Off All Revisions
+  - Create Revised Sheet Set
+  - Copy Revisions to Open Documents
+  - Generate Revision Report
+  - -----
+  - Find All Revised Sheets
+  - Find All Revision Clouds On Views
+  - Find All Sheets Missing Revision Number
+  - Find All Sheets With Selected Revision
+  - Find Rev Clouded Legends
+  - -----
+  - Set Revision On Sheets
+  - Remove Revision From Sheets
+  - Turn Off All Revisions
+tooltip: >-
+  Tools for managing revisions, 
+  revision clouds, and revised sheets
