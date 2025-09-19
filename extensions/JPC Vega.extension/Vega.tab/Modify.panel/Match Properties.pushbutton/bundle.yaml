@@ -1,11 +1,8 @@
-title:
-  en: |-
-    Match properties
-tooltip:
-  en: |-
-    Match instance or type properties between elements and their types
-
-    Shift+Click:
-    Reapply the previous matched properties
+title: |-
+    Match
+    Properties
+tooltip: >-
+  Match instance or type properties between elements and their types
+  Shift+Click:
+  Reapply the previous matched properties
 author: "{{author}}"
-

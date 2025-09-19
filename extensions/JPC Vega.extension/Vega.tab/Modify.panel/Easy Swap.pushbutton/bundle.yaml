@@ -1,5 +1,6 @@
-title: >-
-  Easy Swap
+title: |-
+  Easy
+  Swap
 tooltip: >-
   Changes element type of the selected elements to a the element type of a
   picked element, while maintaining the values of all instance parameters.
