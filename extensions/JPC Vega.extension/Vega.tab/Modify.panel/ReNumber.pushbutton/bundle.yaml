@@ -1,5 +1,5 @@
 title: Renumber
 tooltip: >-
-    ReNumber numbered elements in order 
-    of selection
-author: {{author}}
+  ReNumber numbered elements in order 
+  of selection
+author: "{{author}}"
