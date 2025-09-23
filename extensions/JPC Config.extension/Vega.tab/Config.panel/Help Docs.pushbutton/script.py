@@ -47,7 +47,7 @@ def main():
         path_parts = script_dir.split(os.sep)
         if len(path_parts) >= 3 and path_parts[1].lower() == 'pyrevit':
             clone_name = path_parts[2]
-            pyrevit_clone_root = os.path.join('C:', 'pyRevit', clone_name)
+            pyrevit_clone_root = os.path.join('C:', 'pyRevit', 'Vega', clone_name)
     
     if not pyrevit_clone_root:
         script.get_logger().error("Could not determine pyRevit clone directory")
@@ -63,7 +63,7 @@ def main():
     
     # Fallback documentation paths
     fallback_paths = [
-        os.path.join(pyrevit_clone_root, "docs", "v1_JPCVega Extensions Documentation.html"),
+        os.path.join(pyrevit_clone_root, "docs", "Directories.html"),
         os.path.join(pyrevit_clone_root, "docs", "v4_JPCVega Extensions Documentation.html"),
         os.path.join(pyrevit_clone_root, "docs", "diagnostics.html")
     ]
