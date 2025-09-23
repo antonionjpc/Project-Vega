@@ -1,10 +1,14 @@
-title: >-
-  Load Save
+title: |-
+  Families
 layout:
+  - Cycle Family Types  
   - Load More Types
   - -----
   - Load Families
   - Save Families
+  - -----
+  - Easy Swap
+  - InPlace to Loadable  
 tooltip: >-
   Tools for loading and saving families 
   and family types

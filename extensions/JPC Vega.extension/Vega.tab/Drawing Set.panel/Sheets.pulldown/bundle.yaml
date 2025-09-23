@@ -6,12 +6,7 @@ layout:
   - -----
   - Transfer Sheets
   - Batch Sheet Maker
-  - -----
-  - List TitleBlocks on Sheets
-  - Set Crop Region To Selected Shape
-  - -----
   - ReOrder Sheets
-  - Rename PDF Sheets
 tooltip: >-
   Tools for managing sheets,
   viewports, and sheet organization
