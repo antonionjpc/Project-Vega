@@ -15,8 +15,8 @@ exit /b
 
 REM Set paths relative to batch file location
 SET "SCRIPT_DIR=%~dp0"
-SET "DEPLOY_SCRIPT=%SCRIPT_DIR%deploy-JPCtools-AI.ps1"
-SET "CONFIG_SCRIPT=%SCRIPT_DIR%config-JPCtools-AI.ps1"
+SET "DEPLOY_SCRIPT=%SCRIPT_DIR%deploy-JPCVega.ps1"
+SET "CONFIG_SCRIPT=%SCRIPT_DIR%config-JPCVega.ps1"
 SET "LOG_FILE=%SCRIPT_DIR%deploy.log"
 SET "ERROR_LOG=%SCRIPT_DIR%error.log"
 SET "LOCK_FILE=%SCRIPT_DIR%deploy.lock"
@@ -35,7 +35,7 @@ FOR /F "tokens=*" %%i IN ('dir /b /a-d "%LOCK_FILE%" 2^>nul') DO (
 REM Display header with animation
 cls
 echo ========================================
-echo    PyRevit Tools Deployment Process
+echo    JPCVega Deployment Starting
 echo ========================================
 echo.
 echo [INFO] Checking environment...
@@ -86,13 +86,13 @@ type nul > "%ERROR_LOG%"
 REM Execute deployment script
 cls
 echo ========================================
-echo    PyRevit Tools Deployment Process
+echo    JPCVega Deployment in Progress
 echo ========================================
 echo.
 echo [INFO] Step 2/3: Running deployment script...
 echo [▓▓▓▓▓▓▓▓░░░░░░░░░░░░] 40%%
 echo.
-echo Current Task: Installing PyRevit components
+echo Current Task: Installing pyRevit Core components
 FOR /L %%A IN (1,1,5) DO (
     call :displaySpinner
     timeout /t 1 /nobreak >nul
@@ -104,7 +104,7 @@ SET DEPLOY_EXIT=!ERRORLEVEL!
 IF !DEPLOY_EXIT! NEQ 0 (
     cls
     echo ========================================
-    echo    PyRevit Tools Deployment Process
+    echo    JPCVega Deployment Stopped
     echo ========================================
     echo.
     echo [ERROR] Deployment script failed
@@ -117,13 +117,13 @@ IF !DEPLOY_EXIT! NEQ 0 (
 REM Execute configuration script
 cls
 echo ========================================
-echo    PyRevit Tools Deployment Process
+echo    JPCVega Deployment Configuration
 echo ========================================
 echo.
 echo [INFO] Step 3/3: Running configuration script...
 echo [▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░] 60%%
 echo.
-echo Current Task: Configuring PyRevit settings
+echo Current Task: Configuring pyRevit Core settings
 FOR /L %%A IN (1,1,5) DO (
     call :displaySpinner
     timeout /t 1 /nobreak >nul
@@ -135,7 +135,7 @@ SET CONFIG_EXIT=!ERRORLEVEL!
 IF !CONFIG_EXIT! NEQ 0 (
     cls
     echo ========================================
-    echo    PyRevit Tools Deployment Process
+    echo    JPCVega Deployment Stopped
     echo ========================================
     echo.
     echo [ERROR] Configuration script failed
@@ -148,7 +148,7 @@ IF !CONFIG_EXIT! NEQ 0 (
 REM Success display
 cls
 echo ========================================
-echo    PyRevit Tools Deployment Process
+echo    JPCVega Deployment Complete
 echo ========================================
 echo.
 echo [SUCCESS] Deployment completed successfully
