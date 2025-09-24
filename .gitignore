@@ -4,10 +4,6 @@
 # Keep specific directories (and their contents)
 !JPCVega/
 !JPCVega/**
-!Themes/
-!Themes/**
-!00_Test Deployments/
-!00_Test Deployments/**
 
 
 # Ignore other known large or generated files/folders
@@ -22,6 +18,10 @@ file_sizes.txt
 # Keep the .gitignore file itself
 !.gitignore
 !.vs
+!.vscode/
+!.vscode/**
+!version
+!mkdocs.yml
 
 # Make sure local backup and restore folders are tracked (do not ignore)
 !restore-backups/
@@ -32,3 +32,5 @@ file_sizes.txt
 !pyReVit/**
 !pyRevit/
 !pyRevit/**
+!deploy/
+!deploy/**
