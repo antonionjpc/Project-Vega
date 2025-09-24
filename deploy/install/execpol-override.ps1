@@ -1,5 +1,5 @@
 param(
-    [string]$TargetScript = "config-JPCtools-AI.ps1"
+    [string]$TargetScript = "config-JPCVega.ps1"
 )
 
 # Import path resolver
