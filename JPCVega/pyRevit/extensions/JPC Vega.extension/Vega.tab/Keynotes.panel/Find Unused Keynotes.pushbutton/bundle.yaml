@@ -1,9 +1,0 @@
-title:
-  en_us: |-
-    Keynotes
-    Finder
-tooltip:
-  en_us: Lists keynotes that have not been used in this model
-min_revit_version: 2014
-author: '{{author}}'
-edited: '{{edited}}'

@@ -1,4 +1,0 @@
-title:
-  en_us: Create Workset For Linked Element
-tooltip:
-  en_us: This tool will create a workset for the selected linked element based on its name. If the model is not workshared, it will be converted to a workshared model
