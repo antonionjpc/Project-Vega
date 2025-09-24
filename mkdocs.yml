@@ -3,11 +3,11 @@ repo_url: https://github.com/anorsworthy/project-vega
 repo_name: anorsworthy/project-vega
 
 extra:
-  homepage: https://JPCVega.io
+  homepage: https://jpcvega.io
 
 theme:
   name: material
-  logo: static/JPCVegalogo.svg
+  logo: static/JPCVegaLogo.svg
   favicon: images/favicon.ico
   features:
     - content.code.select
@@ -37,9 +37,10 @@ theme:
 
 extra_css:
   - docs/styles.css
+  - docs/style.css
 
 watch:
-  - pyrevitlib/pyrevit
+  - project-vega/JPCVega
 
 plugins:
   - search
