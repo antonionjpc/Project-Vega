@@ -6,6 +6,7 @@
    - `execpol-override.ps1` (execution policy bypass)
    - ~~- `execpol-override.bat` (execution policy bypass)~~
    - `deploy-JPCVega.ps1` (orchestration)
+   - `Powershell.bat` ???
 
 2. Core Scripts:
    - `config-JPCVega.ps1` (main configuration)
