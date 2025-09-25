@@ -1,4 +1,4 @@
-# Revised 4/18/2025
+# Revised 9/25/2025
 
 # Import module from relative path
 $modulePath = Join-Path $PSScriptRoot "PathResolver"
@@ -9,29 +9,29 @@ $paths = Get-DeploymentPaths
 
 # Version management
 $ScriptPath = $paths.Root
-$VersionFile = Join-Path $ScriptPath "10.txt" # Updated to read from 10.txt
+$VersionFile = Join-Path $ScriptPath "1.1.2.txt" # Updated to read from 1.1.2.txt
 if (-not (Test-Path $VersionFile)) {
     throw "Version file not found at path: $VersionFile"
 }
-$PackageVersion = Get-Content -Path $VersionFile -ErrorAction Stop # Read version from 10.txt
+$PackageVersion = Get-Content -Path $VersionFile -ErrorAction Stop # Read version from 1.1.2.txt
 
 # Deployment paths
 $PyRevitRoot = Join-Path $env:SYSTEMDRIVE "pyRevit"
-$CloneName = "beta${PackageVersion}JPCVega"
+$CloneName = "Vega-${PackageVersion}"
 $PyRevitCoreDest = Join-Path $PyRevitRoot $CloneName
 $VersionRoot = Join-Path (Split-Path $paths.Root -Parent) "JPCVega\$CloneName"
 
 # Extension paths
 $ExtensionsRoot = Join-Path $PyRevitCoreDest "extensions"
 $JPCVegaExtensionPath = Join-Path $ExtensionsRoot "JPC Vega"
-$JPCAdminExtensionPath = Join-Path $ExtensionsRoot "Vega Admin"
-$JPCConfigExtensionPath = Join-Path $ExtensionsRoot "Vega Config"
+$JPCAdminExtensionPath = Join-Path $ExtensionsRoot "JPC Admin"
+$JPCConfigExtensionPath = Join-Path $ExtensionsRoot "JPC Config"
 
 # Installation files
 $NetFxInstallerPath = $paths.NetFxInstaller
 $PyRevitCLIInstallerPath = $paths.PyRevitCLI
 $JPCVegaPackage = $paths.JPCVega # Ensure correct path to JPCVega.zip
-$ConfigScriptPath = Join-Path $paths.Root "config-JPCtools-AI.ps1"
+$ConfigScriptPath = Join-Path $paths.Root "config-JPCVega.ps1"
 
 # Remove redundant Find-DeploymentStack function since it's now in PathResolver.ps1
 # Update deployment variables with resolved paths
@@ -56,8 +56,8 @@ if (-not (Test-Path $VersionFile)) {
 
 # Simplify path assignments using paths from PathResolver
 $JPCVegaExtensionName = "JPC Vega"
-$JPCAdminExtensionName = "Vega Admin"
-$JPCConfigExtensionName = "Vega Config"
+$JPCAdminExtensionName = "JPC Admin"
+$JPCConfigExtensionName = "JPC Config"
 
 #endregion
 
@@ -158,7 +158,7 @@ function Get-PackageVersion {
         throw "Package not found at path: $PackagePath"
     }
     # Return a dummy version for now (replace with actual logic if needed)
-    return "1.0.0"
+    return "version xxx... traceback: config-JPCVega.ps1"
 }
 
 #endregion
@@ -259,14 +259,14 @@ function Install-Extensions {
         if (Test-CommandExists "pyrevit") {
             Write-Verbose "Attaching JPC Vega and Vega Config extensions..."
             pyrevit extend ui "JPC Vega" (Join-Path $PyRevitRoot "Extensions\JPC Vega.extension")
-            pyrevit extend ui "Vega Config" (Join-Path $PyRevitRoot "Extensions\Vega Config.extension")
+            pyrevit extend ui "JPC Config" (Join-Path $PyRevitRoot "Extensions\JPC Config.extension")
             
             # Prompt for Admin extension installation
-            if (Get-UserConfirmation "Do you want to install the Vega Admin extension? This includes additional administrative tools.") {
-                Write-Verbose "Attaching Vega Admin extension..."
+            if (Get-UserConfirmation "Do you want to install the JPC Admin extension? This includes additional administrative tools - confirm training standards are fulfilled") {
+                Write-Verbose "Attaching JPC Admin extension..."
                 pyrevit extend ui "JPC Admin" (Join-Path $PyRevitRoot "Extensions\JPC Admin.extension")
             } else {
-                Write-Verbose "Skipping Vega Admin extension installation."
+                Write-Verbose "Skipping JPC Admin extension installation."
             }
         }
         else {
