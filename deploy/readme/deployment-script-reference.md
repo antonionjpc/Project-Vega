@@ -4,7 +4,7 @@
 
 1. Entry Points:
    - `execpol-override.ps1` (execution policy bypass)
-   ``- `execpol-override.bat` (execution policy bypass)``
+   ~~- `execpol-override.bat` (execution policy bypass)~~
    - `deploy-JPCVega.ps1` (orchestration)
 
 2. Core Scripts:
