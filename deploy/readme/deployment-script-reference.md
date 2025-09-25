@@ -33,7 +33,7 @@ Located in `.\dependencies\`:
 Located in `.\JPCVega\Extensions\`:
 
 - `JPC Vega.extension`
-- `Vega Config.extension`
+- `JPC Config.extension`
 - `JPC Admin.extension` (optional)
 
 ## Notes
