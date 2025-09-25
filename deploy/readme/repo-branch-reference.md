@@ -29,8 +29,8 @@ major.minor.patch/nightly
   ### major
   restructuring of directories, automation workflows, deployment dependencies/methods, new tools, etc.
 
-  ### Vega-<version>
+  ### Vega-major.minor.patch/nightly
   working repository for next realease
 
-  ### develop(release)
+  ### develop ('release'?)
   source for nightly build automations and release packages
