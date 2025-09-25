@@ -251,8 +251,10 @@ function ConvertTo-WebPath {
     $webPath = $WindowsPath -replace '\\', '/'
     
     # Make relative to docs directory
-    if ($webPath -match '.*/pyRevit/extensions/(.+)') {
-        return "../pyRevit/extensions/$($matches[1])"
+    # If error, fallback to filename only or add "/pyrevit"
+    # or "/Vega" before "/extensions" on next lines
+    if ($webPath -match '.*/extensions/(.+)') {
+        return "../extensions/$($matches[1])"
     }
     
     # Fallback to filename only if path conversion fails
@@ -364,13 +366,13 @@ function New-DocumentationPage {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>JPC Extensions Documentation</title>
+    <title>Vega Help Docs</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="header">
-        <div class="title">JPC Extensions Documentation</div>
+        <div class="title">Vega Help Docs</div>
         <div class="date-info">Generated: $Timestamp</div>
         <div class="stats">Components: $componentCount</div>
     </div>
@@ -396,7 +398,10 @@ function New-DocumentationPage {
     </div>
 
     <footer>
-        <p>Generated for pyRevit | Extensions: $ExtensionsPath</p>
+        <p>Generated for Vega    | pyRevit Extensions: $ExtensionsPath</p>
+        <p>Built on pyRevit         | github.com/pyrevitlabs/pyrevit</p>
+        <div class="version">Version: 5.2.0.25181</div>
+
     </footer>
 
     <script id="tree-data" type="application/json">$TreeJson</script>
