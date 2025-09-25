@@ -13,7 +13,7 @@
    Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 
    # Option 2: One-line execution (no admin required)
-   PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; & '.\config-JPCtools-AI.ps1'}"
+   PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; & '.\config-JPCVega.ps1'}"
 
    # Option 3: Override script (recommended)
    .\execpol-override.ps1
@@ -44,7 +44,7 @@
 2. Navigate to the deployment location and run:
 
    ```powershell
-   PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; & '.\config-JPCtools-AI.ps1'}"
+   PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; & '.\config-JPCVega.ps1'}"
    ```
 
 #### Method 2: Using Override Script
@@ -54,7 +54,7 @@
 
    ```powershell
    # PowerShell script
-   .\execpol-override.ps1 -TargetScript "config-JPCtools-AI.ps1"
+   .\execpol-override.ps1 -TargetScript "config-JPCVega.ps1"
    
    # Or batch file
    .\execpol-override.bat
@@ -66,8 +66,8 @@
 2. Navigate to the deployment location:
 
    ```powershell
-   cd "\\%SYSTEM%\00_Test Deployments\00_Deployment Stack"
-   .\config-JPCtools-AI.ps1
+   cd "\\%SYSTEM%\Vega\deploy\install"
+   .\config-JPCVega.ps1
    ```
 
 ### Full Installation
@@ -76,7 +76,7 @@
 2. Run the script again.
 3. Select "Yes" to install the Admin extension.
 4. Launch Revit and verify:
-   - All three tabs appear (`JPC Vega`, `Vega Config`, `Admin`).
+   - All three tabs appear (`JPC Vega`, `JPC Config`, `JPC Admin`).
    - Tools in each tab are functional.
 
 ### Error Handling
