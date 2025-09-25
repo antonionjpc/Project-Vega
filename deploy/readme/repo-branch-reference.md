@@ -1,4 +1,6 @@
-## Repository Branch Flow
+# Repository Branch Reference
+
+## Repo Branch Flow
 
 deploy --> Vega-<version>/deploy/.. --> develop (or 'release'?)
 
