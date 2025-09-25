@@ -2,7 +2,18 @@
     "github.copilot.enable": {
         "*": true,
         "plaintext": true,
-        "markdown": false,
-        "scminput": false
+        "markdown": true,
+        "scminput": true
+        {
+    "python.analysis.extraPaths": [
+        "C:\\Users\\antonion\\AppData\\Roaming\\RevitAPI stubs\\RVT 20",
+        "C:\\Users\\antonion\\AppData\\Roaming\\RevitAPI stubs\\RVT 21",
+        "C:\\Users\\antonion\\AppData\\Roaming\\RevitAPI stubs\\RVT 22",
+        "C:\\Users\\antonion\\AppData\\Roaming\\RevitAPI stubs\\RVT 23",
+        "C:\\Users\\antonion\\AppData\\Roaming\\RevitAPI stubs\\RVT 24",
+        "C:\\Users\\antonion\\AppData\\Roaming\\pyRevit-Master",
+        "./pyRevit/pyrevitlib"
+    ]
+}
     }
 }
