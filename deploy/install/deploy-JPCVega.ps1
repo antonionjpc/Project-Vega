@@ -19,7 +19,7 @@ if (-not $env:RESTARTED) {
 $PathResolverScript = Join-Path $PSScriptRoot "PathResolver.ps1"
 if (-not (Test-Path $PathResolverScript)) {
     # Fallback to a custom path if PathResolver.ps1 is not in the same directory
-    $CustomPath = "C:\Tinker\pyRevit\Project Vega\00_Test Deployments\00_Deployment Stack\PathResolver.ps1"
+    $CustomPath = "C:\%USERNAME\downloads\Vega\deploy\install\PathResolver.ps1"
     if (Test-Path $CustomPath) {
         $PathResolverScript = $CustomPath
     } else {
@@ -33,7 +33,7 @@ Write-Host "Using PathResolver.ps1 from: $PathResolverScript"
 $paths = Get-DeploymentPaths
 
 # Import configuration script
-$ConfigScriptPath = Join-Path $paths.Root "config-JPCtools-AI.ps1"
+$ConfigScriptPath = Join-Path $paths.Root "config-JPCVega.ps1"
 
 # Add logging function
 function Write-Log {
@@ -54,7 +54,7 @@ try {
     Write-Log "Loading configuration from: $ConfigScriptPath"
     . $ConfigScriptPath
     
-    Write-Log "Starting pyRevit deployment..."
+    Write-Log "Starting pyRevit CLI and JPCVega package deployment..."
     
     # Verify dependencies
     $requiredFiles = @(
