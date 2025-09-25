@@ -19,7 +19,7 @@ if (-not $env:RESTARTED) {
 $PathResolverScript = Join-Path $PSScriptRoot "PathResolver.ps1"
 if (-not (Test-Path $PathResolverScript)) {
     # Fallback to a custom path if PathResolver.ps1 is not in the same directory
-    $CustomPath = "C:\%USERNAME\downloads\Vega\deploy\install\PathResolver.ps1"
+    $CustomPath = "C:\%USERNAME%\downloads\Vega\deploy\install\PathResolver.ps1"
     if (Test-Path $CustomPath) {
         $PathResolverScript = $CustomPath
     } else {
@@ -61,6 +61,7 @@ try {
         @{ Path = $paths.NetFxInstaller; Name = ".NET Framework Installer" }
         @{ Path = $paths.PyRevitCLI; Name = "pyRevit CLI Installer" }
         @{ Path = $paths.JPCVega; Name = "JPC Vega Package" } # Ensure correct path to JPCVega.zip
+    # From 'config-JPCVega.ps1': "JPC Vega Package"; Path = $JPCVegaPackage
     )
     
     foreach ($file in $requiredFiles) {
