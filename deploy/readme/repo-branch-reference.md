@@ -1,4 +1,4 @@
-##Repository Branch Flow
+## Repository Branch Flow
 
 deploy --> Vega-<version>/deploy/.. --> develop (or 'release'?)
 
@@ -9,9 +9,11 @@ minor --> Vega-<version>/deploy/.. --> develop (or 'release'?)
 major --> Vega-<version>/deploy/.. --> develop (or 'release'?)
 
 
-Symantec Versioning = major.minor.patch/nightly
+## Symantec Versioning 
 
-##Branches
+major.minor.patch/nightly
+
+## Branches
 
 deploy = installation scripts, dependencies, revit configs, and install readme/notes files
 
