@@ -3,12 +3,13 @@
 ## Script Hierarchy
 
 1. Entry Points:
+   - `Powershell.bat` (one line 
    - `execpol-override.ps1` (execution policy bypass)
    - ~~- `execpol-override.bat` (execution policy bypass)~~
    - `deploy-JPCVega.ps1` (orchestration)
    - `Powershell.bat` ???
 
-2. Core Scripts:
+3. Core Scripts:
    - `config-JPCVega.ps1` (main configuration)
    - `PathResolver.ps1` (path resolution logic)
 
