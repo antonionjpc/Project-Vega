@@ -17,14 +17,20 @@ major.minor.patch/nightly
 
 ## Branches
 
-  ### deploy = installation scripts, dependencies, revit configs, and install readme/notes files
+  ### deploy
+  installation scripts, dependencies, revit configs, and install readme/notes files
 
-  ### patch = critical fixes and updates
+  ### patch
+  critical fixes and updates
 
-  ### minor = improvements to icons, interface, workflows, etc.
+  ### minor
+  improvements to icons, interface, workflows, etc.
 
-  ### major = restructuring of directories, automation workflows, deployment dependencies/methods, new tools, etc.
+  ### major
+  restructuring of directories, automation workflows, deployment dependencies/methods, new tools, etc.
 
-  ### Vega-<version> = working repository for next realease
+  ### Vega-<version>
+  working repository for next realease
 
-  ### develop(release) = source for nightly build automations and release packages
+  ### develop(release)
+  source for nightly build automations and release packages
