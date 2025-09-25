@@ -76,6 +76,10 @@ __pycache__/
 # Keep GitHub workflows and configuration
 !.github/
 !.github/**
+!.vscode/
+!.vscode/**
+!.vs/
+!.vs/**
 
 # Keep the README file
 !README.md
