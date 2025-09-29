@@ -76,6 +76,7 @@ __pycache__/
 
 # Keep the .gitignore file itself
 !.gitignore
+!x.gitignore
 
 
 # Keep GitHub workflows and configuration
