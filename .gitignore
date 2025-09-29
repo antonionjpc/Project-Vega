@@ -4,8 +4,8 @@
 # Keep specific directories (and their contents)
 !JPCVega/
 !JPCVega/**
-!Themes/
-!Themes/**
+#!Themes/
+#!Themes/**
 
 # Keep pyRevit core files and directories in root
 !bin/
@@ -32,6 +32,11 @@
 !todo/**
 
 # Keep pyRevit configuration files
+!.vscode/
+!.vscode/**
+!version
+!version.txt
+!update.json
 !pyRevitfile
 !pyproject.toml
 !mkdocs.yml
@@ -44,25 +49,25 @@
 !CREDITS.md
 
 # Keep the parent test deployment directory itself
-!00_Test Deployments/
+#!00_Test Deployments/
 # Ignore everything inside 00_Test Deployments by default
-00_Test Deployments/*
+#00_Test Deployments/*
 # But keep the 00_Deployment Stack directory inside it and its contents
-!00_Test Deployments/00_Deployment Stack/
-!00_Test Deployments/00_Deployment Stack/**
+#!00_Test Deployments/00_Deployment Stack/
+#!00_Test Deployments/00_Deployment Stack/**
 
 # Ignore specific large files within kept directories
-00_Test Deployments/00_Deployment Stack/JPCVega.zip
+*.00_Test Deployments/*
 
 # Ignore other known large or generated files/folders
 *.diff
 *.log
 Logs/
 *.rfa
-*.exe
-all_files_with_sizes.txt
-sorted_file_sizes.txt
-file_sizes.txt
+# *.exe
+# all_files_with_sizes.txt
+# sorted_file_sizes.txt
+# file_sizes.txt
 
 # Python cache files
 __pycache__/
@@ -71,6 +76,7 @@ __pycache__/
 
 # Keep the .gitignore file itself
 !.gitignore
+!x.gitignore
 
 
 # Keep GitHub workflows and configuration
@@ -80,6 +86,12 @@ __pycache__/
 !.vscode/**
 !.vs/
 !.vs/**
+!pyReVit/
+!pyReVit/**
+!pyRevit/
+!pyRevit/**
+!deploy/
+!deploy/**
 
 # Keep the README file
 !README.md
