@@ -12,8 +12,21 @@
         "C:\\Users\\antonion\\AppData\\Roaming\\RevitAPI stubs\\RVT 23",
         "C:\\Users\\antonion\\AppData\\Roaming\\RevitAPI stubs\\RVT 24",
         "C:\\Users\\antonion\\AppData\\Roaming\\pyRevit-Master",
-        "./pyRevit/pyrevitlib"
-    ]
-}
-    }
+        "./pyRevit/pyrevitlib",
+        "./pyRevit/pyrevitlib/pyrevit",
+        "./pyRevit/pyrevitlib/pyrevitlabs",
+        "C:\\pyRevit\\Vega\\Vega-1.1.2\\Extensions\\pyRevitLabs.Extensions\\pyRevitLabs.bundle\\Contents\\pyrevitlib",
+        "C:\\pyRevit\\Vega\\Vega-1.1.2\\Extensions\\pyRevitLabs.Extensions\\pyRevitLabs.bundle\\Contents\\pyrevitlib\\pyrevit",
+        "C:\\pyRevit\\Vega\\Vega-1.1.2\\Extensions\\pyRevitLabs.Extensions\\pyRevitLabs.bundle\\Contents\\pyrevitlib\\pyrevitlabs",
+        "C:\\pyRevit\\Vega\\Vega-1.2.2\\Extensions\\pyRevitLabs.Extensions\\pyRevitLabs.bundle\\Contents\\pyrevitlib",
+        "C:\\pyRevit\\Vega\\Vega-1.2.2\\Extensions\\pyRevitLabs.Extensions\\pyRevitLabs.bundle\\Contents\\pyrevitlib\\pyrevit",
+        "C:\\pyRevit\\Vega\\Vega-1.2.2\\Extensions\\pyRevitLabs.Extensions\\pyRevitLabs.bundle\\Contents\\pyrevitlib\\pyrevitlabs",
+        "./JPCVega",
+        "./JPCVega/pyrevitlib",
+        "./pyRevit/Vega",
+        "./pyRevit/Vega/pyrevitlib",
+        "./pyRevit/Vega/pyrevitlib/pyrevit",
+        "./pyRevit/Vega/pyrevitlib/pyrevitlabs"
+
+    ]   
 }
