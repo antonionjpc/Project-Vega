@@ -1,0 +1,18 @@
+title: Admin
+layout:
+  - Preview
+  - Preflight
+  - Sanitize
+  - Links
+  - Extensions
+  - ----
+  - Admin
+  - Diagnostics
+  - ----
+  - Inspect
+tooltip: >-
+  Administrative tools for project 
+  information and debugging
+#background: 
+  #panel: '#333333'
+  #title: 'CCFFFF'

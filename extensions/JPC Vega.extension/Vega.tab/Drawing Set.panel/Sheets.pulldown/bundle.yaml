@@ -1,0 +1,12 @@
+title: Sheets
+layout:
+  - Copy Views
+  - Move Views
+  - Pin All Viewports
+  - -----
+  - Transfer Sheets
+  - Batch Sheet Maker
+  - ReOrder Sheets
+tooltip: >-
+  Tools for managing sheets,
+  viewports, and sheet organization

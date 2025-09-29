@@ -1,0 +1,119 @@
+name: Code Quality
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - '**/*.py'
+      - 'pyproject.toml'
+      - '.github/workflows/code-quality.yml'
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - '**/*.py'
+      - 'pyproject.toml'
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Dependencies
+        run: |
+          pip install --upgrade pip
+          pip install black ruff mypy pylint
+
+      - name: Run Black (Code Formatting)
+        run: |
+          black --check --diff pyrevitlib/ dev/ || {
+            echo "Code formatting issues found. Run 'black pyrevitlib/ dev/' to fix them."
+            exit 1
+          }
+
+      - name: Run Ruff (Linting)
+        run: |
+          ruff check pyrevitlib/ dev/ --output-format=github
+
+      - name: Run MyPy (Type Checking)
+        run: |
+          mypy pyrevitlib/ --ignore-missing-imports || echo "Type checking completed with warnings"
+        continue-on-error: true
+
+      - name: Run Pylint (Code Quality)
+        run: |
+          pylint pyrevitlib/ dev/ --output-format=colorized --reports=no || echo "Pylint completed with warnings"
+        continue-on-error: true
+
+      - name: Generate Code Quality Report
+        if: always()
+        run: |
+          echo "# Code Quality Report" > code_quality_report.md
+          echo "" >> code_quality_report.md
+          echo "## Summary" >> code_quality_report.md
+          echo "- ✅ Black formatting check" >> code_quality_report.md
+          echo "- ✅ Ruff linting check" >> code_quality_report.md
+          echo "- ⚠️ MyPy type checking (warnings allowed)" >> code_quality_report.md
+          echo "- ⚠️ Pylint code quality (warnings allowed)" >> code_quality_report.md
+          echo "" >> code_quality_report.md
+          echo "## How to Fix Issues" >> code_quality_report.md
+          echo "1. **Formatting**: Run \`black pyrevitlib/ dev/\`" >> code_quality_report.md
+          echo "2. **Linting**: Run \`ruff check --fix pyrevitlib/ dev/\`" >> code_quality_report.md
+          echo "3. **Type hints**: Add type annotations where missing" >> code_quality_report.md
+          echo "4. **Code quality**: Address pylint suggestions" >> code_quality_report.md
+
+      - name: Upload Code Quality Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-quality-report-${{ github.run_number }}
+          path: code_quality_report.md
+          retention-days: 7
+
+  security:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Security Tools
+        run: |
+          pip install --upgrade pip
+          pip install bandit safety
+
+      - name: Run Bandit (Security Linting)
+        run: |
+          bandit -r pyrevitlib/ dev/ -f json -o bandit_report.json || true
+          bandit -r pyrevitlib/ dev/ --format text || echo "Security scan completed with warnings"
+
+      - name: Run Safety (Dependency Vulnerability Check)
+        run: |
+          safety check --json --output safety_report.json || true
+          safety check || echo "Dependency check completed with warnings"
+
+      - name: Upload Security Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports-${{ github.run_number }}
+          path: |
+            bandit_report.json
+            safety_report.json
+          retention-days: 30

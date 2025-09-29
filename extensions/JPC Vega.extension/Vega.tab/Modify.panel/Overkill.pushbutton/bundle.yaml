@@ -1,0 +1,4 @@
+title: Overkill
+tooltip: >-
+  Deletes the lines overlapped by other lines (similar to AutoCAD Overkill)
+author: "{{author}}"

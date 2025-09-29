@@ -1,0 +1,7 @@
+title: Edit
+tooltip: >-
+  Tools for modifying and matching 
+  element properties
+layout:
+  - Flip
+  - Match

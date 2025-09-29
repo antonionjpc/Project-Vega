@@ -1,0 +1,6 @@
+title: Preflight
+tooltip: >-
+  Run builtin or custom preflight checks on
+  your models
+authors: "{{author}}"
+min_revit_version: 2019

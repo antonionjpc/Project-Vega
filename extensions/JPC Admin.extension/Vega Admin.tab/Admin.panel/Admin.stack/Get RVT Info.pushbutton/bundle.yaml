@@ -1,0 +1,9 @@
+title:
+  en: |-
+    Get RVT Info
+tooltip:
+  en: |-
+    Display information about a Revit file,
+    including the file path, version, and Revit 
+    build number.
+context: zero-doc
