@@ -1,10 +1,7 @@
 {
-    "recommendations": [
-        "ms-edgedevtools.vscode-edge-devtools",
-        "github.copilot",
-        "robbowen.synthwave-vscode"
-    ]
-
+  "recommendations": [
+    "ms-edgedevtools.vscode-edge-devtools",
+    "github.copilot",
+    "robbowen.synthwave-vscode"
+  ]
 }
-
-
