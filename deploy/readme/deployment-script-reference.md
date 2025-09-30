@@ -3,42 +3,41 @@
 ## Script Hierarchy
 
 1. Entry Points:
-   - `Powershell.bat` (one line execution)
-   - `execpol-override.ps1` (execution policy bypass)
-   - ~~- `execpol-override.bat` (execution policy bypass)~~
-   - `deploy-JPCVega.ps1` (orchestration)
-   - `Powershell.bat` ???
+   - `Powershell.bat` (recommended launcher)
+   - `execpol-override.ps1` (execution policy bypass wrapper)
+   - `deploy-JPCVega.ps1` (deployment orchestration)
 
-3. Core Scripts:
-   - `config-JPCVega.ps1` (main configuration)
-   - `PathResolver.ps1` (path resolution logic)
+2. Core Scripts:
+   - `config-JPCVega.ps1` (main configuration and operations)
+   - PathResolver module: `PathResolver.psd1`/`PathResolver.psm1` (path resolution)
 
 ## File Locations
 
-All deployment scripts should be located in:
+All deployment scripts reside in:
 
-```
+```text
 <deployment_root>\install\
-
-Where <deployment_root> is the directory containing the deployment files
 ```
+
+Where `<deployment_root>` is the Deployment Stack root (the folder you copy to target machines). See also: [INSTALLING.md](./INSTALLING.md).
 
 ## Dependencies
 
-Located in `.\dependencies\`:
+Located in `<deployment_root>\\dependencies\\`:
 
 - `NDP481-x86-x64-AllOS-ENU.exe` (.NET Framework)
 - `pyRevit_CLI_5.2.0.25181_admin_signed.exe` (pyRevit CLI)
 
 ## Extensions
 
-Located in `.\JPCVega\Extensions\`:
+Packaged inside `JPCVega-<version>.zip` under `Extensions/` (at the package root). The installer extracts the zip to the pyRevit clone directory (e.g., `C:\pyRevit\Vega-<version>\`), resulting in:
 
-- `JPC Vega.extension`
-- `JPC Config.extension`
-- `JPC Admin.extension` (optional)
+- `C:\pyRevit\Vega-<version>\Extensions\JPC Vega.extension`
+- `C:\pyRevit\Vega-<version>\Extensions\JPC Config.extension`
+- `C:\pyRevit\Vega-<version>\Extensions\JPC Admin.extension` (optional)
 
 ## Notes
 
-- The `deploy-JPCVega.ps1` script now includes retry logic for CLI detection and enhanced logging.
-- Ensure `PathResolver.ps1` is present in the deployment stack for resolving paths dynamically.
+- `deploy-JPCVega.ps1` includes retry logic for CLI detection and enhanced logging.
+- Ensure the PathResolver module (`PathResolver.psd1/.psm1`) is present in the Deployment Stack for resolving paths dynamically.
+- See also: [dev-build-instructions.md](./dev-build-instructions.md) for how to stage and ship the Deployment Stack.

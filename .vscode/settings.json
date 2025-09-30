@@ -4,7 +4,7 @@
         "plaintext": true,
         "markdown": true,
         "scminput": true
-        {
+    },
     "python.analysis.extraPaths": [
         "C:\\Users\\antonion\\AppData\\Roaming\\RevitAPI stubs\\RVT 20",
         "C:\\Users\\antonion\\AppData\\Roaming\\RevitAPI stubs\\RVT 21",
@@ -27,6 +27,8 @@
         "./pyRevit/Vega/pyrevitlib",
         "./pyRevit/Vega/pyrevitlib/pyrevit",
         "./pyRevit/Vega/pyrevitlib/pyrevitlabs"
-
-    ]   
+    ],
+    "python.linting.enabled": true,
+    "pyrevit-with-vscode.author": "Antonio Norsworthy",
+    "synthwave84.brightness": 0.99
 }

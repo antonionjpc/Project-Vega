@@ -52,6 +52,13 @@ function Get-DeploymentPaths {
     # Resolve package zip (allow versioned names like JPCVega-*.zip)
     $pkg = Get-ChildItem -Path $DeploymentStack -Filter 'JPCVega*.zip' -File -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $pkg) { $pkg = Get-Item -LiteralPath (Join-Path $DeploymentStack 'JPCVega.zip') -ErrorAction SilentlyContinue }
+    # Fallback: look under a local artifacts/ folder if present (useful for CI/dev)
+    if (-not $pkg) {
+        $artifactsDir = Join-Path $DeploymentStack 'artifacts'
+        if (Test-Path $artifactsDir) {
+            $pkg = Get-ChildItem -Path $artifactsDir -Filter 'JPCVega*.zip' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+        }
+    }
 
     $paths = @{
         Root         = $DeploymentStack

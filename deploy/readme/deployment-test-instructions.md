@@ -18,8 +18,8 @@
    # Option 3: Override script (recommended)
    .\execpol-override.ps1
 
-   # Option 4: Batch file
-   .\execpol-override.bat
+   # Option 4: Batch launcher
+   .\Powershell.bat
    ```
 
 ## Test Setup
@@ -66,7 +66,7 @@
 2. Navigate to the deployment location:
 
    ```powershell
-   cd "\\%SYSTEM%\Vega\deploy\install"
+   cd "<DeploymentStack>\install"
    .\config-JPCVega.ps1
    ```
 

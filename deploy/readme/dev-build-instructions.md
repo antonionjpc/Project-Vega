@@ -35,7 +35,7 @@ Making the install self-contained is mostly about treating deploy/ as the “dep
 
 Notes
 
-- Keep the built zip in deploy/artifacts during dev and CI. For a final drop, copy the zip up one level (deploy/) so it’s next to Dependencies and install/.
+- Keep the built zip in deploy/artifacts during dev and CI. The installer now falls back to deploy/artifacts/ if the zip isn’t at the stack root. For a final drop, you can still copy the zip up one level (deploy/) so it’s next to Dependencies and install/.
 
 ## Distribution (what you ship/copy to targets)
 
@@ -53,11 +53,11 @@ Notes
     - version.txt              ← same version (1.2.2)
   - deploy.log, error.log      ← created at runtime
 
-This is exactly what your PathResolver is designed for now:
+This is exactly what your PathResolver is designed for now (see [INSTALLING.md](./INSTALLING.md)):
 
 - It resolves the stack root as the parent of install/ (self-contained).
 - Prefers Dependencies/5.x/pyRevit_CLI_*.exe, falls back to 4.x.
-- Accepts JPCVega.zip or JPCVega-*.zip at the stack root.
+- Accepts JPCVega.zip or JPCVega-*.zip at the stack root, and will also search deploy/artifacts/ as a fallback.
 - Reads version.txt from the install/ parent.
 
 ## What should be inside JPCVega-1.2.2.zip
@@ -92,4 +92,4 @@ This matches your install script behavior:
   - Run Powershell.bat (or execpol-override.ps1 then deploy-JPCVega.ps1).
   - Logs write into the stack root for easy troubleshooting.
 
-If you want, I can add an optional step in PathResolver to also look for the package under deploy/artifacts/ as a fallback; right now it expects the zip at the deployment stack root, which is the simplest and least ambiguous for shipping.
+PathResolver includes a fallback search under deploy/artifacts/ for the package during dev/CI, while still supporting a root-level zip for final distribution.
