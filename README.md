@@ -45,7 +45,7 @@ PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -
 #### Method 3: Run from install directory
 
 ```powershell
-cd ".\00_Test Deployments\00_Deployment Stack\install"
+cd ".\deploy\install"
 PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; & '.\config-JPCVega.ps1'}"
 ```
 
@@ -122,7 +122,7 @@ Themes/
 ### JPC Config Extension
 
 - **Settings**: Configuration management
-- **Help Docs**: Documentation access
+- **Help Docs**: Extension tools documentation access
 - **About**: Version and system information
 - **Search**: Tool search functionality
 - **Reload**: Extension reload utilities
@@ -152,7 +152,7 @@ The deployment system uses a modular PowerShell architecture:
 ```text
 1. PathResolver validates and sets paths
 2. Dependencies are checked and installed
-3. pyRevit core is cloned (beta{version}JPCVega)
+3. pyRevit core is cloned (JPCVega-<version>)
 4. Extensions are extracted and configured
 5. User prompt for admin extension installation
 6. Revit configuration is applied
@@ -185,7 +185,7 @@ also see [installation instructions](deploy/readme/INSTALLING.md) and [developme
 
 ### Test Infrastructure
 
-Located in `JPCVega/tests/` and `00_Test Deployments/`:
+#Located in `JPCVega/tests/` and `00_Test Deployments/`:
 
 ### Testing Methods
 
@@ -217,9 +217,9 @@ Located in `JPCVega/tests/` and `00_Test Deployments/`:
 
 ### Optimized Documentation System
 
-The project includes an optimized documentation generation system:
+The project includes an optimized help docs generation system for the extension tools:
 
-**Script**: `JPCVega/docs/Generate-DirectoryDocs-Optimized.ps1`
+**Script**: `JPCVega-\<version\>/docs/Generate-DirectoryDocs-Optimized.ps1`
 
 **Features**:
 
@@ -244,26 +244,26 @@ The project includes an optimized documentation generation system:
 
 ## 🔄 Version Management
 
-### Current Version: Vega-1.0.2
+### Current Version: Vega-1.2.2
 
-- **Core Version**: 10 (from `10.txt`)
+- **Core Version**: 1.2.2 (from `1.2.2.txt`)
 - **Build Version**: 12 (from `version.txt`)
-- **pyRevit CLI**: 4.8.16.24121
+- **pyRevit CLI**: 5.2.0.25181
 - **Target Framework**: .NET 4.8
 
 ### Upcoming Merges
 
 This README assumes the integration of:
 
-- **Vega-1.0.2 branch**: Latest stable features
+- **Vega-1.2.2 branch**: Latest stable features
 - **Dev-Documentation branch**: Enhanced documentation
 
 ### Version Tracking
 
-- `10.txt`: Major version number
+- `1.2.2.txt`: Major version number
 - `version.txt`: Build/patch version
 - Extensions use semantic versioning
-- Clone naming: `beta{version}JPCVega`
+- Clone naming: `(JPCVega-\<version\>)`
 
 ## 🛠️ Development
 
