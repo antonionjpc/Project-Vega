@@ -65,14 +65,19 @@ $PyRevitCLIInstallPath = "C:\Program Files\pyRevit CLI"
 # Set version-specific paths
 $VersionFile = Join-Path $VersionRoot "version.txt"
 
-# Create version directory if it doesn't exist
-if (-not (Test-Path $VersionRoot)) {
-    New-Item -ItemType Directory -Path $VersionRoot -Force | Out-Null
+# Create per-version state only when not DryRun
+if (-not $DryRun) {
+    # Create version directory if it doesn't exist
+    if (-not (Test-Path $VersionRoot)) {
+        New-Item -ItemType Directory -Path $VersionRoot -Force | Out-Null
+    }
+    # Initialize version file if it doesn't exist
+    if (-not (Test-Path $VersionFile)) {
+        $PackageVersion | Set-Content $VersionFile
+    }
 }
-
-# Initialize version file if it doesn't exist
-if (-not (Test-Path $VersionFile)) {
-    $PackageVersion | Set-Content $VersionFile
+else {
+    Write-Verbose "DryRun: would ensure folder '$VersionRoot' and write version to '$VersionFile'"
 }
 
 # Simplify path assignments using paths from PathResolver
