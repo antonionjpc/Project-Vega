@@ -59,14 +59,30 @@ The automation system provides comprehensive CI/CD capabilities including contin
 - Automatic PR creation for develop branch sync
 - Release archive creation
 
+**Release Artifacts (Preferred Distribution):**
+
+- Inner package: `JPCVega-<version>.zip` (contains Extensions/, docs/, site-packages/)
+- Single-file distribution: `Deploy-Vega-<version>.zip` (the entire `deploy/` folder contents)
+- Optional: traditional build artifacts under `dist/`
+
+```mermaid
+flowchart TD
+  T[Tag vX.Y.Z or workflow_dispatch] --> B[Build products & installers]
+  B --> P1[Create JPCVega-<ver>.zip\n(Extensions/, docs/, site-packages/)]
+  P1 --> P2[Create Deploy-Vega-<ver>.zip\n(from deploy/ contents)]
+  P2 --> R[Publish GitHub Release\nUpload inner + single-file zips]
+```
+
 ### 4. Documentation Workflow (`.github/workflows/docs.yml`)
 
-**Triggers:**
+#### Triggers (docs.yml)
+
 - Push to `main` or `develop` branches (docs changes)
 - Pull requests to `main` (docs changes)
 - Manual trigger
 
-**Features:**
+#### Features (docs.yml)
+
 - MkDocs-based documentation building
 - GitHub Pages deployment for main branch
 - Artifact upload for development builds
@@ -74,12 +90,14 @@ The automation system provides comprehensive CI/CD capabilities including contin
 
 ### 5. Code Quality Workflow (`.github/workflows/code-quality.yml`)
 
-**Triggers:**
+#### Triggers (code-quality.yml)
+
 - Push to `main` or `develop` branches (Python files)
 - Pull requests (Python files)
 - Manual trigger
 
-**Features:**
+#### Features (code-quality.yml)
+
 - **Black** for code formatting checks
 - **Ruff** for fast Python linting
 - **MyPy** for type checking (warnings allowed)
@@ -90,11 +108,13 @@ The automation system provides comprehensive CI/CD capabilities including contin
 
 ### 6. Issue Management Workflow (`.github/workflows/issue-management.yml`)
 
-**Triggers:**
+#### Triggers (issue-management.yml)
+
 - Issues opened, edited, or reopened
 - Issue comments created
 
-**Features:**
+#### Features (issue-management.yml)
+
 - Automatic triage labeling for new issues
 - Auto-labeling for bug reports and feature requests
 - Welcome messages for first-time contributors
@@ -102,11 +122,13 @@ The automation system provides comprehensive CI/CD capabilities including contin
 
 ### 7. Stale Issues Workflow (`.github/workflows/stale-issues.yml`)
 
-**Triggers:**
+#### Triggers (stale-issues.yml)
+
 - Scheduled daily at 1 AM UTC
 - Manual trigger
 
-**Features:**
+#### Features (stale-issues.yml)
+
 - Marks issues stale after 60 days of inactivity
 - Closes stale issues after 7 additional days
 - Marks PRs stale after 30 days of inactivity
@@ -119,6 +141,7 @@ The automation system provides comprehensive CI/CD capabilities including contin
 The workflows integrate with the existing pyRevit build system:
 
 ### Available Build Commands
+
 - `python dev/pyrevit.py check` - Validate build environment
 - `python dev/pyrevit.py build products` - Build all projects
 - `python dev/pyrevit.py build installers` - Create installers
@@ -129,6 +152,7 @@ The workflows integrate with the existing pyRevit build system:
 - `python dev/pyrevit.py report releasenotes` - Generate release notes
 
 ### Environment Requirements
+
 The build system requires several tools (primarily for Windows builds):
 - Python 3.12+ with specific packages (docopt, requests, pygount, etc.)
 - .NET SDK 8.0
@@ -138,9 +162,11 @@ The build system requires several tools (primarily for Windows builds):
 ## Environment Variables and Secrets
 
 ### Required Secrets
+
 - `GITHUB_TOKEN` - For GitHub API access (auto-provided)
 
 ### Optional Secrets (for enhanced functionality)
+
 - `CERTIFICATE` - Code signing certificate
 - `CERTIFICATEPASSWORD` - Certificate password
 - `CERTIFICATESHA1` - Certificate fingerprint
@@ -158,11 +184,13 @@ The automation follows a Git Flow-inspired branching model:
 ## Artifact Management
 
 ### Build Artifacts
+
 - **Main builds**: 30-day retention for debugging and deployment
 - **Nightly builds**: 7-day retention for quick testing
 - **Release builds**: Permanent retention via GitHub Releases
 
 ### Documentation
+
 - **Development**: Uploaded as artifacts for review
 - **Production**: Deployed to GitHub Pages from main branch
 

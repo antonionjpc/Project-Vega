@@ -173,6 +173,42 @@ jobs:
         run: |
           python dev/pyrevit.py build installers
 
+      # Only for Release builds: Stage inner package and create Deploy-Vega archive
+      - name: Stage Inner Package into deploy/ (Release)
+        if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)
+        shell: powershell
+        run: |
+          $ver = '${{ steps.installversion.outputs.content }}'
+          Write-Host "Staging inner package for version $ver"
+          if (-not (Test-Path 'deploy')) {
+            Write-Error "deploy/ folder not found at repo root"
+            exit 1
+          }
+          $inner = Get-ChildItem -Path 'release','dist' -Filter 'JPCVega*.zip' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $inner) {
+            $inner = Get-ChildItem -Path 'release','dist' -Filter '*Vega*.zip' -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike 'ProjectVega-*.zip' } | Select-Object -First 1
+          }
+          if ($inner) {
+            Write-Host "Found inner package: $($inner.FullName)"
+            Copy-Item $inner.FullName -Destination (Join-Path 'deploy' $inner.Name) -Force
+          } else {
+            Write-Warning "No inner package zip found in release/ or dist/; Deploy-Vega archive will not contain JPCVega zip"
+          }
+
+      - name: Create Deploy Stack Archive (Deploy-Vega) (Release)
+        if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)
+        shell: powershell
+        run: |
+          $ver = '${{ steps.installversion.outputs.content }}'
+          if (-not (Test-Path 'deploy')) {
+            Write-Error "deploy/ folder not found at repo root"
+            exit 1
+          }
+          $out = "Deploy-Vega-$ver.zip"
+          if (Test-Path $out) { Remove-Item $out -Force }
+          Write-Host "Creating $out from deploy/"
+          Compress-Archive -Path 'deploy/*' -DestinationPath $out -Force
+
       # Upload build artifacts for both WIP and Release builds
       - name: Upload Build Artifacts
         uses: actions/upload-artifact@v4
@@ -212,6 +248,8 @@ jobs:
           prerelease: false
           files: |
             dist/*
+            deploy/JPCVega*.zip
+            Deploy-Vega-${{ steps.installversion.outputs.content }}.zip
 
       - name: Merge To Main (Release)
         if: (github.base_ref == env.ReleaseBranch && github.repository == env.MainRepo)

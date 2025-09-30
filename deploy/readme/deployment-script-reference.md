@@ -3,9 +3,9 @@
 ## Script Hierarchy
 
 1. Entry Points:
-   - `Powershell.bat` (recommended launcher)
-   - `execpol-override.ps1` (execution policy bypass wrapper)
+   - `execpol-override.ps1` (recommended launcher; execution policy bypass wrapper)
    - `deploy-JPCVega.ps1` (deployment orchestration)
+   - `Powershell.bat` (optional convenience wrapper)
 
 2. Core Scripts:
    - `config-JPCVega.ps1` (main configuration and operations)

@@ -18,8 +18,9 @@
    # Option 3: Override script (recommended)
    .\execpol-override.ps1
 
-   # Option 4: Batch launcher
-   .\Powershell.bat
+   # Option 4: From install directory
+   cd .\install
+   PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; & '.\config-JPCVega.ps1'}"
    ```
 
 ## Test Setup
@@ -50,14 +51,10 @@
 #### Method 2: Using Override Script
 
 1. Open PowerShell as a regular user.
-2. Run either:
+2. Run:
 
    ```powershell
-   # PowerShell script
    .\execpol-override.ps1 -TargetScript "config-JPCVega.ps1"
-   
-   # Or batch file
-   .\execpol-override.bat
    ```
 
 #### Method 3: Direct Execution (Requires policy configuration)

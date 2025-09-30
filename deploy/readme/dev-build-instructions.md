@@ -22,7 +22,7 @@ Making the install self-contained is mostly about treating deploy/ as the “dep
       - deploy-JPCVega.ps1
       - config-JPCVega.ps1
       - execpol-override.ps1
-      - Powershell.bat
+        - Powershell.bat (optional)
       - version.txt            ← 1.2.2
     - artifacts/               ← build output, usually gitignored
       - JPCVega-1.2.2.zip      ← built from repo content
@@ -39,7 +39,7 @@ Notes
 
 ## Distribution (what you ship/copy to targets)
 
-- DeployStack-Vega-1.2.2/
+- Deploy-Vega-1.2.2/
   - Dependencies/
     - 5.x/ … (preferred CLI)
     - 4.x/ … (fallback CLI)
@@ -50,6 +50,7 @@ Notes
     - config-JPCVega.ps1
     - execpol-override.ps1
     - Powershell.bat
+      (optional)
     - version.txt              ← same version (1.2.2)
   - deploy.log, error.log      ← created at runtime
 
@@ -72,7 +73,7 @@ This is exactly what your PathResolver is designed for now (see [INSTALLING.md](
 This matches your install script behavior:
 
 - Expand-Archive extracts into C:\pyRevit (or your chosen root).
-- pyrevit extend ui points to Extensions/<name>.extension in that extracted tree.
+- pyrevit extend ui points to Extensions/\<name\>.extension in that extracted tree.
 
 ## Why this works well
 
@@ -86,10 +87,40 @@ This matches your install script behavior:
 - Dev/CI builds:
   - Build JPCVega-1.2.2.zip into deploy/artifacts/.
   - Copy the zip to deploy/ for the distribution bundle.
-  - Optionally archive the whole deploy/ folder as DeployStack-Vega-1.2.2.zip for one-file distribution.
+  - Optionally archive the whole deploy/ folder as Deploy-Vega-1.2.2.zip for one-file distribution.
 - On target:
-  - Unzip/copy DeployStack-Vega-1.2.2/ anywhere.
-  - Run Powershell.bat (or execpol-override.ps1 then deploy-JPCVega.ps1).
+  - Unzip/copy Deploy-Vega-1.2.2/ anywhere.
+  - Run execpol-override.ps1 (or Powershell.bat), which invokes config-JPCVega.ps1.
   - Logs write into the stack root for easy troubleshooting.
 
 PathResolver includes a fallback search under deploy/artifacts/ for the package during dev/CI, while still supporting a root-level zip for final distribution.
+
+## Single file distribution (preferred)
+
+- Zip the entire deploy/ folder (e.g., Deploy-Vega-1.2.2.zip). That outer archive should contain JPCVega-\<version\>.zip as a file at deploy/ root, not nested contents of deploy/ inside JPCVega-\<version\>.zip.
+
+```mermaid
+flowchart LR
+  A[Repo source] --> B[Build JPCVega-<ver>.zip]
+  B --> C[Place in deploy/artifacts/]
+  C --> D[Copy to deploy/ for distribution]
+  D --> E[Zip entire deploy/ -> Deploy-Vega-<ver>.zip]
+```
+
+### On-target installation flow
+
+```mermaid
+flowchart TD
+  Z[Deploy-Vega-<ver>.zip] -->|Unzip| S[Deploy Stack Folder]
+  S --> I[install/]
+  S --> DEPS[Dependencies/]
+  S --> PKG[JPCVega-<ver>.zip]
+  I --> R{Run Powershell.bat or execpol-override.ps1}
+  R --> PR[PathResolver locates stack]
+  PR --> C{Check CLI & .NET}
+  C -->|Install if missing| CLI[pyRevit CLI]
+  C -->|Install if missing| FX[.NET 4.8]
+  PR --> X[Extract JPCVega to clone]
+  X --> U[Extend UI to extensions]
+  U --> L[Log to deploy.log]
+```

@@ -7,6 +7,7 @@ Project Vega is a comprehensive suite of advanced Revit tools built on the pyRev
 ## 🚀 Quick Start
 
 ### Prerequisites
+
 - Windows 10/11
 - Autodesk Revit 2022 or later
 - .NET Framework 4.8+
@@ -15,36 +16,44 @@ Project Vega is a comprehensive suite of advanced Revit tools built on the pyRev
 ### Download Options
 
 **For Latest Release (Recommended):**
+
 - Download the latest release ZIP from the [Releases page](https://github.com/anorsworthy/Project-Vega/releases)
 - Release archives contain project files at the root level for easier deployment
 
 **For Development Version:**
+
 - Use Git: `git clone https://github.com/anorsworthy/Project-Vega.git`
 - Or download ZIP from the main branch (note: will contain a subfolder that needs to be extracted)
 
 ### Installation
+
 1. Navigate to the deployment directory: `00_Test Deployments/00_Deployment Stack/`
 2. Run the deployment script using one of these methods:
 
-**Method 1: One-Line Execution (Recommended)**
+#### Method 1: One-Line Execution (Recommended)
+
 ```powershell
 PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; & '.\config-JPCtools-AI.ps1'}"
 ```
 
-**Method 2: Override Script**
+#### Method 2: Override Script
+
 ```powershell
 .\execpol-override.ps1
 ```
 
-**Method 3: Batch File**
-```cmd
-.\execpol-override.bat
+#### Method 3: Run from install directory
+
+```powershell
+cd ".\00_Test Deployments\00_Deployment Stack\install"
+PowerShell -NoProfile -ExecutionPolicy Bypass -Command "& {Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force; & '.\config-JPCVega.ps1'}"
 ```
 
 ## 📁 Directory Structure
 
 ### Root Level
-```
+
+```text
 Project-Vega/
 ├── JPCVega/                    # Main project directory
 ├── Themes/                     # UI themes and styling
@@ -54,7 +63,8 @@ Project-Vega/
 ```
 
 ### JPCVega Directory
-```
+
+```text
 JPCVega/
 ├── pyRevit/                    # pyRevit core and extensions
 │   ├── extensions/             # Vega extension suite
@@ -74,12 +84,13 @@ JPCVega/
 ```
 
 ### Deployment Infrastructure
-```
+
+```text
 00_Test Deployments/
 └── 00_Deployment Stack/
-    ├── config-JPCtools-AI.ps1      # Main deployment script
-    ├── deploy-JPCtools-AI.ps1      # Orchestration script
-    ├── PathResolver.ps1             # Path resolution module
+    ├── config-JPCVega.ps1          # Main deployment script
+    ├── deploy-JPCVega.ps1          # Orchestration script
+    ├── PathResolver.psd1/psm1       # Path resolution module
     ├── execpol-override.ps1         # Execution policy handler
     ├── Dependencies/                # Installation dependencies
     │   ├── NDP481-x86-x64-AllOS-ENU.exe     # .NET Framework
@@ -88,7 +99,8 @@ JPCVega/
 ```
 
 ### Themes Directory
-```
+
+```text
 Themes/
 ├── LCARS-24/                   # Star Trek LCARS theme
 ├── JPCVega-UserGuide.ai        # Design assets
@@ -100,6 +112,7 @@ Themes/
 ## 🔧 Tools and Extensions
 
 ### JPC Vega Extension (Main Tools)
+
 - **Modify Panel**: Pattern creation, element modification tools
 - **Keynotes Panel**: Keynote management and automation
 - **Drawing Set Panel**: Schedule creation, drawing set utilities
@@ -107,6 +120,7 @@ Themes/
 - **UI Panel**: Interface customization and utilities
 
 ### JPC Config Extension
+
 - **Settings**: Configuration management
 - **Help Docs**: Documentation access
 - **About**: Version and system information
@@ -114,6 +128,7 @@ Themes/
 - **Reload**: Extension reload utilities
 
 ### JPC Admin Extension (Optional)
+
 - **Admin Panel**: Administrative tools and utilities
 - **Family Fixes Panel**: Family repair and maintenance tools
 - **Links**: External link management and utilities
@@ -121,6 +136,7 @@ Themes/
 ## 🚢 Deployment
 
 ### Deployment Logic
+
 The deployment system uses a modular PowerShell architecture:
 
 1. **PathResolver Module**: Dynamically resolves deployment paths
@@ -130,7 +146,8 @@ The deployment system uses a modular PowerShell architecture:
 5. **Error Handling**: Comprehensive error handling and retry logic
 
 ### Deployment Flow
-```
+
+```text
 1. PathResolver validates and sets paths
 2. Dependencies are checked and installed
 3. pyRevit core is cloned (beta{version}JPCVega)
@@ -140,7 +157,24 @@ The deployment system uses a modular PowerShell architecture:
 7. Installation is validated and logged
 ```
 
+### Preferred Distribution: Single File
+
+- Build inner package `JPCVega-<version>.zip` (contains Extensions/, docs/, site-packages/).
+- Stage it under `deploy/` (CI may build to `deploy/artifacts/`; installer falls back there if needed).
+- Zip the entire `deploy/` folder as `Deploy-Vega-<version>.zip` for one-file handoff.
+
+```mermaid
+flowchart LR
+    Repo --> Build[Build JPCVega-<ver>.zip]
+    Build --> Stage[Stage in deploy/]
+    Stage --> OuterZip[Zip entire deploy/ -> Deploy-Vega-<ver>.zip]
+    OuterZip --> Release[Publish Release / Share]
+```
+
+For install details, see `deploy/readme/INSTALLING.md` and `deploy/readme/dev-build-instructions.md`.
+
 ### Network Deployment
+
 - Supports shared drive deployment via `%SYSTEM%` mapping
 - Handles network disconnections gracefully
 - Includes retry logic for network-dependent operations
@@ -148,21 +182,25 @@ The deployment system uses a modular PowerShell architecture:
 ## 🧪 Testing
 
 ### Test Infrastructure
+
 Located in `JPCVega/tests/` and `00_Test Deployments/`:
 
 ### Testing Methods
+
 1. **VM-Based Testing**: Clean Windows VM with snapshot capability
 2. **Multiple Installation Methods**: Tests all deployment approaches
 3. **Error Handling Validation**: Network disconnection and retry testing
 4. **Clean Installation Testing**: Fresh Revit installation validation
 
 ### Test Scenarios
+
 - **Basic Installation**: Single extension deployment
 - **Full Installation**: All extensions with admin tools
 - **Error Handling**: Network failures and recovery
 - **Policy Validation**: PowerShell execution policy handling
 
 ### Validation Checklist
+
 - [ ] Dependencies installed (.NET 4.8, CLI)
 - [ ] pyRevit core cloned successfully
 - [ ] Extensions extracted correctly
@@ -176,22 +214,26 @@ Located in `JPCVega/tests/` and `00_Test Deployments/`:
 ## 📚 Documentation Generation
 
 ### Optimized Documentation System
+
 The project includes an optimized documentation generation system:
 
 **Script**: `JPCVega/docs/Generate-DirectoryDocs-Optimized.ps1`
 
 **Features**:
+
 - **Performance**: 97% faster than legacy scripts (0.79s vs 30s)
 - **YAML Parsing**: Automatic bundle.yaml processing
 - **HTML Output**: Generates comprehensive HTML documentation
 - **Configurable**: Command-line parameters for customization
 
 **Usage**:
+
 ```powershell
 .\Generate-DirectoryDocs-Optimized.ps1 -Debug -Verbose -SkipBrowser
 ```
 
 **Parameters**:
+
 - `-Debug`: Enable detailed debugging output
 - `-Verbose`: Show progress messages
 - `-ExtensionsPath`: Custom extensions directory
@@ -201,17 +243,21 @@ The project includes an optimized documentation generation system:
 ## 🔄 Version Management
 
 ### Current Version: Vega-1.0.2
+
 - **Core Version**: 10 (from `10.txt`)
 - **Build Version**: 12 (from `version.txt`)
 - **pyRevit CLI**: 4.8.16.24121
 - **Target Framework**: .NET 4.8
 
 ### Upcoming Merges
+
 This README assumes the integration of:
+
 - **Vega-1.0.2 branch**: Latest stable features
 - **Dev-Documentation branch**: Enhanced documentation
 
 ### Version Tracking
+
 - `10.txt`: Major version number
 - `version.txt`: Build/patch version
 - Extensions use semantic versioning
@@ -220,21 +266,25 @@ This README assumes the integration of:
 ## 🛠️ Development
 
 ### Development Environment Setup
+
 1. Clone the repository
 2. Install pyRevit CLI
 3. Configure development environment:
-   ```powershell
+
+    ```powershell
    pyrevit env create vega-dev --python 2.7
    pyrevit extend ui "JPC Vega" JPCVega/pyRevit/extensions/
    ```
 
 ### Extension Development
+
 - Follow pyRevit extension structure
 - Use `bundle.yaml` for configuration
 - Implement proper error handling
 - Follow existing code patterns
 
 ### Contributing Guidelines
+
 1. **Fork** the repository
 2. **Create** a feature branch
 3. **Test** thoroughly using the test infrastructure
@@ -242,6 +292,7 @@ This README assumes the integration of:
 5. **Submit** a pull request
 
 ### Code Standards
+
 - Follow pyRevit coding conventions
 - Use proper YAML formatting in bundle files
 - Include comprehensive error handling
@@ -286,18 +337,21 @@ This README assumes the integration of:
 
 
 ### Common Issues
+
 1. **PowerShell Execution Policy**: Use provided override scripts
 2. **Network Connectivity**: Check `%SYSTEM%` drive mapping
 3. **Dependencies**: Ensure .NET 4.8+ is installed
 4. **Revit Version**: Verify Revit 2022+ compatibility
 
 ### Diagnostic Tools
+
 - Check `deploy.log` for detailed installation logs
 - Use deployment test scripts for validation
 - Review error messages in PowerShell output
 - Verify extensions appear in Revit tabs
 
 ### Support Resources
+
 - **Documentation**: `JPCVega/docs/` directory
 - **Test Scripts**: `JPCVega/tests/` directory
 - **Deployment Logs**: Located in deployment directory
@@ -317,6 +371,6 @@ This project is part of the JPC Tools suite for Autodesk Revit. Unauthorized dis
 
 ---
 
-**Made with ❤️ for the Revit community**
+Made with ❤️ for the Revit community.
 
 For more information, visit the documentation in `JPCVega/docs/` or run the help tools from the Vega Config tab in Revit.

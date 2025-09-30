@@ -146,6 +146,41 @@ jobs:
           }
         shell: powershell
 
+      - name: Stage Inner Package into deploy/
+        shell: powershell
+        run: |
+          $ver = '${{ steps.installversion.outputs.content }}'
+          Write-Host "Staging inner package for version $ver"
+          if (-not (Test-Path 'deploy')) {
+            Write-Error "deploy/ folder not found at repo root"
+            exit 1
+          }
+          # Find an inner package zip (prefer JPCVega*.zip)
+          $inner = Get-ChildItem -Path 'release','dist' -Filter 'JPCVega*.zip' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $inner) {
+            # Fallback: any *Vega*.zip from release/dist that looks like the inner package
+            $inner = Get-ChildItem -Path 'release','dist' -Filter '*Vega*.zip' -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike 'ProjectVega-*.zip' } | Select-Object -First 1
+          }
+          if ($inner) {
+            Write-Host "Found inner package: $($inner.FullName)"
+            Copy-Item $inner.FullName -Destination (Join-Path 'deploy' $inner.Name) -Force
+          } else {
+            Write-Warning "No inner package zip found in release/ or dist/; Deploy-Vega archive will not contain JPCVega zip"
+          }
+
+      - name: Create Deploy Stack Archive (Deploy-Vega)
+        shell: powershell
+        run: |
+          $ver = '${{ steps.installversion.outputs.content }}'
+          if (-not (Test-Path 'deploy')) {
+            Write-Error "deploy/ folder not found at repo root"
+            exit 1
+          }
+          $out = "Deploy-Vega-$ver.zip"
+          if (Test-Path $out) { Remove-Item $out -Force }
+          Write-Host "Creating $out from deploy/"
+          Compress-Archive -Path 'deploy/*' -DestinationPath $out -Force
+
       - name: Commit & Tag Changes
         run: |
           python dev/pyrevit.py build commit
@@ -179,6 +214,7 @@ jobs:
           files: |
             dist/*
             ProjectVega-v${{ steps.installversion.outputs.content }}.zip
+            Deploy-Vega-${{ steps.installversion.outputs.content }}.zip
             release_notes.md
 
       - name: Update Documentation
