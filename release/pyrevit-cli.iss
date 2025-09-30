@@ -1,6 +1,7 @@
 #define MyAppName "pyRevit CLI"
-#define MyAppUUID "2e94b164-49b1-49ff-8329-75a15000d3f9"
-#define MyAppVersion "4.8.15.24089"
+#define MyAppUUID "9557b432-cf79-4ece-91cf-b8f996c88b47"
+#define MyAppVersion "1.2.2
+#define pyRevitVersion "5.2.0.25181"
 #define MyAppPublisher "pyRevitLabs"
 #define MyAppURL "pyrevitlabs.io"
 #define MyAppExeName "pyrevit.exe"
@@ -10,11 +11,12 @@
 AppId={#MyAppUUID}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+pyRevitVersion={#pyRevitVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-AppCopyright=Copyright © 2014-2024 pyRevitLabs.io
+AppCopyright=Copyright © 2014-2025 pyRevitLabs.io
 LicenseFile=..\LICENSE.txt
 ; Installer
 DefaultGroupName={#MyAppName}

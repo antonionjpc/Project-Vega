@@ -1,6 +1,7 @@
 #define MyAppName "pyRevit"
-#define MyAppUUID "6f430f6a-c452-4aa1-bb00-b690c50bea01"
-#define MyAppVersion "1.0.2"
+#define MyAppUUID "f2a3da53-6f34-41d5-abbd-389ffa7f4d5f"
+#define MyAppVersion "1.2.2"
+#define pyRevitVersion "5.2.0.25181"
 #define MyAppPublisher "pyRevitLabs"
 #define MyAppURL "pyrevitlabs.io"
 
@@ -9,11 +10,12 @@
 AppId={#MyAppUUID}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+pyRevitVersion={#pyRevitVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-AppCopyright=Copyright © 2014-2024 pyRevitLabs.io
+AppCopyright=Copyright © 2014-2025 pyRevitLabs.io
 LicenseFile=..\LICENSE.txt
 ; Installer
 DefaultGroupName={#MyAppName}
@@ -23,7 +25,7 @@ DisableProgramGroupPage=yes
 ArchitecturesInstallIn64BitMode=x64
 ChangesEnvironment=yes
 ;     path
-DefaultDirName={autopf}\{#MyAppName}-Master
+DefaultDirName={autopf}\{#MyAppName}-Vega
 UsePreviousAppDir=yes
 ;     mode
 PrivilegesRequired=admin

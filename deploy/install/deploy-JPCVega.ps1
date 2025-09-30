@@ -15,25 +15,19 @@ if (-not $env:RESTARTED) {
     exit
 }
 
-# Import path resolver and configuration
-$PathResolverScript = Join-Path $PSScriptRoot "PathResolver.ps1"
-if (-not (Test-Path $PathResolverScript)) {
-    # Fallback to a custom path if PathResolver.ps1 is not in the same directory
-    $CustomPath = "C:\%USERNAME%\downloads\Vega\deploy\install\PathResolver.ps1"
-    if (Test-Path $CustomPath) {
-        $PathResolverScript = $CustomPath
-    } else {
-        Write-Error "PathResolver.ps1 not found at '$PathResolverScript' or '$CustomPath'. Ensure the file exists."
-        exit 1
-    }
+# Import PathResolver module (preferred over dot-sourcing .ps1)
+$modulePath = Join-Path $PSScriptRoot 'PathResolver'
+if (Test-Path (Join-Path $PSScriptRoot 'PathResolver.psd1')) {
+    $modulePath = Join-Path $PSScriptRoot 'PathResolver.psd1'
 }
-
-Write-Host "Using PathResolver.ps1 from: $PathResolverScript"
-. $PathResolverScript
+elseif (Test-Path (Join-Path $PSScriptRoot 'PathResolver.psm1')) {
+    $modulePath = Join-Path $PSScriptRoot 'PathResolver.psm1'
+}
+Import-Module $modulePath -Force -ErrorAction Stop
 $paths = Get-DeploymentPaths
 
-# Import configuration script
-$ConfigScriptPath = Join-Path $paths.Root "config-JPCVega.ps1"
+# Resolve configuration script from deployment stack root
+$ConfigScriptPath = Join-Path $paths.Root 'config-JPCVega.ps1'
 
 # Add logging function
 function Write-Log {

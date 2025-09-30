@@ -1,19 +1,36 @@
-# Revised 9/25/2025
+# Revised 9/29/2025
 
-# Import module from relative path
-$modulePath = Join-Path $PSScriptRoot "PathResolver"
-Import-Module $modulePath -Force
+# Import PathResolver module from sibling files
+$modulePath = Join-Path $PSScriptRoot 'PathResolver'
+if (Test-Path (Join-Path $PSScriptRoot 'PathResolver.psd1')) {
+    $modulePath = Join-Path $PSScriptRoot 'PathResolver.psd1'
+}
+elseif (Test-Path (Join-Path $PSScriptRoot 'PathResolver.psm1')) {
+    $modulePath = Join-Path $PSScriptRoot 'PathResolver.psm1'
+}
+Import-Module $modulePath -Force -ErrorAction Stop
 
-# Now use the module functions
+# Resolve deployment paths
 $paths = Get-DeploymentPaths
 
 # Version management
 $ScriptPath = $paths.Root
-$VersionFile = Join-Path $ScriptPath "1.1.2.txt" # Updated to read from 1.1.2.txt
-if (-not (Test-Path $VersionFile)) {
-    throw "Version file not found at path: $VersionFile"
+# Prefer version.txt in install root; fallback to any *.txt containing a version-like string
+$VersionFile = @(
+    (Join-Path $ScriptPath 'version.txt'),
+    (Join-Path $PSScriptRoot 'version.txt')
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+
+if (-not $VersionFile) {
+    $candidate = Get-ChildItem -Path $ScriptPath -Filter '*.txt' -File -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_ -TotalCount 1) -match '^[0-9]+\.[0-9]+\.[0-9]+' } | Select-Object -First 1
+    if ($candidate) { $VersionFile = $candidate.FullName }
 }
-$PackageVersion = Get-Content -Path $VersionFile -ErrorAction Stop # Read version from 1.1.2.txt
+
+if (-not $VersionFile) {
+    throw "Version file not found in '$ScriptPath'"
+}
+
+$PackageVersion = (Get-Content -Path $VersionFile -ErrorAction Stop | Select-Object -First 1).Trim()
 
 # Deployment paths
 $PyRevitRoot = Join-Path $env:SYSTEMDRIVE "pyRevit"
@@ -30,8 +47,8 @@ $JPCConfigExtensionPath = Join-Path $ExtensionsRoot "JPC Config"
 # Installation files
 $NetFxInstallerPath = $paths.NetFxInstaller
 $PyRevitCLIInstallerPath = $paths.PyRevitCLI
-$JPCVegaPackage = $paths.JPCVega # Ensure correct path to JPCVega.zip
-$ConfigScriptPath = Join-Path $paths.Root "config-JPCVega.ps1"
+$JPCVegaPackage = $paths.JPCVega
+$ConfigScriptPath = Join-Path $paths.Root 'config-JPCVega.ps1'
 
 # Remove redundant Find-DeploymentStack function since it's now in PathResolver.ps1
 # Update deployment variables with resolved paths
@@ -111,16 +128,14 @@ function Get-UserConfirmation {
     return $result -eq [System.Windows.Forms.DialogResult]::Yes
 }
 
-# Add system path resolution
-$SystemPath = if ($env:SYSTEMDRIVE) { $env:SYSTEMDRIVE } else { "C:" }
-$NetFxInstallerPath = $NetFxInstallerPath.Replace("%SYSTEM%", $SystemPath)
-$PyRevitCLIInstallerPath = $PyRevitCLIInstallerPath.Replace("%SYSTEM%", $SystemPath)
-
+# Add system path resolution (back-compat for any legacy %SYSTEM% tokens)
+$SystemPath = if ($env:SYSTEMDRIVE) { $env:SYSTEMDRIVE } else { 'C:' }
+if ($NetFxInstallerPath) { $NetFxInstallerPath = $NetFxInstallerPath -replace '%SYSTEM%', [regex]::Escape($SystemPath) }
+if ($PyRevitCLIInstallerPath) { $PyRevitCLIInstallerPath = $PyRevitCLIInstallerPath -replace '%SYSTEM%', [regex]::Escape($SystemPath) }
 if (-not $JPCVegaPackage) {
-    Write-Host "DEBUG: JPCVegaPackage is null. Paths object: $($paths | Out-String)" # Debugging log
-    throw "JPCVegaPackage is null. Ensure the path is correctly set in Get-DeploymentPaths."
+    throw "JPCVegaPackage is null. Ensure the zip exists in the deployment stack (e.g., '$($paths.Root)\JPCVega*.zip')"
 }
-$JPCVegaPackage = $JPCVegaPackage.Replace("%SYSTEM%", $SystemPath) # Ensure correct path resolution
+if ($JPCVegaPackage -match '%SYSTEM%') { $JPCVegaPackage = $JPCVegaPackage -replace '%SYSTEM%', [regex]::Escape($SystemPath) }
 
 # Add new validation function
 function Test-RequiredPaths {

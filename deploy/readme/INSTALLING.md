@@ -1,0 +1,21 @@
+# JPCVega Install Scripts: Expected Layout and Resolution Rules
+
+These scripts look for a "deployment stack" folder that contains:
+
+- `Dependencies/` with either `5.x/` or `4.x/` subfolders (or both)
+  - .NET 4.8 installer: `NDP481-x86-x64-AllOS-ENU.exe`
+  - pyRevit CLI installer: `pyRevit_CLI_*.exe` (prefers 5.x)
+- `JPCVega.zip` (or `JPCVega-*.zip`) at the root
+- `version.txt` at the root containing a semantic version (e.g., `1.2.2`)
+
+Resolution rules:
+
+- The scripts first check their own directory. If they are inside an `install/` folder, they also check the parent directory for `Dependencies/`.
+- If not found, they try common locations under `%SYSTEMDRIVE%\\Tinker\\pyRevit\\00_Test Deployments\\00_Deployment Stack` and `%USERPROFILE%\\Documents\\pyRevit\\00_Test Deployments\\00_Deployment Stack`.
+- For CLI installers, the scripts prefer `Dependencies/5.x/pyRevit_CLI_*.exe`, then fall back to `4.x/`.
+- The package zip can be named `JPCVega.zip` or `JPCVega-*.zip`.
+
+Notes:
+
+- All path resolution is centralized in the `PathResolver` module; avoid hardcoding paths in other scripts.
+- To change resolution behavior, update `deploy/install/PathResolver.psm1` only.

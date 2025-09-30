@@ -4,45 +4,73 @@ function Find-DeploymentStack {
         Write-Verbose "Found deployment stack in script directory: $scriptDir"
         return $scriptDir
     }
-    
+
+    # If running from an 'install' subfolder, check parent for Dependencies
+    $parentDir = Split-Path -Parent $scriptDir
+    if ($parentDir -and (Test-Path (Join-Path $parentDir 'Dependencies'))) {
+        Write-Verbose "Found deployment stack in parent directory: $parentDir"
+        return $parentDir
+    }
+
     $commonPaths = @(
         "$env:SYSTEMDRIVE\Tinker\pyRevit\00_Test Deployments\00_Deployment Stack",
         "$env:USERPROFILE\Documents\pyRevit\00_Test Deployments\00_Deployment Stack"
     )
-    
+
     foreach ($path in $commonPaths) {
         if (Test-Path (Join-Path $path "Dependencies")) {
             Write-Verbose "Found deployment stack in common location: $path"
             return $path
         }
     }
-    
+
     throw "Deployment stack not found in script directory or common locations"
 }
 
 function Get-DeploymentPaths {
     $DeploymentStack = Find-DeploymentStack
+    $depsRoot = Join-Path $DeploymentStack "Dependencies"
+
+    # Helper: find first matching file under Dependencies (optionally in subfolders like 5.x/4.x)
+    function Find-DepFile([string] $pattern, [switch] $Prefer5x) {
+        if ($Prefer5x -and (Test-Path (Join-Path $depsRoot '5.x'))) {
+            $f = Get-ChildItem -Path (Join-Path $depsRoot '5.x') -Filter $pattern -File -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($f) { return $f.FullName }
+        }
+        if (Test-Path (Join-Path $depsRoot '4.x')) {
+            $f = Get-ChildItem -Path (Join-Path $depsRoot '4.x') -Filter $pattern -File -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($f) { return $f.FullName }
+        }
+        $f2 = Get-ChildItem -Path $depsRoot -Filter $pattern -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+        return $f2?.FullName
+    }
+
+    # Resolve dependency binaries
+    $netfx = Find-DepFile -pattern 'NDP481-*.exe'
+    $pyrevitCli = Find-DepFile -pattern 'pyRevit_CLI_*.exe' -Prefer5x
+
+    # Resolve package zip (allow versioned names like JPCVega-*.zip)
+    $pkg = Get-ChildItem -Path $DeploymentStack -Filter 'JPCVega*.zip' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $pkg) { $pkg = Get-Item -LiteralPath (Join-Path $DeploymentStack 'JPCVega.zip') -ErrorAction SilentlyContinue }
 
     $paths = @{
-        Root = $DeploymentStack
-        Dependencies = Join-Path $DeploymentStack "Dependencies"
-        NetFxInstaller = Join-Path $DeploymentStack "Dependencies\NDP481-x86-x64-AllOS-ENU.exe"
-        PyRevitCLI = Join-Path $DeploymentStack "Dependencies\pyRevit_CLI_4.8.16.24121_admin_signed.exe"
-        JPCVega = Join-Path $DeploymentStack "JPCVega.zip" # Ensure correct path to JPCVega.zip
-        LogFile = Join-Path $DeploymentStack "deploy.log"
-        ErrorLog = Join-Path $DeploymentStack "error.log"
+        Root         = $DeploymentStack
+        Dependencies = $depsRoot
+        NetFxInstaller = $netfx
+        PyRevitCLI     = $pyrevitCli
+        JPCVega        = $pkg?.FullName
+        LogFile        = Join-Path $DeploymentStack 'deploy.log'
+        ErrorLog       = Join-Path $DeploymentStack 'error.log'
     }
 
-    # Debugging: Log all paths
+    # Debugging: Log resolved paths
     foreach ($key in $paths.Keys) {
-        Write-Verbose "$($key): $($paths[$key])" # Fixed syntax error
+        Write-Verbose ("{0}: {1}" -f $key, $paths[$key])
     }
 
-    # Validate paths
-    foreach ($key in $paths.Keys) {
-        if (-not $paths[$key]) {
-            throw "Path for '$key' is null. Ensure all paths are correctly set in Get-DeploymentPaths."
-        }
+    # Validate required keys
+    foreach ($key in @('Root','Dependencies')) {
+        if (-not $paths[$key]) { throw "Path for '$key' is null. Ensure deployment stack is structured correctly." }
     }
 
     return $paths

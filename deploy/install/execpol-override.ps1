@@ -2,8 +2,15 @@ param(
     [string]$TargetScript = "config-JPCVega.ps1"
 )
 
-# Import path resolver
-. (Join-Path $PSScriptRoot "PathResolver.ps1")
+# Import path resolver module
+$modulePath = Join-Path $PSScriptRoot 'PathResolver'
+if (Test-Path (Join-Path $PSScriptRoot 'PathResolver.psd1')) {
+    $modulePath = Join-Path $PSScriptRoot 'PathResolver.psd1'
+}
+elseif (Test-Path (Join-Path $PSScriptRoot 'PathResolver.psm1')) {
+    $modulePath = Join-Path $PSScriptRoot 'PathResolver.psm1'
+}
+Import-Module $modulePath -Force -ErrorAction Stop
 $paths = Get-DeploymentPaths
 
 # Create one-liner command for easy copying

@@ -1,0 +1,95 @@
+Making the install self-contained is mostly about treating deploy/ as the “deployment stack” that can ship and run on any machine without the rest of the repo. Here’s a clean, durable layout that coordinates paths, scripts, and the zip package.
+
+## Goals
+
+- One folder to copy to target machines (self-contained).
+- No assumptions about the repo root existing on the target.
+- Clear separation: source vs. distributable artifacts.
+
+## In-repo layout (authoring/staging)
+
+- Project-Vega/
+  - deploy/  ← treat this as the Deployment Stack
+    - dependencies/
+      - 5.x/
+        - pyRevit_CLI_5.x.exe
+        - NDP481-x86-x64-AllOS-ENU.exe (optional duplicate)
+      - 4.x/
+        - pyRevit_CLI_4.x.exe
+        - NDP481-x86-x64-AllOS-ENU.exe
+    - install/
+      - PathResolver.psd1 / PathResolver.psm1
+      - deploy-JPCVega.ps1
+      - config-JPCVega.ps1
+      - execpol-override.ps1
+      - Powershell.bat
+      - version.txt            ← 1.2.2
+    - artifacts/               ← build output, usually gitignored
+      - JPCVega-1.2.2.zip      ← built from repo content
+    - readme/
+      - INSTALLING.md
+    - rvtconfig/               ← optional .ini, settings, etc.
+  - extensions/                ← source
+  - site-packages/             ← source data if needed
+  - docs/, dev/, etc.
+
+Notes
+
+- Keep the built zip in deploy/artifacts during dev and CI. For a final drop, copy the zip up one level (deploy/) so it’s next to Dependencies and install/.
+
+## Distribution (what you ship/copy to targets)
+
+- DeployStack-Vega-1.2.2/
+  - Dependencies/
+    - 5.x/ … (preferred CLI)
+    - 4.x/ … (fallback CLI)
+  - JPCVega-1.2.2.zip          ← required at the stack root
+  - install/
+    - PathResolver.psd1 / PathResolver.psm1
+    - deploy-JPCVega.ps1
+    - config-JPCVega.ps1
+    - execpol-override.ps1
+    - Powershell.bat
+    - version.txt              ← same version (1.2.2)
+  - deploy.log, error.log      ← created at runtime
+
+This is exactly what your PathResolver is designed for now:
+
+- It resolves the stack root as the parent of install/ (self-contained).
+- Prefers Dependencies/5.x/pyRevit_CLI_*.exe, falls back to 4.x.
+- Accepts JPCVega.zip or JPCVega-*.zip at the stack root.
+- Reads version.txt from the install/ parent.
+
+## What should be inside JPCVega-1.2.2.zip
+
+- Extensions/JPC Vega.extension/…
+- Extensions/JPC Config.extension/…
+- Extensions/JPC Admin.extension/… (optional, your scripts already prompt)
+- site-packages/ (if your tools need bundled libs)
+- Nothing from deploy/ goes into the zip.
+- No editor/OS clutter, no source-only folders.
+
+This matches your install script behavior:
+
+- Expand-Archive extracts into C:\pyRevit (or your chosen root).
+- pyrevit extend ui points to Extensions/<name>.extension in that extracted tree.
+
+## Why this works well
+
+- Self-contained: Only the 'deploy' folder is needed on the target machine.
+- Stable paths: The installer finds everything relative to install/ parent.
+- Versioning: version.txt governs the clone name; the zip version can match.
+- CLI version agility: Dependencies/5.x preferred, 4.x fallback, no hardcoding.
+
+## Practical workflow
+
+- Dev/CI builds:
+  - Build JPCVega-1.2.2.zip into deploy/artifacts/.
+  - Copy the zip to deploy/ for the distribution bundle.
+  - Optionally archive the whole deploy/ folder as DeployStack-Vega-1.2.2.zip for one-file distribution.
+- On target:
+  - Unzip/copy DeployStack-Vega-1.2.2/ anywhere.
+  - Run Powershell.bat (or execpol-override.ps1 then deploy-JPCVega.ps1).
+  - Logs write into the stack root for easy troubleshooting.
+
+If you want, I can add an optional step in PathResolver to also look for the package under deploy/artifacts/ as a fallback; right now it expects the zip at the deployment stack root, which is the simplest and least ambiguous for shipping.
