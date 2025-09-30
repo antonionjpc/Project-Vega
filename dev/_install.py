@@ -40,7 +40,9 @@ def check(_: Dict[str, str]):
     all_pass = True
     # check required tools
     for rtool in REQUIRED_TOOLS:
-        has_tool = utils.where(op.join(rtool.get, rtool.name))
+        # Prefer explicit install path when provided, but fall back to PATH lookup
+        explicit = op.join(rtool.get, rtool.name) if rtool.get else rtool.name
+        has_tool = utils.where(explicit) or (rtool.get and utils.where(rtool.name))
         if has_tool:
             print(utils.colorize(f"[ <grn>PASS</grn> ]\t{rtool.name} is ready"))
         else:
@@ -60,7 +62,21 @@ def check(_: Dict[str, str]):
 
 
 def get_tool(tool_name: str):
-    """Get full path of a required build tool"""
+    """Get full path or command name of a required build tool
+
+    Returns an explicit path if the expected install location exists,
+    otherwise returns the bare tool name to rely on PATH resolution.
+    """
     for rtool in REQUIRED_TOOLS:
         if rtool.name == tool_name:
-            return op.join(rtool.get, rtool.name)
+            # if a fixed location is provided and exists, use it
+            if rtool.get:
+                explicit = op.join(rtool.get, rtool.name)
+                if utils.where(explicit):
+                    return explicit
+            # otherwise rely on PATH
+            if utils.where(rtool.name):
+                return rtool.name
+            raise RuntimeError(
+                f"Required tool '{tool_name}' not found. Install it and/or add it to PATH."
+            )

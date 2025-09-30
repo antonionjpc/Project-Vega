@@ -1,4 +1,11 @@
 function Find-DeploymentStack {
+    # Allow explicit override via environment variable
+    $override = $env:JPC_DEPLOYMENT_ROOT
+    if ($override -and (Test-Path $override)) {
+        Write-Verbose "Using deployment stack override from env: $override"
+        return (Resolve-Path -Path $override).Path
+    }
+
     $scriptDir = $PSScriptRoot
     if (Test-Path (Join-Path $scriptDir "Dependencies")) {
         Write-Verbose "Found deployment stack in script directory: $scriptDir"
@@ -49,31 +56,53 @@ function Get-DeploymentPaths {
     $netfx = Find-DepFile -pattern 'NDP481-*.exe'
     $pyrevitCli = Find-DepFile -pattern 'pyRevit_CLI_*.exe' -Prefer5x
 
-    # Resolve package zip (allow versioned names like JPCVega-*.zip)
-    $pkg = Get-ChildItem -Path $DeploymentStack -Filter 'JPCVega*.zip' -File -ErrorAction SilentlyContinue | Select-Object -First 1
-    if (-not $pkg) { $pkg = Get-Item -LiteralPath (Join-Path $DeploymentStack 'JPCVega.zip') -ErrorAction SilentlyContinue }
-    # Fallback: look under a local artifacts/ folder if present (useful for CI/dev)
-    if (-not $pkg) {
-        $artifactsDir = Join-Path $DeploymentStack 'artifacts'
+    # Resolve package zip (robust: scan root and artifacts, prefer versioned names)
+    function Find-JpcVegaPackage([string] $root) {
+        $candidates = @()
+        try {
+            $candidates += Get-ChildItem -LiteralPath $root -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'JPCVega*.zip' }
+        } catch {}
+        $artifactsDir = Join-Path $root 'artifacts'
         if (Test-Path $artifactsDir) {
-            $pkg = Get-ChildItem -Path $artifactsDir -Filter 'JPCVega*.zip' -File -ErrorAction SilentlyContinue | Select-Object -First 1
+            try {
+                $candidates += Get-ChildItem -LiteralPath $artifactsDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -like 'JPCVega*.zip' }
+            } catch {}
         }
+        if (-not $candidates -or $candidates.Count -eq 0) {
+            $fallbacks = @()
+            $fb1 = Get-Item -LiteralPath (Join-Path $root 'JPCVega.zip') -ErrorAction SilentlyContinue
+            if ($fb1) { $fallbacks += $fb1 }
+            if (Test-Path $artifactsDir) {
+                $fb2 = Get-Item -LiteralPath (Join-Path $artifactsDir 'JPCVega.zip') -ErrorAction SilentlyContinue
+                if ($fb2) { $fallbacks += $fb2 }
+            }
+            $candidates = $fallbacks
+        }
+        if ($candidates -and $candidates.Count -gt 0) {
+            $sorted = $candidates | Sort-Object @{ Expression = {
+                $bn = $_.BaseName
+                if ($bn -match 'JPCVega-([0-9]+\.[0-9]+\.[0-9]+)') { [version]$matches[1] }
+                else { [version]'0.0.0' }
+            }; Descending = $true }
+            return $sorted[0].FullName
+        }
+        return $null
     }
+
+    $pkgFull = Find-JpcVegaPackage -root $DeploymentStack
 
     $paths = @{
         Root         = $DeploymentStack
         Dependencies = $depsRoot
         NetFxInstaller = $netfx
         PyRevitCLI     = $pyrevitCli
-        JPCVega        = $pkg?.FullName
+    JPCVega        = $pkgFull
         LogFile        = Join-Path $DeploymentStack 'deploy.log'
         ErrorLog       = Join-Path $DeploymentStack 'error.log'
     }
 
     # Debugging: Log resolved paths
-    foreach ($key in $paths.Keys) {
-        Write-Verbose ("{0}: {1}" -f $key, $paths[$key])
-    }
+    foreach ($key in $paths.Keys) { Write-Verbose ("{0}: {1}" -f $key, $paths[$key]) }
 
     # Validate required keys
     foreach ($key in @('Root','Dependencies')) {

@@ -3,9 +3,10 @@
 ## Script Hierarchy
 
 1. Entry Points:
-   - `execpol-override.ps1` (recommended launcher; execution policy bypass wrapper)
+   - `execpol-override.ps1` (execution policy bypass wrapper; **recommended launcher during development**, or manual install)
    - `deploy-JPCVega.ps1` (deployment orchestration)
-   - `Powershell.bat` (optional convenience wrapper)
+   - `Powershell.bat` (includes executoion policy bypass for systems with restricted execution policies; **preferred convenience wrapper for automated install**)
+   See also: [Installation Instructions](./INSTALLING.md)
 
 2. Core Scripts:
    - `config-JPCVega.ps1` (main configuration and operations)
@@ -19,7 +20,7 @@ All deployment scripts reside in:
 <deployment_root>\install\
 ```
 
-Where `<deployment_root>` is the Deployment Stack root (the folder you copy to target machines). See also: [INSTALLING.md](./INSTALLING.md).
+Where `<deployment_root>` is the Deployment Stack root (the folder you copy to target machines). See also: [Installation Instructions](./INSTALLING.md).
 
 ## Dependencies
 

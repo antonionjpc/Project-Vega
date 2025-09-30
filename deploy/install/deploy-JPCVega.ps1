@@ -26,8 +26,16 @@ elseif (Test-Path (Join-Path $PSScriptRoot 'PathResolver.psm1')) {
 Import-Module $modulePath -Force -ErrorAction Stop
 $paths = Get-DeploymentPaths
 
-# Resolve configuration script from deployment stack root
-$ConfigScriptPath = Join-Path $paths.Root 'config-JPCVega.ps1'
+# Resolve configuration script path
+# Priority order:
+# 1) Next to this deploy script (recommended layout)
+# 2) Under the deployment stack root (legacy/custom layout)
+if (Test-Path (Join-Path $PSScriptRoot 'config-JPCVega.ps1')) {
+    $ConfigScriptPath = Join-Path $PSScriptRoot 'config-JPCVega.ps1'
+}
+else {
+    $ConfigScriptPath = Join-Path $paths.Root 'config-JPCVega.ps1'
+}
 
 # Add logging function
 function Write-Log {

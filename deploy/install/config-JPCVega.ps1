@@ -1,4 +1,8 @@
 # Revised 9/29/2025
+[CmdletBinding(SupportsShouldProcess=$true)]
+param(
+    [switch]$DryRun
+)
 
 # Import PathResolver module from sibling files
 $modulePath = Join-Path $PSScriptRoot 'PathResolver'
@@ -61,14 +65,19 @@ $PyRevitCLIInstallPath = "C:\Program Files\pyRevit CLI"
 # Set version-specific paths
 $VersionFile = Join-Path $VersionRoot "version.txt"
 
-# Create version directory if it doesn't exist
-if (-not (Test-Path $VersionRoot)) {
-    New-Item -ItemType Directory -Path $VersionRoot -Force | Out-Null
+# Create per-version state only when not DryRun
+if (-not $DryRun) {
+    # Create version directory if it doesn't exist
+    if (-not (Test-Path $VersionRoot)) {
+        New-Item -ItemType Directory -Path $VersionRoot -Force | Out-Null
+    }
+    # Initialize version file if it doesn't exist
+    if (-not (Test-Path $VersionFile)) {
+        $PackageVersion | Set-Content $VersionFile
+    }
 }
-
-# Initialize version file if it doesn't exist
-if (-not (Test-Path $VersionFile)) {
-    $PackageVersion | Set-Content $VersionFile
+else {
+    Write-Verbose "DryRun: would ensure folder '$VersionRoot' and write version to '$VersionFile'"
 }
 
 # Simplify path assignments using paths from PathResolver
@@ -188,6 +197,7 @@ function Install-Dependencies {
         if (-not (Test-RequiredPaths)) {
             throw "Required installation files are missing. Please verify network path %SYSTEM% is accessible."
         }
+        if ($DryRun -or $PSCmdlet.ShouldProcess("Dependencies", "Install .NET and pyRevit CLI")) {
         
         # Install .NET 4.8
         Write-Verbose "Starting .NET Framework 4.8 installation..."
@@ -229,6 +239,9 @@ function Install-Dependencies {
             throw "pyRevit CLI installation completed but command is not accessible. Try restarting PowerShell."
         }
         Write-Verbose "pyRevit CLI is accessible."
+        } else {
+            Write-Verbose "DryRun or ShouldProcess prevented Install-Dependencies from making changes."
+        }
     }
     catch {
         Write-Error "Failed to install dependencies: $($_.Exception.Message)"
@@ -242,17 +255,21 @@ function Clone-PyRevit {
     Write-Output "Cloning pyRevit Core..."
     try {
         Write-Verbose "Confirming destination path for pyRevit core clone..."
-        Confirm-Path $PyRevitCoreDest
-        Write-Verbose "Closing all running Revit instances..."
-        if (Test-CommandExists "pyrevit") {
-            pyrevit revits killall
-            Write-Verbose "Forgetting existing pyRevit clone named $CloneName..."
-            pyrevit clones forget $CloneName > $null
-            Write-Verbose "Cloning pyRevit core to destination: $PyRevitCoreDest..."
-            pyrevit clone $CloneName --dest=$PyRevitCoreDest --debug
-        }
-        else {
-            Write-Warning "pyRevit CLI not found. Skipping clone."
+        if ($DryRun -or $PSCmdlet.ShouldProcess($PyRevitCoreDest, "Clone pyRevit core")) {
+            Confirm-Path $PyRevitCoreDest
+            Write-Verbose "Closing all running Revit instances..."
+            if (Test-CommandExists "pyrevit") {
+                pyrevit revits killall
+                Write-Verbose "Forgetting existing pyRevit clone named $CloneName..."
+                pyrevit clones forget $CloneName > $null
+                Write-Verbose "Cloning pyRevit core to destination: $PyRevitCoreDest..."
+                pyrevit clone $CloneName --dest=$PyRevitCoreDest --debug
+            }
+            else {
+                Write-Warning "pyRevit CLI not found. Skipping clone."
+            }
+        } else {
+            Write-Verbose "DryRun or ShouldProcess prevented Clone-PyRevit from making changes."
         }
     }
     catch {
@@ -265,27 +282,31 @@ function Clone-PyRevit {
 function Install-Extensions {
     Write-Output "Installing Extensions..."
     try {
-        Write-Verbose "Extracting extensions from package: $JPCVegaPackage..."
-        Expand-Archive -Path $JPCVegaPackage -DestinationPath $PyRevitRoot -Force
-        Write-Verbose "Extensions extracted successfully."
+        if ($DryRun -or $PSCmdlet.ShouldProcess($PyRevitRoot, "Install and attach extensions")) {
+            Write-Verbose "Extracting extensions from package: $JPCVegaPackage..."
+            Expand-Archive -Path $JPCVegaPackage -DestinationPath $PyRevitRoot -Force
+            Write-Verbose "Extensions extracted successfully."
 
-        # Attach extensions to pyRevit
-        Write-Verbose "Attaching extensions to pyRevit..."
-        if (Test-CommandExists "pyrevit") {
-            Write-Verbose "Attaching JPC Vega and Vega Config extensions..."
-            pyrevit extend ui "JPC Vega" (Join-Path $PyRevitRoot "Extensions\JPC Vega.extension")
-            pyrevit extend ui "JPC Config" (Join-Path $PyRevitRoot "Extensions\JPC Config.extension")
-            
-            # Prompt for Admin extension installation
-            if (Get-UserConfirmation "Do you want to install the JPC Admin extension? This includes additional administrative tools - confirm training standards are fulfilled") {
-                Write-Verbose "Attaching JPC Admin extension..."
-                pyrevit extend ui "JPC Admin" (Join-Path $PyRevitRoot "Extensions\JPC Admin.extension")
-            } else {
-                Write-Verbose "Skipping JPC Admin extension installation."
+            # Attach extensions to pyRevit
+            Write-Verbose "Attaching extensions to pyRevit..."
+            if (Test-CommandExists "pyrevit") {
+                Write-Verbose "Attaching JPC Vega and Vega Config extensions..."
+                pyrevit extend ui "JPC Vega" (Join-Path $PyRevitRoot "Extensions\JPC Vega.extension")
+                pyrevit extend ui "JPC Config" (Join-Path $PyRevitRoot "Extensions\JPC Config.extension")
+                
+                # Prompt for Admin extension installation
+                if (Get-UserConfirmation "Do you want to install the JPC Admin extension? This includes additional administrative tools - confirm training standards are fulfilled") {
+                    Write-Verbose "Attaching JPC Admin extension..."
+                    pyrevit extend ui "JPC Admin" (Join-Path $PyRevitRoot "Extensions\JPC Admin.extension")
+                } else {
+                    Write-Verbose "Skipping JPC Admin extension installation."
+                }
             }
-        }
-        else {
-            Write-Warning "pyRevit CLI not found. Skipping extension attachment."
+            else {
+                Write-Warning "pyRevit CLI not found. Skipping extension attachment."
+            }
+        } else {
+            Write-Verbose "DryRun or ShouldProcess prevented Install-Extensions from making changes."
         }
     }
     catch {
@@ -299,6 +320,10 @@ function Configure-PyRevit {
     Write-Output "Configuring pyRevit..."
     try {
         if (Test-CommandExists "pyrevit") {
+            if (-not ($DryRun -or $PSCmdlet.ShouldProcess("pyRevit", "Apply configuration"))) {
+                Write-Verbose "DryRun or ShouldProcess prevented Configure-PyRevit from making changes."
+                return
+            }
             Write-Verbose "Applying pyRevit configurations..."
             pyrevit configs logs verbose
             pyrevit configs checkupdates disable
@@ -325,6 +350,10 @@ function Attach-PyRevit {
     Write-Output "Attaching pyRevit to Installed Revits..."
     try {
         if (Test-CommandExists "pyrevit") {
+            if (-not ($DryRun -or $PSCmdlet.ShouldProcess($CloneName, "Attach to installed Revit versions"))) {
+                Write-Verbose "DryRun or ShouldProcess prevented Attach-PyRevit from making changes."
+                return
+            }
             Write-Verbose "Attaching pyRevit clone $CloneName to all installed Revit versions..."
             pyrevit attach $CloneName default --installed --allusers --debug
             Write-Verbose "pyRevit attached successfully."
