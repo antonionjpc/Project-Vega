@@ -64,7 +64,7 @@ jobs:
                 issue_number: context.issue.number,
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                body: `👋 Welcome to Project Vega! Thank you for opening your first issue. 
+                body: `👋 Welcome to Project Vega! Thank you for opening your first issue.
 
 Please make sure you've provided all the necessary information to help us understand and address your issue:
 - Clear description of the problem or feature request

@@ -26,8 +26,21 @@ if ($currentPolicy -eq "Restricted") {
 
 Set-ExecutionPolicy -ExecutionPolicy Bypass -Scope Process -Force
 
-# Use resolved paths
-$ScriptPath = Join-Path $paths.Root $TargetScript
+# Resolve target script path
+# Priority:
+# 1) If -TargetScript is an absolute path, use it as-is
+# 2) If a file with that name exists next to this launcher (PSScriptRoot), use that
+# 3) Otherwise, look under the deployment root resolved by PathResolver (for custom layouts)
+if ([System.IO.Path]::IsPathRooted($TargetScript)) {
+    $ScriptPath = $TargetScript
+}
+elseif (Test-Path (Join-Path $PSScriptRoot $TargetScript)) {
+    $ScriptPath = Join-Path $PSScriptRoot $TargetScript
+}
+else {
+    $ScriptPath = Join-Path $paths.Root $TargetScript
+}
+
 if (-not (Test-Path $ScriptPath)) {
     throw "Target script not found: $ScriptPath"
 }
