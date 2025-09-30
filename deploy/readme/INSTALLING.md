@@ -11,7 +11,9 @@ These scripts look for a "deployment stack" folder that contains:
 ## Resolution rules
 
 - The scripts first check their own directory. If they are inside an `install/` folder, they also check the parent directory for `Dependencies/`.
-- If not found, they try common locations under `%SYSTEMDRIVE%\\Tinker\\pyRevit\\00_Test Deployments\\00_Deployment Stack` and `%USERPROFILE%\\Documents\\pyRevit\\00_Test Deployments\\00_Deployment Stack`.
+- If not found, they try common locations under 
+#revise paths to gloal variables
+`%SYSTEMDRIVE%\\Tinker\\pyRevit\\00_Test Deployments\\00_Deployment Stack` and `%USERPROFILE%\\Documents\\pyRevit\\00_Test Deployments\\00_Deployment Stack`.
 - For CLI installers, the scripts prefer `Dependencies/5.x/pyRevit_CLI_*.exe`, then fall back to `4.x/`.
 - The package zip can be named `JPCVega.zip` or `JPCVega-*.zip`.
 - During development/CI, the installer will also look under `<deployment_root>\\artifacts\\` for `JPCVega*.zip` as a fallback.

@@ -23,11 +23,11 @@ Project Vega is a comprehensive suite of advanced Revit tools built on the pyRev
 **For Development Version:**
 
 - Use Git: `git clone https://github.com/anorsworthy/Project-Vega.git`
-- Or download ZIP from the main branch (note: will contain a subfolder that needs to be extracted)
+- Or download ZIP from the main branch (**note: will contain a subfolder that needs to be extracted**)
 
 ### Installation
 
-1. Navigate to the deployment directory: `00_Test Deployments/00_Deployment Stack/`
+1. Navigate to the deployment directory: `Deploy-Vega-\<version\>.zip/deploy/install/`
 2. Run the deployment script using one of these methods:
 
 #### Method 1: One-Line Execution (Recommended)
@@ -102,7 +102,7 @@ JPCVega/
 
 ```text
 Themes/
-├── LCARS-24/                   # Star Trek LCARS theme
+├── LCARS-24/                   # LCARS theme
 ├── JPCVega-UserGuide.ai        # Design assets
 ├── *.css                       # Theme stylesheets
 ├── *.html                      # Theme demos
@@ -137,10 +137,12 @@ Themes/
 
 ### Deployment Logic
 
+see [deployment instructions](deploy/readme/DEPLOYING.md) for full details.
+
 The deployment system uses a modular PowerShell architecture:
 
 1. **PathResolver Module**: Dynamically resolves deployment paths
-2. **Version Management**: Tracks versions using `10.txt` and `version.txt`
+2. **Version Management**: Tracks versions using `1.2.2.txt` and `version.txt`
 3. **Dependency Installation**: Automated .NET and pyRevit CLI setup
 4. **Extension Management**: Handles extension extraction and configuration
 5. **Error Handling**: Comprehensive error handling and retry logic
@@ -171,7 +173,7 @@ flowchart LR
     OuterZip --> Release[Publish Release / Share]
 ```
 
-For install details, see `deploy/readme/INSTALLING.md` and `deploy/readme/dev-build-instructions.md`.
+also see [installation instructions](deploy/readme/INSTALLING.md) and [development and build instructions](deploy/readme/dev-build-instructions.md).
 
 ### Network Deployment
 

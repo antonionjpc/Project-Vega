@@ -54,7 +54,7 @@ Notes
     - version.txt              ← same version (1.2.2)
   - deploy.log, error.log      ← created at runtime
 
-This is exactly what your PathResolver is designed for now (see [INSTALLING.md](./INSTALLING.md)):
+This is exactly what your PathResolver is designed for now (see [Installation Instructions](./INSTALLING.md)):
 
 - It resolves the stack root as the parent of install/ (self-contained).
 - Prefers Dependencies/5.x/pyRevit_CLI_*.exe, falls back to 4.x.
@@ -87,17 +87,30 @@ This matches your install script behavior:
 - Dev/CI builds:
   - Build JPCVega-1.2.2.zip into deploy/artifacts/.
   - Copy the zip to deploy/ for the distribution bundle.
-  - Optionally archive the whole deploy/ folder as Deploy-Vega-1.2.2.zip for one-file distribution.
+  - Release archive .zip the whole deploy/ folder as Deploy-Vega-1.2.2.zip for one-file distribution.
 - On target:
   - Unzip/copy Deploy-Vega-1.2.2/ anywhere.
   - Run execpol-override.ps1 (or Powershell.bat), which invokes config-JPCVega.ps1.
-  - Logs write into the stack root for easy troubleshooting.
+  - Logs write into the stack *.root/logs/ for easy troubleshooting.
 
 PathResolver includes a fallback search under deploy/artifacts/ for the package during dev/CI, while still supporting a root-level zip for final distribution.
 
-## Single file distribution (preferred)
+## Single file distribution (**preferred**)
 
 - Zip the entire deploy/ folder (e.g., Deploy-Vega-1.2.2.zip). That outer archive should contain JPCVega-\<version\>.zip as a file at deploy/ root, not nested contents of deploy/ inside JPCVega-\<version\>.zip.
+- This makes it easy to copy/deploy a single zip file.
+  - Deploy-Vega-\<version\>.zip
+      ->Vega-1.2.2[release]/
+        |-->*./root directories and files
+        |-->deploy/
+          |-->artifacts/
+            |-->**JPCVega-1.2.2.zip** (duplicate for dev/CI)
+          |-->dependencies/
+          |-->install/
+          |-->logs/
+          |-->readme/
+          |-->rvtconfig/
+          |-->**JPCVega-1.2.2.zip** (required at stack root)
 
 ```mermaid
 flowchart LR
