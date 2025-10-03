@@ -419,8 +419,8 @@
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Copy Legends to Other Documents",
-                    "description": "",
+                    "title": "Transfer Legends",
+                    "description": "Copies legends to other documents",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legends.pulldown\\Transfer Legends.pushbutton\\icon.png",
                     "children": []
                   }

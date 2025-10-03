@@ -19,19 +19,7 @@ function Find-DeploymentStack {
         return $parentDir
     }
 
-    $commonPaths = @(
-        "$env:SYSTEMDRIVE\Tinker\pyRevit\00_Test Deployments\00_Deployment Stack",
-        "$env:USERPROFILE\Documents\pyRevit\00_Test Deployments\00_Deployment Stack"
-    )
-
-    foreach ($path in $commonPaths) {
-        if (Test-Path (Join-Path $path "Dependencies")) {
-            Write-Verbose "Found deployment stack in common location: $path"
-            return $path
-        }
-    }
-
-    throw "Deployment stack not found in script directory or common locations"
+    throw "Deployment stack not found. Set JPC_DEPLOYMENT_ROOT or run from within the deployment stack (folder containing 'Dependencies')."
 }
 
 function Get-DeploymentPaths {

@@ -247,23 +247,36 @@ function ConvertTo-WebPath {
     
     if (-not $WindowsPath) { return "" }
     
-    # Convert to forward slashes
-    $webPath = $WindowsPath -replace '\\', '/'
-    
-    # Make relative to docs directory
-    # If error, fallback to filename only or add "/pyrevit"
-    # or "/Vega" before "/extensions" on next lines
-    if ($webPath -match '.*/extensions/(.+)') {
-        return "../extensions/$($matches[1])"
+    try {
+        $docsRoot = (Resolve-Path -Path $PSScriptRoot).Path
+        $extRoot = Join-Path $docsRoot '..' | Resolve-Path
+        $full = (Resolve-Path -Path $WindowsPath).Path
+    } catch {
+        return (Split-Path -Leaf $WindowsPath)
     }
-    
-    # Fallback to filename only if path conversion fails
-    return Split-Path -Leaf $WindowsPath
+
+    # If icon is inside the extensions directory, build a relative path
+    $extDir = Join-Path $extRoot 'extensions'
+    if ($full.StartsWith($extDir, [System.StringComparison]::OrdinalIgnoreCase)) {
+        $rel = $full.Substring($extDir.Length).TrimStart('\\')
+        return (Join-Path '..\\extensions' $rel) -replace '\\','/'
+    }
+
+    # Otherwise fall back to just the file name for portability
+    return (Split-Path -Leaf $full)
 }
 
 function Optimize-TreeData {
     param($Data)
-    
+
+    # If the root is an array (list of extensions), process each element
+    if ($Data -is [System.Array]) {
+        for ($i = 0; $i -lt $Data.Length; $i++) {
+            $Data[$i] = Optimize-TreeData $Data[$i]
+        }
+        return $Data
+    }
+
     if ($Data -is [System.Collections.IDictionary] -or $Data -is [PSCustomObject]) {
         # Normalize children arrays
         if ($Data.PSObject.Properties.Name -contains 'children') {
@@ -272,19 +285,19 @@ function Optimize-TreeData {
             } elseif ($Data.children -isnot [System.Array]) {
                 $Data.children = @($Data.children)
             }
-            
+
             # Recursively optimize children
             for ($i = 0; $i -lt $Data.children.Count; $i++) {
                 $Data.children[$i] = Optimize-TreeData $Data.children[$i]
             }
         }
-        
-        # Convert icon paths
+
+        # Convert icon paths (only once)
         if ($Data.PSObject.Properties.Name -contains 'icon' -and $Data.icon) {
             $Data.icon = ConvertTo-WebPath -WindowsPath $Data.icon
         }
     }
-    
+
     return $Data
 }
 
