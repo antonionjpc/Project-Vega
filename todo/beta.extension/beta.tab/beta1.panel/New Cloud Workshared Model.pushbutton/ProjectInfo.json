@@ -1,0 +1,12 @@
+{
+    "ProjectInfo": {
+        "project_name": "Sample Building",
+        "project_number": "A-1234",
+        "client_name": "Acme Corp",
+        "address": "123 Main St, City, ST",
+        "status": "Design Development",
+        "issue_date": "2025-09-30",
+        "organization_name": "JPC",
+        "organization_desc": "Architecture + Planning"
+    }
+}

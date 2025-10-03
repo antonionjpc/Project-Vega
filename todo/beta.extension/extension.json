@@ -1,0 +1,19 @@
+{
+  "builtin": "True",
+  "default_enabled": "False",
+  "type": "extension",
+  "rocket_mode_compatible": "True",
+  "name": "beta",
+  "description": "Based on pyRevit; Core Scripts for Autodesk Revit",
+  "author": "{{author}}",
+  "author_profile": "https://keybase.io/ein",
+  "url": "https://github.com/pyrevitlabs/pyRevit.git",
+  "website": "http://pyrevitlabs.github.io/pyRevit/",
+  "edited": "{{edited}}",
+  "image": "",
+  "templates": {
+    "author": "Ehsan Iran-Nejad",
+    "edited": "Antonio Norsworthy: JPC Architects, LLC"
+  },
+  "dependencies": []
+}

@@ -1,0 +1,7 @@
+{
+    "Paths": {
+        "default_template": ["H:\Revit Library\20_Revit_Project_Templates\JPC-2025TEMPLATE.rte"],
+        "target_cloud_folder": ["Project Files", "Architectural"],
+        "naming_pattern": ["JPC_<Client>-<ProjectOrBuilding>-<Scope>_RVT<yy>.rvt"]
+    }
+}
