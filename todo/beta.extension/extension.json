@@ -6,13 +6,13 @@
   "name": "beta",
   "description": "Based on pyRevit; Core Scripts for Autodesk Revit",
   "author": "{{author}}",
-  "author_profile": "https://keybase.io/ein",
-  "url": "https://github.com/pyrevitlabs/pyRevit.git",
-  "website": "http://pyrevitlabs.github.io/pyRevit/",
+  "author_profile": "...",
+  "url": "...",
+  "website": "...",
   "edited": "{{edited}}",
   "image": "",
   "templates": {
-    "author": "Ehsan Iran-Nejad",
+    "author": "Antonio Norsworthy: JPC Architects, LLC",
     "edited": "Antonio Norsworthy: JPC Architects, LLC"
   },
   "dependencies": []

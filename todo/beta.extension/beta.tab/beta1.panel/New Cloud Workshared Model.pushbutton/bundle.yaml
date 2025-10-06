@@ -1,5 +1,6 @@
 title: |-
-  New Cloud Workshared Model
+  New Cloud 
+  Workshared Model
 tooltip: >-
   Simplifies the process of creating
   a new cloud workshared model.
@@ -17,6 +18,3 @@ tooltip: >-
         User has added the desired BIM 360 project in Desktop Connector
         Valid Revit template file (JPC Standard Template or SP Template)
         Valid project info JSON file (generated from PIF form fields)  
-#background: 
-  #panel: '#333333'
-  #title: 'CCFFFF'

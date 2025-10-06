@@ -28,8 +28,8 @@ Sample project info JSON:
   "address": "123 Main St, City, ST",
   "status": "Design Development",
   "issue_date": "2025-09-30",
-  "organization_name": "JPC",
-  "organization_desc": "Architecture + Planning"
+  "organization_name": "JPC Architects",
+  "organization_desc": "Architecture and Design"
 }
 
 """
