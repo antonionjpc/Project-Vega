@@ -1,244 +1,102 @@
 # -*- coding: UTF-8 -*-
+
 import datetime
+import json
+from collections import Counter
 
-from pyrevit import coreutils
-from pyrevit import DB
+# Revit-specific imports
+from pyrevit import coreutils, revit, script, DOCS
+from pyrevit.forms import pick_file
+from Autodesk.Revit.DB import BuiltInCategory, FilteredElementCollector
 
+# Set up preflight for model check
 from pyrevit.preflight import PreflightTestCase
 
-# LISTS
-# COLORS for chart.js graphs - chartCategories.randomize_colors() sometimes
-# creates COLORS which are not distunguishable or visible
-COLORS = 10 * [
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#000000",
-    "#fff0f2",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#fff0e6",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#fff0e6",
-    "#e97800",
-    "#a6c844",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-]
+# Load wall list from JSON file
+import os
+import json
 
-def checkModel(doc, output):
-    """Check given model"""
+def pick_json():
+    # Set default directory
+    default_dir = os.path.dirname(__file__)
 
-    # elements by workset graph
-    worksets_names = []
-    graph_workset_data = []
-    data = []
+    # Open the file dialog with the default path
+    json_file_path = pick_file(file_ext="json", init_dir=default_dir)
 
-    all_elements = (
-        DB.FilteredElementCollector(doc)
-        .WhereElementIsNotElementType()
-        .ToElements()
+    # Check if a file was selected
+    if not json_file_path:
+        raise FileNotFoundError("No JSON file selected.")
+
+    # Load JSON data
+    with open(json_file_path, "r") as f:
+        return json.load(f)
+
+
+# Define function to display text in red
+def print_red(output, text):
+    output.print_html('<div style="color:red">{}</div>'.format(text))
+
+# Function to check the model's wall naming conventions
+def check_model(doc, output):
+    """
+    Checks if wall types in the model match the allowed wall names list.
+    Displays summary with correct and incorrect wall names.
+    """
+    output.print_md('# Model Naming Convention Report')
+
+    # Get all wall elements and their names
+    walls = FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_Walls).WhereElementIsNotElementType().ToElements()
+    # Count occurrences of each wall name
+    wall_counts = Counter((wall.Name for wall in walls))
+
+    # Load wall list from JSON
+    allowed_wall_names = set(pick_json()["allowed_wall_types"])
+
+    # Initialize results dictionary for found and wrong wall types
+    wrong_wall_names = set(wall_counts) - allowed_wall_names
+
+    # Prepare data for output table
+    data = [
+        (wall_type, count, "Wrong Name" if wall_type in wrong_wall_names else "")
+        for wall_type, count in wall_counts.items()
+    ]
+
+    # Print table and highlight incorrect wall names
+    output.print_table(
+        table_data=data,
+        title="Naming Convention Wall Check",
+        columns=["Wall Type", "Count", "Status"],
+        formats=['', '{}', '']
     )
-    worksetTable = doc.GetWorksetTable()
-    for element in all_elements:
-        worksetId = element.WorksetId
-        worksetKind = str(worksetTable.GetWorkset(worksetId).Kind)
-        if worksetKind == "UserWorkset":
-            element_data = []
-            worksetName = worksetTable.GetWorkset(worksetId).Name
-            try:
-                if element.Name not in ('DefaultLocation', '', None) or element.Category.Name not in ('', None):
-                    # Remove the location objects from the list as well as empty elements or proxies
-                    element_data.append(worksetName)
-                    element_data.append(element.Category.Name)
-                    element_data.append(element.Name)
-                    element_data.append(element.Id)
-                    # element_data.append(output.linkify(element.Id)) Does not seem to work due to massive amount of elements
-                    if worksetName not in worksets_names:
-                        worksets_names.append(worksetName)
-                    graph_workset_data.append(worksetName)
-            except:
-                pass
-            
-            # make sure there is no empty data in the set of 4 data, this check allows the following lambda function to work
-            if len(element_data) == 4: 
-                data.append(element_data)
 
-    # sort by workset name
-    data = sorted(data, key=lambda x: x[0])
-    output.print_table(data, columns=['Workset Name', 'Element Category', 'Element Name', 'Element Id'])
-
-    # sorting results in chart legend
-    worksets_names.sort()
-
-    worksetsSet = []
-    for i in worksets_names:
-        count = graph_workset_data.count(i)
-        worksetsSet.append(count)
-    worksets_names = [x.encode("utf8") for x in worksets_names]
-
-    # Worksets OUTPUT print chart only when file is workshared
-    if len(worksets_names) > 0:
-        chartWorksets = output.make_doughnut_chart()
-        chartWorksets.options.title = {
-            "display": True,
-            "text": "Element Count by Workset",
-            "fontSize": 25,
-            "fontColor": "#000",
-            "fontStyle": "bold",
-        }
-        chartWorksets.data.labels = worksets_names
-        set_a = chartWorksets.data.new_dataset("Not Standard")
-        set_a.data = worksetsSet
-
-        set_a.backgroundColor = COLORS
-
-        worksetsCount = len(worksets_names)
-        if worksetsCount < 15:
-            chartWorksets.set_height(100)
-        elif worksetsCount < 30:
-            chartWorksets.set_height(160)
-        else:
-            chartWorksets.set_height(200)
-        chartWorksets.draw()
+    if wrong_wall_names:
+        output.print_md('## Incorrectly Named Wall Types Found:')
+        for wrong in wrong_wall_names:
+            print_red(output, wrong)
 
 
 class ModelChecker(PreflightTestCase):
     """
-    Revit model quality check
-    The QC tools returns you with the following data:
-        - Table of all elements by workset including category name, element name and element id
-        - Element count per workset donut chart
+    Verifies whether family type names conform to a specified list,
+    as defined by a wall type list within Revit.
     """
 
-    name = "Elements per Worksets check"
-    author = "Jean-Marc Couffin"
+    name = "Naming Convention"
+    author = "Andreas Draxl"
 
     def startTest(self, doc, output):
         timer = coreutils.Timer()
-        checkModel(doc, output)
+        check_model(doc, output)
         endtime = timer.get_time()
         endtime_hms = str(datetime.timedelta(seconds=endtime))
-        endtime_hms_claim = "Transaction took " + endtime_hms
-        print(endtime_hms_claim)
+        print("Transaction took {}".format(endtime_hms))
+
+
+# Initialize variables
+doc = DOCS.doc
+output = script.get_output()
+
+# Start model checker
+if __name__ == "__main__":
+    checker = ModelChecker()
+    checker.startTest(doc, output)
