@@ -447,8 +447,9 @@ def open_ext_dirs_in_explorer(ext_dirs_list):
 
 
 def call_reload():
-    from pyrevit.loader.sessionmgr import execute_command
-    execute_command(pyrevitcore_globals.PYREVIT_CORE_RELOAD_COMMAND_NAME)
+    # Use direct reload to avoid relying on missing/renamed core reload command id
+    from pyrevit.loader.sessionmgr import reload_pyrevit  # pylint: disable=import-outside-toplevel
+    reload_pyrevit()
 
 
 # decide if the settings should load or not

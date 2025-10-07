@@ -960,11 +960,13 @@ class SettingsWindow(forms.WPFWindow):
         telemetry.setup_telemetry()
 
     def _reload(self):
-        from pyrevit.loader.sessionmgr import (
-            execute_command,
-        )  # pylint: disable=import-outside-toplevel
-
-        execute_command(pyrevitcore_globals.PYREVIT_CORE_RELOAD_COMMAND_NAME)
+        # Directly reload pyRevit instead of executing the (sometimes missing)
+        # core reload command. This mirrors the implementation used by the
+        # standalone Reload pushbutton and avoids dependency on the command
+        # unique id (pyrevitcore_globals.PYREVIT_CORE_RELOAD_COMMAND_NAME)
+        # which was failing with: Can not find command with unique name: ...
+        from pyrevit.loader.sessionmgr import reload_pyrevit  # pylint: disable=import-outside-toplevel
+        reload_pyrevit()
 
     def save_settings(self, sender, args):
         """Callback method for saving pyRevit settings"""
