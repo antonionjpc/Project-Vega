@@ -5,88 +5,80 @@ from pyrevit.preflight import PreflightTestCase
 doc = DOCS.doc
 
 
-def levels_collector(document):
-    levels = DB.FilteredElementCollector(document).OfCategory(DB.BuiltInCategory.OST_Levels).WhereElementIsNotElementType()
-    return levels
+def grids_collector(document):
+    grids = DB.FilteredElementCollector(document).OfCategory(DB.BuiltInCategory.OST_Grids).WhereElementIsNotElementType()
+    return grids
 
 
-def levels_count(document=doc):
-    levels = levels_collector(document)
-    count = levels.GetElementCount()
+def grids_count(document=doc):
+    grids = grids_collector(document)
+    count = grids.GetElementCount()
     return count
 
 
-def levels_names(document=doc):
-    levels = levels_collector(document)
-    levels_names = []
-    for level in levels:
-        levels_names.append(level.Name)
-    return levels_names
+def grids_names(document=doc):
+    grids = grids_collector(document)
+    grids_names = []
+    for grid in grids:
+        grids_names.append(grid.Name)
+    return grids_names
 
 
-def levels_elevation(document=doc):
-    levels = levels_collector(document)
-    levels_types_names = []
-    for level in levels:
-        level_type = document.GetElement(level.GetTypeId())
-        levels_types_names.append(level_type.get_Parameter(DB.BuiltInParameter.SYMBOL_NAME_PARAM).AsString())
-    return levels_types_names
+def grids_types(document=doc):
+    grids = grids_collector(document)
+    grids_types = []
+    for grid in grids:
+        grid_type = document.GetElement(grid.GetTypeId())
+        # grid_type = grid.get_Parameter(DB.BuiltInParameter.ELEM_TYPE_PARAM).AsElement()
+        grids_types.append(grid_type.get_Parameter(DB.BuiltInParameter.SYMBOL_NAME_PARAM).AsString())
+    return grids_types
 
 
-def levels_elevation(document=doc):
-    levels = levels_collector(document)
-    levels_elevations = []
-    for level in levels:
-        levels_elevations.append(level.get_Parameter(DB.BuiltInParameter.LEVEL_ELEV).AsValueString())
-    return levels_elevations
+def grids_pinned(document=doc):
+    grids = grids_collector(document)
+    pinned_grids = []
+    for grid in grids:
+        pinned_grids.append(grid.Pinned)
+    return pinned_grids
 
 
-def levels_pinned(document=doc):
-    levels = levels_collector(document)
-    pinned_levels = []
-    for level in levels:
-        pinned_levels.append(level.Pinned)
-    return pinned_levels
-
-
-def levels_scoped(document=doc):
-    levels = levels_collector(document)
-    scoped_levels = []
-    for level in levels:
-        scope = level.get_Parameter(DB.BuiltInParameter.DATUM_VOLUME_OF_INTEREST).AsElementId()
+def grids_scoped(document=doc):
+    grids = grids_collector(document)
+    scoped_grids = []
+    for grid in grids:
+        scope = grid.get_Parameter(DB.BuiltInParameter.DATUM_VOLUME_OF_INTEREST).AsElementId()
         scope = document.GetElement(scope)
         if scope:
-            scoped_levels.append(scope.Name)
+            scoped_grids.append(scope.Name)
         else:
-            scoped_levels.append("None")
-    return scoped_levels
+            scoped_grids.append("None")
+    return scoped_grids
 
 
 def checkModel(doc, output):
     output = script.get_output()
     output.close_others()
-    output.print_md("# Level Data Lister")
-    count = levels_count()
-    output.print_md("## Number of levels: {0}".format(count))
-    names = levels_names() # [1,2,3,4]
-    types = levels_elevation() # [bubble, bubble, bubble, bubble]
-    pinned = levels_pinned() # [True, False, True, False]
-    scoper = levels_scoped() # [Name of scope, Name of scope, Name of scope, Name of scope]
-    elevation = levels_elevation() # [1.0, 2.0, 3.0, 4.0]
-    output.print_table(table_data=zip(names, types, pinned, scoper, elevation), title="Levels", columns=["Name", "Type", "Pinned", "Scope Box", "Elevation"])
+    output.print_md("# Grids Data Lister")
+    count = grids_count()
+    output.print_md("## Number of grids: {0}".format(count))
+    names = grids_names() # [1,2,3,4]
+    types = grids_types() # [bubble, bubble, bubble, bubble]
+    pinned = grids_pinned() # [True, False, True, False]
+    scoper = grids_scoped() # [Name of scope, Name of scope, Name of scope, Name of scope]
+    output.print_table(table_data=zip(names, types, pinned, scoper), title="Grids", columns=["Name", "Type", "Pinned", "Scope Box"])
 
 
 
 class ModelChecker(PreflightTestCase):
     """
-    List levels, if they are pinned, scoped boxed, or named and its elevation.
+    List grids, if they are pinned, scoped boxed, or named
 
     This QC tools returns you with the following data:
-        Levels count, name, type, pinned status, scope box, and elevation.
+        Grids count, name, type, pinned status
 
     """
 
-    name = "Levels Data Lister"
+    name = "Grids Data Lister"
     author = "Jean-Marc Couffin"
 
 

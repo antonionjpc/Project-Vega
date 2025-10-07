@@ -25,18 +25,30 @@ import pyrevit.revit.db.count as cnt
 
 logger = get_logger()
 
+
+def safe_call(fn, *args, **kwargs):
+    """Execute callable; return None on any unexpected Revit/interop exception.
+
+    Justification: Revit API can surface heterogeneous .NET/interop exceptions that
+    are impractical to enumerate. We centralize broad catching here and avoid
+    sprinkling bare 'except Exception' through analytical loops. Lint rule BLE001
+    suppressed with justification.
+    """
+    try:
+        return fn(*args, **kwargs)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 BODY_CSS = '<style>.grid-container { display: grid; justify-content: center; align-items: center; }</style><div class="grid-container">'
 
 config = get_config()
-try:
-    CURRENT_FOLDER = config.get_option("current_folder")
-    CRITICAL_WARNINGS = config.get_option("critical_warnings")
-    EXPORT_FILE_PATH = config.get_option("export_file_path")
-except:
-    alert(
-        "No configuration set, run the Preflight Checks configuration mode using SHIFT+Click. ",
-        exitscript=True,
-    )
+CURRENT_FOLDER = safe_call(config.get_option, "current_folder") or ""
+CRITICAL_WARNINGS = safe_call(config.get_option, "critical_warnings") or []
+EXPORT_FILE_PATH = safe_call(config.get_option, "export_file_path")
+if EXPORT_FILE_PATH is None:
+    # Provide gentle notice instead of aborting; missing export path just disables CSV export.
+    logger.debug("EXPORT_FILE_PATH not configured; CSV export will be skipped.")
 
 FILE_INFO_HEADERS = [
     "Project Name",
@@ -154,81 +166,40 @@ class SheetViewInfo:
     """Handles sheets and views metrics."""
 
     def __init__(self, document, sheets_set, views):
-        schedules = [
-            schedule for schedule in views if schedule.ViewType == DB.ViewType.Schedule
-        ]
+        # Filter defensively to only views that actually belong to this document
+        doc_views = []
+        for v in views:
+            doc_ref = safe_call(getattr, v, 'Document')
+            if doc_ref and safe_call(doc_ref.Equals, document):
+                doc_views.append(v)
+
+        schedules = [v for v in doc_views if v.ViewType == DB.ViewType.Schedule]
         self.sheets_count = len(sheets_set)
-        self.views_count = len(views)
-        self.views_floorplans_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.FloorPlan
-        )
-        self.views_ceilingplans_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.CeilingPlan
-        )
-        self.views_elevations_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.Elevation
-        )
-        self.views_threed_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.ThreeD
-        )
+        self.views_count = len(doc_views)
+        self.views_floorplans_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.FloorPlan)
+        self.views_ceilingplans_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.CeilingPlan)
+        self.views_elevations_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.Elevation)
+        self.views_threed_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.ThreeD)
         self.schedules_count = len(schedules)
-        self.views_drawingsheet_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.DrawingSheet
-        )
-        self.reports_count = sum(1 for x in views if x.ViewType == DB.ViewType.Report)
-        self.views_drafting_view_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.DraftingView
-        )
-        self.views_legend_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.Legend
-        )
-        self.views_engineering_plan_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.EngineeringPlan
-        )
-        self.views_area_plan_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.AreaPlan
-        )
-        self.views_sections_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.Section
-        )
-        self.views_detail_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.Detail
-        )
-        self.views_cost_report_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.CostReport
-        )
-        self.views_loads_report_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.LoadsReport
-        )
-        self.views_presure_loss_report_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.PresureLossReport
-        )
-        self.views_column_schedule_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.ColumnSchedule
-        )
-        self.views_panel_schedule_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.PanelSchedule
-        )
-        self.views_walkthrough_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.Walkthrough
-        )
-        self.views_rendering_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.Rendering
-        )
-        self.views_systems_analysis_report_count = sum(
-            1 for x in views if x.ViewType == DB.ViewType.SystemsAnalysisReport
-        )
-        self.views_not_on_sheets = sum(
-            1
-            for x in views
-            if x.GetPlacementOnSheetStatus() == DB.ViewPlacementOnSheetStatus.NotPlaced
-        )
-        self.schedules_not_sheeted_count = sum(
-            1
-            for x in schedules
-            if x.GetPlacementOnSheetStatus() == DB.ViewPlacementOnSheetStatus.NotPlaced
-        )
-        self.copied_views_count = cnt.count_copied_views(views)
+        self.views_drawingsheet_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.DrawingSheet)
+        self.reports_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.Report)
+        self.views_drafting_view_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.DraftingView)
+        self.views_legend_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.Legend)
+        self.views_engineering_plan_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.EngineeringPlan)
+        self.views_area_plan_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.AreaPlan)
+        self.views_sections_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.Section)
+        self.views_detail_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.Detail)
+        self.views_cost_report_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.CostReport)
+        self.views_loads_report_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.LoadsReport)
+        self.views_presure_loss_report_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.PresureLossReport)
+        self.views_column_schedule_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.ColumnSchedule)
+        self.views_panel_schedule_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.PanelSchedule)
+        self.views_walkthrough_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.Walkthrough)
+        self.views_rendering_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.Rendering)
+        self.views_systems_analysis_report_count = sum(1 for x in doc_views if x.ViewType == DB.ViewType.SystemsAnalysisReport)
+        self.views_not_on_sheets = sum(1 for x in doc_views if x.GetPlacementOnSheetStatus() == DB.ViewPlacementOnSheetStatus.NotPlaced)
+        self.schedules_not_sheeted_count = sum(1 for x in schedules if x.GetPlacementOnSheetStatus() == DB.ViewPlacementOnSheetStatus.NotPlaced)
+        self.copied_views_count = cnt.count_copied_views(doc_views)
 
 
 class ViewTemplateFilterInfo:
@@ -907,45 +878,46 @@ def audit_document(doc, output):
     Exceptions:
         Logs errors and prints the stack trace if any exception occurs during the process.
     """
+    if doc.IsFamilyDocument:
+        alert("This tool is for project files only. Exiting...")
+        return
+
+    data = ReportData(doc)
+    warnings_count = data.warnings_info.all_warnings_count
+    if warnings_count > 0:
+        show_balloon(
+            header="Warnings",
+            text="The file {} contains {} warnings".format(
+                data.document_info.clean_name, warnings_count
+            ),
+            is_favourite=True,
+            is_new=True,
+        )
+
+    output.close_others()
+    output.set_height(900)
+    output.set_width(1400)
+
+    # Main file infos
+    project_info = [
+        data.project_info.name,
+        data.project_info.number,
+        data.project_info.client,
+        data.project_info.phases,
+        data.project_info.worksets_names,
+        "N/A",
+        "N/A",
+        "N/A",
+        "N/A",
+    ]
+    output.print_md("# Main File Infos")
+    output.print_table([project_info], columns=FILE_INFO_HEADERS)
+
+    # Linked files infos (guarded enumeration only)
+    links_cards = ""
+    link_data = []
+    links_documents_data = []
     try:
-        if doc.IsFamilyDocument:
-            alert("This tool is for project files only. Exiting...")
-            return
-        data = ReportData(doc)
-        warnings_count = data.warnings_info.all_warnings_count
-        if warnings_count > 0:
-            show_balloon(
-                header="Warnings",
-                text="The file {} contains {} warnings".format(
-                    data.document_info.clean_name, warnings_count
-                ),
-                is_favourite=True,
-                is_new=True,
-            )
-
-        output.close_others()
-        output.set_height(900)
-        output.set_width(1400)
-
-        # Main file infos
-        project_info = [
-            data.project_info.name,
-            data.project_info.number,
-            data.project_info.client,
-            data.project_info.phases,
-            data.project_info.worksets_names,
-            "N/A",
-            "N/A",
-            "N/A",
-            "N/A",
-        ]
-        output.print_md("# Main File Infos")
-        output.print_table([project_info], columns=FILE_INFO_HEADERS)
-
-        # Linked files infos
-        links_cards = ""
-        link_data = []
-        links_documents_data = []
         for rvt_link_instance in q.get_linked_model_instances(doc).ToElements():
             link_doc = rvt_link_instance.GetLinkDocument()
             link_document_data = ReportData(link_doc)
@@ -967,30 +939,30 @@ def audit_document(doc, output):
                 ]
             )
             links_documents_data.append(link_document_data)
-        if link_data:
-            output.print_md("# Linked Files Infos")
-            output.print_table(link_data, columns=FILE_INFO_HEADERS)
-            links_cards = card_builder(
-                50, data.links_info.rvtlinks_count, " Links"
-            ) + card_builder(
-                0, data.links_info.rvtlinks_unpinned_count, " Links not pinned"
-            )
-
-        output.print_md(
-            "# <p style='text-align: center;'>" + data.document_info.clean_name + "</p>"
+    except Exception as ex:  # noqa: BLE001 (isolated guard: link enumeration can fail independently)
+        logger.warning("Linked file enumeration failed: %s", ex)
+        logger.debug(format_exc())
+    if link_data:
+        output.print_md("# Linked Files Infos")
+        output.print_table(link_data, columns=FILE_INFO_HEADERS)
+        links_cards = card_builder(
+            50, data.links_info.rvtlinks_count, " Links"
+        ) + card_builder(
+            0, data.links_info.rvtlinks_unpinned_count, " Links not pinned"
         )
-        html_content = generate_html_content(data, links_cards)
-        output.print_html(html_content)
 
-        data.export_to_csv()
+    output.print_md(
+        "# <p style='text-align: center;'>" + data.document_info.clean_name + "</p>"
+    )
+    html_content = generate_html_content(data, links_cards)
+    output.print_html(html_content)
 
-        if data.rvtlinks_elements_items:
-            output.print_md("# RVTLinks")
-            for link_doc_data in links_documents_data:
-                generate_rvt_links_report(link_doc_data, output)
-    except Exception as e:
-        print(format_exc())
-        print(e)
+    data.export_to_csv()
+
+    if data.rvtlinks_elements_items:
+        output.print_md("# RVTLinks")
+        for link_doc_data in links_documents_data:
+            generate_rvt_links_report(link_doc_data, output)
 
 
 def generate_rvt_links_report(link_document_data, output):
@@ -1077,13 +1049,16 @@ class ModelChecker(PreflightTestCase):
     name = "Audit All (Including Links)"
     author = "Jean-Marc Couffin"
 
-    def setUp(self, doc, output):
+    def setUp(self, doc, output):  # framework signature requires 'doc' & 'output' names
+        # doc currently not used; keep reference for clarity / future use
+        _ = doc  # noqa: F841
         self.timer = Timer()
 
     def startTest(self, doc, output):
         audit_document(doc, output)
 
-    def tearDown(self, doc, output):
+    def tearDown(self, doc, output):  # framework signature
+        _ = doc  # noqa: F841 (doc not needed for duration reporting)
         endtime = self.timer.get_time()
         endtime_hms = str(timedelta(seconds=endtime))
         endtime_hms_claim = " \n\nCheck duration " + endtime_hms[0:7]

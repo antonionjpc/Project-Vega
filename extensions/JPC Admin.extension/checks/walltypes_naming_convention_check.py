@@ -81,7 +81,7 @@ class ModelChecker(PreflightTestCase):
     as defined by a wall type list within Revit.
     """
 
-    name = "Naming Convention"
+    name = "Naming Standards: Wall Types"
     author = "Andreas Draxl"
 
     def startTest(self, doc, output):

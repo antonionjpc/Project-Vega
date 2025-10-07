@@ -1,5 +1,4 @@
 # -*- coding: UTF-8 -*-
-#pylint: disable=import-error,invalid-name,broad-except,superfluous-parens
 import datetime
 
 from pyrevit import coreutils
@@ -38,11 +37,9 @@ class ModelChecker(PreflightTestCase):
 
     """
 
-    name = "Reference Plan Lister"
+    name = "Reference Plane Lister"
     author = "Jean-Marc Couffin"
 
-    def setUp(self, doc, output):
-        pass
 
     def startTest(self, doc, output):
         timer = coreutils.Timer()
@@ -51,35 +48,3 @@ class ModelChecker(PreflightTestCase):
         endtime_hms = str(datetime.timedelta(seconds=endtime))
         endtime_hms_claim = "Transaction took " + endtime_hms
         print(endtime_hms_claim)
-
-    def tearDown(self, doc, output):
-        pass
-
-    def doCleanups(self, doc, output):
-        pass
-
-"""Checks for un-named reference planes."""
-
-def run_check(doc, output):
-    """Main check logic"""
-    # Import necessary modules here
-    import pyrevit
-    from pyrevit import revit, DB
-
-    output.print_md("# Checking Reference Planes")
-
-    ref_planes = DB.FilteredElementCollector(doc).OfClass(DB.ReferencePlane).ToElements()
-    unnamed_count = 0
-    for ref in ref_planes:
-        if ref.Name == "Reference Plane":
-            unnamed_count += 1
-
-    output.print_md("Total Reference Planes: {}".format(len(ref_planes)))
-    output.print_md("Unnamed Reference Planes: {}".format(unnamed_count))
-
-if __name__ == '__main__':
-    # Import necessary modules here
-    import pyrevit
-    from pyrevit import revit, DB
-    # The 'doc' and 'output' variables are provided by the main script
-    run_check(doc, output)

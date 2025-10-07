@@ -1,51 +1,50 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:system="clr-namespace:System;assembly=System.Private.CoreLib">
-    <system:String x:Key="Title">Edit Keynote</system:String>
-    <system:String x:Key="KeynoteTitle">Keynote Key</system:String>
-    <system:String x:Key="ParentTitle">Keynote Parent</system:String>
-    <system:String x:Key="ApplyChanges">Apply Changes</system:String>
-    <system:String x:Key="UpperInfo">To UPPER</system:String>
-    <system:String x:Key="LowerInfo">To lower</system:String>
-    <system:String x:Key="TitleCaseInfo">To Title Case</system:String>
-    <system:String x:Key="SentenceCaseInfo">To Sentence case</system:String>
-    <system:String x:Key="TranslateInfo">Translate</system:String>
-    <system:String x:Key="TemplatesInfo">Templates</system:String>
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:String x:Key="Title">Edit Keynote</x:String>
+    <x:String x:Key="KeynoteTitle">Keynote Key</x:String>
+    <x:String x:Key="ParentTitle">Keynote Parent</x:String>
+    <x:String x:Key="ApplyChanges">Apply Changes</x:String>
+    <x:String x:Key="UpperInfo">To UPPER</x:String>
+    <x:String x:Key="LowerInfo">To lower</x:String>
+    <x:String x:Key="TitleCaseInfo">To Title Case</x:String>
+    <x:String x:Key="SentenceCaseInfo">To Sentence case</x:String>
+    <x:String x:Key="TranslateInfo">Translate</x:String>
+    <x:String x:Key="TemplatesInfo">Templates</x:String>
     
     
-    <system:String x:Key="AddCategoryTitle">Add Category</system:String>
-    <system:String x:Key="CreateCategoryKey">Create Category Key</system:String>
-    <system:String x:Key="AddCategoryApply">Add Category</system:String>
+    <x:String x:Key="AddCategoryTitle">Add Category</x:String>
+    <x:String x:Key="CreateCategoryKey">Create Category Key</x:String>
+    <x:String x:Key="AddCategoryApply">Add Category</x:String>
     
-    <system:String x:Key="EditCategoryTitle">Edit Category</system:String>
-    <system:String x:Key="EditCategoryKey">Category Key</system:String>
-    <system:String x:Key="EditCategoryApply">Update Category</system:String>
+    <x:String x:Key="EditCategoryTitle">Edit Category</x:String>
+    <x:String x:Key="EditCategoryKey">Category Key</x:String>
+    <x:String x:Key="EditCategoryApply">Update Category</x:String>
     
-    <system:String x:Key="AddKeynoteTitle">Add Keynote</system:String>
-    <system:String x:Key="CreateKeynoteKey">Create Keynote Key</system:String>
-    <system:String x:Key="AddKeynoteApply">Add Keynote</system:String>
+    <x:String x:Key="AddKeynoteTitle">Add Keynote</x:String>
+    <x:String x:Key="CreateKeynoteKey">Create Keynote Key</x:String>
+    <x:String x:Key="AddKeynoteApply">Add Keynote</x:String>
     
-    <system:String x:Key="EditKeynoteTitle">Edit Keynote</system:String>
-    <system:String x:Key="EditKeynoteKey">Keynote Key</system:String>
-    <system:String x:Key="EditKeynoteApply">Update Keynote</system:String>
+    <x:String x:Key="EditKeynoteTitle">Edit Keynote</x:String>
+    <x:String x:Key="EditKeynoteKey">Keynote Key</x:String>
+    <x:String x:Key="EditKeynoteApply">Update Keynote</x:String>
     
     
-    <system:String x:Key="CategoryKeyValidate">Category must have a unique key.</system:String>
-    <system:String x:Key="CategoryTitleValidate">Category must have a title.</system:String>
-    <system:String x:Key="CategoryTitleRemoved">Existing title is removed. Category must have a title.</system:String>
+    <x:String x:Key="CategoryKeyValidate">Category must have a unique key.</x:String>
+    <x:String x:Key="CategoryTitleValidate">Category must have a title.</x:String>
+    <x:String x:Key="CategoryTitleRemoved">Existing title is removed. Category must have a title.</x:String>
     
-    <system:String x:Key="KeynoteKeyValidate">Keynote must have a unique key.</system:String>
-    <system:String x:Key="KeynoteTextValidate">Keynote must have a text.</system:String>
-    <system:String x:Key="KeynoteParentValidate">Keynote must have a parent.</system:String>
-    <system:String x:Key="KeynoteTextRemoved">Existing text is removed. Keynote must have a text.</system:String>
+    <x:String x:Key="KeynoteKeyValidate">Keynote must have a unique key.</x:String>
+    <x:String x:Key="KeynoteTextValidate">Keynote must have a text.</x:String>
+    <x:String x:Key="KeynoteParentValidate">Keynote must have a parent.</x:String>
+    <x:String x:Key="KeynoteTextRemoved">Existing text is removed. Keynote must have a text.</x:String>
     
-    <system:String x:Key="EnterUniqueKey">Enter a Unique Key</system:String>
-    <system:String x:Key="PickParent">Pick parent...</system:String>
+    <x:String x:Key="EnterUniqueKey">Enter a Unique Key</x:String>
+    <x:String x:Key="PickParent">Pick parent...</x:String>
     
-    <system:String x:Key="SelectTemplate">Select Template</system:String>
-    <system:String x:Key="TemplateReserved">-- reserved for future use --</system:String>
-    <system:String x:Key="TemplateDontUse">!! do not use !!</system:String>
-    <system:String x:Key="ComingSoon">Not yet implemented. Coming soon.</system:String>
+    <x:String x:Key="SelectTemplate">Select Template</x:String>
+    <x:String x:Key="TemplateReserved">-- reserved for future use --</x:String>
+    <x:String x:Key="TemplateDontUse">!! do not use !!</x:String>
+    <x:String x:Key="ComingSoon">Not yet implemented. Coming soon.</x:String>
     
     
 </ResourceDictionary>

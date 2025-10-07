@@ -1,10 +1,10 @@
 {
   "allowed_wall_types": [
-    """"A - Grid Ht, 1+1 GWB, 3-3/4"""",
-    """"A.3 - Grid Ht, 1+1 GWB, 4-7/8"""",
-    "Wand_STB_0350_IfcBeam",
-    "Wand_STB_0250",
-    "Wand_STB_0300_IfcBeam",
-    "Any wall"
+	"A - Grid Ht, 1+1 GWB, 3-3/4\"",
+	"A - Grid Ht, 1+1 GWB, 4-7/8\"",
+	"D - 1Hr Rated Full Ht, 3-3/4\"",
+	"C - Full Ht, 1+1 GWB, 3-3/4\"",
+	"C.3 - Full Ht, 1+1 GWB, 4-7/8\"",
+  	"B - Grid Ht Extended, 1+1 GWB, 3-3/4\""
   ]
 }
