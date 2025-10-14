@@ -1,14 +1,14 @@
 body {
-	color: #233749;
+	color: hsl(213, 16%, 11%);
 	font-family: Consolas;
-	font-size: 9pt;
+	font-size: 12pt;
 	height: 100%;
 	margin: 0 0 15px 0;
 	padding: 0;
 	padding-top: 3px;
-	scrollbar-arrow-color: #233749;
+	scrollbar-arrow-color: #5fc2f4;
 	scrollbar-base-color: white;
-	scrollbar-face-color: #DDD;
+	scrollbar-face-color: #9b9c9c;
 	scrollbar-highlight-color: white;
 	scrollbar-shadow-color: white;
 	scrollbar-track-color: white;
@@ -25,7 +25,7 @@ table, th, td {
 }
 
 th {
-	background-color: #233749;
+	background-color: #474848;
 	color: white;
 }
 
@@ -46,10 +46,10 @@ tr:nth-child(odd) {
 }
 
 .errorentry {
-	background: #f9f2f4;
+	background: #ffd4d4;
 	border-radius: 0;
-	border-top: 5px solid #c7254e;
-	color: #c7254e;
+	border-top: 5px solid #E89E9E;
+	color: #E89E9E;
 	margin-top: 10px;
 	padding: 6px;
 }
@@ -61,13 +61,13 @@ tr:nth-child(odd) {
 }
 
 .logsuccess {
-	background: #f7f9f2;
-	color: #618401;
+	background: #a3ffe2;
+	color: #3e9e80;
 }
 
 .logerror {
 	background: #f9f2f4;
-	color: #c7254e;
+	color: #E89E9E;
 }
 
 .logwarning {
@@ -95,8 +95,8 @@ tr:nth-child(odd) {
 
 .inlinewait {
 	border-radius: 0;
-	border: 1px solid #2c3e50;
-	color: #2c3e50;
+	border: 1px solid #222222;
+	color: #222222;
 	margin: 6px;
 	padding: 6px;
 	padding-bottom: 8px;
@@ -112,31 +112,31 @@ tr:nth-child(odd) {
 }
 
 .progressindicator {
-	background: #2c3e50;
+	background: #85bdf6;
 	border: 0;
 	top: 0;
-	font-size: 1pt;
-	height: 4px;
+	font-size: 4pt;
+	height: 8px;
 	position: fixed;
 	width: 100%;
 }
 
 .progressbar {
-	background: #f39c12;
+	background: #B2DDEA;
 	border: 0;
-	font-size: 1pt;
+	font-size: 4pt;
 	height: 100%;
 	width: 1%;
 }
 
 .elementlink {
-	background-color: #2c3e50;
-	/*border: 1px solid #2c3e50;*/
+	background-color: #222222;
+	/*border: 1px solid #222222;*/
 	border-radius: 0;
 	color: #ffffff;
 	display: inline-block;
-    height: 14px;
-	font-size: 8pt;
+    height: 16px;
+	font-size: 14pt;
 	margin: 2px;
 	padding: 2px 6px;
 	text-align: center;
@@ -186,12 +186,12 @@ tr:nth-child(odd) {
 }
 
 .dashboardRectNormal {
-	background-color: #9cbf72;
+	background-color: #8bfdd9;
 	font-size: 3em;
-	font-variant: ;
+	font-variant: all-small-caps;
 	margin: 2px;
 	padding: 10px 8px 8px 8px;
-	color: #324320;
+	color: #3d7d69;
 	height: 100px;
 	width: 130px;
 	text-align: left;
@@ -202,11 +202,12 @@ tr:nth-child(odd) {
 }
 
 .dashboardRectMediocre {
-	background-color: #ffb444;
-	font-size: 3em;
+	background-color: #8ae2ff;
+	font-size: 2em;
+    font-variant: all-small-caps;
 	margin: 2px;
 	padding: 10px 8px 8px 8px;
-	color: #653f0c;
+	color: #2d738a;
 	height: 100px;
 	width: 130px;
 	text-align: left;
@@ -221,11 +222,11 @@ tr:nth-child(odd) {
 }
 
 .dashboardRectCritical{
-	background-color: #e26d70;
+	background-color: #ff9d9d;
 	font-size: 3em;
 	margin: 2px;
 	padding: 10px 8px 8px 8px;
-	color: #521114;
+	color: #853e43;
 	height: 100px;
 	width: 130px;
 	text-align: left;

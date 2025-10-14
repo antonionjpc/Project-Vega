@@ -11,8 +11,6 @@ import pyrevit.extensions.extpackages as extpkgs
 
 from pyrevit.userconfig import user_config
 
-import pyrevitcore_globals
-
 
 logger = script.get_logger()
 
@@ -181,7 +179,12 @@ class ExtensionsWindow(forms.WPFWindow):
         # Update the description and web link
         if ext_pkg_item.URL:
             self.ext_gitlink_t.Text = '({})'.format(ext_pkg_item.URL)
-            self.ext_gitlink_hl.NavigateUri = framework.Uri(ext_pkg_item.URL)
+            try:
+                # Validate and assign NavigateUri only if framework.Uri accepts it
+                self.ext_gitlink_hl.NavigateUri = framework.Uri(ext_pkg_item.URL)
+            except Exception:
+                logger.warn('Invalid extension website URL: %s', ext_pkg_item.URL)
+                self.ext_gitlink_t.Text = ''
         else:
             self.ext_gitlink_t.Text = ''
 
@@ -190,10 +193,15 @@ class ExtensionsWindow(forms.WPFWindow):
             self.ext_author_t.Text = ext_pkg_item.Author
             self.ext_author_nolink_t.Text = ext_pkg_item.Author
             if ext_pkg_item.AuthorProfile:
-                self.ext_authorlink_hl.NavigateUri = \
-                    framework.Uri(ext_pkg_item.AuthorProfile)
-                self.show_element(self.ext_author_t)
-                self.hide_element(self.ext_author_nolink_t)
+                try:
+                    self.ext_authorlink_hl.NavigateUri = \
+                        framework.Uri(ext_pkg_item.AuthorProfile)
+                    self.show_element(self.ext_author_t)
+                    self.hide_element(self.ext_author_nolink_t)
+                except Exception:
+                    logger.warn('Invalid author profile URL: %s', ext_pkg_item.AuthorProfile)
+                    self.hide_element(self.ext_author_t)
+                    self.show_element(self.ext_author_nolink_t)
             else:
                 self.hide_element(self.ext_author_t)
                 self.show_element(self.ext_author_nolink_t)
@@ -203,8 +211,12 @@ class ExtensionsWindow(forms.WPFWindow):
         # Update the repo link
         if ext_pkg_item.GitURL:
             self.ext_repolink_t.Text = ext_pkg_item.GitURL
-            self.ext_repolink_hl.NavigateUri = \
-                framework.Uri(ext_pkg_item.GitURL)
+            try:
+                self.ext_repolink_hl.NavigateUri = \
+                    framework.Uri(ext_pkg_item.GitURL)
+            except Exception:
+                logger.warn('Invalid repository URL: %s', ext_pkg_item.GitURL)
+                self.ext_repolink_t.Text = ''
         else:
             self.ext_repolink_t.Text = ''
 
