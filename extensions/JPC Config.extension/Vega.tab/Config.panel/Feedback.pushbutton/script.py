@@ -1,126 +1,76 @@
-# -*- coding: utf-8 -*-
+"""Open the JPCVega feedback spreadsheet (online Excel) in the default browser.
 
-# TODO
-# Update this script to point to the directories.html,
-# style.css, and other dependent files from the documentation
-# Also, need to resolve a production friendly way to deploy
-# these support files so the directories.html file is updated 
-# with each package/clone update
-
-import webbrowser
-import os
-from pyrevit import script
-
-__title__ = "Help Docs"
-__author__ = "Antonio Norsworthy: JPC Architects, LLC"
-__doc__ = """Opens JPCVega documentation and user guides.
-
-Click to access comprehensive documentation including:
-- Extension features and capabilities
-- Step-by-step usage guides
-- Troubleshooting information
-- Configuration options
+Update the FEEDBACK_URL below to point to the correct shared Excel/OneDrive/SharePoint link.
 """
 
+from pyrevit import coreutils, script
+import webbrowser
+
+__title__ = "Feedback"
+__author__ = "Antonio Norsworthy: JPC Architects, LLC"
+__doc__ = """Opens the JPCVega online feedback spreadsheet for reporting issues and suggestions."""
+
+# IMPORTANT: Replace this with your live Excel Online URL (SharePoint/OneDrive sharing link)
+FEEDBACK_URL = "https://jpcarchitects-my.sharepoint.com/:x:/r/personal/antonion_jpcarchitects_com/_layouts/15/doc2.aspx?sourcedoc=%7B60A60F98-E045-4D59-A88E-1F3334885CF5%7D&file=Revit%20Template-Feedback.xlsx&action=default&mobileredirect=true&DefaultItemOpen=1&wdOrigin=SHAREPOINT.SHELL%2CAPPHOME-WEB.FILEBROWSER.RECENT&wdPreviousSession=9a37411f-beb0-41dd-93e8-a83ca87e0e9a&wdPreviousSessionSrc=AppHomeWeb&ct=1760479168995"
+
+
+def open_url(url):
+    """Open a URL robustly within pyRevit environments.
+
+    Preference order:
+    1) pyRevit core helper (if available)
+    2) webbrowser standard lib
+    3) OS-specific fallback via Process.Start
+    """
+    logger = script.get_logger()
+
+    # 1) Try pyRevit helper first, if available in this build
+    try:
+        if hasattr(coreutils, 'open_url_in_browser'):
+            coreutils.open_url_in_browser(url)
+            return True
+    except Exception as e:  # pylint: disable=broad-except
+        logger.warn("coreutils.open_url_in_browser failed: {}".format(e))
+
+    # 2) Fallback to Python stdlib
+    try:
+        if webbrowser.open(url):
+            return True
+    except Exception as e:  # pylint: disable=broad-except
+        logger.warn("webbrowser.open failed: {}".format(e))
+
+    # 3) Last-resort platform fallback (Windows)
+    try:
+        import System  # type: ignore
+        System.Diagnostics.Process.Start(url)
+        return True
+    except Exception as e:  # pylint: disable=broad-except
+        logger.error("Process.Start failed: {}".format(e))
+
+    return False
+
+
 def main():
-    """Open the JPCVega documentation in the default web browser."""
-    
-    # Resolve paths relative to the installed clone without assuming C:\pyRevit
-    script_dir = os.path.dirname(__file__)  # ...\Help Docs.pushbutton
-
-    # Strategy:
-    # 1) Walk up to find the nearest parent that contains a 'docs' directory (ideal).
-    # 2) Otherwise, walk up to find an 'extensions' directory and use its parent as clone root.
-    pyrevit_clone_root = None
-    current_path = script_dir
-    while current_path and current_path != os.path.dirname(current_path):
-        candidate_docs = os.path.join(current_path, 'docs')
-        if os.path.isdir(candidate_docs):
-            pyrevit_clone_root = current_path
-            break
-        # If we find 'extensions', its parent is likely the clone root
-        if os.path.basename(current_path).lower() == 'extensions':
-            pyrevit_clone_root = os.path.dirname(current_path)
-            break
-        current_path = os.path.dirname(current_path)
-    
-    if not pyrevit_clone_root:
-        script.get_logger().error("Could not determine pyRevit clone directory")
+    logger = script.get_logger()
+    if not FEEDBACK_URL or not isinstance(FEEDBACK_URL, str):
+        logger.error("Feedback URL is not configured. Please update FEEDBACK_URL in the script.")
         from pyrevit import forms
         forms.alert(
-            title="Path Error",
-            msg="Could not determine the pyRevit clone directory.\nPlease check the installation path."
-        )
-        return
-    
-    # Fail fast if docs directory is missing
-    docs_dir = os.path.join(pyrevit_clone_root, "docs")
-    if not os.path.isdir(docs_dir):
-        from pyrevit import forms
-        script.get_logger().error("Docs directory not found: {}".format(docs_dir))
-        forms.alert(
-            title="Documentation Missing",
-            msg=(
-                "JPCVega documentation folder was not found.\n\n"
-                "Expected folder: {}\n\n"
-                "Please ensure the deployed package includes the 'docs' folder."
-            ).format(docs_dir)
+            title="Feedback URL Missing",
+            msg="Feedback URL is not configured. Please edit the Feedback tool script to set FEEDBACK_URL."
         )
         return
 
-    # Primary documentation path - main interactive documentation
-    primary_doc_path = os.path.join(docs_dir, "directories.html")
-    
-    # Fallback documentation paths
-    fallback_paths = [
-        os.path.join(docs_dir, "Directories.html"),
-        os.path.join(docs_dir, "v4_JPCVega Extensions Documentation.html"),
-        os.path.join(docs_dir, "diagnostics.html"),
-    ]
-    
-    # Debug: Print paths for troubleshooting
-    script.get_logger().info("Script directory: {}".format(script_dir))
-    script.get_logger().info("pyRevit clone root: {}".format(pyrevit_clone_root))
-    script.get_logger().info("Docs dir: {}".format(docs_dir))
-    script.get_logger().info("Primary doc path: {}".format(primary_doc_path))
-    
-    # Try to open primary documentation first
-    if os.path.exists(primary_doc_path):
-        try:
-            file_url = "file:///" + primary_doc_path.replace(os.sep, '/')
-            webbrowser.open(file_url)
-            script.get_logger().info("Opened documentation: {}".format(primary_doc_path))
-            return
-        except (OSError, ImportError, AttributeError) as e:
-            script.get_logger().error("Failed to open primary documentation: {}".format(e))
-    
-    # Try fallback documentation files
-    for doc_path in fallback_paths:
-        if os.path.exists(doc_path):
-            try:
-                file_url = "file:///" + doc_path.replace(os.sep, '/')
-                webbrowser.open(file_url)
-                script.get_logger().info("Opened fallback documentation: {}".format(doc_path))
-                return
-            except (OSError, ImportError, AttributeError) as e:
-                script.get_logger().error("Failed to open fallback documentation: {}".format(e))
-                continue
-    
-    # If no documentation found, show helpful error message
-    script.get_logger().error("No documentation files found")
-    from pyrevit import forms
-    
-    error_msg = ("JPCVega documentation files could not be located.\n\n"
-                "Expected locations:\n"
-                "• {}\n"
-                "• {}\\docs\\\n\n"
-                "Please ensure the documentation files are properly installed.").format(
-                    primary_doc_path, pyrevit_clone_root)
-    
-    forms.alert(
-        title="Documentation Error",
-        msg=error_msg
-    )
+    opened = open_url(FEEDBACK_URL)
+    if not opened:
+        from pyrevit import forms
+        forms.alert(
+            title="Could not open browser",
+            msg=("Unable to open the feedback spreadsheet.\n\n"
+                 "URL:\n{}\n\n"
+                 "Please copy the link and open it manually.").format(FEEDBACK_URL)
+        )
+
 
 if __name__ == '__main__':
     main()
