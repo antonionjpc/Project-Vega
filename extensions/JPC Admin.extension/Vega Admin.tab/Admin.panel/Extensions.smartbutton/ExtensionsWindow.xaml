@@ -58,11 +58,16 @@
                         <TextBlock x:Name="ext_gitlink_t"/>
                     </Hyperlink>
                 </TextBlock>
-                <TextBlock Margin="5,0,0,0" FontSize="14" Text="{DynamicResource ExtensionInfo.DevelopedByLink}">
+                <StackPanel Orientation="Horizontal" Margin="5,0,0,0">
+                    <TextBlock x:Name="ext_orglabel_tb" FontSize="14" Text="{DynamicResource ExtensionInfo.DevelopedByLink}"/>
                     <Hyperlink x:Name="ext_authorlink_hl" Click="handle_url_click">
                         <TextBlock x:Name="ext_author_t" Visibility="Visible"/>
                     </Hyperlink>
                     <TextBlock x:Name="ext_author_nolink_t" Visibility="Collapsed"/>
+                </StackPanel>
+                <TextBlock x:Name="ext_edited_tb" Margin="5,0,0,0" FontSize="14" Visibility="Collapsed">
+                    <Run Text="Edited: "/>
+                    <Run x:Name="ext_edited_text_run" Text=""/>
                 </TextBlock>
                 <TextBlock Margin="5,0,0,0" FontSize="14" Text="{DynamicResource ExtensionInfo.RepositoryLink}">
                     <Hyperlink x:Name="ext_repolink_hl" Click="handle_url_click">
