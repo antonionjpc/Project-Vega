@@ -17,8 +17,8 @@
         KeyDown="handleclick"
         MouseDown="handleclick">
     <Window.Resources>
-        <SolidColorBrush x:Key="AboutWindowTextColor" Color="#2c3e50"/>
-        <SolidColorBrush x:Key="AboutWindowHightlightColor" Color="#f39c12"/>
+    <SolidColorBrush x:Key="AboutWindowTextColor" Color="#2c3e50"/>
+    <SolidColorBrush x:Key="AboutWindowHightlightColor" Color="#f39c12"/>
         <Style TargetType="{x:Type TextBlock}">
             <Setter Property="Foreground"
                     Value="{StaticResource AboutWindowTextColor}"/>

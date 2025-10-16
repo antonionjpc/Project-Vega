@@ -308,7 +308,7 @@ class ExtensionsWindow(forms.WPFWindow):
                         import webbrowser  # local import for safety
                         webbrowser.open(url)
                 except Exception as ex:  # pylint: disable=broad-except
-                    logger.warn('Failed to open URL: %s | %s', url, ex)
+                    logger.debug('Failed to open URL: %s | %s', url, ex)
         finally:
             try:
                 # Mark handled if available
@@ -393,18 +393,18 @@ class ExtensionsWindow(forms.WPFWindow):
         docs_url = self._get_local_docs_url()
         if docs_url:
             if not self._safe_set_link(self.ext_gitlink_hl,
-                                       self.ext_gitlink_t,
+                                       self.ext_gitlink_run,
                                        docs_url,
                                        label_text='(Local Docs)'):
-                logger.warn('Invalid local docs URL: %s', docs_url)
+                logger.debug('Invalid local docs URL: %s', docs_url)
         elif ext_pkg_item.URL:
             if not self._safe_set_link(self.ext_gitlink_hl,
-                                       self.ext_gitlink_t,
+                                       self.ext_gitlink_run,
                                        ext_pkg_item.URL,
                                        label_text='({})'.format(ext_pkg_item.URL)):
-                logger.warn('Invalid extension website URL: %s', ext_pkg_item.URL)
+                logger.debug('Invalid extension website URL: %s', ext_pkg_item.URL)
         else:
-            self.ext_gitlink_t.Text = ''
+            self.ext_gitlink_run.Text = ''
 
         # Update Organization / Developed-by label and profile link
         # For JPC extensions, prefer showing Organization and Edited fields
@@ -422,22 +422,21 @@ class ExtensionsWindow(forms.WPFWindow):
             except Exception:
                 pass
             # Show organization and link to profile
-            self.ext_author_t.Text = ext_pkg_item.Author
             self.ext_author_nolink_t.Text = ext_pkg_item.Author
             if ext_pkg_item.AuthorProfile:
                 if self._safe_set_link(self.ext_authorlink_hl,
-                                       self.ext_author_t,
+                                       self.ext_authorlink_run,
                                        ext_pkg_item.AuthorProfile,
-                                       label_text=self.ext_author_t.Text):
-                    self.show_element(self.ext_author_t)
+                                       label_text=self.ext_author_nolink_t.Text):
+                    self.show_element(self.ext_authorlink_tb)
                     self.hide_element(self.ext_author_nolink_t)
                 else:
                     # On invalid link, still show org as plain text (no link)
-                    self.hide_element(self.ext_author_t)
+                    self.hide_element(self.ext_authorlink_tb)
                     self.show_element(self.ext_author_nolink_t)
             else:
                 # No profile provided; show org as plain text
-                self.hide_element(self.ext_author_t)
+                self.hide_element(self.ext_authorlink_tb)
                 self.show_element(self.ext_author_nolink_t)
 
             # Show Edited line if present
@@ -457,35 +456,34 @@ class ExtensionsWindow(forms.WPFWindow):
             except Exception:
                 pass
             if ext_pkg_item.Author:
-                self.ext_author_t.Text = ext_pkg_item.Author
                 self.ext_author_nolink_t.Text = ext_pkg_item.Author
                 if ext_pkg_item.AuthorProfile:
                     if self._safe_set_link(self.ext_authorlink_hl,
-                                           self.ext_author_t,
+                                           self.ext_authorlink_run,
                                            ext_pkg_item.AuthorProfile,
-                                           label_text=self.ext_author_t.Text):
-                        self.show_element(self.ext_author_t)
+                                           label_text=self.ext_author_nolink_t.Text):
+                        self.show_element(self.ext_authorlink_tb)
                         self.hide_element(self.ext_author_nolink_t)
                     else:
-                        logger.warn('Invalid author profile URL: %s', ext_pkg_item.AuthorProfile)
-                        self.hide_element(self.ext_author_t)
+                        logger.debug('Invalid author profile URL: %s', ext_pkg_item.AuthorProfile)
+                        self.hide_element(self.ext_authorlink_tb)
                         self.show_element(self.ext_author_nolink_t)
                 else:
-                    self.hide_element(self.ext_author_t)
+                    self.hide_element(self.ext_authorlink_tb)
                     self.show_element(self.ext_author_nolink_t)
             else:
-                self.ext_author_t.Text = ''
+                self.ext_author_nolink_t.Text = ''
             # Hide Edited for non-JPC or when not provided
             self.hide_element(self.ext_edited_tb)
 
         # Update the repo link
         if ext_pkg_item.GitURL:
             if not self._safe_set_link(self.ext_repolink_hl,
-                                       self.ext_repolink_t,
+                                       self.ext_repolink_run,
                                        ext_pkg_item.GitURL):
-                logger.warn('Invalid repository URL: %s', ext_pkg_item.GitURL)
+                logger.debug('Invalid repository URL: %s', ext_pkg_item.GitURL)
         else:
-            self.ext_repolink_t.Text = ''
+            self.ext_repolink_run.Text = ''
 
         # Update Installed folder info
         if ext_pkg_item.ext_pkg.is_installed:

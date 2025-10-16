@@ -42,10 +42,17 @@ class AboutWindow(forms.WPFWindow):
                 except Exception as getdepl_ex:
                     logger.debug('Error getting depoyment: %s', getdepl_ex)
 
-        # get cli version
-        pyrvt_cli_version = 'v' + versionmgr.get_pyrevit_cli_version()
-        self.show_element(self.cli_info)
-        self.cliversion.Text = pyrvt_cli_version
+        # get cli version (optional; hide if not available)
+        try:
+            pyrvt_cli_version = 'v' + versionmgr.get_pyrevit_cli_version()
+            self.show_element(self.cli_info)
+            self.cliversion.Text = pyrvt_cli_version
+        except Exception as ex:
+            logger.debug('CLI version not available: %s', ex)
+            try:
+                self.hide_element(self.cli_info)
+            except Exception:
+                pass
 
         self.short_version_info.Text = short_version
         self.pyrevit_subtitle.Text = pyrvtabout.subtitle
