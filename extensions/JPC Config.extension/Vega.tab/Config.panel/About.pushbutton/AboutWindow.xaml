@@ -200,7 +200,7 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
             <!-- Left column container: logo area stacked above Vega details -->
-            <Grid Grid.Column="0" Margin="15,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Grid Grid.Column="0" Margin="15,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
