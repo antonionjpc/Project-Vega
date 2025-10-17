@@ -1,8 +1,8 @@
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="MainWindow"
-        Foreground="#000"
-        Height="325" Width="690" Margin="0"
+    Foreground="{DynamicResource AboutWindowTextColor}"
+    Height="440" Width="690" Margin="0"
         SizeToContent="Width"
         ShowInTaskbar="False"
         BorderThickness="0"
@@ -17,18 +17,20 @@
         KeyDown="handleclick"
         MouseDown="handleclick">
     <Window.Resources>
-    <SolidColorBrush x:Key="AboutWindowTextColor" Color="#2c3e50"/>
+    <SolidColorBrush x:Key="AboutWindowTextColor" Color="#f2f2f2"/>
     <SolidColorBrush x:Key="AboutWindowHightlightColor" Color="#f39c12"/>
+    <!-- Button background stays dark for contrast against light text -->
+    <SolidColorBrush x:Key="AboutWindowButtonBackground" Color="#2c3e50"/>
         <Style TargetType="{x:Type TextBlock}">
             <Setter Property="Foreground"
                     Value="{StaticResource AboutWindowTextColor}"/>
         </Style>
         <Style TargetType="{x:Type Button}">
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Background" Value="{StaticResource AboutWindowTextColor}"/>
+            <Setter Property="Background" Value="{StaticResource AboutWindowButtonBackground}"/>
             <Setter Property="BorderBrush" Value="#cccccc"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Foreground" Value="{StaticResource AboutWindowTextColor}"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Padding" Value="10,0,10,0"/>
@@ -54,7 +56,7 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="{StaticResource AboutWindowHightlightColor}" />
                                 <Setter Property="BorderBrush" Value="{StaticResource AboutWindowHightlightColor}" />
-                                <Setter Property="Foreground" Value="White" />
+                                <Setter Property="Foreground" Value="#000" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -187,7 +189,7 @@
             CornerRadius="15"
             Margin="20,20,20,20">
         <Border.Background>
-            <SolidColorBrush Color="#fff"/>
+            <SolidColorBrush Color="#000"/>
         </Border.Background>
         <Border.Effect>
             <DropShadowEffect Color="{DynamicResource pyRevitDarkColor}" BlurRadius="15" Opacity="0.25"/>
@@ -197,15 +199,48 @@
                 <ColumnDefinition Width="220"/>
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <ContentControl Content="{StaticResource pyRevitLogo}"
-                                Grid.Column="0"
-                                Margin="15,10,0,0"
-                                HorizontalAlignment="Left"
-                                VerticalAlignment="Top">
-                <ContentControl.LayoutTransform>
-                    <ScaleTransform ScaleX="1"  ScaleY="1"/>
-                </ContentControl.LayoutTransform>
-            </ContentControl>
+            <!-- Left column container: logo area stacked above Vega details -->
+            <Grid Grid.Column="0" Margin="15,10,0,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <!-- Overlayed logos (vector fallback under JPC image) -->
+                <Grid Grid.Row="0">
+                    <!-- Fallback: show vector pyRevit logo by default -->
+                    <ContentControl x:Name="pyrevit_logo_cc"
+                                    Width="220"
+                                    Height="220"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
+                                    Panel.ZIndex="0"
+                                    Content="{StaticResource pyRevitLogo}"/>
+                    <!-- Preferred: JPC Vega raster logo (shown when loaded) -->
+                    <Image x:Name="jpc_logo_img"
+                           Width="220"
+                           Height="220"
+                           Stretch="Uniform"
+                           HorizontalAlignment="Left"
+                           VerticalAlignment="Top"
+                           Panel.ZIndex="1"
+                           Visibility="Collapsed"/>
+                </Grid>
+                <!-- Vega-specific links and info under the logo -->
+                <StackPanel Grid.Row="1" Margin="0,12,0,0" HorizontalAlignment="Left">
+                    <Button x:Name="vega_repo_btn"
+                            Content="Vega Repository"
+                            FontSize="12"
+                            Padding="8,2,8,2"
+                            Click="openvegarepo"/>
+                    <TextBlock x:Name="vega_clone_name"
+                               FontSize="12"
+                               Margin="0,6,0,0"
+                               Text="Clone: (loading)"/>
+                    <TextBlock x:Name="vega_version"
+                               FontSize="12"
+                               Text="Version: (loading)"/>
+                </StackPanel>
+            </Grid>
             <StackPanel Grid.Column="1"
                         VerticalAlignment="Center">
                 <TextBlock x:Name="pyrevit_title"
@@ -312,25 +347,25 @@
                            HorizontalAlignment="Center">
                     <Button Content="{DynamicResource Button.Wiki}" FontSize="14"
                             Click="openwiki"/>
-                    <Button Content="{DynamicResource Button.Twitter}" FontSize="14"
-                            Click="opentwitter"/>
+            <Button Content="{DynamicResource Button.Twitter}" FontSize="14"
+                Click="opentwitter" Visibility="Collapsed"/>
                     <Button Content="{DynamicResource Button.Blog}" FontSize="14"
                             Click="openblog"/>
                     <Button Content="{DynamicResource Button.GitHub}" FontSize="14"
                             Click="opengithubrepopage"/>
-                    <Button Content="{DynamicResource Button.YouTube}" FontSize="14"
-                            Click="openyoutubechannel"/>
+            <Button Content="{DynamicResource Button.YouTube}" FontSize="14"
+                Click="openyoutubechannel" Visibility="Collapsed"/>
                 </WrapPanel>
-                <WrapPanel HorizontalAlignment="Center">
-                    <Button Content="{DynamicResource Button.License}" FontSize="14"
-                            Click="openlicensepage"/>
-                    <Button Content="{DynamicResource Button.Support}" FontSize="14"
-                            Click="opensupportpage"/>
-                    <Button Content="{DynamicResource Button.Credits}" FontSize="14"
-                            Click="opencredits"/>
-                    <Button Content="{DynamicResource Button.ReleaseNotes}" FontSize="14"
-                            Click="openreleasenotes"/>
-                </WrapPanel>
+        <WrapPanel HorizontalAlignment="Center" Visibility="Collapsed">
+            <Button Content="{DynamicResource Button.License}" FontSize="14"
+                Click="openlicensepage"/>
+            <Button Content="{DynamicResource Button.Support}" FontSize="14"
+                Click="opensupportpage"/>
+            <Button Content="{DynamicResource Button.Credits}" FontSize="14"
+                Click="opencredits"/>
+            <Button Content="{DynamicResource Button.ReleaseNotes}" FontSize="14"
+                Click="openreleasenotes"/>
+        </WrapPanel>
                 <WrapPanel HorizontalAlignment="Center">
                     <TextBlock x:Name="coded_with_love"
                                FontSize="12"
