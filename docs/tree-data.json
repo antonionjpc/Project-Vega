@@ -795,6 +795,13 @@
               },
               {
                 "type": "pushbutton",
+                "title": "Feedback",
+                "description": "Opens a web based spreadsheet for reporting and tracking issues encountered with the template and/or families. Participants may also suggest new features or ideas for improvements",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Feedback.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
                 "title": "Help Docs",
                 "description": "Opens a local web page to display the JPCVega user guide and instructions for use.",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Help Docs.pushbutton\\icon.png",
