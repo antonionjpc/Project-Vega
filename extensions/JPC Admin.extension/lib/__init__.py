@@ -1,0 +1,1 @@
+# Makes 'lib' a package so subpackages like 'ui' are importable under pyRevit.

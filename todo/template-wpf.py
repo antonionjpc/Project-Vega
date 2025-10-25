@@ -54,3 +54,4 @@ class my_WPF(Window):
     def Hyperlink_RequestNavigate(self, sender, e):
         """Forwarding for a Hyperlinks."""
         Start(e.Uri.AbsoluteUri)
+        

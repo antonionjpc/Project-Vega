@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """
 New Cloud Workshared Model
 =================================
@@ -22,26 +23,31 @@ NOTES / LIMITATIONS:
 
 Sample project info JSON:
 {
-  "project_name": "Sample Building",
-  "project_number": "A-1234",
-  "client_name": "Acme Corp",
-  "address": "123 Main St, City, ST",
-  "status": "Design Development",
-  "issue_date": "2025-09-30",
-  "organization_name": "JPC Architects",
-  "organization_desc": "Architecture and Design"
+    "ProjectInfo": {
+        "project_name": "Sample Building",
+        "project_number": "29-0866",
+        "client_name": "Acme Corp",
+        "address": "123 Main St, City, ST",
+        "status": "Design Development",
+        "issue_date": "2025-09-30",
+        "organization_name": "JPC Architects, LLC",
+        "organization_desc": "Architecture and Design"
+    }
 }
 
 """
 
-from __future__ import annotations
+# NOTE: IronPython/pyRevit does not support 'from __future__ import annotations'.
+# Avoid function/type annotations in this script to maintain compatibility.
 
 import json
+import io
 import traceback
 import datetime
 import os
 
 from pyrevit import forms, revit, script
+from System import Guid
 
 from Autodesk.Revit.DB import (
     Transaction, BuiltInParameter, SaveAsOptions, WorksharingSaveAsOptions,
@@ -65,7 +71,7 @@ TARGET_CLOUD_FOLDER_PATH = ["Project Files", "Architectural"]
 # If client or project/building names contain spaces or special chars, they are sanitized to alphanumerics + underscores.
 
 
-__author__ = 'Auto-Generated'
+__author__ = 'Antonio Norsworthy: JPC Architects, LLC'
 output = script.get_output()
 
 
@@ -73,15 +79,26 @@ output = script.get_output()
 # Utility & Support
 # ----------------------------------------------------------------------------------
 
+def _safe_bip(attr_name):
+    """Return BuiltInParameter value if present on this Revit version, else None.
+
+    Some project information built-ins don't exist on older Revit versions (e.g., PROJECT_CLIENT_NAME).
+    """
+    try:
+        return getattr(BuiltInParameter, attr_name)
+    except Exception:  # AttributeError or IronPython binding differences
+        return None
+
+
 ParamMapping = {
-    "project_name": BuiltInParameter.PROJECT_NAME,
-    "project_number": BuiltInParameter.PROJECT_NUMBER,
-    "client_name": BuiltInParameter.PROJECT_CLIENT_NAME,
-    "address": BuiltInParameter.PROJECT_ADDRESS,
-    "status": BuiltInParameter.PROJECT_STATUS,
-    "issue_date": BuiltInParameter.PROJECT_ISSUE_DATE,
-    "organization_name": BuiltInParameter.PROJECT_ORGANIZATION_NAME,
-    "organization_desc": BuiltInParameter.PROJECT_ORGANIZATION_DESC,
+    "project_name": _safe_bip('PROJECT_NAME'),
+    "project_number": _safe_bip('PROJECT_NUMBER'),
+    "client_name": _safe_bip('PROJECT_CLIENT_NAME'),
+    "address": _safe_bip('PROJECT_ADDRESS'),
+    "status": _safe_bip('PROJECT_STATUS'),
+    "issue_date": _safe_bip('PROJECT_ISSUE_DATE'),
+    "organization_name": _safe_bip('PROJECT_ORGANIZATION_NAME'),
+    "organization_desc": _safe_bip('PROJECT_ORGANIZATION_DESC'),
 }
 
 
@@ -95,7 +112,8 @@ def _load_project_info(json_path):
     if not json_path:
         return {}
     try:
-        with open(json_path, 'r', encoding='utf-8') as fp:
+        # IronPython's built-in open() does not support 'encoding'. Use io.open for Py2 compatibility.
+        with io.open(json_path, 'r', encoding='utf-8') as fp:
             data = json.load(fp)
         if not isinstance(data, dict):
             raise ValueError("Project info JSON root must be an object/dict.")
@@ -154,11 +172,37 @@ def _enable_worksharing(doc):
 
 def _select_cloud_project(app):
     """Return (project, folderGuid) tuple or (None, None) if cancelled.
-    Uses GetCloudModelProjects if available; otherwise returns (None,None)."""
+    Tries Application.GetCloudModelProjects; if unavailable, prompt user for GUIDs.
+
+    For manual mode, only Project GUID is required. Folder GUID is optional; if omitted,
+    the save routine will attempt an overload that defaults to the root folder.
+    """
     get_projects = getattr(app, 'GetCloudModelProjects', None)
     if not get_projects:
-        forms.alert("Cloud project enumeration API not available in this Revit version.")
-        return None, None
+        # Manual fallback: ask user for Project GUID (and optional Folder GUID)
+        proj_str = forms.ask_for_string(default='', prompt='Enter ACC/BIM 360 Project GUID', title='Cloud Project (Manual)')
+        if not proj_str:
+            return None, None
+        try:
+            project_guid = Guid(proj_str)
+        except Exception:
+            forms.alert('Invalid Project GUID format. Aborting.')
+            return None, None
+        folder_str = forms.ask_for_string(default='', prompt='Enter Folder GUID (optional; leave blank for project root)', title='Cloud Folder (Optional)')
+        try:
+            folder_guid = Guid(folder_str) if folder_str else None
+        except Exception:
+            forms.alert('Invalid Folder GUID format. Aborting.')
+            return None, None
+
+        # Build a tiny stub with expected attributes for downstream usage
+        class _StubProj(object):
+            pass
+        stub = _StubProj()
+        stub.ProjectGuid = project_guid
+        stub.ProjectName = 'Manual Project GUID'
+        # RootFolderGuid not known in manual mode
+        return stub, folder_guid
     try:
         projects = list(get_projects())
     except Exception as ex:  # noqa: BLE001
@@ -175,18 +219,31 @@ def _select_cloud_project(app):
     # Map back
     idx = items.index(picked)
     project = projects[idx]
-    # Folder selection simplified – try root
+    # Folder selection simplified - try root
     folder_guid = getattr(project, 'RootFolderGuid', None) or getattr(project, 'ProjectGuid', None)
     return project, folder_guid
 
 
 def _save_as_cloud(doc, project, folder_guid, model_name):
-    """Initial cloud save (non-workshared yet)."""
+    """Initial cloud save (non-workshared yet).
+
+    Tries (projectGuid, folderGuid, modelName) signature first; if not supported, falls back
+    to (projectGuid, modelName) which defaults to project root when available.
+    """
     try:
         method = getattr(doc, 'SaveAsCloudModel', None)
         if not method:
             raise NotImplementedError('SaveAsCloudModel API not found on this Revit version.')
-        method(project.ProjectGuid, folder_guid, model_name)
+        try:
+            # Prefer 3-arg overload when we have a folder GUID
+            if folder_guid is not None:
+                method(project.ProjectGuid, folder_guid, model_name)
+            else:
+                # Try 2-arg overload (projectGuid, modelName)
+                method(project.ProjectGuid, model_name)
+        except TypeError:
+            # Fallback signature differences
+            method(project.ProjectGuid, model_name)
         return True, None
     except Exception as ex:  # noqa: BLE001
         return False, ex
@@ -355,8 +412,8 @@ def main():  # noqa: C901
     if not cloud_project:
         return
 
-    # Attempt to resolve Architectural folder
-    folder_guid = _find_folder_guid_for_path(cloud_project, TARGET_CLOUD_FOLDER_PATH)
+    # Attempt to resolve Architectural folder if none provided by manual mode
+    folder_guid = folder_guid or _find_folder_guid_for_path(cloud_project, TARGET_CLOUD_FOLDER_PATH)
     if folder_guid == getattr(cloud_project, 'ProjectGuid', None):
         output.print_md('*Could not locate Architectural folder; using project root.*')
 

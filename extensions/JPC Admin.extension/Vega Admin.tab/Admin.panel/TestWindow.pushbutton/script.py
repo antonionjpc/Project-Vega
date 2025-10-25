@@ -1,35 +1,43 @@
-# -*- coding: utf-8 -*-
 """
-Tiny demo window that uses the my_WPF class template for a styled, draggable WPF Window in pyRevit.
-
-Place this pushbutton in an active pyRevit extension and click it from the Vega Admin panel.
+Tiny demo window using pyRevit's forms.WPFWindow to avoid the 'wpf/_wpf' dependency.
+Loads XAML, applies shared styles, and wires drag/close/link handlers from VegaWpfBase.
 """
 
-from __future__ import print_function
 import os
-import clr
-import wpf
+from pyrevit import forms
 
-clr.AddReference("System")
-clr.AddReference("PresentationFramework")
-clr.AddReference("PresentationCore")
+# Prefer package import; fall back to dynamic sys.path injection if needed
+try:
+    from ui.template_wpf import VegaWpfBase
+except ImportError:
+    import sys
+    here = os.path.dirname(__file__)
+    lib_dir = os.path.abspath(os.path.join(here, '..', '..', '..', 'lib'))
+    ui_dir = os.path.join(lib_dir, 'ui')
+    # Add lib root for package import
+    if os.path.isdir(lib_dir) and lib_dir not in sys.path:
+        sys.path.append(lib_dir)
+    try:
+        from ui.template_wpf import VegaWpfBase  # retry as package
+    except ImportError:
+        # Final fallback: add ui dir directly and import module
+        if os.path.isdir(ui_dir) and ui_dir not in sys.path:
+            sys.path.append(ui_dir)
+        import template_wpf as _tw
+        VegaWpfBase = _tw.VegaWpfBase
 
-from ui.template_wpf import VegaWpfBase
 
-
-class MyWindow(VegaWpfBase):
-    """Window that uses shared VegaWpfBase for handlers and resource loading."""
+class MyWindow(forms.WPFWindow, VegaWpfBase):
+    """Window that uses pyRevit forms loader + shared handler mixin."""
 
     def __init__(self):
-        VegaWpfBase.__init__(self)
-        # Load XAML into this instance
         xaml_path = os.path.join(os.path.dirname(__file__), 'window.xaml')
-        wpf.LoadComponent(self, xaml_path)
+        # Load XAML via pyRevit's WPFWindow (no 'wpf' module needed)
+        forms.WPFWindow.__init__(self, xaml_path)
         # Load shared styles/resources relative to this pushbutton folder
         self.add_wpf_resource(os.path.dirname(__file__))
 
 
 if __name__ == '__main__':
-    # When run as a standalone script in pyRevit, show the window modally
-    win = MyWindow()
-    win.ShowDialog()
+    # Show the window modally in pyRevit
+    MyWindow().ShowDialog()
