@@ -1,0 +1,9 @@
+title: |-
+  Test
+  Window
+tooltip: >-
+  Opens a small, styled, borderless WPF window that you can drag by the header.
+engine:
+  clean: true
+context: zero-doc
+# Optional: add icons as icon.png and icon.dark.png next to this file

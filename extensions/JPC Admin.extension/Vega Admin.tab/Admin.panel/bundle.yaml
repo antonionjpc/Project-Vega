@@ -1,6 +1,7 @@
 title: Admin
 layout:
   - Preview
+  - TestWindow
   - Preflight
   - Sanitize
   - Links
