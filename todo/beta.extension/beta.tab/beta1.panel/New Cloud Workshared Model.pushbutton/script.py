@@ -26,6 +26,7 @@ Sample project info JSON:
     "ProjectInfo": {
         "project_name": "Sample Building",
         "project_number": "29-0866",
+        "project_folder_GUID": "xZ-cVwPJS86SJ4E7GGzvEg",        
         "client_name": "Acme Corp",
         "address": "123 Main St, City, ST",
         "status": "Design Development",
@@ -42,12 +43,15 @@ Sample project info JSON:
 
 import json
 import io
+import re
+import base64
 import traceback
 import datetime
 import os
 
 from pyrevit import forms, revit, script
-from System import Guid
+from System import Guid, Byte
+from System import Array
 
 from Autodesk.Revit.DB import (
     Transaction, BuiltInParameter, SaveAsOptions, WorksharingSaveAsOptions,
@@ -170,7 +174,56 @@ def _enable_worksharing(doc):
         return False, ex
 
 
-def _select_cloud_project(app):
+def _decode_folder_token_to_guid(token):
+    """Try to convert a folder token like 'xZ-cVwPJS86SJ4E7GGzvEg' to a System.Guid.
+
+    This treats the token as base64url encoding of 16 bytes. Returns Guid or None.
+    """
+    if not token:
+        return None
+    try:
+        b64 = token.replace('-', '+').replace('_', '/')
+        pad = (4 - (len(b64) % 4)) % 4
+        b64 += '=' * pad
+        raw = bytearray(base64.b64decode(b64))
+        # Try constructing Guid from bytes directly; if not, build a .NET byte[]
+        try:
+            return Guid(bytes(raw))
+        except Exception:
+            try:
+                net_bytes = Array[Byte](list(raw))
+                return Guid(net_bytes)
+            except Exception:
+                return None
+    except Exception:
+        return None
+
+
+def _parse_docs_url_for_ids(url):
+    """Extract project GUID and folder GUID from an Autodesk Docs URL if present.
+
+    Returns (project_guid: Guid or None, folder_guid: Guid or None).
+    """
+    if not url:
+        return None, None
+    proj_guid = None
+    folder_guid = None
+    try:
+        mproj = re.search(r"/projects/([0-9a-fA-F\-]{36})", url)
+        if mproj:
+            try:
+                proj_guid = Guid(mproj.group(1))
+            except Exception:
+                proj_guid = None
+        mfld = re.search(r"fs\.folder:co\.([A-Za-z0-9_\-]+)", url)
+        if mfld:
+            folder_guid = _decode_folder_token_to_guid(mfld.group(1))
+    except Exception:
+        pass
+    return proj_guid, folder_guid
+
+
+def _select_cloud_project(app, fallback_folder_guid_str=None, fallback_folder_url=None):
     """Return (project, folderGuid) tuple or (None, None) if cancelled.
     Tries Application.GetCloudModelProjects; if unavailable, prompt user for GUIDs.
 
@@ -179,21 +232,37 @@ def _select_cloud_project(app):
     """
     get_projects = getattr(app, 'GetCloudModelProjects', None)
     if not get_projects:
-        # Manual fallback: ask user for Project GUID (and optional Folder GUID)
-        proj_str = forms.ask_for_string(default='', prompt='Enter ACC/BIM 360 Project GUID', title='Cloud Project (Manual)')
-        if not proj_str:
-            return None, None
-        try:
-            project_guid = Guid(proj_str)
-        except Exception:
-            forms.alert('Invalid Project GUID format. Aborting.')
-            return None, None
-        folder_str = forms.ask_for_string(default='', prompt='Enter Folder GUID (optional; leave blank for project root)', title='Cloud Folder (Optional)')
-        try:
-            folder_guid = Guid(folder_str) if folder_str else None
-        except Exception:
-            forms.alert('Invalid Folder GUID format. Aborting.')
-            return None, None
+        # Manual fallback: derive from URL if provided; else ask user for IDs
+        project_guid = None
+        folder_guid = None
+        if fallback_folder_url:
+            p_from_url, f_from_url = _parse_docs_url_for_ids(fallback_folder_url)
+            project_guid = p_from_url or None
+            folder_guid = f_from_url or None
+
+        if project_guid is None:
+            proj_str = forms.ask_for_string(default='', prompt='Enter ACC/BIM 360 Project GUID', title='Cloud Project (Manual)')
+            if not proj_str:
+                return None, None
+            try:
+                project_guid = Guid(proj_str)
+            except Exception:
+                forms.alert('Invalid Project GUID format. Aborting.')
+                return None, None
+        # Prefer JSON-provided folder GUID when available
+        # Only override if it parses; do NOT clobber a GUID decoded from URL on failure.
+        if fallback_folder_guid_str:
+            try:
+                folder_guid = Guid(fallback_folder_guid_str)
+            except Exception:
+                pass
+        if folder_guid is None:
+            folder_str = forms.ask_for_string(default='', prompt='Enter Folder GUID (optional; leave blank for project root)', title='Cloud Folder (Optional)')
+            try:
+                folder_guid = Guid(folder_str) if folder_str else None
+            except Exception:
+                forms.alert('Invalid Folder GUID format. Aborting.')
+                return None, None
 
         # Build a tiny stub with expected attributes for downstream usage
         class _StubProj(object):
@@ -227,24 +296,71 @@ def _select_cloud_project(app):
 def _save_as_cloud(doc, project, folder_guid, model_name):
     """Initial cloud save (non-workshared yet).
 
-    Tries (projectGuid, folderGuid, modelName) signature first; if not supported, falls back
-    to (projectGuid, modelName) which defaults to project root when available.
+    Handles differing API overloads across Revit versions by attempting:
+      1) SaveAsCloudModel(projectGuid, folderGuid, modelName, options)
+      2) SaveAsCloudModel(projectGuid, folderGuid, modelName)
+      3) SaveAsCloudModel(projectGuid, modelName, options)
+      4) SaveAsCloudModel(projectGuid, modelName)
+
+    If required overload needs a folder GUID and none is available, this will raise.
     """
     try:
         method = getattr(doc, 'SaveAsCloudModel', None)
         if not method:
             raise NotImplementedError('SaveAsCloudModel API not found on this Revit version.')
+
+        # Try to create CloudModelSaveOptions if available
+        options = None
         try:
-            # Prefer 3-arg overload when we have a folder GUID
-            if folder_guid is not None:
+            from Autodesk.Revit.DB import CloudModelSaveOptions  # type: ignore
+            try:
+                options = CloudModelSaveOptions()
+            except Exception:
+                options = None
+        except Exception:
+            options = None
+
+        # Attempt overloads in order
+        # 1) project, folder, name, options
+        if folder_guid is not None and options is not None:
+            try:
+                method(project.ProjectGuid, folder_guid, model_name, options)
+                return True, None
+            except TypeError:
+                pass
+
+        # 2) project, folder, name
+        if folder_guid is not None:
+            try:
                 method(project.ProjectGuid, folder_guid, model_name)
-            else:
-                # Try 2-arg overload (projectGuid, modelName)
-                method(project.ProjectGuid, model_name)
-        except TypeError:
-            # Fallback signature differences
+                return True, None
+            except TypeError as ex:
+                # If API demands options (4 args), fall through to try with options
+                if options is None:
+                    # Can't satisfy this overload without options
+                    last_type_err = ex
+                else:
+                    try:
+                        method(project.ProjectGuid, folder_guid, model_name, options)
+                        return True, None
+                    except Exception as ex2:
+                        last_type_err = ex2
+
+        # 3) project, name, options
+        if options is not None:
+            try:
+                method(project.ProjectGuid, model_name, options)
+                return True, None
+            except TypeError:
+                pass
+
+        # 4) project, name
+        try:
             method(project.ProjectGuid, model_name)
-        return True, None
+            return True, None
+        except Exception as ex:
+            return False, ex
+
     except Exception as ex:  # noqa: BLE001
         return False, ex
 
@@ -408,12 +524,42 @@ def main():  # noqa: C901
     info = _load_project_info(project_info_path)
 
     # Always Cloud per revised requirement
-    cloud_project, _ = _select_cloud_project(app)
+    # Optional folder GUID/URL from JSON (if file selected and key present)
+    fallback_folder_guid_str = None
+    fallback_folder_url = None
+    def _get_ci(d, *keys):
+        if not isinstance(d, dict):
+            return None
+        for k in keys:
+            if k in d:
+                return d.get(k)
+        # case-insensitive search
+        low = {str(k).lower(): v for k, v in d.items()}
+        for k in keys:
+            v = low.get(str(k).lower())
+            if v is not None:
+                return v
+        return None
+
+    try:
+        if info:
+            root = info.get('ProjectInfo') if isinstance(info, dict) else None
+            if isinstance(root, dict):
+                fallback_folder_guid_str = _get_ci(root, 'project_folder_GUID', 'project_folder_guid')
+                fallback_folder_url = _get_ci(root, 'project_folder_url', 'project_folder_URL', 'project_folder_URI', 'project_folder_href')
+            elif isinstance(info, dict):
+                fallback_folder_guid_str = _get_ci(info, 'project_folder_GUID', 'project_folder_guid')
+                fallback_folder_url = _get_ci(info, 'project_folder_url', 'project_folder_URL', 'project_folder_URI', 'project_folder_href')
+    except Exception:
+        fallback_folder_guid_str = None
+        fallback_folder_url = None
+
+    cloud_project, preselected_folder_guid = _select_cloud_project(app, fallback_folder_guid_str, fallback_folder_url)
     if not cloud_project:
         return
 
-    # Attempt to resolve Architectural folder if none provided by manual mode
-    folder_guid = folder_guid or _find_folder_guid_for_path(cloud_project, TARGET_CLOUD_FOLDER_PATH)
+    # Attempt to resolve Architectural folder if none provided already
+    folder_guid = preselected_folder_guid or _find_folder_guid_for_path(cloud_project, TARGET_CLOUD_FOLDER_PATH)
     if folder_guid == getattr(cloud_project, 'ProjectGuid', None):
         output.print_md('*Could not locate Architectural folder; using project root.*')
 

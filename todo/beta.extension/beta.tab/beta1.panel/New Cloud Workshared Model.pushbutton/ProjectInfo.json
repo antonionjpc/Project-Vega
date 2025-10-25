@@ -2,6 +2,8 @@
     "ProjectInfo": {
         "project_name": "Sample Building",
         "project_number": "29-0866",
+        "project_folder_token": "xZ-cVwPJS86SJ4E7GGzvEg",
+        "project_folder_URL": "https://docs.b360.autodesk.com/projects/ec077280-0c81-4877-83a4-09b69201ceba/folders/urn:adsk.wipprod:fs.folder:co.xZ-cVwPJS86SJ4E7GGzvEg/detail",
         "client_name": "Acme Corp",
         "address": "123 Main St, City, ST",
         "status": "Design Development",
