@@ -48,6 +48,7 @@ import base64
 import traceback
 import datetime
 import os
+import clr
 
 from pyrevit import forms, revit, script
 from System import Guid, Byte
@@ -83,6 +84,252 @@ output = script.get_output()
 # Utility & Support
 # ----------------------------------------------------------------------------------
 
+# ----------------------------------------------------------------------------------
+# Minimal Progress UI (3 phases)
+# ----------------------------------------------------------------------------------
+
+def _load_progress_ui():
+    """Load and show the simple 3-phase progress window if XAML exists."""
+    try:
+        xaml_path = os.path.join(os.path.dirname(__file__), 'progress.xaml')
+        if os.path.exists(xaml_path):
+            wnd = forms.WPFWindow(xaml_path)
+            _progress_set(wnd, 1, 'pending', 'Create model from template', 'Waiting…')
+            _progress_set(wnd, 2, 'pending', 'Initial cloud save', 'Waiting…')
+            _progress_set(wnd, 3, 'pending', 'Apply project info and enable worksharing', 'Waiting…')
+            try:
+                wnd.Show()
+            except Exception:
+                pass
+            return wnd
+    except Exception:
+        return None
+    return None
+
+
+def _progress_set(wnd, phase_idx, status, message=None, detail=None):
+    """Update a phase tile: status in {'pending','active','done','fail'}.
+
+    - message updates the main title line
+    - detail updates the secondary line
+    Applies accent bar color and tile background for visual feedback.
+    """
+    try:
+        if wnd is None:
+            return
+        icon_name = 'Icon{0}'.format(phase_idx)
+        text_name = 'Text{0}'.format(phase_idx)
+        detail_name = 'Detail{0}'.format(phase_idx)
+        accent_name = 'Accent{0}'.format(phase_idx)
+        tile_name = 'Tile{0}'.format(phase_idx)
+        icon = getattr(wnd, icon_name, None)
+        text = getattr(wnd, text_name, None)
+        detail_tb = getattr(wnd, detail_name, None)
+        accent = getattr(wnd, accent_name, None)
+        tile = getattr(wnd, tile_name, None)
+        if text is not None and message:
+            text.Text = message
+        if detail_tb is not None and detail is not None:
+            detail_tb.Text = detail
+        # Colors (hex strings converted via forms.to_brush when possible)
+        col_pending = '#FF9E9E9E'
+        col_active = '#FF4FC3F7'
+        col_done = '#FF81C784'
+        col_fail = '#FFE57373'
+        bg_default = '#FF151517'
+        bg_active = '#FF1E1E22'
+        bg_done = '#FF162018'
+        bg_fail = '#FF1F1616'
+        fg_bright = '#FFFFFFFF'
+        fg_dim = '#FFBFBFBF'
+        if status == 'active':
+            glyph = u"\uE895"  # Sync
+            fg = col_active
+            accent_col = col_active
+            bg_col = bg_active
+        elif status == 'done':
+            glyph = u"\uE73E"  # CheckMark
+            fg = col_done
+            accent_col = col_done
+            bg_col = bg_done
+        elif status == 'fail':
+            glyph = u"\uEA39"  # StatusErrorFull
+            fg = col_fail
+            accent_col = col_fail
+            bg_col = bg_fail
+        else:
+            glyph = u"\uE9F5"  # Clock
+            fg = col_pending
+            accent_col = col_pending
+            bg_col = bg_default
+        if icon is not None:
+            try:
+                icon.Text = glyph
+                icon.Foreground = forms.to_brush(fg)
+            except Exception:
+                icon.Text = glyph
+        if text is not None:
+            try:
+                # Keep main title bright for readability; icon/accent convey status color
+                text.Foreground = forms.to_brush(fg_bright)
+            except Exception:
+                pass
+        if detail_tb is not None:
+            try:
+                # Use the status color on detail for subtle feedback
+                detail_tb.Foreground = forms.to_brush(fg if status != 'pending' else fg_dim)
+            except Exception:
+                pass
+        if accent is not None:
+            try:
+                accent.Background = forms.to_brush(accent_col)
+            except Exception:
+                pass
+        if tile is not None:
+            try:
+                tile.Background = forms.to_brush(bg_col)
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
+def _wire_proceed(progress_wnd, action):
+    """Bind the Proceed button to invoke 'action' and then close the progress window."""
+    if progress_wnd is None:
+        return
+    try:
+        btn = getattr(progress_wnd, 'ProceedButton', None)
+        if btn is None:
+            return
+        def _on_click(sender, args):
+            try:
+                if callable(action):
+                    action()
+            except Exception:
+                pass
+            try:
+                progress_wnd.Close()
+            except Exception:
+                pass
+        btn.Click += _on_click
+    except Exception:
+        pass
+
+
+def _launch_param_confirm(doc, info):
+    """Open confirmation window for project parameters and apply on user action."""
+    try:
+        xaml_path = os.path.join(os.path.dirname(__file__), 'confirm_params.xaml')
+        if not os.path.exists(xaml_path):
+            forms.alert('Missing confirm_params.xaml')
+            return
+        wnd = forms.WPFWindow(xaml_path)
+
+        # Prefer inner ProjectInfo if present
+        data = info.get('ProjectInfo') if isinstance(info, dict) and isinstance(info.get('ProjectInfo'), dict) else info
+        data = data if isinstance(data, dict) else {}
+        low = {str(k).lower(): v for k, v in data.items()} if data else {}
+
+        # Determine which fields to show based on ParamMapping.json if present
+        allowed_keys = _load_param_mapping_keys()
+
+        # Prefill
+        def _set(name, key):
+            try:
+                tb = getattr(wnd, name, None)
+                if tb is not None:
+                    val = low.get(key)
+                    tb.Text = '' if val is None else str(val)
+            except Exception:
+                pass
+        _set('TB_project_name', 'project_name')
+        _set('TB_project_number', 'project_number')
+        _set('TB_client_name', 'client_name')
+        _set('TB_address', 'address')
+        _set('TB_status', 'status')
+        _set('TB_issue_date', 'issue_date')
+        _set('TB_organization_name', 'organization_name')
+        _set('TB_organization_desc', 'organization_desc')
+
+        # Hide rows not present in mapping (if mapping provided)
+        try:
+            from System.Windows import Visibility  # type: ignore
+            COLLAPSED = Visibility.Collapsed
+        except Exception:
+            COLLAPSED = 2
+        def _maybe_hide(row_name, key):
+            try:
+                panel = getattr(wnd, row_name, None)
+                if panel is not None and allowed_keys is not None and key not in allowed_keys and str(key).lower() not in [k.lower() for k in allowed_keys]:
+                    panel.Visibility = COLLAPSED
+            except Exception:
+                pass
+        _maybe_hide('Row_project_name', 'project_name')
+        _maybe_hide('Row_project_number', 'project_number')
+        _maybe_hide('Row_client_name', 'client_name')
+        _maybe_hide('Row_address', 'address')
+        _maybe_hide('Row_status', 'status')
+        _maybe_hide('Row_issue_date', 'issue_date')
+        _maybe_hide('Row_organization_name', 'organization_name')
+        _maybe_hide('Row_organization_desc', 'organization_desc')
+
+        # Button handlers
+        def _cancel(sender, args):
+            try:
+                wnd.Close()
+            except Exception:
+                pass
+
+        def _apply(sender, args):
+            try:
+                payload = {
+                    'project_name': getattr(wnd, 'TB_project_name').Text if getattr(wnd, 'TB_project_name', None) else None,
+                    'project_number': getattr(wnd, 'TB_project_number').Text if getattr(wnd, 'TB_project_number', None) else None,
+                    'client_name': getattr(wnd, 'TB_client_name').Text if getattr(wnd, 'TB_client_name', None) else None,
+                    'address': getattr(wnd, 'TB_address').Text if getattr(wnd, 'TB_address', None) else None,
+                    'status': getattr(wnd, 'TB_status').Text if getattr(wnd, 'TB_status', None) else None,
+                    'issue_date': getattr(wnd, 'TB_issue_date').Text if getattr(wnd, 'TB_issue_date', None) else None,
+                    'organization_name': getattr(wnd, 'TB_organization_name').Text if getattr(wnd, 'TB_organization_name', None) else None,
+                    'organization_desc': getattr(wnd, 'TB_organization_desc').Text if getattr(wnd, 'TB_organization_desc', None) else None,
+                }
+                # Filter to known PI fields and intersect with external mapping keys
+                payload = _filter_project_info_fields(payload, allowed_keys)
+                applied, failed = [], []
+                with revit.Transaction('Apply Project Information (Confirm)'):
+                    applied, failed = _set_project_info(doc, payload)
+                if applied:
+                    output.print_md('*Applied project info fields (confirm):* {}'.format(', '.join(applied)))
+                if failed:
+                    output.print_md('*Skipped/unmapped fields (confirm):* {}'.format(', '.join(failed)))
+            except Exception as ex:
+                forms.alert('Failed to apply parameters: {}'.format(ex), exitscript=False)
+            finally:
+                try:
+                    wnd.Close()
+                except Exception:
+                    pass
+
+        try:
+            btn_a = getattr(wnd, 'BtnApply', None)
+            if btn_a is not None:
+                btn_a.Click += _apply
+            btn_c = getattr(wnd, 'BtnCancel', None)
+            if btn_c is not None:
+                btn_c.Click += _cancel
+        except Exception:
+            pass
+
+        try:
+            wnd.ShowDialog()
+        except Exception:
+            try:
+                wnd.Show()
+            except Exception:
+                pass
+    except Exception:
+        pass
+
 def _safe_bip(attr_name):
     """Return BuiltInParameter value if present on this Revit version, else None.
 
@@ -110,6 +357,77 @@ class SilentFailureProcessor(IFailuresPreprocessor):
     """Suppress certain benign warnings during initial save (optional)."""
     def PreprocessFailures(self, _failuresAccessor):  # noqa: N802 (API signature)  # noqa: ARG002
         return FailureProcessingResult.Continue
+
+
+def _first_non_null_guid(*candidates):
+    """Return the first candidate that can be coerced into System.Guid, else None."""
+    for c in candidates:
+        if c is None:
+            continue
+        try:
+            # Most SDK Id types stringify to the GUID format; this covers Guid passthrough and strings
+            return Guid(str(c))
+        except Exception:
+            continue
+    return None
+
+
+def _filter_project_info_fields(info_dict, allowed_keys=None):
+    """Return only keys that map to known Project Information parameters.
+
+    Filters out metadata like account_id, folder tokens/URLs, etc.
+    """
+    if not isinstance(info_dict, dict):
+        return {}
+    allowed_parammap = set([k.lower() for k in ParamMapping.keys() if k])
+    if allowed_keys:
+        try:
+            allowed_ext = set([str(k).lower() for k in allowed_keys])
+            allowed = allowed_parammap.intersection(allowed_ext)
+        except Exception:
+            allowed = allowed_parammap
+    else:
+        allowed = allowed_parammap
+    filtered = {}
+    for k, v in info_dict.items():
+        try:
+            if str(k).lower() in allowed and v is not None:
+                filtered[k] = v
+        except Exception:
+            continue
+    return filtered
+
+
+def _load_param_mapping_keys():
+    """Load field keys from ParamMapping.json if present.
+
+    Accepts both valid JSON (dict with ParamMapping) and pseudo-JSON where RHS
+    are tokens like BuiltInParameter.PROJECT_NAME. Returns a set of keys.
+    """
+    try:
+        pm_path = os.path.join(os.path.dirname(__file__), 'ParamMapping.json')
+        if not os.path.exists(pm_path):
+            return None
+        text = ''
+        with io.open(pm_path, 'r', encoding='utf-8') as fp:
+            text = fp.read()
+        try:
+            data = json.loads(text)
+            if isinstance(data, dict):
+                pm = data.get('ParamMapping') if isinstance(data.get('ParamMapping'), dict) else data
+                if isinstance(pm, dict):
+                    return set([str(k) for k in pm.keys()])
+        except Exception:
+            pass
+        # Fallback: extract keys via regex on left-hand sides of key:value pairs inside ParamMapping block
+        keys = set()
+        m = re.search(r'"?ParamMapping"?\s*:\s*\{([\s\S]*?)\}', text)
+        block = m.group(1) if m else text
+        for km in re.finditer(r'"([A-Za-z0-9_]+)"\s*:', block):
+            keys.add(km.group(1))
+        return keys if keys else None
+    except Exception:
+        return None
 
 
 def _load_project_info(json_path):
@@ -208,6 +526,7 @@ def _parse_docs_url_for_ids(url):
         return None, None
     proj_guid = None
     folder_guid = None
+    folder_urn = None
     try:
         mproj = re.search(r"/projects/([0-9a-fA-F\-]{36})", url)
         if mproj:
@@ -215,12 +534,56 @@ def _parse_docs_url_for_ids(url):
                 proj_guid = Guid(mproj.group(1))
             except Exception:
                 proj_guid = None
-        mfld = re.search(r"fs\.folder:co\.([A-Za-z0-9_\-]+)", url)
+        mfld = re.search(r"(urn:adsk\.wipprod:fs\.folder:co\.[A-Za-z0-9_\-]+)", url)
         if mfld:
-            folder_guid = _decode_folder_token_to_guid(mfld.group(1))
+            folder_urn = mfld.group(1)
+            # Also try decoding token to a Guid for older APIs
+            token_match = re.search(r"fs\.folder:co\.([A-Za-z0-9_\-]+)", folder_urn)
+            if token_match:
+                folder_guid = _decode_folder_token_to_guid(token_match.group(1))
     except Exception:
         pass
-    return proj_guid, folder_guid
+    return proj_guid, folder_guid, folder_urn
+
+
+def _extract_folder_urn(url_or_text):
+    if not url_or_text:
+        return None
+    try:
+        m = re.search(r"(urn:adsk\.wipprod:fs\.folder:co\.[A-Za-z0-9_\-]+)", url_or_text)
+        return m.group(1) if m else None
+    except Exception:
+        return None
+
+
+def _folder_id_variants_from_urn(folder_urn):
+    """Return a list of plausible folderId strings for the 2025 API from a folder URN.
+
+    Examples from 'urn:adsk.wipprod:fs.folder:co.xZ-cVwPJS86SJ4E7GGzvEg':
+      - 'urn:adsk.wipprod:fs.folder:co.xZ-cVwPJS86SJ4E7GGzvEg' (full URN)
+      - 'co.xZ-cVwPJS86SJ4E7GGzvEg' (co-prefixed id)
+      - 'fs.folder:co.xZ-cVwPJS86SJ4E7GGzvEg' (without urn prefix)
+    """
+    variants = []
+    if not folder_urn:
+        return variants
+    variants.append(folder_urn)
+    try:
+        m = re.search(r"fs\.folder:co\.([A-Za-z0-9_\-]+)", folder_urn)
+        if m:
+            token = m.group(1)
+            variants.append('co.' + token)
+            variants.append('fs.folder:co.' + token)
+    except Exception:
+        pass
+    # Deduplicate preserving order
+    seen = set()
+    uniq = []
+    for v in variants:
+        if v not in seen:
+            seen.add(v)
+            uniq.append(v)
+    return uniq
 
 
 def _select_cloud_project(app, fallback_folder_guid_str=None, fallback_folder_url=None):
@@ -236,7 +599,15 @@ def _select_cloud_project(app, fallback_folder_guid_str=None, fallback_folder_ur
         project_guid = None
         folder_guid = None
         if fallback_folder_url:
-            p_from_url, f_from_url = _parse_docs_url_for_ids(fallback_folder_url)
+            try:
+                p_from_url, f_from_url, _folder_urn = _parse_docs_url_for_ids(fallback_folder_url)
+            except Exception:
+                # Backward compatibility if function returns only two values
+                parsed = _parse_docs_url_for_ids(fallback_folder_url)
+                try:
+                    p_from_url, f_from_url = parsed
+                except Exception:
+                    p_from_url, f_from_url = None, None
             project_guid = p_from_url or None
             folder_guid = f_from_url or None
 
@@ -288,12 +659,17 @@ def _select_cloud_project(app, fallback_folder_guid_str=None, fallback_folder_ur
     # Map back
     idx = items.index(picked)
     project = projects[idx]
-    # Folder selection simplified - try root
-    folder_guid = getattr(project, 'RootFolderGuid', None) or getattr(project, 'ProjectGuid', None)
+    # Folder selection simplified - try root (support various property names)
+    folder_guid = _first_non_null_guid(
+        getattr(project, 'RootFolderGuid', None),
+        getattr(project, 'RootFolderId', None),
+        getattr(project, 'DefaultFolderId', None),
+        getattr(project, 'RootFolderGUID', None)
+    ) or getattr(project, 'ProjectGuid', None)
     return project, folder_guid
 
 
-def _save_as_cloud(doc, project, folder_guid, model_name):
+def _save_as_cloud(doc, project, folder_guid, model_name, folder_url=None, account_guid_str=None):
     """Initial cloud save (non-workshared yet).
 
     Handles differing API overloads across Revit versions by attempting:
@@ -309,80 +685,320 @@ def _save_as_cloud(doc, project, folder_guid, model_name):
         if not method:
             raise NotImplementedError('SaveAsCloudModel API not found on this Revit version.')
 
-        # Try to create CloudModelSaveOptions if available
+        # Introspect available overloads and print their parameter types (aids 2025 binding issues)
+        try:
+            tdoc = doc.GetType()
+            sigs = []
+            four_arg_string_tail = False
+            for m in tdoc.GetMethods():
+                if m.Name == 'SaveAsCloudModel':
+                    try:
+                        pars = list(m.GetParameters())
+                        ptypes = [p.ParameterType.FullName for p in pars]
+                        pnames = [p.Name for p in pars]
+                        sigs.append('({}) names=({})'.format(', '.join(ptypes), ', '.join(pnames)))
+                        if len(pars) == 4 and ptypes == ['System.Guid', 'System.Guid', 'System.String', 'System.String']:
+                            four_arg_string_tail = True
+                    except Exception:
+                        continue
+            if sigs:
+                output.print_md('*SaveAsCloudModel overloads on this build:*\n- ' + '\n- '.join(sigs))
+        except Exception:
+            pass
+
+        # Try to create CloudModelSaveOptions if available and hydrate with a name
         options = None
+        typed_null_options = None
         try:
             from Autodesk.Revit.DB import CloudModelSaveOptions  # type: ignore
             try:
                 options = CloudModelSaveOptions()
+                # Some builds honor ModelName on options; set if property exists
+                try:
+                    if hasattr(options, 'ModelName'):
+                        setattr(options, 'ModelName', model_name)
+                except Exception:
+                    pass
+                # OverwriteExisting can help if a conflicting placeholder exists
+                try:
+                    if hasattr(options, 'OverwriteExisting'):
+                        setattr(options, 'OverwriteExisting', True)
+                except Exception:
+                    pass
+                # Build a typed null for overload resolution if needed
+                try:
+                    typed_null_options = clr.Convert(None, CloudModelSaveOptions)
+                except Exception:
+                    typed_null_options = None
             except Exception:
                 options = None
         except Exception:
-            options = None
-
-        # Attempt overloads in order
-        # 1) project, folder, name, options
-        if folder_guid is not None and options is not None:
+            # Reflection fallback to locate the type and create instance / typed null
             try:
-                method(project.ProjectGuid, folder_guid, model_name, options)
-                return True, None
-            except TypeError:
-                pass
-
-        # 2) project, folder, name
-        if folder_guid is not None:
-            try:
-                method(project.ProjectGuid, folder_guid, model_name)
-                return True, None
-            except TypeError as ex:
-                # If API demands options (4 args), fall through to try with options
-                if options is None:
-                    # Can't satisfy this overload without options
-                    last_type_err = ex
-                else:
+                from System import Type, Activator
+                t = Type.GetType('Autodesk.Revit.DB.CloudModelSaveOptions, RevitAPI')
+                if t is not None:
                     try:
-                        method(project.ProjectGuid, folder_guid, model_name, options)
-                        return True, None
+                        options = Activator.CreateInstance(t)
+                        # Try set properties by reflection
+                        try:
+                            prop = t.GetProperty('ModelName')
+                            if prop is not None:
+                                prop.SetValue(options, model_name, None)
+                        except Exception:
+                            pass
+                        try:
+                            prop2 = t.GetProperty('OverwriteExisting')
+                            if prop2 is not None:
+                                prop2.SetValue(options, True, None)
+                        except Exception:
+                            pass
+                    except Exception:
+                        options = None
+                    try:
+                        typed_null_options = clr.Convert(None, t)
+                    except Exception:
+                        typed_null_options = None
+            except Exception:
+                options = None
+
+        attempts = []
+        # If build exposes (Guid, Guid, String, String), prepare inputs: accountId, projectId, folderId(string), modelName
+        if 'four_arg_string_tail' in locals() and four_arg_string_tail:
+            # Prefer explicit account id from JSON if provided
+            account_guid = None
+            if account_guid_str:
+                try:
+                    acc_clean = str(account_guid_str).strip()
+                    if acc_clean.lower().startswith('b.'):
+                        acc_clean = acc_clean[2:]
+                    account_guid = Guid(acc_clean)
+                except Exception:
+                    account_guid = None
+            # Else try reading from project object
+            if account_guid is None:
+                account_guid = _first_non_null_guid(
+                    getattr(project, 'AccountGuid', None),
+                    getattr(project, 'AccountId', None),
+                    getattr(project, 'HubGuid', None),
+                    getattr(project, 'HubId', None)
+                )
+            if account_guid is None:
+                # Prompt user for Account/Hub GUID (accept b.<guid> too)
+                acc_str = forms.ask_for_string(default='', prompt='Enter ACC Account (Hub) Id GUID (accepts b.<guid>)', title='Cloud Account Id')
+                if not acc_str:
+                    return False, Exception('Missing Account Id')
+                acc_clean = acc_str.strip()
+                if acc_clean.lower().startswith('b.'):
+                    acc_clean = acc_clean[2:]
+                try:
+                    account_guid = Guid(acc_clean)
+                except Exception as ex:
+                    return False, ex
+
+            project_guid = getattr(project, 'ProjectGuid', None)
+            if not project_guid:
+                return False, Exception('Missing Project Guid on project object')
+
+            folder_id_str = None
+            if folder_url:
+                folder_id_str = _extract_folder_urn(folder_url)
+            if not folder_id_str:
+                # last-chance prompt
+                pasted = forms.ask_for_string(default='', prompt='Paste ACC folder URL or URN (urn:adsk.wipprod:fs.folder:co.XXXX)', title='Cloud Folder Id')
+                folder_id_str = _extract_folder_urn(pasted)
+            if not folder_id_str:
+                return False, Exception('Missing Folder Id (URN)')
+
+            # Generate folderId variants
+            folder_variants = _folder_id_variants_from_urn(folder_id_str)
+
+            # Prefer exact signature first, with retry on account id mismatch, and try folder variants and swapped arg order
+            def _account_project_folder_model_with_retry():
+                acct = account_guid
+                last_ex = None
+                for _i in range(3):
+                    for fid in folder_variants:
+                        try:
+                            return method(acct, project_guid, fid, model_name)
+                        except Exception as ex:
+                            last_ex = ex
+                            msg = str(ex)
+                            if ('unauthorized' in msg.lower()) or ('invalid for the given account' in msg.lower()):
+                                break  # break folder loop to retry account id
+                            # try swapped account/project just in case
+                            try:
+                                return method(project_guid, acct, fid, model_name)
+                            except Exception:
+                                pass
+                            continue
+                    # account retry prompt
+                    acc_str = forms.ask_for_string(default='', prompt='Account/Hub Id does not match project. Enter another Account (Hub) Id GUID (accepts b.<guid>)', title='Cloud Account Id Retry')
+                    if not acc_str:
+                        break
+                    acc_clean = acc_str.strip()
+                    if acc_clean.lower().startswith('b.'):
+                        acc_clean = acc_clean[2:]
+                    try:
+                        acct = Guid(acc_clean)
                     except Exception as ex2:
-                        last_type_err = ex2
-
-        # 3) project, name, options
-        if options is not None:
-            try:
-                method(project.ProjectGuid, model_name, options)
-                return True, None
-            except TypeError:
-                pass
-
-        # 4) project, name
+                        last_ex = ex2
+                        break
+                if last_ex:
+                    raise last_ex
+            attempts.append(('account, project, folderId(string), modelName', _account_project_folder_model_with_retry))
+        # Build a list of callable attempts; do not bail after the first runtime exception
+        # Special-case: if Revit exposes (Guid, Guid, String, String), prefer passing a non-empty description/comment first
         try:
-            method(project.ProjectGuid, model_name)
-            return True, None
-        except Exception as ex:
-            return False, ex
+            if 'four_arg_string_tail' in locals() and four_arg_string_tail and folder_guid is not None:
+                attempts.append(('project, folder, name, comment',
+                                 lambda: method(project.ProjectGuid, folder_guid, model_name, "Initial upload")))
+                attempts.append(('project, folder, name, empty-string',
+                                 lambda: method(project.ProjectGuid, folder_guid, model_name, "")))
+        except Exception:
+            pass
+        if folder_guid is not None and options is not None:
+            attempts.append(('project, folder, name, options',
+                             lambda: method(project.ProjectGuid, folder_guid, model_name, options)))
+        if folder_guid is not None and typed_null_options is not None:
+            # Force selection of the 4-arg overload by passing a typed null
+            attempts.append(('project, folder, name, typed-null-options',
+                             lambda: method(project.ProjectGuid, folder_guid, model_name, typed_null_options)))
+        if folder_guid is not None:
+            # Some builds require 4 args but accept null options
+            attempts.append(('project, folder, name, None',
+                             lambda: method(project.ProjectGuid, folder_guid, model_name, None)))
+            attempts.append(('project, folder, name',
+                             lambda: method(project.ProjectGuid, folder_guid, model_name)))
+        if options is not None:
+            attempts.append(('project, name, options',
+                             lambda: method(project.ProjectGuid, model_name, options)))
+        if typed_null_options is not None:
+            attempts.append(('project, name, typed-null-options',
+                             lambda: method(project.ProjectGuid, model_name, typed_null_options)))
+        attempts.append(('project, name',
+                         lambda: method(project.ProjectGuid, model_name)))
+
+        # Reflection-based attempts to directly invoke exact arities (helps when binder insists on 4 args)
+        def _invoke_reflect(arg_count):
+            tdoc = doc.GetType()
+            methods = [m for m in tdoc.GetMethods() if m.Name == 'SaveAsCloudModel' and len(m.GetParameters()) == arg_count]
+            last_ex = None
+            for mi in methods:
+                try:
+                    if arg_count == 4 and folder_guid is not None:
+                        pars = list(mi.GetParameters())
+                        # Build a typed object array for Invoke
+                        from System import Array as NetArray
+                        from System import Object as NetObject
+                        if pars[3].ParameterType.FullName == 'System.String':
+                            args = NetArray[NetObject]([project.ProjectGuid, folder_guid, model_name, "Initial upload"])  # version/comment string
+                            mi.Invoke(doc, args)
+                        else:
+                            args = NetArray[NetObject]([project.ProjectGuid, folder_guid, model_name, None])
+                            mi.Invoke(doc, args)
+                        return True, None
+                    if arg_count == 3 and folder_guid is not None:
+                        from System import Array as NetArray
+                        from System import Object as NetObject
+                        args = NetArray[NetObject]([project.ProjectGuid, folder_guid, model_name])
+                        mi.Invoke(doc, args)
+                        return True, None
+                    if arg_count == 2:
+                        from System import Array as NetArray
+                        from System import Object as NetObject
+                        args = NetArray[NetObject]([project.ProjectGuid, model_name])
+                        mi.Invoke(doc, args)
+                        return True, None
+                except Exception as ex:
+                    last_ex = ex
+                    continue
+            return False, last_ex
+
+        def _make_reflect_thunk(arg_count):
+            def _t():
+                ok, err = _invoke_reflect(arg_count)
+                if not ok:
+                    if err:
+                        raise err
+                    raise Exception('reflect {}-arg failed'.format(arg_count))
+            return _t
+
+        # Place reflection attempts early for 4-arg (string tail will pass empty string)
+        attempts.insert(0, ('reflect: 4-arg (project, folder, name, null|"")', _make_reflect_thunk(4)))
+
+        last_err = None
+        for desc, thunk in attempts:
+            try:
+                try:
+                    output.print_md('*Trying SaveAsCloudModel overload:* {}'.format(desc))
+                except Exception:
+                    pass
+                thunk()
+                try:
+                    output.print_md('**SaveAsCloudModel succeeded using:** {}'.format(desc))
+                except Exception:
+                    pass
+                return True, None
+            except TypeError as te:
+                # Overload mismatch; continue trying others
+                last_err = te
+                try:
+                    output.print_md('  - attempt failed (TypeError): {} -> {}'.format(desc, te))
+                except Exception:
+                    pass
+                continue
+            except Exception as ex:
+                # If the modelName complaint arises, still try other overloads
+                last_err = ex
+                try:
+                    output.print_md('  - attempt failed (Exception): {} -> {}'.format(desc, ex))
+                except Exception:
+                    pass
+                continue
+        return False, last_err
 
     except Exception as ex:  # noqa: BLE001
         return False, ex
 
 def _resave_cloud_as_workshared(doc):
-    """Enable worksharing AFTER initial cloud save per revised requirement, then resave.
+    """Enable worksharing AFTER initial cloud save, then resave.
 
-    Note: Typical workflow often enables worksharing before/with initial cloud save. User
-    has requested order: save cloud model first, then enable worksharing. We attempt this
-    by enabling worksharing and performing a standard Save (which updates the cloud model).
+    For non-workshared cloud models saved via 2025 API, use EnableCloudWorksharing().
+    Fallback to EnableWorksharing for local or older APIs.
     """
-    ok, err = _enable_worksharing(doc)
-    if not ok:
-        return False, err
+    # If already workshared, just save
     try:
-        # Try to suppress benign warnings
+        if getattr(doc, 'IsWorkshared', False):
+            try:
+                doc.Save()
+                return True, None
+            except Exception as ex:
+                return False, ex
+    except Exception:
+        pass
+
+    # Prefer cloud-specific API when present
+    try:
+        enable_cloud = getattr(doc, 'EnableCloudWorksharing', None)
+        if callable(enable_cloud):
+            enable_cloud()
+        else:
+            ok, err = _enable_worksharing(doc)
+            if not ok:
+                return False, err
+    except Exception as ex:
+        return False, ex
+
+    # Save back to persist worksharing state
+    try:
         try:
             fh = doc.GetFailureHandlingOptions()
             fh.SetFailuresPreprocessor(SilentFailureProcessor())
             doc.SetFailureHandlingOptions(fh)
         except Exception:  # noqa: BLE001
             pass
-        doc.Save()  # Persist worksharing state back to cloud
+        doc.Save()
         return True, None
     except Exception as ex:  # noqa: BLE001
         return False, ex
@@ -438,7 +1054,11 @@ def _find_folder_guid_for_path(project, path_segments):
         if not next_obj:
             found_guid = None
             break
-        found_guid = getattr(next_obj, 'FolderGuid', None) or getattr(next_obj, 'Guid', None)
+        found_guid = (
+            getattr(next_obj, 'FolderGuid', None) or
+            getattr(next_obj, 'FolderId', None) or
+            getattr(next_obj, 'Guid', None)
+        )
         # Descend if children are available
         children = getattr(next_obj, 'Children', None) or getattr(next_obj, 'SubFolders', None)
         if children:
@@ -448,7 +1068,15 @@ def _find_folder_guid_for_path(project, path_segments):
                 break
         else:
             current_level = []
-    return found_guid or getattr(project, 'RootFolderGuid', None) or getattr(project, 'ProjectGuid', None)
+    # Coerce to Guid and provide robust fallbacks
+    return _first_non_null_guid(
+        found_guid,
+        getattr(project, 'RootFolderGuid', None),
+        getattr(project, 'RootFolderId', None),
+        getattr(project, 'DefaultFolderId', None),
+        getattr(project, 'RootFolderGUID', None),
+        getattr(project, 'ProjectGuid', None)
+    )
 
 
 def _sanitize_name(raw):
@@ -469,13 +1097,51 @@ def _sanitize_name(raw):
     return name or 'NA'
 
 
+def _clean_model_name(raw):
+    """Sanitize a cloud model name to safe characters and ensure non-empty.
+
+    Allowed: letters, digits, space, _ - . ( ) +
+    Others are replaced with underscore, sequences collapsed, trimmed.
+    """
+    if not raw:
+        return ''
+    # Replace disallowed chars
+    cleaned = []
+    prev_us = False
+    allowed = set('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 _-.()+')
+    for ch in raw:
+        if ch in allowed:
+            cleaned.append(ch)
+            prev_us = False
+        else:
+            if not prev_us:
+                cleaned.append('_')
+                prev_us = True
+    name = ''.join(cleaned).strip(' _.-')
+    # Avoid empty
+    return name
+
+
 def _build_model_name(info_dict):
-    client = info_dict.get('client_name') or info_dict.get('client') or 'Client'
+    """Build a default model name using client and project/building from JSON.
+
+    Accepts either the root JSON or the inner ProjectInfo. Key lookup is case-insensitive.
+    """
+    if not isinstance(info_dict, dict):
+        info_dict = {}
+    # Case-insensitive view
+    low = {}
+    try:
+        low = {str(k).lower(): v for k, v in info_dict.items()}
+    except Exception:
+        pass
+
+    client = low.get('client_name') or low.get('client') or 'Client'
     project_or_building_options = []
-    if info_dict.get('project_name'):
-        project_or_building_options.append(('Project Name', info_dict['project_name']))
-    if info_dict.get('building_name'):
-        project_or_building_options.append(('Building Name', info_dict['building_name']))
+    if low.get('project_name'):
+        project_or_building_options.append(('Project Name', low.get('project_name')))
+    if low.get('building_name'):
+        project_or_building_options.append(('Building Name', low.get('building_name')))
     if not project_or_building_options:
         project_or_building_options.append(('Project Name', 'Project'))
 
@@ -522,11 +1188,19 @@ def main():  # noqa: C901
     # Optional project info JSON
     project_info_path = forms.pick_file(file_ext='json', title='Select Project Info JSON (Optional)')
     info = _load_project_info(project_info_path)
+    # Load external ParamMapping keys if provided to constrain fields
+    allowed_keys = _load_param_mapping_keys()
+
+    # Launch progress UI (non-blocking)
+    _progress = _load_progress_ui()
+    if _progress:
+        _progress_set(_progress, 1, 'active', 'Create model from template', 'Loading template…')
 
     # Always Cloud per revised requirement
     # Optional folder GUID/URL from JSON (if file selected and key present)
     fallback_folder_guid_str = None
     fallback_folder_url = None
+    fallback_account_guid_str = None
     def _get_ci(d, *keys):
         if not isinstance(d, dict):
             return None
@@ -547,9 +1221,11 @@ def main():  # noqa: C901
             if isinstance(root, dict):
                 fallback_folder_guid_str = _get_ci(root, 'project_folder_GUID', 'project_folder_guid')
                 fallback_folder_url = _get_ci(root, 'project_folder_url', 'project_folder_URL', 'project_folder_URI', 'project_folder_href')
+                fallback_account_guid_str = _get_ci(root, 'account_id', 'account_GUID', 'account_guid', 'hub_id', 'hub_guid')
             elif isinstance(info, dict):
                 fallback_folder_guid_str = _get_ci(info, 'project_folder_GUID', 'project_folder_guid')
                 fallback_folder_url = _get_ci(info, 'project_folder_url', 'project_folder_URL', 'project_folder_URI', 'project_folder_href')
+                fallback_account_guid_str = _get_ci(info, 'account_id', 'account_GUID', 'account_guid', 'hub_id', 'hub_guid')
     except Exception:
         fallback_folder_guid_str = None
         fallback_folder_url = None
@@ -559,9 +1235,23 @@ def main():  # noqa: C901
         return
 
     # Attempt to resolve Architectural folder if none provided already
+    # Ensure we pick a valid root folder Guid across API variants
+    if preselected_folder_guid is None:
+        preselected_folder_guid = _first_non_null_guid(
+            getattr(cloud_project, 'RootFolderGuid', None),
+            getattr(cloud_project, 'RootFolderId', None),
+            getattr(cloud_project, 'DefaultFolderId', None),
+            getattr(cloud_project, 'RootFolderGUID', None)
+        )
+
     folder_guid = preselected_folder_guid or _find_folder_guid_for_path(cloud_project, TARGET_CLOUD_FOLDER_PATH)
     if folder_guid == getattr(cloud_project, 'ProjectGuid', None):
         output.print_md('*Could not locate Architectural folder; using project root.*')
+    try:
+        output.print_md('*Cloud Project:* {} ({})'.format(getattr(cloud_project, 'ProjectName', 'Unknown'), getattr(cloud_project, 'ProjectGuid', ''))) 
+        output.print_md('*Target Folder Guid:* {}'.format(str(folder_guid)))
+    except Exception:
+        pass
 
     # Create the project document
     output.print_md('### Creating model from template')
@@ -569,25 +1259,63 @@ def main():  # noqa: C901
         new_doc = app.NewProjectDocument(template_path)
     except Exception as ex:  # noqa: BLE001
         forms.alert('Failed to create document from template: {}'.format(ex))
+        if _progress:
+            _progress_set(_progress, 1, 'fail', 'Failed to create model from template', 'Check template path and access permissions')
         return
+    if _progress:
+        try:
+            tpl_name = os.path.basename(template_path)
+        except Exception:
+            tpl_name = 'Template'
+        _progress_set(_progress, 1, 'done', 'Created model from template', tpl_name)
+        proj_name = getattr(cloud_project, 'ProjectName', 'Project')
+        _progress_set(_progress, 2, 'active', 'Initial cloud save', 'Project: {0}'.format(proj_name))
 
-    # Build model name using naming rules
-    model_name = _build_model_name(info)
+    # Build and confirm model name
+    # Use inner ProjectInfo when present so default name picks up client/project from JSON
+    info_for_name = info
+    if isinstance(info, dict) and isinstance(info.get('ProjectInfo'), dict):
+        info_for_name = info.get('ProjectInfo')
+    suggested = _build_model_name(info_for_name)
+    user_name = forms.ask_for_string(default=suggested, prompt='Confirm Cloud Model Name', title='Cloud Model Name')
+    if not user_name or not user_name.strip():
+        forms.alert('Model name is required. Aborting.')
+        return
+    model_name = _clean_model_name(user_name.strip())
+    if not model_name:
+        forms.alert('Model name is empty after sanitizing invalid characters. Please try a simpler name.')
+        return
+    # Truncate overly long names proactively (defensive)
+    if len(model_name) > 120:
+        model_name = model_name[:120].rstrip(' _.-')
+    try:
+        output.print_md('*Using cloud model name:* "{}" ({} chars)'.format(model_name, len(model_name)))
+    except Exception:
+        pass
 
     # Initial cloud save (non-workshared yet)
     output.print_md('### Initial Cloud Save (pre-worksharing)')
-    success, err = _save_as_cloud(new_doc, cloud_project, folder_guid, model_name)
+    success, err = _save_as_cloud(new_doc, cloud_project, folder_guid, model_name, fallback_folder_url, fallback_account_guid_str)
     if not success:
         forms.alert('Initial cloud save failed: {}\nAborting.'.format(err))
+        if _progress:
+            _progress_set(_progress, 2, 'fail', 'Initial cloud save failed', 'See output for details')
         return
     output.print_md('**Cloud model created (initial):** {} ({})'.format(model_name, cloud_project.ProjectName))
+    if _progress:
+        _progress_set(_progress, 2, 'done', 'Initial cloud save complete', 'Model: {0}'.format(model_name))
+        _progress_set(_progress, 3, 'active', 'Apply project info and enable worksharing', 'Applying project info, then enabling worksharing…')
 
     # Apply project info AFTER initial save (still valid) then enable worksharing and re-save
     applied = []
     failed = []
+    # Apply only the inner ProjectInfo dict when present
     with revit.Transaction('Apply Project Information (Post-Initial Save)'):
         if info:
-            applied, failed = _set_project_info(new_doc, info)
+            inner = info.get('ProjectInfo') if isinstance(info, dict) else None
+            payload = inner if isinstance(inner, dict) else info
+            payload = _filter_project_info_fields(payload, allowed_keys)
+            applied, failed = _set_project_info(new_doc, payload)
     if applied:
         output.print_md('*Applied project info fields:* {}'.format(', '.join(applied)))
     if failed:
@@ -598,11 +1326,55 @@ def main():  # noqa: C901
     if not ws_ok:
         forms.alert('Failed to enable worksharing after initial save: {}'.format(ws_err))
         output.print_md('**Model remains non-workshared.**')
+        if _progress:
+            _progress_set(_progress, 3, 'fail', 'Failed to enable worksharing', 'See output for details')
     else:
         output.print_md('**Worksharing enabled and saved back to cloud.**')
+        if _progress:
+            _progress_set(_progress, 3, 'done', 'Worksharing enabled and saved', 'Saved back to cloud')
+            # Reveal the success panel and set focus to the proceed button
+            try:
+                panel = getattr(_progress, 'SuccessPanel', None)
+                if panel is not None:
+                    # Visibility.Visible == 0 in WPF
+                    try:
+                        from System.Windows import Visibility  # type: ignore
+                        panel.Visibility = Visibility.Visible
+                    except Exception:
+                        panel.Visibility = 0
+                text = getattr(_progress, 'SuccessText', None)
+                if text is not None:
+                    text.Text = 'New Cloud Model Created and Worksharing Enabled Successfully'
+                btn = getattr(_progress, 'ProceedButton', None)
+                if btn is not None:
+                    try:
+                        btn.Focus()
+                    except Exception:
+                        pass
+            except Exception:
+                pass
+            # Wire proceed to open parameter confirmation
+            try:
+                _wire_proceed(_progress, lambda: _launch_param_confirm(new_doc, info))
+            except Exception:
+                pass
+        # In some environments, PI may be writable only after enabling worksharing; retry if none applied
+        if info and not applied:
+            inner = info.get('ProjectInfo') if isinstance(info, dict) else None
+            payload = inner if isinstance(inner, dict) else info
+            payload = _filter_project_info_fields(payload, allowed_keys)
+            if payload:
+                with revit.Transaction('Apply Project Information (Post-Worksharing)'):
+                    applied2, failed2 = _set_project_info(new_doc, payload)
+                if applied2:
+                    output.print_md('*Applied project info fields (post-worksharing):* {}'.format(', '.join(applied2)))
+                if failed2:
+                    output.print_md('*Skipped/unmapped fields (post-worksharing):* {}'.format(', '.join(failed2)))
 
     output.print_md('---')
     output.print_md('Process complete.')
+    # Leave the progress window open on success so user can click "Proceed with Project Setup".
+    # On failure paths above, we returned early.
 
 
 if __name__ == '__main__':
