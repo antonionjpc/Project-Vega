@@ -27,6 +27,15 @@
             <Setter Property="Background" Value="{StaticResource TileBg}"/>
             <Setter Property="Padding" Value="10"/>
         </Style>
+
+        <!-- Primary button (match black theme accent) -->
+        <Style x:Key="PrimaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#000"/>
+            <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Padding" Value="10,2"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="16">
@@ -50,8 +59,8 @@
             <Border x:Name="Tile1" Grid.Column="1" Style="{StaticResource TileStyle}" Background="{StaticResource TileBg}">
                 <StackPanel>
                     <DockPanel>
-                        <TextBlock x:Name="Icon1" FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE9F5;" Width="26"/>
-                        <TextBlock x:Name="Text1" Text="Create model from template" Margin="8,0,0,0"/>
+                        <TextBlock x:Name="Icon1" FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE9F5;" Width="26" Foreground="{StaticResource AccentPending}"/>
+                        <TextBlock x:Name="Text1" Text="Create model from template" Margin="8,0,0,0" Foreground="{StaticResource FgBright}"/>
                     </DockPanel>
                     <TextBlock x:Name="Detail1" Margin="34,4,0,0" Foreground="{StaticResource FgDim}" Text="Waiting…"/>
                 </StackPanel>
@@ -67,8 +76,8 @@
             <Border x:Name="Tile2" Grid.Column="1" Style="{StaticResource TileStyle}" Background="{StaticResource TileBg}">
                 <StackPanel>
                     <DockPanel>
-                        <TextBlock x:Name="Icon2" FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE895;" Width="26"/>
-                        <TextBlock x:Name="Text2" Text="Initial cloud save" Margin="8,0,0,0"/>
+                        <TextBlock x:Name="Icon2" FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE895;" Width="26" Foreground="{StaticResource AccentPending}"/>
+                        <TextBlock x:Name="Text2" Text="Initial cloud save" Margin="8,0,0,0" Foreground="{StaticResource FgBright}"/>
                     </DockPanel>
                     <TextBlock x:Name="Detail2" Margin="34,4,0,0" Foreground="{StaticResource FgDim}" Text="Waiting…"/>
                 </StackPanel>
@@ -84,8 +93,8 @@
             <Border x:Name="Tile3" Grid.Column="1" Style="{StaticResource TileStyle}" Background="{StaticResource TileBg}">
                 <StackPanel>
                     <DockPanel>
-                        <TextBlock x:Name="Icon3" FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE90A;" Width="26"/>
-                        <TextBlock x:Name="Text3" Text="Apply project info and enable worksharing" Margin="8,0,0,0"/>
+                        <TextBlock x:Name="Icon3" FontFamily="Segoe MDL2 Assets" FontSize="18" Text="&#xE90A;" Width="26" Foreground="{StaticResource AccentPending}"/>
+                        <TextBlock x:Name="Text3" Text="Apply project info and enable worksharing" Margin="8,0,0,0" Foreground="{StaticResource FgBright}"/>
                     </DockPanel>
                     <TextBlock x:Name="Detail3" Margin="34,4,0,0" Foreground="{StaticResource FgDim}" Text="Waiting…"/>
                 </StackPanel>
@@ -98,12 +107,10 @@
                 <TextBlock x:Name="SuccessText" DockPanel.Dock="Left"
                            Text="New Cloud Model Created and Worksharing Enabled Successfully"
                            FontSize="16" FontWeight="SemiBold" Margin="0,0,12,0"/>
-        <Button x:Name="ProceedButton" DockPanel.Dock="Right"
-                        Content="Proceed with Project Setup"
-                        MinWidth="190" Height="28"
-                        Foreground="#000" Background="{StaticResource AccentBrush}"
-                        Padding="10,2" BorderBrush="#444" BorderThickness="0"
-            Cursor="Hand"/>
+    <Button x:Name="ProceedButton" DockPanel.Dock="Right"
+            Content="Proceed with Project Setup"
+            MinWidth="190" Height="28"
+            Style="{StaticResource PrimaryButton}"/>
             </DockPanel>
         </Border>
     </Grid>
