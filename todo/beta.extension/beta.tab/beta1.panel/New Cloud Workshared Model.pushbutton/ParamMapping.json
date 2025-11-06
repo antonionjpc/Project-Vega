@@ -1,12 +1,12 @@
 {
-  "ParamMapping": {
-    "project_name": "PROJECT_NAME",
-    "project_number": "PROJECT_NUMBER",
-    "client_name": "PROJECT_CLIENT_NAME",
-    "address": "PROJECT_ADDRESS",
-    "status": "PROJECT_STATUS",
-    "issue_date": "PROJECT_ISSUE_DATE",
-    "organization_name": "PROJECT_ORGANIZATION_NAME",
-    "organization_desc": "PROJECT_ORGANIZATION_DESC"
+    "ParamMapping": {
+        "project_name": "PROJECT_NAME",
+        "project_number": "PROJECT_NUMBER",
+        "client_name": "PROJECT_CLIENT_NAME",
+        "address": "PROJECT_ADDRESS",
+        "status": "PROJECT_STATUS",
+        "issue_date": "PROJECT_ISSUE_DATE",
+        "organization_name": "PROJECT_ORGANIZATION_NAME",
+        "organization_desc": "PROJECT_ORGANIZATION_DESC"
   }
 }

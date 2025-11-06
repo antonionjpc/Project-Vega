@@ -108,11 +108,10 @@ def _load_progress_ui():
 
 
 def _progress_set(wnd, phase_idx, status, message=None, detail=None):
-    """Update a phase tile: status in {'pending','active','done','fail'}.
+    """Update a phase tile: status in {'pending','active','done','fail'} using theme brushes.
 
-    - message updates the main title line
-    - detail updates the secondary line
-    Applies accent bar color and tile background for visual feedback.
+    Prefers XAML resource brushes (AccentPending/Active/Done/Fail, TileBg*, Fg*) and
+    falls back to hex colors via BrushConverter when resources are missing.
     """
     try:
         if wnd is None:
@@ -131,63 +130,76 @@ def _progress_set(wnd, phase_idx, status, message=None, detail=None):
             text.Text = message
         if detail_tb is not None and detail is not None:
             detail_tb.Text = detail
-        # Colors (hex strings converted via forms.to_brush when possible)
-        col_pending = '#FF9E9E9E'
-        col_active = '#FF4FC3F7'
-        col_done = '#FF81C784'
-        col_fail = '#FFE57373'
-        bg_default = '#FF151517'
-        bg_active = '#FF1E1E22'
-        bg_done = '#FF162018'
-        bg_fail = '#FF1F1616'
-        fg_bright = '#FFFFFFFF'
-        fg_dim = '#FFBFBFBF'
+
+        # Helper to get brush from resources or hex string
+        def _res_brush(key, hex_fallback):
+            b = None
+            try:
+                b = wnd.TryFindResource(key)
+            except Exception:
+                b = None
+            if b is None and hex_fallback:
+                try:
+                    from System.Windows.Media import BrushConverter  # type: ignore
+                    conv = BrushConverter()
+                    b = conv.ConvertFromString(hex_fallback)
+                except Exception:
+                    b = None
+            return b
+
+        # Map status to accent/tile brushes
+        col_map = {
+            'pending': ('AccentPending', '#FF9E9E9E', 'TileBg', '#FF151517'),
+            'active':  ('AccentActive',  '#FF4FC3F7', 'TileBgActive', '#FF1E1E22'),
+            'done':    ('AccentDone',    '#FF81C784', 'TileBgDone', '#FF162018'),
+            'fail':    ('AccentFail',    '#FFE57373', 'TileBgFail', '#FF1F1616'),
+        }
+        a_key, a_hex, t_key, t_hex = col_map.get(status, col_map['pending'])
+        accent_br = _res_brush(a_key, a_hex)
+        tile_br = _res_brush(t_key, t_hex)
+        fg_bright_br = _res_brush('FgBright', '#FFFFFFFF')
+        fg_dim_br = _res_brush('FgDim', '#FFBFBFBF')
+
+        # Icon glyph
         if status == 'active':
             glyph = u"\uE895"  # Sync
-            fg = col_active
-            accent_col = col_active
-            bg_col = bg_active
         elif status == 'done':
             glyph = u"\uE73E"  # CheckMark
-            fg = col_done
-            accent_col = col_done
-            bg_col = bg_done
         elif status == 'fail':
             glyph = u"\uEA39"  # StatusErrorFull
-            fg = col_fail
-            accent_col = col_fail
-            bg_col = bg_fail
         else:
             glyph = u"\uE9F5"  # Clock
-            fg = col_pending
-            accent_col = col_pending
-            bg_col = bg_default
+
         if icon is not None:
             try:
                 icon.Text = glyph
-                icon.Foreground = forms.to_brush(fg)
+                if accent_br is not None:
+                    icon.Foreground = accent_br
             except Exception:
                 icon.Text = glyph
-        if text is not None:
+        if text is not None and fg_bright_br is not None:
             try:
-                # Keep main title bright for readability; icon/accent convey status color
-                text.Foreground = forms.to_brush(fg_bright)
+                text.Foreground = fg_bright_br
             except Exception:
                 pass
         if detail_tb is not None:
             try:
-                # Use the status color on detail for subtle feedback
-                detail_tb.Foreground = forms.to_brush(fg if status != 'pending' else fg_dim)
+                if status == 'pending':
+                    if fg_dim_br is not None:
+                        detail_tb.Foreground = fg_dim_br
+                else:
+                    if accent_br is not None:
+                        detail_tb.Foreground = accent_br
             except Exception:
                 pass
-        if accent is not None:
+        if accent is not None and accent_br is not None:
             try:
-                accent.Background = forms.to_brush(accent_col)
+                accent.Background = accent_br
             except Exception:
                 pass
-        if tile is not None:
+        if tile is not None and tile_br is not None:
             try:
-                tile.Background = forms.to_brush(bg_col)
+                tile.Background = tile_br
             except Exception:
                 pass
     except Exception:
