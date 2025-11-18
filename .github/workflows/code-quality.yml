@@ -56,6 +56,9 @@ jobs:
           pylint pyrevitlib/ dev/ --output-format=colorized --reports=no || echo "Pylint completed with warnings"
         continue-on-error: true
 
+      - name: Python Syntax Check
+        run: python -m py_compile $(git ls-files '*.py')
+
       - name: Generate Code Quality Report
         if: always()
         run: |
