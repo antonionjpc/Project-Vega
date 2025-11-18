@@ -6,17 +6,17 @@ This guide is intended for advanced users, BIM managers, and support staff troub
 
 ## Table of Contents
 
-1. [Prerequisites & Environment Checks](#prerequisites--environment-checks)
-2. [Account, Access, and Permissions](#account-access-and-permissions)
-3. [Installation and Updates](#installation-and-updates)
-4. [Revit Cloud Worksharing Issues](#revit-cloud-worksharing-issues)
-5. [BIM 360 Document Management Issues](#bim-360-document-management-issues)
-6. [Design Collaboration Problems](#design-collaboration-problems)
-7. [Performance & Connectivity](#performance--connectivity)
-8. [File Sync and Versioning Issues](#file-sync-and-versioning-issues)
-9. [Common Error Messages & Solutions](#common-error-messages--solutions)
-10. [Best Practices and Preventative Measures](#best-practices-and-preventative-measures)
-11. [Further Resources & Support](#further-resources--support)
+1. [Prerequisites & Environment Checks](#1-prerequisites-environment-checks)
+2. [Account, Access, and Permissions](#2-account-access-and-permissions)
+3. [Installation and Updates](#3-installation-and-updates)
+4. [Revit Cloud Worksharing Issues](#4-revit-cloud-worksharing-issues)
+5. [BIM 360 Document Management Issues](#5-bim-360-document-management-issues)
+6. [Design Collaboration Problems](#6-design-collaboration-problems)
+7. [Performance & Connectivity](#7-performance-connectivity)
+8. [File Sync and Versioning Issues](#8-file-sync-and-versioning-issues)
+9. [Common Error Messages & Solutions](#9-common-error-messages-solutions)
+10. [Best Practices and Preventative Measures](#10-best-practices-and-preventative-measures)
+11. [Further Resources & Support](#11-further-resources-support)
 
 ---
 
