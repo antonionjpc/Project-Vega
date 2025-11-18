@@ -17,8 +17,6 @@ The styling uses dark theme colors aligned with WindowBackground / Accent brushe
 Falls back gracefully if HTML is not interpreted; Markdown still readable.
 """
 
-from __future__ import annotations
-import uuid
 import os
 from pyrevit import script
 from pyrevit import output as pyrevit_output
