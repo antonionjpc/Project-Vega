@@ -3,7 +3,7 @@
   Title="Preflight Checks"
   WindowStartupLocation="CenterScreen"
   WindowStyle="None"
-  AllowsTransparency="True"
+  AllowsTransparency="False"
   Background="{DynamicResource WindowBackground}"  
   ResizeMode="CanResize"
   ShowInTaskbar="False"
@@ -44,36 +44,47 @@
           </Grid.ColumnDefinitions>
 
           <Border Grid.Column="0" CornerRadius="6" BorderBrush="#333" BorderThickness="1" Background="#141414" Padding="6">
-            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-              <ListBox x:Name="ChecksList" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource WindowForeground}" MinHeight="300">
-                <ListBox.ItemTemplate>
-                  <DataTemplate>
-                    <Border Padding="8" Margin="0,0,0,4" Background="#1E1E1E" CornerRadius="4">
-                      <Grid>
-                        <Grid.ColumnDefinitions>
-                          <ColumnDefinition />
-                          <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0">
-                          <TextBlock Text="{Binding name}" FontWeight="SemiBold" Foreground="White" />
-                          <TextBlock Text="{Binding subtitle}" Foreground="#CCCCCC" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
-                          <TextBlock Text="{Binding author, StringFormat=Author: {0}}" Foreground="#AAAAAA" HorizontalAlignment="Right" />
-                          <TextBlock Text="{Binding extension, StringFormat=Extension: {0}}" Foreground="#AAAAAA" HorizontalAlignment="Right" />
-                        </StackPanel>
-                      </Grid>
-                    </Border>
-                  </DataTemplate>
-                </ListBox.ItemTemplate>
-              </ListBox>
-            </ScrollViewer>
+            <ListBox x:Name="ChecksList"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Foreground="{DynamicResource WindowForeground}"
+                     MinHeight="300"
+                     ScrollViewer.CanContentScroll="True"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     VirtualizingPanel.IsVirtualizing="True"
+                     VirtualizingPanel.VirtualizationMode="Recycling">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <VirtualizingStackPanel />
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Border Padding="8" Margin="0,0,0,4" Background="#1E1E1E" CornerRadius="4">
+                    <Grid>
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                      </Grid.ColumnDefinitions>
+                      <StackPanel Grid.Column="0">
+                        <TextBlock Text="{Binding name}" FontWeight="SemiBold" Foreground="White" />
+                        <TextBlock Text="{Binding subtitle}" Foreground="#CCCCCC" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding author, StringFormat=Author: {0}}" Foreground="#AAAAAA" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding extension, StringFormat=Extension: {0}}" Foreground="#AAAAAA" HorizontalAlignment="Right" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
           </Border>
 
           <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Stretch">
             <TextBlock Text="Details" FontWeight="SemiBold" Foreground="{DynamicResource WindowForeground}" Margin="0,0,0,4" />
             <Border CornerRadius="6" BorderBrush="#333" BorderThickness="1" Background="#141414" Padding="8" MinHeight="160">
-              <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <ScrollViewer VerticalScrollBarVisibility="Visible" CanContentScroll="True">
                 <TextBlock x:Name="DetailsText" Text="Select a check to view its description." TextWrapping="Wrap" Foreground="White" />
               </ScrollViewer>
             </Border>

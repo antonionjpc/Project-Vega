@@ -60,6 +60,13 @@ class PreflightWindow(forms.WPFWindow, VegaWpfBase):
         self._bind_events()
         self._populate_checks()
         self._apply_accent_styles()
+        # Enable scroll-on-hover across window
+        try:
+            from System.Windows import UIElement
+            # Attach a routed handler so any child hover will trigger scroll
+            self.AddHandler(UIElement.PreviewMouseWheelEvent, self._on_preview_mousewheel, True)
+        except Exception:
+            pass
 
     # ---- UI Wiring -----------------------------------------------------
     def _bind_events(self):
@@ -98,6 +105,38 @@ class PreflightWindow(forms.WPFWindow, VegaWpfBase):
                     self.RunButton.Background = SolidColorBrush(Color.FromRgb(240, 171, 255))
         except Exception:
             pass
+
+    # ---- Scrolling on hover ------------------------------------------
+    def _on_preview_mousewheel(self, sender, e):
+        try:
+            sv = self._find_scrollviewer_under_mouse()
+            if sv is not None:
+                if e.Delta > 0:
+                    sv.LineUp()
+                else:
+                    sv.LineDown()
+                e.Handled = True
+        except Exception:
+            pass
+
+    def _find_scrollviewer_under_mouse(self):
+        try:
+            from System.Windows.Input import Mouse
+            from System.Windows.Media import VisualTreeHelper
+            dobj = Mouse.DirectlyOver
+            # climb visual tree to find nearest ScrollViewer
+            while dobj is not None:
+                # isinstance check via FullName to avoid type import hassles
+                tname = dobj.GetType().FullName if hasattr(dobj, 'GetType') else ''
+                if 'ScrollViewer' in tname:
+                    return dobj
+                try:
+                    dobj = VisualTreeHelper.GetParent(dobj)
+                except Exception:
+                    break
+        except Exception:
+            pass
+        return None
 
     # ---- Event Handlers ------------------------------------------------
     def _close(self, sender=None, args=None):  # noqa: D401,E251
