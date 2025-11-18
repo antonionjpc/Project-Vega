@@ -59,6 +59,7 @@ class PreflightWindow(forms.WPFWindow, VegaWpfBase):
         self._checks = checks or []
         self._bind_events()
         self._populate_checks()
+        self._apply_accent_styles()
 
     # ---- UI Wiring -----------------------------------------------------
     def _bind_events(self):
@@ -76,6 +77,25 @@ class PreflightWindow(forms.WPFWindow, VegaWpfBase):
         try:
             if hasattr(self, 'ChecksList'):
                 self.ChecksList.ItemsSource = self._checks
+        except Exception:
+            pass
+
+    def _apply_accent_styles(self):
+        """Apply accent background to Run button with safe fallback.
+        If AccentActive resource exists, use it; otherwise apply #F0ABFF.
+        """
+        try:
+            if hasattr(self, 'RunButton') and self.RunButton is not None:
+                # Try to resolve AccentActive brush from resources
+                try:
+                    brush = self.RunButton.TryFindResource('AccentActive')
+                except Exception:
+                    brush = None
+                if brush is not None:
+                    self.RunButton.Background = brush
+                else:
+                    from System.Windows.Media import SolidColorBrush, Color
+                    self.RunButton.Background = SolidColorBrush(Color.FromRgb(240, 171, 255))
         except Exception:
             pass
 
