@@ -19,7 +19,9 @@ Falls back gracefully if HTML is not interpreted; Markdown still readable.
 
 from __future__ import annotations
 import uuid
+import os
 from pyrevit import script
+from pyrevit import output as pyrevit_output
 
 # Core palette (kept simple; could read from XAML in future)
 COLORS = {
@@ -152,4 +154,27 @@ def divider(output):
     except Exception:
         output.print_md('---')
 
-__all__ = ['ensure_css','banner','status','table','raw_html','phase_block','divider']
+
+def apply_vega_output_theme():
+    """Set the Vega dark theme as the global pyRevit output stylesheet."""
+    try:
+        # Get the path to our custom stylesheet
+        this_dir = os.path.dirname(__file__)
+        stylesheet_path = os.path.join(this_dir, 'vega-outputstyles.css')
+        
+        if os.path.exists(stylesheet_path):
+            pyrevit_output.set_stylesheet(stylesheet_path)
+            return True
+    except Exception:
+        pass
+    return False
+
+
+# Auto-apply theme on import (safe - won't break if pyRevit not available)
+try:
+    apply_vega_output_theme()
+except Exception:
+    pass  # Gracefully ignore if pyRevit environment not available
+
+
+__all__ = ['ensure_css','banner','status','table','raw_html','phase_block','divider','apply_vega_output_theme']
