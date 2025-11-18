@@ -25,10 +25,10 @@ from pyrevit import script
 COLORS = {
     'bg': '#000000',
     'fg': '#F2F2F2',
-    'accent': '#F39C12',
+    'accent': "#F0ABFF",
     'pending': '#9E9E9E',
     'active': '#4FC3F7',
-    'done': '#81C784',
+    'done': "#99F2CD",
     'fail': '#E57373',
     'dim': '#BFBFBF',
 }
