@@ -1,6 +1,6 @@
 # Project Vega - Advanced Revit Tools Suite
 
-![Project Vega](https://img.shields.io/badge/Version-1.0.2-blue.svg) ![pyRevit](https://img.shields.io/badge/pyRevit-4.8.16-green.svg) ![Revit](https://img.shields.io/badge/Revit-2022%2B-red.svg)
+![Project Vega](https://img.shields.io/badge/Version-1.3.2-blue.svg) ![pyRevit](https://img.shields.io/badge/pyRevit-5.2.0-green.svg) ![Revit](https://img.shields.io/badge/Revit-2022%2B-red.svg)
 
 Project Vega is a comprehensive suite of advanced Revit tools built on the pyRevit framework, designed to enhance productivity and streamline workflows for architectural and engineering professionals. The project includes powerful automation tools, custom UI themes, and robust deployment infrastructure.
 
