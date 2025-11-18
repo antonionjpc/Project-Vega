@@ -1,5 +1,4 @@
 # -*- coding: UTF-8 -*-
-#pylint: disable=import-error,invalid-name,broad-except,superfluous-parens
 import datetime
 
 from pyrevit import coreutils
@@ -10,31 +9,68 @@ from pyrevit import framework
 from pyrevit.preflight import PreflightTestCase
 from pyrevit.compat import safe_strtype
 
-"""Checks for schedules not placed on sheets."""
+def checkModel(doc, output):
+    # heavily based on Views - Query view sheet placement in pyRevit
 
-def run_check(doc, output):
-    """Main check logic"""
-    # Import necessary modules here
-    import pyrevit
-    from pyrevit import revit, DB
+    scheduleviews = []
+    all_sheeted_view_ids = []
 
-    output.print_md("# Checking Schedules Not on Sheets")
+    # Schedules need to be collected separately
+    schedule_views = DB.FilteredElementCollector(revit.doc)\
+                       .OfClass(framework.get_type(DB.ViewSchedule))\
+                       .WhereElementIsNotElementType()\
+                       .ToElements()
 
-    schedules = DB.FilteredElementCollector(doc).OfCategory(DB.BuiltInCategory.OST_Schedules).ToElements()
-    schedules_on_sheet = []
+    for sv in schedule_views:
+        scheduleviews.append(sv)
 
-    for schedule in schedules:
-        if schedule.OwnerViewId.IntegerValue != -1:
-            schedules_on_sheet.append(schedule)
 
-    not_on_sheet_count = len(schedules) - len(schedules_on_sheet)
+    # Now collecting all sheets and find all sheeted views
+    sheets = DB.FilteredElementCollector(revit.doc)\
+               .OfCategory(DB.BuiltInCategory.OST_Sheets)\
+               .WhereElementIsNotElementType()\
+               .ToElements()
 
-    output.print_md("Total Schedules: {}".format(len(schedules)))
-    output.print_md("Schedules Not on Sheets: {}".format(not_on_sheet_count))
+    for sht in sheets:
+        vp_ids = [revit.doc.GetElement(x).ViewId for x in sht.GetAllViewports()]
+        all_sheeted_view_ids.extend(vp_ids)
 
-if __name__ == '__main__':
-    # Import necessary modules here
-    import pyrevit
-    from pyrevit import revit, DB
-    # The 'doc' and 'output' variables are provided by the main script
-    run_check(doc, output)
+
+    # Find all sheeted schedule views and add them to the list as well
+    allSheetedSchedules = DB.FilteredElementCollector(revit.doc)\
+                            .OfClass(DB.ScheduleSheetInstance)\
+                            .ToElements()
+
+    for ss in allSheetedSchedules:
+        all_sheeted_view_ids.append(ss.ScheduleId)
+
+    output.close_others()
+    output.print_md('### SCHEDULES NOT ON ANY SHEETS')
+
+    for v in scheduleviews:
+        if v.Id in all_sheeted_view_ids:
+            continue
+        else:
+            print('TYPE: {1}\t\tID: {2}\t\t{0}'.format(revit.query.get_name(v),
+                                                       v.ViewType,
+                                                       output.linkify(v.Id)))
+
+class ModelChecker(PreflightTestCase):
+    """
+    List all schedules not placed on a sheet
+    This QC tools returns you with the following data:
+        Type, Id + link and Schedule name with the ability to click on the link to open the schedule
+
+    """
+
+    name = "Schedules not on sheet lister"
+    author = "Jean-Marc Couffin"
+
+
+    def startTest(self, doc, output):
+        timer = coreutils.Timer()
+        checkModel(doc, output)
+        endtime = timer.get_time()
+        endtime_hms = str(datetime.timedelta(seconds=endtime))
+        endtime_hms_claim = "Transaction took " + endtime_hms
+        print(endtime_hms_claim)

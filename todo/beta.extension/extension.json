@@ -1,0 +1,19 @@
+{
+  "builtin": "True",
+  "default_enabled": "True",
+  "type": "extension",
+  "rocket_mode_compatible": "True",
+  "name": "beta",
+  "description": "Based on pyRevit; Core Scripts for Autodesk Revit",
+  "author": "{{author}}",
+  "author_profile": "...",
+  "url": "...",
+  "website": "...",
+  "edited": "{{edited}}",
+  "image": "",
+  "templates": {
+    "author": "Antonio Norsworthy: JPC Architects, LLC",
+    "edited": "Antonio Norsworthy: JPC Architects, LLC"
+  },
+  "dependencies": []
+}

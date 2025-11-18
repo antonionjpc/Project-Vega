@@ -1,15 +1,18 @@
 title: Admin
 layout:
-  - Preview
   - Preflight
   - Sanitize
   - Links
   - Extensions
-  - ----
+  - -----
   - Admin
   - Diagnostics
-  - ----
+  - -----
   - Inspect
+  - -----
+  - Preview
+  - TestWindow
+  - ThemeTest
 tooltip: >-
   Administrative tools for project 
   information and debugging

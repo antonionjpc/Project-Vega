@@ -222,6 +222,13 @@
                     "children": []
                   }
                 ]
+              },
+              {
+                "type": "pushbutton",
+                "title": "Test Window",
+                "description": "Opens a small, styled, borderless WPF window that you can drag by the header.",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\extensions\\JPC Admin.extension\\Vega Admin.tab\\Admin.panel\\TestWindow.pushbutton\\icon.png",
+                "children": []
               }
             ]
           },
@@ -419,8 +426,8 @@
                   },
                   {
                     "type": "pushbutton",
-                    "title": "Copy Legends to Other Documents",
-                    "description": "",
+                    "title": "Transfer Legends",
+                    "description": "Copies legends to other documents",
                     "icon": "C:\\Tinker\\pyRevit\\Project Vega\\extensions\\JPC Vega.extension\\Vega.tab\\Drawing Set.panel\\Legends.pulldown\\Transfer Legends.pushbutton\\icon.png",
                     "children": []
                   }
@@ -631,7 +638,7 @@
               {
                 "type": "pushbutton",
                 "title": "Super Keynotes",
-                "description": "Enchanced built-in keynote functions Shift+Click Reset window configurations and open.",
+                "description": "Enchanced keynote functions using Revit's built-in keynote tagging system - this tool eliminates the need for manual keynote management using a generic annotation family. ***IMPORTANT*** 1.  For cloud workshared models the keynote .txt file MUST be copied and uploaded to the current B360/ACC project before attempting to convert or edit!!! 2.  The project must be added to your Desktop Connector \"selected projects\" for the keynote file to be accessible- otherwise you will encounter an error. 3.  If generic annotation family \"keynotes\" were previously used in the project, be sure all valid keynotes are preserved and added/copied to Super Keynotes before removing the generic annotation instances. 4.  Replace any generic annotation \"keynote\" schedules with legitimate keynote tag schedules (appears as Legends in project browser) after converting to Super Keynotes. Shift+Click Reset window configurations and open.",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\extensions\\JPC Vega.extension\\Vega.tab\\Keynotes.panel\\Keynotes.pushbutton\\icon.png",
                 "children": []
               },
@@ -789,8 +796,15 @@
               {
                 "type": "pushbutton",
                 "title": "About",
-                "description": "About pyRevit. Opens the pyRevit blog website. You can find detailed information on how pyRevit works, updates about the new tools and changes, and a lot of other information there.",
+                "description": "About JPCVega's pyRevit engine. Displays links to the pyRevit blog website, development, wiki, GitHub repo, and other resources for the pyRevit engine.",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\About.pushbutton\\icon.png",
+                "children": []
+              },
+              {
+                "type": "pushbutton",
+                "title": "Feedback",
+                "description": "Opens a web based spreadsheet for reporting and tracking issues encountered with the template and/or families. Participants may also suggest new features or ideas for improvements",
+                "icon": "C:\\Tinker\\pyRevit\\Project Vega\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Feedback.pushbutton\\icon.png",
                 "children": []
               },
               {
@@ -817,7 +831,7 @@
               {
                 "type": "smartbutton",
                 "title": "Settings",
-                "description": "Shows the preferences window for pyRevit. You can customize how pyRevit loads and set some basic parameters here. Shift-Click: Shows config file in explorer.",
+                "description": "Shows the preferences window for JPCVega's pyRevit engine. You can customize how JPCVega's pyRevit engine loads and set some basic parameters here. Shift-Click: Shows config file in explorer.",
                 "icon": "C:\\Tinker\\pyRevit\\Project Vega\\extensions\\JPC Config.extension\\Vega.tab\\Config.panel\\Settings.smartbutton\\icon.png",
                 "children": []
               }

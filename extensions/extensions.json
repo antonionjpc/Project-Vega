@@ -100,7 +100,7 @@
             "name": "pyTiBa",
             "description": "pdf/dwg_export with user specified filename, Excel import",
             "author": "Tillmann Baumeister",
-            "author-url": "https://github.com/tillbaum",
+            "author_profile": "https://github.com/tillbaum",
             "url": "https://github.com/tillbaum/pytiba.git",
             "website": "https://github.com/tillbaum",
             "image": "",

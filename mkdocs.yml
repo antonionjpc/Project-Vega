@@ -39,9 +39,6 @@ extra_css:
   - docs/styles.css
   - docs/style.css
 
-watch:
-  - project-vega/JPCVega
-
 plugins:
   - search
   - gen-files:
@@ -87,7 +84,6 @@ markdown_extensions:
 nav:
   - Home: README.md
   - Contributing: CONTRIBUTING.md
-  - Security: SECURITY.md
   - Code Of Conduct: CODE_OF_CONDUCT.md
   - Credits: CREDITS.md
   - Reference API: reference/

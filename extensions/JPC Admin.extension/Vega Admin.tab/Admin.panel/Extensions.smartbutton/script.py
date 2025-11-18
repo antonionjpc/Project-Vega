@@ -1,6 +1,7 @@
 """Add or remove pyRevit extensions."""
 #pylint: disable=E0401,W0703,W0613,C0103,C0111
 import re
+import os
 
 from pyrevit import framework
 from pyrevit import coreutils
@@ -10,8 +11,6 @@ from pyrevit import extensions as exts
 import pyrevit.extensions.extpackages as extpkgs
 
 from pyrevit.userconfig import user_config
-
-import pyrevitcore_globals
 
 
 logger = script.get_logger()
@@ -59,6 +58,8 @@ class ExtensionPackageListItem:
         self.Desciption = self.ext_pkg.description
         self.Author = self.ext_pkg.author
         self.AuthorProfile = self.ext_pkg.author_profile
+        # Capture optional fields used by JPC manifests
+        self.Edited = getattr(self.ext_pkg, 'edited', None)
 
         self.GitURL = self.ext_pkg.url
         self.URL = self.ext_pkg.website
@@ -106,6 +107,215 @@ class ExtensionsWindow(forms.WPFWindow):
         forms.WPFWindow.__init__(self, xaml_file_name)
         self._setup_ext_dirs_ui(user_config.get_thirdparty_ext_root_dirs())
         self._setup_ext_pkg_ui(extpkgs.get_ext_packages())
+
+    @staticmethod
+    def _is_valid_url(url):
+        """Validate URL or file URI/path.
+
+        Accepts:
+        - http:// or https:// URLs
+        - file:// URIs
+        - Absolute existing file paths on disk
+        """
+        try:
+            if not url:
+                return False
+            # Normalize URL by removing hidden characters and trimming
+            try:
+                # Remove BOM and zero-width spaces
+                url = url.replace(u"\ufeff", u"").replace(u"\u200b", u"")
+            except Exception:
+                pass
+            url = url.strip()
+            lurl = url.lower()
+            if lurl.startswith('http://') or lurl.startswith('https://'):
+                return True
+            if lurl.startswith('file://'):
+                return True
+            # Windows absolute path (e.g., C:\...)
+            if os.path.isabs(url) and os.path.exists(url):
+                return True
+            return False
+        except Exception:  # pylint: disable=broad-except
+            return False
+
+    @staticmethod
+    def _to_file_uri(path_str):
+        try:
+            if not path_str:
+                return None
+            abs_path = os.path.abspath(path_str)
+            # Normalize backslashes for URI
+            return 'file:///' + abs_path.replace('\\', '/')
+        except Exception:  # pylint: disable=broad-except
+            return None
+
+    @staticmethod
+    def _normalize_url(url):
+        """Return a cleaned URL string or empty string if unusable.
+
+        - Strips whitespace, BOM (\ufeff), and zero-width spaces (\u200b)
+        - If string looks like a bare domain without scheme, prepend https://
+        - Leaves file:// URIs as-is
+        """
+        if not url:
+            return ''
+        try:
+            s = str(url)
+        except Exception:
+            return ''
+        try:
+            # Strip common invisible characters that can break parsing
+            for ch in (u"\ufeff",  # BOM
+                       u"\u200b",  # zero width space
+                       u"\u200e",  # LRM
+                       u"\u200f",  # RLM
+                       u"\u202a",  # LRE
+                       u"\u202b",  # RLE
+                       u"\u202c",  # PDF
+                       u"\u202d",  # LRO
+                       u"\u202e",  # RLO
+                       u"\u2066",  # LRI
+                       u"\u2067",  # RLI
+                       u"\u2068",  # FSI
+                       u"\u2069",  # PDI
+                       u"\u00a0"   # NBSP
+                      ):
+                s = s.replace(ch, u"")
+        except Exception:
+            pass
+        s = s.strip()
+        if not s:
+            return ''
+        ls = s.lower()
+        if ls.startswith('http://') or ls.startswith('https://') or ls.startswith('file://'):
+            return s
+        # Heuristic: if contains a dot and no scheme, treat as domain
+        if '://' not in s and '.' in s and ' ' not in s:
+            return 'https://' + s
+        return s
+
+    def _get_local_docs_url(self):
+        """Try to find a local docs HTML file and return as file URI.
+
+        Prefers JPCVega/docs/directories.html under the workspace root.
+        Falls back to the first HTML file under JPCVega/docs if directories.html
+        isn't found.
+        """
+        try:
+            # Start from this script directory and walk up towards workspace root
+            here = os.path.dirname(__file__) if '__file__' in globals() else None
+            if not here:
+                # Fallback to using the bundle path if available
+                try:
+                    bundle = script.get_bundle()
+                    here = getattr(bundle, 'path', None) or getattr(bundle, 'dirname', None)
+                except Exception:  # pylint: disable=broad-except
+                    here = None
+            if not here:
+                return None
+
+            # Walk up until we find a JPCVega/docs directory (max 8 levels)
+            root = here
+            docs_root = None
+            for _ in range(8):
+                candidate = os.path.join(root, 'JPCVega', 'docs')
+                if os.path.isdir(candidate):
+                    docs_root = candidate
+                    break
+                parent = os.path.dirname(root)
+                if parent == root:
+                    break
+                root = parent
+            if not docs_root:
+                return None
+
+            # Prefer directories.html if present
+            preferred = os.path.join(docs_root, 'directories.html')
+            if os.path.exists(preferred):
+                return self._to_file_uri(preferred)
+
+            # Otherwise, find any HTML file as a fallback
+            for name in os.listdir(docs_root):
+                if name.lower().endswith('.html'):
+                    return self._to_file_uri(os.path.join(docs_root, name))
+        except Exception:  # pylint: disable=broad-except
+            return None
+        return None
+
+    def _safe_set_link(self, hyperlink_ctrl, text_ctrl, url, label_text=None):
+        """Safely set hyperlink NavigateUri for valid URLs or local files.
+
+        - hyperlink_ctrl: the WPF Hyperlink control (has NavigateUri)
+        - text_ctrl: a TextBlock showing the URL or label
+        - url: candidate URL string (http/https/file URI or absolute file path)
+        - label_text: optional text to display instead of raw URL
+        """
+        if not url:
+            text_ctrl.Text = ''
+            return False
+        # Convert absolute file paths to file URI
+        if os.path.isabs(url) and os.path.exists(url):
+            url = self._to_file_uri(url)
+        # Normalize URL string
+        url = self._normalize_url(url)
+        if not url:
+            text_ctrl.Text = ''
+            try:
+                # Clear NavigateUri if possible to avoid stale links
+                hyperlink_ctrl.NavigateUri = None
+            except Exception:
+                pass
+            return False
+        if self._is_valid_url(url):
+            try:
+                hyperlink_ctrl.NavigateUri = framework.Uri(url)
+                if label_text is not None:
+                    text_ctrl.Text = label_text
+                else:
+                    text_ctrl.Text = url
+                return True
+            except Exception:  # pylint: disable=broad-except
+                pass
+        # Invalid URL: clear text to avoid clickable bad link
+        text_ctrl.Text = ''
+        try:
+            hyperlink_ctrl.NavigateUri = None
+        except Exception:
+            pass
+        return False
+
+    # ------------------------------------------------------------------
+    # Hyperlink click handler (wired in XAML via Click="handle_url_click")
+    # ------------------------------------------------------------------
+    def handle_url_click(self, sender, args):
+        """Open hyperlink targets in the default browser with fallbacks."""
+        try:
+            url = None
+            try:
+                # sender is a Hyperlink; NavigateUri may be a System.Uri
+                nav = getattr(sender, 'NavigateUri', None)
+                if nav:
+                    url = str(nav)
+            except Exception:  # pylint: disable=broad-except
+                url = None
+
+            if url and self._is_valid_url(url):
+                try:
+                    if hasattr(coreutils, 'open_url_in_browser'):
+                        coreutils.open_url_in_browser(url)
+                    else:
+                        import webbrowser  # local import for safety
+                        webbrowser.open(url)
+                except Exception as ex:  # pylint: disable=broad-except
+                    logger.debug('Failed to open URL: %s | %s', url, ex)
+        finally:
+            try:
+                # Mark handled if available
+                if hasattr(args, 'Handled'):
+                    args.Handled = True
+            except Exception:  # pylint: disable=broad-except
+                pass
 
     @property
     def selected_pkg(self):
@@ -179,34 +389,101 @@ class ExtensionsWindow(forms.WPFWindow):
         self.ext_desc_l.Text = '{}  '.format(ext_pkg_item.Desciption)
 
         # Update the description and web link
-        if ext_pkg_item.URL:
-            self.ext_gitlink_t.Text = '({})'.format(ext_pkg_item.URL)
-            self.ext_gitlink_hl.NavigateUri = framework.Uri(ext_pkg_item.URL)
+        # Prefer local docs (file://) if available, else fall back to metadata website URL
+        docs_url = self._get_local_docs_url()
+        if docs_url:
+            if not self._safe_set_link(self.ext_gitlink_hl,
+                                       self.ext_gitlink_run,
+                                       docs_url,
+                                       label_text='(Local Docs)'):
+                logger.debug('Invalid local docs URL: %s', docs_url)
+        elif ext_pkg_item.URL:
+            if not self._safe_set_link(self.ext_gitlink_hl,
+                                       self.ext_gitlink_run,
+                                       ext_pkg_item.URL,
+                                       label_text='({})'.format(ext_pkg_item.URL)):
+                logger.debug('Invalid extension website URL: %s', ext_pkg_item.URL)
         else:
-            self.ext_gitlink_t.Text = ''
+            self.ext_gitlink_run.Text = ''
 
-        # Update the author and profile link
-        if ext_pkg_item.Author:
-            self.ext_author_t.Text = ext_pkg_item.Author
+        # Update Organization / Developed-by label and profile link
+        # For JPC extensions, prefer showing Organization and Edited fields
+        is_jpc = False
+        try:
+            name_lower = (ext_pkg_item.Name or '').lower()
+            is_jpc = name_lower.startswith('jpc ')
+        except Exception:
+            is_jpc = False
+
+        if is_jpc and ext_pkg_item.Author:
+            # Change the label to "Organization:"
+            try:
+                self.ext_orglabel_tb.Text = 'Organization: '
+            except Exception:
+                pass
+            # Show organization and link to profile
             self.ext_author_nolink_t.Text = ext_pkg_item.Author
             if ext_pkg_item.AuthorProfile:
-                self.ext_authorlink_hl.NavigateUri = \
-                    framework.Uri(ext_pkg_item.AuthorProfile)
-                self.show_element(self.ext_author_t)
-                self.hide_element(self.ext_author_nolink_t)
+                if self._safe_set_link(self.ext_authorlink_hl,
+                                       self.ext_authorlink_run,
+                                       ext_pkg_item.AuthorProfile,
+                                       label_text=self.ext_author_nolink_t.Text):
+                    self.show_element(self.ext_authorlink_tb)
+                    self.hide_element(self.ext_author_nolink_t)
+                else:
+                    # On invalid link, still show org as plain text (no link)
+                    self.hide_element(self.ext_authorlink_tb)
+                    self.show_element(self.ext_author_nolink_t)
             else:
-                self.hide_element(self.ext_author_t)
+                # No profile provided; show org as plain text
+                self.hide_element(self.ext_authorlink_tb)
                 self.show_element(self.ext_author_nolink_t)
+
+            # Show Edited line if present
+            if ext_pkg_item.Edited:
+                try:
+                    self.ext_edited_text_run.Text = ext_pkg_item.Edited
+                    self.show_element(self.ext_edited_tb)
+                except Exception:
+                    pass
+            else:
+                self.hide_element(self.ext_edited_tb)
         else:
-            self.ext_author_t.Text = ''
+            # Default behavior: Developed by
+            try:
+                # Reset label to the localized default if available
+                self.ext_orglabel_tb.Text = self.get_locale_string('ExtensionInfo.DevelopedByLink')
+            except Exception:
+                pass
+            if ext_pkg_item.Author:
+                self.ext_author_nolink_t.Text = ext_pkg_item.Author
+                if ext_pkg_item.AuthorProfile:
+                    if self._safe_set_link(self.ext_authorlink_hl,
+                                           self.ext_authorlink_run,
+                                           ext_pkg_item.AuthorProfile,
+                                           label_text=self.ext_author_nolink_t.Text):
+                        self.show_element(self.ext_authorlink_tb)
+                        self.hide_element(self.ext_author_nolink_t)
+                    else:
+                        logger.debug('Invalid author profile URL: %s', ext_pkg_item.AuthorProfile)
+                        self.hide_element(self.ext_authorlink_tb)
+                        self.show_element(self.ext_author_nolink_t)
+                else:
+                    self.hide_element(self.ext_authorlink_tb)
+                    self.show_element(self.ext_author_nolink_t)
+            else:
+                self.ext_author_nolink_t.Text = ''
+            # Hide Edited for non-JPC or when not provided
+            self.hide_element(self.ext_edited_tb)
 
         # Update the repo link
         if ext_pkg_item.GitURL:
-            self.ext_repolink_t.Text = ext_pkg_item.GitURL
-            self.ext_repolink_hl.NavigateUri = \
-                framework.Uri(ext_pkg_item.GitURL)
+            if not self._safe_set_link(self.ext_repolink_hl,
+                                       self.ext_repolink_run,
+                                       ext_pkg_item.GitURL):
+                logger.debug('Invalid repository URL: %s', ext_pkg_item.GitURL)
         else:
-            self.ext_repolink_t.Text = ''
+            self.ext_repolink_run.Text = ''
 
         # Update Installed folder info
         if ext_pkg_item.ext_pkg.is_installed:
@@ -347,18 +624,22 @@ class ExtensionsWindow(forms.WPFWindow):
     def update_ext_info(self, sender, args):
         """Callback for updating info panel on package selection change
         """
-        if self.selected_pkg:
-            self.show_element(self.ext_infostack)
-            self.show_element(self.ext_infopanel)
-            self._update_ext_info_panel(self.selected_pkg)
-            self._update_ext_action_buttons([self.selected_pkg])
-            self._update_ext_settings_panel(self.selected_pkg)
-        elif self.selected_pkgs:
-            self.hide_element(self.ext_infostack)
-            self.hide_element(self.extCredentials)
-            self._update_ext_action_buttons(self.selected_pkgs)
-        else:
-            self.hide_element(self.ext_infopanel)
+        try:
+            if self.selected_pkg:
+                self.show_element(self.ext_infostack)
+                self.show_element(self.ext_infopanel)
+                self._update_ext_info_panel(self.selected_pkg)
+                self._update_ext_action_buttons([self.selected_pkg])
+                self._update_ext_settings_panel(self.selected_pkg)
+            elif self.selected_pkgs:
+                self.hide_element(self.ext_infostack)
+                self.hide_element(self.extCredentials)
+                self._update_ext_action_buttons(self.selected_pkgs)
+            else:
+                self.hide_element(self.ext_infopanel)
+        except Exception as ex:  # pylint: disable=broad-except
+            # Prevent bad metadata from crashing the entire window on load
+            logger.warn('Error updating extension info panel: %s', ex)
 
     def handle_private_repo(self, sender, args):
         """Callback for updating private status of a package
@@ -447,8 +728,9 @@ def open_ext_dirs_in_explorer(ext_dirs_list):
 
 
 def call_reload():
-    from pyrevit.loader.sessionmgr import execute_command
-    execute_command(pyrevitcore_globals.PYREVIT_CORE_RELOAD_COMMAND_NAME)
+    # Use direct reload to avoid relying on missing/renamed core reload command id
+    from pyrevit.loader.sessionmgr import reload_pyrevit  # pylint: disable=import-outside-toplevel
+    reload_pyrevit()
 
 
 # decide if the settings should load or not

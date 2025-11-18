@@ -31,11 +31,13 @@ Located in `<deployment_root>\\dependencies\\`:
 
 ## Extensions
 
-Packaged inside `JPCVega-<version>.zip` under `Extensions/` (at the package root). The installer extracts the zip to the pyRevit clone directory (e.g., `C:\pyRevit\Vega-<version>\`), resulting in:
+Packaged inside `JPCVega-<version>.zip` under `Extensions/` (at the package root). The installer extracts the zip to the pyRevit clone directory (e.g., `<pyrevit_root>\Vega-<version>\`), resulting in:
 
-- `C:\pyRevit\Vega-<version>\Extensions\JPC Vega.extension`
-- `C:\pyRevit\Vega-<version>\Extensions\JPC Config.extension`
-- `C:\pyRevit\Vega-<version>\Extensions\JPC Admin.extension` (optional)
+- `<pyrevit_ro</pyrevit_root>ot>\Vega-<version>\Extensions\JPC Vega.extension`
+- `<pyrevit_root>\Vega-<version>\Extensions\JPC Config.extension`
+- `<pyrevit_root>\Vega-<version>\Extensions\JPC Admin.extension` (optional)
+
+Where `<pyrevit_root>` is resolved dynamically by pyRevit (not hardcoded).
 
 ## Notes
 

@@ -623,11 +623,63 @@ class KeynoteManagerWindow(forms.WPFWindow):
 
     def _connect_kfile(self):
         # by this point we must have a local path to the keynote file
-        if not self._kfile or not op.exists(self._kfile):
+        # Treat non-existent paths OR directories as missing. Some workstations
+        # have had the keynote path set to a folder instead of the .txt file, which
+        # causes downstream connection errors like: "Path does not point to a file".
+        try:
+            is_missing = (not self._kfile) or (not op.exists(self._kfile)) or (not op.isfile(self._kfile))
+        except Exception:
+            is_missing = True
+        if is_missing:
+            bad_path = self._kfile
             self._kfile = None
-            forms.alert(self.get_locale_string("KeynoteFileNotExists"))
-            self._change_kfile()
-            self._determine_kfile()
+            # Provide clearer guidance before prompting selection.
+            try:
+                if bad_path and op.exists(bad_path) and not op.isfile(bad_path):
+                    # Directory case: attempt auto-detection of keynote file inside
+                    try:
+                        txts = [f for f in os.listdir(bad_path) if f.lower().endswith('.txt')]
+                    except Exception:
+                        txts = []
+                    picked_file = None
+                    if txts:
+                        # Prioritize conventional keynote filenames
+                        priority = ['keynotes.txt', 'keynote.txt', 'keynotes_master.txt']
+                        for p in priority:
+                            if p in [t.lower() for t in txts]:
+                                picked_file = os.path.join(bad_path, [t for t in txts if t.lower() == p][0])
+                                break
+                        if not picked_file:
+                            # If multiple, optionally prompt user to choose which .txt to treat as keynote file
+                            if len(txts) == 1:
+                                picked_file = os.path.join(bad_path, txts[0])
+                            else:
+                                # Present selection list (non-blocking fallback if forms fail)
+                                try:
+                                    choice = forms.SelectFromList.show(txts, title='Select Keynote File in Folder', multiselect=False)
+                                    if choice:
+                                        picked_file = os.path.join(bad_path, choice)
+                                except Exception:
+                                    picked_file = None
+                    if picked_file and op.isfile(picked_file):
+                        self._kfile = picked_file
+                        logger.debug('Auto-selected keynote file from directory: %s' % picked_file)
+                        # Re-run determination logic for external/ADC handling
+                        # (only when original was external path)
+                        if self._kfile_ext:
+                            self._determine_kfile()
+                    else:
+                        forms.alert(
+                            "The current keynote path points to a folder, not a keynote file.\n\n" \
+                            + "Please select a valid keynote .txt file.")
+                else:
+                    forms.alert(self.get_locale_string("KeynoteFileNotExists"))
+            except Exception:
+                forms.alert("Keynote file path invalid. Please select a keynote .txt file.")
+            # Allow user to pick or set a keynote file and re-evaluate.
+            if not self._kfile:  # only prompt if auto-detect failed
+                self._change_kfile()
+                self._determine_kfile()
 
         # if a keynote file is still not set, return
         if not self._kfile:
