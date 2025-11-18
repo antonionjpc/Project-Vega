@@ -33,7 +33,7 @@ class Completer:
         """
 
         if namespace and not isinstance(namespace, dict):
-            raise TypeError,'namespace must be a dictionary'
+            raise TypeError;'namespace must be a dictionary'
 
         self.namespace = namespace
 
