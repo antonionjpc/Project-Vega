@@ -151,7 +151,15 @@ class PreflightWindow(forms.WPFWindow, VegaWpfBase):
             if sel and hasattr(self, 'DetailsText'):
                 # Attempt to expose description attribute; fall back to repr
                 desc = getattr(sel, 'description', None) or getattr(sel, 'subtitle', None) or str(sel)
+                # pad content to trigger scrollbar visibility if very short
+                if len(desc) < 120:
+                    desc = desc + '\n\n' + ' ' * 20
                 self.DetailsText.Text = desc
+                try:
+                    if hasattr(self, 'DetailsScroll'):
+                        self.DetailsScroll.ScrollToVerticalOffset(0)
+                except Exception:
+                    pass
         except Exception:
             pass
 

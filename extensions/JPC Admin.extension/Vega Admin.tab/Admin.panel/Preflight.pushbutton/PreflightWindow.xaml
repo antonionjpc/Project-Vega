@@ -83,10 +83,16 @@
 
           <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Stretch">
             <TextBlock Text="Details" FontWeight="SemiBold" Foreground="{DynamicResource WindowForeground}" Margin="0,0,0,4" />
-            <Border CornerRadius="6" BorderBrush="#333" BorderThickness="1" Background="#141414" Padding="8" MinHeight="160">
-              <ScrollViewer VerticalScrollBarVisibility="Visible" CanContentScroll="True">
-                <TextBlock x:Name="DetailsText" Text="Select a check to view its description." TextWrapping="Wrap" Foreground="White" />
-              </ScrollViewer>
+            <Border CornerRadius="6" BorderBrush="#333" BorderThickness="1" Background="#141414" Padding="8" Height="220">
+              <Grid>
+                <ScrollViewer x:Name="DetailsScroll"
+                              VerticalScrollBarVisibility="Visible"
+                              HorizontalScrollBarVisibility="Disabled"
+                              CanContentScroll="True"
+                              PanningMode="VerticalFirst">
+                  <TextBlock x:Name="DetailsText" Text="Select a check to view its description." TextWrapping="Wrap" Foreground="White" />
+                </ScrollViewer>
+              </Grid>
             </Border>
             <Button x:Name="RunButton" Content="Run Selected" Margin="0,12,0,0" Height="34" 
                     Background="{DynamicResource AccentActive}" Foreground="#000" BorderThickness="0" Cursor="Hand" />
