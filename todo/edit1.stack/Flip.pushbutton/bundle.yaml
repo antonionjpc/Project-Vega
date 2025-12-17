@@ -1,0 +1,5 @@
+title: Flip
+tooltip: >-
+  Provides options for flipping 
+  (Hand/Face) selected elements
+context: selection

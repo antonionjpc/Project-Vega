@@ -1,0 +1,263 @@
+name: Release
+on:
+  # Trigger on version tags
+  push:
+    tags:
+      - 'v*'
+  # Manual release
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (e.g., 1.0.0)'
+        required: true
+        type: string
+      prerelease:
+        description: 'Mark as pre-release'
+        required: false
+        type: boolean
+        default: false
+
+env:
+  MainRepo: "anorsworthy/Project-Vega"
+
+jobs:
+  release:
+    runs-on: windows-latest
+    # Only run on main repository, not forks
+    if: github.repository == 'anorsworthy/Project-Vega'
+    
+    steps:
+      - name: Report Context
+        run: |
+          echo "Release build started"
+          echo "run: ${{ github.run_number }}"
+          echo "repository: ${{ github.repository }}"
+          echo "ref: ${{ github.ref }}"
+          echo "commit: ${{ github.sha }}"
+          echo "manual version: ${{ github.event.inputs.version }}"
+          echo "prerelease: ${{ github.event.inputs.prerelease }}"
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Prepare Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare Python Dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pipenv
+          pip install docopt requests pygount pyyaml setuptools black ruff
+
+      - name: Prepare .NET 8.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Prepare msbuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Prepare git
+        uses: fregante/setup-git-user@v2
+
+      - name: Check Build Environment
+        run: python dev/pyrevit.py check
+
+      - name: Set Version (Manual)
+        if: github.event.inputs.version != ''
+        run: |
+          python dev/pyrevit.py set version ${{ github.event.inputs.version }}
+
+      - name: Update Copyright Info
+        run: |
+          python dev/pyrevit.py set year
+
+      - name: Set Release Build Info
+        run: |
+          python dev/pyrevit.py set build release
+
+      - name: Publish Build Info
+        run: |
+          python dev/pyrevit.py set products
+
+      - name: Build Products
+        run: |
+          python dev/pyrevit.py build products
+
+      - name: Get Build Version
+        id: buildversion
+        shell: powershell
+        run: |
+          if (Test-Path "pyrevitlib/pyrevit/version") {
+            $version = Get-Content "pyrevitlib/pyrevit/version" -Raw
+            $version = $version.Trim()
+            Write-Output "content=$version" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Output "content=unknown" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Get Install Version
+        id: installversion
+        shell: powershell
+        run: |
+          if (Test-Path "release/version") {
+            $version = Get-Content "release/version" -Raw
+            $version = $version.Trim()
+            Write-Output "content=$version" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Output "content=unknown" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Build Installers
+        run: |
+          python dev/pyrevit.py build installers
+
+      - name: Generate Release Notes
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python dev/pyrevit.py report releasenotes > release_notes.md
+
+      - name: Create Release Archive
+        run: |
+          # Create a comprehensive release archive with contents at root level
+          mkdir release_package
+          
+          # Copy main files
+          if (Test-Path "dist") { Copy-Item -Recurse dist/* release_package/ }
+          if (Test-Path "release") { Copy-Item -Recurse release/* release_package/ }
+          
+          # Copy documentation
+          Copy-Item README.md release_package/
+          Copy-Item LICENSE.* release_package/
+          
+          # Create archive with contents at root level (not in a subdirectory)
+          # Change to release_package directory and compress its contents
+          Push-Location release_package
+          try {
+            Compress-Archive -Path * -DestinationPath "../ProjectVega-v${{ steps.installversion.outputs.content }}.zip"
+          } finally {
+            Pop-Location
+          }
+        shell: powershell
+
+      - name: Stage Inner Package into deploy/
+        shell: powershell
+        run: |
+          $ver = '${{ steps.installversion.outputs.content }}'
+          Write-Host "Staging inner package for version $ver"
+          if (-not (Test-Path 'deploy')) {
+            Write-Error "deploy/ folder not found at repo root"
+            exit 1
+          }
+          # Find an inner package zip (prefer JPCVega*.zip)
+          $inner = Get-ChildItem -Path 'release','dist' -Filter 'JPCVega*.zip' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $inner) {
+            # Fallback: any *Vega*.zip from release/dist that looks like the inner package
+            $inner = Get-ChildItem -Path 'release','dist' -Filter '*Vega*.zip' -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike 'ProjectVega-*.zip' } | Select-Object -First 1
+          }
+          if ($inner) {
+            Write-Host "Found inner package: $($inner.FullName)"
+            Copy-Item $inner.FullName -Destination (Join-Path 'deploy' $inner.Name) -Force
+          } else {
+            Write-Warning "No inner package zip found in release/ or dist/; Deploy-Vega archive will not contain JPCVega zip"
+          }
+
+      - name: Create Deploy Stack Archive (Deploy-Vega)
+        shell: powershell
+        run: |
+          $ver = '${{ steps.installversion.outputs.content }}'
+          if (-not (Test-Path 'deploy')) {
+            Write-Error "deploy/ folder not found at repo root"
+            exit 1
+          }
+          $out = "Deploy-Vega-$ver.zip"
+          if (Test-Path $out) { Remove-Item $out -Force }
+          Write-Host "Creating $out from deploy/"
+          Compress-Archive -Path 'deploy/*' -DestinationPath $out -Force
+
+      - name: Commit & Tag Changes
+        run: |
+          python dev/pyrevit.py build commit
+          git push
+          git push --tags
+
+      - name: Determine Release Type
+        id: release_type
+        run: |
+          $isPrerelease = "${{ github.event.inputs.prerelease }}" -eq "true"
+          if ("${{ github.ref }}" -like "refs/tags/*") {
+            $tag = "${{ github.ref }}".Split("/")[-1]
+            if ($tag -match "alpha|beta|rc|pre") {
+              $isPrerelease = $true
+            }
+          }
+          Write-Output "prerelease=$isPrerelease" >> $env:GITHUB_OUTPUT
+        shell: powershell
+
+      - name: Publish Release
+        id: publish_release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v${{ steps.buildversion.outputs.content }}
+          name: Project Vega v${{ steps.installversion.outputs.content }}
+          body_path: release_notes.md
+          draft: false
+          prerelease: ${{ steps.release_type.outputs.prerelease }}
+          files: |
+            dist/*
+            ProjectVega-v${{ steps.installversion.outputs.content }}.zip
+            Deploy-Vega-${{ steps.installversion.outputs.content }}.zip
+            release_notes.md
+
+      - name: Update Documentation
+        run: |
+          # If mkdocs is configured, build and deploy documentation
+          if (Test-Path "mkdocs.yml") {
+            pip install mkdocs mkdocs-material
+            mkdocs build
+            # Deploy to GitHub Pages if configured
+            if ("${{ secrets.GITHUB_TOKEN }}" -ne "") {
+              mkdocs gh-deploy --force
+            }
+          }
+        shell: powershell
+        continue-on-error: true
+
+      - name: Notify Issue Threads
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python dev/pyrevit.py notify release ${{ steps.publish_release.outputs.url }}
+
+      - name: Increment Version & Commit
+        run: |
+          python dev/pyrevit.py set next-version
+          git push
+
+      - name: Create Development Branch PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Create a PR to merge release changes back to develop
+          gh pr create --title "Merge release v${{ steps.installversion.outputs.content }} to develop" --body "Automated PR to merge release changes back to develop branch" --base develop --head main || echo "PR already exists or no changes to merge"
+        shell: bash
+        continue-on-error: true
+
+      - name: Report Release Status
+        if: always()
+        run: |
+          if [ "${{ job.status }}" == "success" ]; then
+            echo "✅ Release v${{ steps.installversion.outputs.content }} published successfully"
+            echo "🔗 Release URL: ${{ steps.publish_release.outputs.url }}"
+          else
+            echo "❌ Release build failed"
+          fi
+        shell: bash

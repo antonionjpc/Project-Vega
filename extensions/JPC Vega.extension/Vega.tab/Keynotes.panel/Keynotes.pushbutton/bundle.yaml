@@ -1,0 +1,32 @@
+title: |-
+  Super
+  Keynotes
+tooltip: |-
+  Enchanced keynote functions using Revit's built-in
+  keynote tagging system - this tool eliminates the need for
+  manual keynote management using a generic annotation family.
+  
+  ***IMPORTANT***
+  1.  For cloud workshared models the keynote .txt file
+      MUST be copied and uploaded to the current B360/ACC
+      project before attempting to convert or edit!!!
+        
+  2.  The project must be added to your Desktop Connector
+      "selected projects" for the keynote file to be accessible-
+      otherwise you will encounter an error.
+    
+  3.  If generic annotation family "keynotes" were previously
+      used in the project, be sure all valid keynotes are
+      preserved and added/copied to Super Keynotes before 
+      removing the generic annotation instances.
+        
+  4.  Replace any generic annotation "keynote" schedules
+      with legitimate keynote tag schedules (appears as Legends
+      in project browser) after converting to Super Keynotes.
+        
+  Shift+Click
+  Reset window configurations and open.
+min_revit_version: 2014
+author: "{{author}}"
+edited: "{{edited}}"
+help_url:

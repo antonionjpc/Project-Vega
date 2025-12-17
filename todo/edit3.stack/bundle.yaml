@@ -1,0 +1,7 @@
+title: Override
+tooltip: >-
+  Tools for overriding element properties 
+  and managing groups
+layout:
+  - Override
+  - Groups

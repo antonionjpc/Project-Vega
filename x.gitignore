@@ -1,0 +1,36 @@
+# Ignore everything by default
+*
+
+# Keep specific directories (and their contents)
+!JPCVega/
+!JPCVega/**
+
+
+# Ignore other known large or generated files/folders
+*.diff
+*.log
+Logs/
+*.rfa
+all_files_with_sizes.txt
+sorted_file_sizes.txt
+file_sizes.txt
+
+# Keep the .gitignore file itself
+!.gitignore
+!.vs
+!.vscode/
+!.vscode/**
+!version
+!mkdocs.yml
+
+# Make sure local backup and restore folders are tracked (do not ignore)
+!restore-backups/
+!restore-backups/**
+
+# Ensure common pyRevit folder case-variants are kept (some local paths use PyReVit)
+!pyReVit/
+!pyReVit/**
+!pyRevit/
+!pyRevit/**
+!deploy/
+!deploy/**

@@ -1,0 +1,8 @@
+title: |-
+  Minify
+  UI
+tooltip: >-
+  Reduce the list of open Revit tabs
+  Shift+Click:
+  Customize which tabs should be hidden in minified mode
+context: zero-doc

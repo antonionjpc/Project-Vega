@@ -1,0 +1,16 @@
+title: |-
+  Legend
+  Components
+layout:
+  - 3D
+  - Section
+  - -----
+  - Top
+  - Bottom
+  - Left
+  - Right
+  - Front
+  - Back
+tooltip: >-
+  Tools for creating legend components 
+  with various view orientations

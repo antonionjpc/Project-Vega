@@ -1,7 +1,0 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <AssemblyName>pyrevit-doctor</AssemblyName>
-    <ApplicationIcon>pyrevit-doctor.ico</ApplicationIcon>
-  </PropertyGroup>
-</Project>

@@ -1,0 +1,9 @@
+title:
+  en: |-
+    CAD to
+    DirectShape
+tooltip:
+  en: |-
+    Convert imported CAD symbol to FreeForm or DirectShape elements
+is_beta: false 
+context: doc-family

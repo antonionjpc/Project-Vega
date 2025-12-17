@@ -1,0 +1,11 @@
+title: UI
+layout:
+  - sync
+  - Tabbly
+  - ShowBox
+  - Highlight 2D
+  - MinifyUI
+#background: 
+  #panel: '#333333'
+  #title: 'CCFFFF'
+  #slideout: 'FFCCFF'

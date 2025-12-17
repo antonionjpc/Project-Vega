@@ -1,0 +1,846 @@
+@charset "UTF-8";
+
+/* LCARS color palette - enhanced with strategic color usage */
+:root {
+  /* -- gaps, sizes */
+  --gap: 1.6rem;
+  --gap75: calc(var(--gap) * 0.75);
+  --gap50: calc(var(--gap) / 2);
+  --gap25: calc(var(--gap) / 4);
+  --radius100: var(--gap);
+  --radius75: var(--gap75);
+  --radius50: var(--gap50);
+  --radius25: var(--gap25);
+  --border-width: calc(var(--gap) / 8);
+
+  /* -- Enhanced LCARS color palette with strategic red/blue */
+  --color-background: #000;
+  --color-primary: #1a1a1a;           /* Very dark grey */
+  --color-secondary: #2a2a2a;         /* Dark grey */
+  --color-tertiary: #3a3a3a;          /* Medium grey */
+  --color-text: #ffffff;              /* Pure white text */
+  --color-text-secondary: #cccccc;    /* Light grey text */
+  --color-text-bright: #ffffff;       /* Bright white for emphasis */
+  --color-accent: #f37052;            /* Updated orange accent */
+  --color-border: #333366;            /* Subtle borders */
+  --color-active: #80c8ec;            /* Updated blue for active states */
+  --color-red: #d55138;               /* Updated red accent for warnings/alerts */
+  --color-blue: #3c8dbc;              /* Updated deep blue for interactive elements */
+  
+  /* -- Glow effects - decreased radius values */
+  --glow-subtle: 0 0 8px rgba(128, 200, 236, 0.4);
+  --glow-medium: 0 0 12px rgba(128, 200, 236, 0.6);
+  --glow-active: 0 0 16px rgba(128, 200, 236, 0.8);
+  --glow-accent: 0 0 8px rgba(243, 112, 82, 0.6);
+  --glow-red: 0 0 8px rgba(213, 81, 56, 0.6);
+
+  /* -- typography - changed to Segoe UI */
+  --font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-family-mono: "Courier New", monospace;
+  --font-light: 300;
+  --font-regular: 400;
+  --font-bold: 600;
+  
+  /* -- animations*/
+  --transition-duration: 0.2s;
+  --transition-function: ease-out;
+  --transition: var(--transition-duration) var(--transition-function);
+}
+
+/* Global styling - minimal */
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* Changed from height: 100vh to allow content expansion */
+  margin: 0;
+  padding: 16px;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-family);
+  font-weight: var(--font-regular);
+  font-size: 12pt;
+  line-height: 1.4;
+  box-sizing: border-box; /* Ensure padding is included in total size */
+}
+
+/* Scrollbar styling - remove background, add glow */
+body::-webkit-scrollbar-track {
+    background: transparent; /* removed background */
+}
+
+body::-webkit-scrollbar-thumb {
+    background: var(--color-blue);
+    border-radius: 4px;
+    transition: var(--transition);
+    box-shadow: var(--glow-subtle); /* added glow */
+}
+
+body::-webkit-scrollbar-thumb:hover {
+    background: var(--color-active);
+    box-shadow: var(--glow-medium); /* strengthened glow */
+}
+
+/* Hide debug overlay completely */
+#debug-info {
+    display: none !important;
+}
+
+/* Header - repositioned with larger margins */
+.header {
+    background: transparent;
+    color: var(--color-text);
+    padding: 16px; /* Increased padding */
+    flex-shrink: 0;
+    position: fixed;
+    top: 24px; /* Increased from 8px for more margin */
+    right: 24px; /* Increased from 8px for more margin */
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: flex-start;
+    min-height: 104px;
+    z-index: 10;
+    pointer-events: none;
+    width: auto;
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px; /* Thinner accent line */
+    background: linear-gradient(to bottom, var(--color-active), var(--color-accent));
+    opacity: 0.5; /* More subtle */
+}
+
+.title {
+    font-size: 31px; /* Increased from 28px by 3pts */
+    font-weight: var(--font-bold);
+    color: var(--color-text-bright);
+    margin-bottom: 6px;
+    text-shadow: 0 0 8px rgba(204, 204, 255, 0.5);
+    text-align: right;
+    pointer-events: auto;
+    letter-spacing: 0.5px;
+}
+
+.date-info, .stats {
+    font-size: 12px; /* Slightly increased from 11px */
+    color: var(--color-text-secondary);
+    text-align: right;
+    margin: 2px 0; /* Increased spacing */
+    pointer-events: auto; /* Allow interaction with text */
+}
+
+/* Main layout - relative positioning for absolute header and fixed footer */
+.main-container {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    min-height: calc(100vh - 32px); /* Account for body padding */
+    margin-top: 0; /* Remove top margin since header is fixed */
+    padding-bottom: 24px; /* Add bottom padding to account for fixed footer */
+}
+
+/* Navigation - increased spacing between extension buttons with indicator */
+.package-nav {
+    width: 140px;
+    min-width: 140px;
+    background: transparent;
+    padding: 24px 4px 8px 4px; /* Increased top padding to make room for indicator */
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+}
+
+/* Add navigation level indicator for packages - make more visible */
+.package-nav::before {
+    content: 'PACKAGES';
+    position: absolute;
+    top: 4px; /* Position at top of container */
+    left: 0;
+    right: 0;
+    font-size: 11px; /* Slightly larger */
+    font-weight: var(--font-bold);
+    color: var(--color-active); /* Changed to blue for better visibility */
+    text-align: center;
+    letter-spacing: 1px;
+    opacity: 0.9; /* More visible */
+    z-index: 10;
+}
+
+.package-nav .package-button {
+    width: 124px;
+    height: 32px;
+    min-width: 124px;
+    min-height: 32px;
+    flex-shrink: 0;
+    padding: 8px 12px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: var(--font-regular);
+    line-height: 1.2;
+    word-wrap: break-word;
+    border-radius: 6px;
+    transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1); /* Much slower, smoother transition */
+    order: 1;
+    transform: scale(1) translateY(0);
+    margin-bottom: 8px;
+    position: relative;
+    color: var(--color-text);
+}
+
+/* Active extension button - slower, more natural transitions */
+.package-nav .package-button.active {
+    height: 80px; /* Reduced from 104px to allow spacing */
+    min-height: 80px;
+    padding: 12px;
+    font-size: 20px;
+    font-weight: var(--font-bold);
+    order: 0;
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: 0 0 24px rgba(213, 81, 56, 0.9);
+    transform: scale(1.01) translateY(0); /* Much smaller scale change */
+    margin-bottom: 8px; /* Increased for consistent spacing */
+    border: 2px solid rgba(213, 81, 56, 0.4);
+    transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1); /* Much slower, natural transition */
+}
+
+/* Inactive extension buttons - slower, more natural transitions */
+.package-nav .package-button:not(.active) {
+    height: 32px;
+    min-height: 32px;
+    padding: 8px 12px;
+    font-size: 18px;
+    font-weight: var(--font-regular);
+    order: 1;
+    opacity: 0.7;
+    margin-bottom: 8px; /* Increased for consistent spacing */
+    box-shadow: 0 0 18px rgba(60, 141, 188, 0.7);
+    transform: scale(0.99) translateY(0); /* Minimal scale difference */
+    transition: all 0.8s cubic-bezier(0.25, 0.1, 0.25, 1); /* Much slower, natural transition */
+}
+
+/* Content area - restore original margins between navigation elements */
+.content-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+    margin-left: 8px; /* Restored original gap from extension column */
+    margin-top: 8px; /* Restored original top margin */
+    margin-right: 8px; /* Restored original right margin */
+    margin-bottom: 8px; /* Keep bottom margin but restore to original */
+}
+
+/* Tab navigation - aligned to active extension button top with spacing and indicator */
+.tab-flyout {
+    padding: 16px 0 0 0; /* Added top padding for indicator */
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    transition: opacity 0.2s ease;
+    min-height: 48px;
+    max-height: 48px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    background: var(--color-background);
+    z-index: 9;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    align-items: stretch;
+    margin-bottom: 12px;
+}
+
+/* Add navigation level indicator for tabs - make more visible */
+.tab-flyout::before {
+    content: 'TABS';
+    position: absolute;
+    top: 0px; /* Position at very top */
+    left: 0;
+    font-size: 11px; /* Slightly larger */
+    font-weight: var(--font-bold);
+    color: var(--color-active); /* Changed to blue for better visibility */
+    letter-spacing: 1px;
+    opacity: 0.9; /* More visible */
+    z-index: 10;
+}
+
+.tab-flyout .tab-button {
+    width: auto;
+    min-width: 140px;
+    height: 100%; /* Fill the flyout height */
+    flex-shrink: 0;
+    padding: 14px 22px;
+    text-align: center;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: var(--font-regular);
+    color: var(--color-text);
+}
+
+/* Panel navigation - aligned dimensions with spacing from tabs and indicator */
+.panel-flyout {
+    padding: 16px 0 0 0; /* Added top padding for indicator */
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    transition: opacity 0.2s ease;
+    min-height: 32px;
+    max-height: 32px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 48px; /* Position below the tab flyout */
+    background: var(--color-background);
+    z-index: 8;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    align-items: stretch;
+}
+
+/* Add navigation level indicator for panels - make more visible */
+.panel-flyout::before {
+    content: 'PANELS';
+    position: absolute;
+    top: 0px; /* Position at very top */
+    left: 0;
+    font-size: 11px; /* Slightly larger */
+    font-weight: var(--font-bold);
+    color: var(--color-active); /* Changed to blue for better visibility */
+    letter-spacing: 1px;
+    opacity: 0.9; /* More visible */
+    z-index: 10;
+}
+
+.panel-flyout .panel-button {
+    width: auto;
+    min-width: 140px; /* Match tab button width for alignment */
+    height: 100%; /* Fill the flyout height */
+    flex-shrink: 0;
+    padding: 6px 18px; /* Reduced padding for smaller height */
+    text-align: center;
+    border-radius: 5px;
+    font-size: 17px;
+    font-weight: var(--font-regular);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text);
+}
+
+/* Button styling - white text */
+.package-button, .tab-button, .panel-button {
+    display: block;
+    margin: 0;
+    background: transparent;
+    color: var(--color-text);
+    border: none;
+    cursor: pointer;
+    transition: all var(--transition-duration) var(--transition-function);
+    font-family: inherit;
+    position: relative;
+}
+
+/* Inactive state - blue glow only */
+.package-button:not(.active), .tab-button:not(.active), .panel-button:not(.active) {
+    box-shadow: 0 0 16px rgba(60, 141, 188, 0.6); /* Increased blue glow intensity */
+}
+
+/* Inactive state hover - enhanced blue glow only */
+.package-button:not(.active):hover, .tab-button:not(.active):hover, .panel-button:not(.active):hover {
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: 0 0 28px rgba(60, 141, 188, 0.8); /* Enhanced blue glow - increased intensity */
+    transform: translateY(-1px) scale(1.02);
+}
+
+/* Active state - red glow only */
+.package-button.active, .tab-button.active, .panel-button.active {
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: 0 0 20px rgba(213, 81, 56, 0.8); /* Red glow for active */
+    font-weight: var(--font-bold);
+}
+
+/* Active state hover - enhanced red glow only */
+.package-button.active:hover, .tab-button.active:hover, .panel-button.active:hover {
+    background: transparent;
+    color: var(--color-text-bright);
+    box-shadow: 0 0 28px rgba(213, 81, 56, 0.9); /* Enhanced red glow */
+    transform: translateY(-2px) scale(1.05);
+}
+
+/* Enhanced hover for extension buttons with much slower, natural movement */
+.package-nav .package-button:not(.active):hover {
+    box-shadow: 0 0 32px rgba(60, 141, 188, 0.9);
+    transform: scale(1.0) translateY(-2px); /* Subtle hover effect */
+    opacity: 0.9;
+    transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1); /* Slower hover response */
+}
+
+.package-nav .package-button.active:hover {
+    box-shadow: 0 0 36px rgba(213, 81, 56, 1.0);
+    transform: scale(1.02) translateY(-2px); /* Subtle active hover */
+    border-color: rgba(213, 81, 56, 0.6);
+    transition: all 0.4s cubic-bezier(0.25, 0.1, 0.25, 1); /* Slower hover response */
+}
+
+/* Specific active states with larger fonts */
+.tab-button.active {
+    font-size: 21px; /* 2pt larger than inactive (19px + 2pt) */
+    font-weight: var(--font-bold);
+    box-shadow: 0 0 20px rgba(213, 81, 56, 0.8); /* Red glow for active tab */
+}
+
+.panel-button.active {
+    font-size: 19px; /* 2pt larger than inactive (17px + 2pt) */
+    font-weight: var(--font-bold);
+    box-shadow: 0 0 18px rgba(213, 81, 56, 0.8); /* Red glow for active panel */
+}
+
+/* Tab and panel content - adjusted padding and overflow */
+.tab-content, .panel-content {
+    flex: 1;
+    padding: 16px 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Hide default scrollbars, use glowing custom scrollbar */
+.tab-content::-webkit-scrollbar, .panel-content::-webkit-scrollbar {
+    display: none;
+}
+
+/* Cards display - increased top padding to move cards below nav elements */
+.cards-display {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 80px 20px 32px 20px; /* Increased bottom padding from 20px to 32px to account for fixed footer */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    align-content: start;
+    grid-auto-rows: min-content;
+}
+
+/* Card styling - white text */
+.item-card {
+    background: transparent;
+    border-radius: 6px;
+    padding: 16px;
+    transition: all var(--transition-duration) var(--transition-function);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    margin: 0;
+    min-height: auto;
+    max-width: 100%;
+    overflow: visible;
+    color: var(--color-text);
+}
+
+/* Dimming effect for non-focused cards */
+.cards-display.has-focus .item-card:not(.card-focused) {
+    opacity: 0.3;
+    transition: opacity 0.15s ease-out;
+}
+
+.cards-display.has-focus .item-card.card-focused {
+    opacity: 1;
+    transition: opacity 0.15s ease-out;
+}
+
+.item-card:hover {
+    box-shadow: var(--glow-active); /* strengthened glow */
+    transform: translateY(-2px);
+}
+
+/* Type-specific card styling - remove colored borders */
+.pushbutton-card {
+    /* border-left: 3px solid var(--color-blue); removed */
+}
+
+.pushbutton-card:hover {
+    box-shadow: var(--glow-active), 0 0 12px rgba(51, 102, 204, 0.6); /* strengthened */
+}
+
+.smartbutton-card {
+    /* border-left: 3px solid var(--color-red); removed */
+}
+
+.smartbutton-card:hover {
+    box-shadow: var(--glow-active), var(--glow-red); /* strengthened */
+}
+
+.pulldown-card {
+    /* border-left: 3px solid var(--color-accent); removed */
+}
+
+.pulldown-card:hover {
+    box-shadow: var(--glow-active), var(--glow-accent); /* strengthened */
+}
+
+/* Fix icon display - always 32x32px for all icons */
+.card-icon,
+.child-detail-icon,
+.child-nested-item img,
+.child-item img {
+    display: block;
+    width: 32px !important;
+    height: 32px !important;
+    max-width: 32px !important;
+    max-height: 32px !important;
+    object-fit: contain !important;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background: transparent;
+    padding: 2px;
+    box-shadow: var(--glow-subtle);
+}
+
+/* Child icon - always 1:1 size, up to max */
+.child-detail-icon {
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-width: 24px !important;
+    max-height: 24px !important;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background: transparent;
+    padding: 2px;
+    box-shadow: var(--glow-subtle);
+}
+
+/* Card header - enhanced layout */
+.card-header {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+.card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: var(--font-bold);
+    color: var(--color-text-bright);
+    flex: 1;
+    line-height: 1.3;
+}
+
+/* Description - white text */
+.card-description {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    margin-top: 8px !important;
+    padding: 12px !important;
+    background-color: transparent !important;
+    border-radius: 3px !important;
+    color: var(--color-text) !important;
+    font-size: 14px !important;
+    line-height: 1.4 !important;
+    box-sizing: border-box !important;
+    transition: all var(--transition);
+    box-shadow: inset var(--glow-subtle) !important;
+}
+
+.card-description:hover {
+    background-color: transparent !important; /* keep transparent */
+    box-shadow: inset var(--glow-medium) !important; /* strengthened inner glow */
+}
+
+/* Child items - white text */
+.card-children {
+    margin-top: 24px; /* increased from 16px */
+    padding-top: 18px; /* increased from 12px */
+}
+
+.children-header h4 {
+    margin: 0 0 12px 0; /* increased from 8px */
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    font-weight: var(--font-regular);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.child-item {
+    margin: 4px 0; /* increased from 2px */
+    padding: 12px 16px; /* increased from 8px 12px */
+    background: transparent; /* removed background */
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: 12px; /* increased from 8px */
+    transition: all var(--transition-duration) var(--transition-function);
+    position: relative;
+    cursor: pointer;
+    color: var(--color-text);
+}
+
+.child-item:hover {
+    background: transparent; /* removed background */
+    box-shadow: var(--glow-medium); /* strengthened glow */
+    transform: translateX(4px);
+}
+
+.child-item.expandable {
+    border-left: 2px solid var(--color-accent); /* Restore border for expandable items */
+}
+
+.child-item.expandable:hover {
+    box-shadow: var(--glow-medium);
+    border-left: 2px solid var(--color-text-bright); /* Brighten border on hover */
+}
+
+.child-item.expandable .child-expand-indicator {
+    color: var(--color-accent);
+    font-weight: bold;
+    transition: all var(--transition-duration) ease;
+}
+
+.child-item.expandable:hover .child-expand-indicator {
+    color: var(--color-text-bright);
+    transform: scale(1.1);
+}
+
+.child-item.expanded {
+    background: transparent; /* removed background */
+    border-radius: 3px 3px 0 0;
+    color: var(--color-text-bright);
+    box-shadow: var(--glow-active), inset var(--glow-subtle); /* strengthened */
+}
+
+/* Expansion indicator - enhanced visibility */
+.child-expand-indicator {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--color-text-secondary);
+    transition: all 0.3s ease;
+    user-select: none;
+}
+
+.child-item.expanded .child-expand-indicator {
+    transform: rotate(180deg);
+    color: var(--color-active);
+    text-shadow: 0 0 4px var(--color-active);
+}
+
+/* Expanded details - remove background, strengthen glows */
+.child-expanded-details {
+    background: transparent; /* removed background */
+    border-radius: 0 0 3px 3px;
+    margin-bottom: 8px;
+    overflow-y: auto; /* Allow scrolling if content is too tall */
+    max-height: 400px; /* Increased max height for splitpushbutton content */
+    transition: all 0.3s ease;
+    box-shadow: inset var(--glow-medium), var(--glow-subtle); /* strengthened */
+}
+
+.child-detail-content {
+    padding: 18px; /* increased from 12px */
+}
+
+.child-detail-header {
+    display: none; /* Hide the redundant header */
+}
+
+.child-detail-icon {
+    width: 24px !important;
+    height: 24px !important;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 2px;
+    background: transparent; /* removed background */
+    padding: 2px;
+    box-shadow: var(--glow-subtle); /* added glow for visibility */
+}
+
+.child-detail-title {
+    font-weight: var(--font-bold);
+    color: var(--color-text-bright);
+    margin: 0 0 4px 0;
+    font-size: 14px; /* increased from 12px */
+}
+
+.child-detail-type {
+    font-size: 10px;
+    padding: 2px 6px;
+    background: transparent; /* removed background */
+    border-radius: 2px;
+    color: var(--color-text);
+    text-transform: uppercase;
+    display: inline-block;
+    margin-left: auto; /* Push to the right */
+}
+
+.child-detail-description {
+    margin-top: 12px;
+    padding: 12px;
+    background: transparent; /* removed background */
+    border-radius: 2px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-text);
+    box-shadow: inset var(--glow-subtle); /* added inner glow */
+}
+
+/* Nested child items container - ensure proper spacing and containment */
+.child-nested-items {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+}
+
+.child-nested-items .child-item {
+    margin: 6px 0; /* Slightly more spacing for nested items */
+    padding: 10px 14px; /* Adjusted padding for nested context */
+    border-left: 2px solid var(--color-accent); /* Visual indicator for nesting */
+    margin-left: 8px; /* Indent nested items */
+}
+
+/* Type indicators - white text */
+.item-type {
+    font-size: 10px;
+    padding: 2px 6px;
+    background: transparent; /* removed background */
+    border-radius: 2px;
+    margin-left: 8px;
+    font-weight: var(--font-regular);
+    vertical-align: middle;
+    text-transform: uppercase;
+    color: var(--color-text);
+    transition: var(--transition);
+}
+
+.pushbutton-card .item-type {
+    background: transparent; /* removed blue background */
+    color: var(--color-blue);
+}
+
+.smartbutton-card .item-type {
+    background: transparent; /* removed red background */
+    color: var(--color-red);
+}
+
+.pulldown-card .item-type {
+    background: transparent; /* removed orange background */
+    color: var(--color-accent);
+}
+
+/* Empty messages - white text */
+.empty-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--color-text-secondary);
+    font-style: italic;
+    text-align: center;
+    min-height: 60px;
+    font-size: 14px; /* increased from 12px */
+    opacity: 0.8;
+}
+
+/* Footer - white text - fixed position */
+footer {
+    background: var(--color-background);
+    padding: 2px 8px; /* Minimal padding - reduced from 4px 16px */
+    font-size: 9px; /* Reduced from 10px */
+    color: var(--color-text-secondary);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin-top: 2px; /* Reduced from 4px */
+    line-height: 1.2; /* Compact line height */
+    z-index: 1000; /* Ensure it stays above other content */
+    border-top: 1px solid var(--color-border);
+}
+
+/* Remove unused styles */
+.vertical-tabs, .vertical-tab-list, .vertical-tab-content,
+.tree, .tree li, .tree .item-content {
+    display: none !important;
+}
+
+/* Animation keyframes - keep only essential ones */
+@keyframes expandDetails {
+    from {
+        max-height: 0;
+        opacity: 0;
+    }
+    to {
+        max-height: 600px; /* Increased from 200px to accommodate splitpushbutton content */
+        opacity: 1;
+    }
+}
+
+@keyframes collapseDetails {
+    from {
+        max-height: 600px; /* Increased from 200px to match expand animation */
+        opacity: 1;
+    }
+    to {
+        max-height: 0;
+        opacity: 0;
+    }
+}
+
+.child-expanded-details.show {
+    animation: expandDetails 0.2s ease-out forwards;
+}
+
+.child-expanded-details.hide {
+    animation: collapseDetails 0.2s ease-out forwards;
+}
+
+/* Placeholder description styling - white text */
+.placeholder-description {
+    opacity: 0.7 !important;
+    font-style: italic !important;
+    background-color: transparent !important;
+    box-shadow: inset var(--glow-subtle) !important;
+    color: var(--color-text) !important;
+}
+
+/* Focus states for accessibility - enhanced glows */
+.package-button:focus, .tab-button:focus, .panel-button:focus {
+    box-shadow: var(--glow-active); /* enhanced */
+}
+
+.child-item:focus {
+    box-shadow: var(--glow-medium); /* enhanced from subtle */
+}
+
+.item-card:focus-within {
+    box-shadow: var(--glow-active); /* enhanced */
+}

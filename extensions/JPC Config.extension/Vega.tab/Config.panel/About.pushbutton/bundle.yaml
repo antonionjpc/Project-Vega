@@ -1,0 +1,6 @@
+title: About
+tooltip: >-
+  About JPCVega's pyRevit engine. Displays links to the pyRevit
+  blog website, development, wiki, GitHub repo, and other resources 
+  for the pyRevit engine.
+context: zero-doc

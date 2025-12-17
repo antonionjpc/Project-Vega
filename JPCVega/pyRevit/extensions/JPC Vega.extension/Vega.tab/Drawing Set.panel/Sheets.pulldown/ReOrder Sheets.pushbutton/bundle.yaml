@@ -1,8 +1,0 @@
-title:
-  en_us: ReOrder Sheets
-tooltip:
-  en_us: |-
-    Print items in order from a sheet index
-    This tool looks for sheet-project-instance-integer 
-    parameters with the title containing "Order" and sorts the
-    sheets in the order of the integer value.

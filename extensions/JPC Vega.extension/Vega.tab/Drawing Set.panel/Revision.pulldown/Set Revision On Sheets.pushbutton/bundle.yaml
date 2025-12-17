@@ -1,0 +1,7 @@
+title: >-
+  Set Revision 
+  On Sheets
+tooltip: >-
+  Select a revision from the list and this
+  script sets that revision on all sheets
+  in the model as an additional revision

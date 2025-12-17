@@ -1,0 +1,194 @@
+name: Nightly Build
+on:
+  schedule:
+    # Run nightly builds at 2 AM UTC every day
+    - cron: '0 2 * * *'
+  # Allow manual trigger
+  workflow_dispatch:
+
+env:
+  MainRepo: "anorsworthy/Project-Vega"
+
+jobs:
+  nightly-build:
+    runs-on: windows-latest
+    # Only run on main repository, not forks
+    if: github.repository == 'anorsworthy/Project-Vega'
+    
+    steps:
+      - name: Report Context
+        run: |
+          echo "Nightly build started"
+          echo "run: ${{ github.run_number }}"
+          echo "repository: ${{ github.repository }}"
+          echo "ref: ${{ github.ref }}"
+          echo "commit: ${{ github.sha }}"
+          echo "timestamp: $(date)"
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          ref: develop # Build from develop branch for nightly
+
+      - name: Prepare Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Prepare Python Dependencies
+        run: |
+          pip install --upgrade pip
+          pip install pipenv
+          pip install docopt requests pygount pyyaml setuptools black ruff
+
+      - name: Prepare .NET 8.0
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Prepare msbuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Prepare git
+        uses: fregante/setup-git-user@v2
+
+      - name: Check Build Environment
+        run: python dev/pyrevit.py check
+
+      - name: Update Copyright Info
+        run: |
+          python dev/pyrevit.py set year
+
+      - name: Set Nightly Build Info
+        run: |
+          python dev/pyrevit.py set build nightly
+
+      - name: Publish Build Info
+        run: |
+          python dev/pyrevit.py set products
+
+      - name: Build Products
+        run: |
+          python dev/pyrevit.py build products
+
+      - name: Get Build Version
+        id: buildversion
+        shell: powershell
+        run: |
+          if (Test-Path "pyrevitlib/pyrevit/version") {
+            $version = Get-Content "pyrevitlib/pyrevit/version" -Raw
+            $version = $version.Trim()
+            Write-Output "content=$version" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Output "content=unknown" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Get Install Version
+        id: installversion
+        shell: powershell
+        run: |
+          if (Test-Path "release/version") {
+            $version = Get-Content "release/version" -Raw
+            $version = $version.Trim()
+            Write-Output "content=$version" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Output "content=unknown" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Build Installers
+        run: |
+          python dev/pyrevit.py build installers
+
+      - name: Stage Inner Package into deploy/
+        shell: powershell
+        run: |
+          $ver = '${{ steps.installversion.outputs.content }}'
+          Write-Host "Staging inner package for version $ver"
+          if (-not (Test-Path 'deploy')) {
+            Write-Error "deploy/ folder not found at repo root"
+            exit 1
+          }
+          $inner = Get-ChildItem -Path 'release','dist' -Filter 'JPCVega*.zip' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $inner) {
+            $inner = Get-ChildItem -Path 'release','dist' -Filter '*Vega*.zip' -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike 'ProjectVega-*.zip' } | Select-Object -First 1
+          }
+          if ($inner) {
+            Write-Host "Found inner package: $($inner.FullName)"
+            Copy-Item $inner.FullName -Destination (Join-Path 'deploy' $inner.Name) -Force
+          } else {
+            Write-Warning "No inner package zip found in release/ or dist/; Deploy-Vega archive will not contain JPCVega zip"
+          }
+
+      - name: Create Deploy Stack Archive (Deploy-Vega)
+        shell: powershell
+        run: |
+            $ver = '${{ steps.installversion.outputs.content }}'
+            if (-not (Test-Path 'deploy')) {
+              Write-Error "deploy/ folder not found at repo root"
+              exit 1
+            }
+            $out = "Deploy-Vega-$ver.zip"
+            if (Test-Path $out) { Remove-Item $out -Force }
+            Write-Host "Creating $out from deploy/"
+            Compress-Archive -Path 'deploy/*' -DestinationPath $out -Force
+
+      - name: Generate Build Report
+        run: |
+          echo "# Nightly Build Report" > nightly_report.md
+          echo "" >> nightly_report.md
+          echo "**Build Date:** $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')" >> nightly_report.md
+          echo "**Branch:** develop" >> nightly_report.md
+          echo "**Commit:** ${{ github.sha }}" >> nightly_report.md
+          echo "**Build Version:** ${{ steps.buildversion.outputs.content }}" >> nightly_report.md
+          echo "**Install Version:** ${{ steps.installversion.outputs.content }}" >> nightly_report.md
+          echo "" >> nightly_report.md
+          echo "## Changes Since Last Build" >> nightly_report.md
+          echo "" >> nightly_report.md
+          python dev/pyrevit.py report changelog >> nightly_report.md
+        shell: powershell
+
+      - name: Upload Nightly Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: project-vega-nightly-${{ github.run_number }}-$(date +%Y%m%d)
+          path: |
+            dist/*
+            release/*
+            nightly_report.md
+            Deploy-Vega-${{ steps.installversion.outputs.content }}.zip
+          retention-days: 7
+
+      - name: Create Nightly Release
+        uses: softprops/action-gh-release@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: nightly-${{ github.run_number }}-$(date +%Y%m%d)
+          name: Project Vega Nightly Build ${{ github.run_number }}
+          body_path: nightly_report.md
+          draft: false
+          prerelease: true
+          files: |
+            dist/*
+            deploy/JPCVega*.zip
+            Deploy-Vega-${{ steps.installversion.outputs.content }}.zip
+
+      - name: Clean Up Old Nightly Releases
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Keep only the last 7 nightly releases
+          gh release list --limit 20 | grep "nightly-" | tail -n +8 | cut -f1 | xargs -I {} gh release delete {} --yes || true
+        shell: bash
+
+      - name: Report Build Status
+        if: always()
+        run: |
+          if [ "${{ job.status }}" == "success" ]; then
+            echo "✅ Nightly build completed successfully"
+          else
+            echo "❌ Nightly build failed"
+          fi
+        shell: bash

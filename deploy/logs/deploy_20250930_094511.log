@@ -1,0 +1,29 @@
+**********************
+PowerShell transcript start
+Start time: 20250930094511
+Username: JPC-ARCH\antonion
+RunAs User: JPC-ARCH\antonion
+Configuration Name: 
+Machine: JPC2319 (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Program Files\PowerShell\7\pwsh.dll -NoProfile -ExecutionPolicy Bypass -Command & { Set-Location 'C:\Tinker\pyRevit\Project Vega\deploy\install'; .\execpol-override.ps1 -DryRun -DeploymentRoot 'C:\Tinker\pyRevit\Project Vega\deploy' -Verbose }
+Process ID: 60136
+PSVersion: 7.5.1
+PSEdition: Core
+GitCommitId: 7.5.1
+OS: Microsoft Windows 10.0.26100
+Platform: Win32NT
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1, 6.0, 7.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+WSManStackVersion: 3.0
+**********************
+Transcript started, output file is C:\Tinker\pyRevit\Project Vega\deploy\logs\deploy_20250930_094511.log
+
+To temporarily bypass the execution policy for this session, use the following command with caution:
+pwsh -NoProfile -ExecutionPolicy Bypass -File "C:\Tinker\pyRevit\Project Vega\deploy\install\execpol-override.ps1"
+Write-Error: Deployment failed with error . See C:\Tinker\pyRevit\Project Vega\deploy\deploy.log for details.
+Write-Error: Deployment failed with error . See C:\Tinker\pyRevit\Project Vega\deploy\deploy.log for details.
+**********************
+PowerShell transcript end
+End time: 20250930094557
+**********************

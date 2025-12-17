@@ -1,0 +1,9 @@
+title: Settings
+tooltip: >-
+  Shows the preferences window for JPCVega's pyRevit
+  engine. 
+  You can customize how JPCVega's pyRevit engine
+  loads and set some basic parameters here.
+  Shift-Click:
+  Shows config file in explorer.
+context: zero-doc

@@ -1,0 +1,8 @@
+title: Admin Stack
+tooltip: >-
+  Administrative tools for project
+  information and debugging
+layout:
+  - Get Central Path
+  - Get RVT Info
+  - Traceback

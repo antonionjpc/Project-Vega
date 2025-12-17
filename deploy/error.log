@@ -1,0 +1,6 @@
+[31;1mException: [0mC:\Tinker\pyRevit\Project Vega\deploy\install\config-JPCVega.ps1:140:5[0m
+[31;1m[0m[36;1mLine |[0m
+[31;1m[0m[36;1m[36;1m 140 | [0m     [36;1mthrow "JPCVegaPackage is null. Ensure the zip exists in the deplo[0m .[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m     | [31;1m     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m     | [31;1mJPCVegaPackage is null. Ensure the zip exists in the deployment stack (e.g., 'C:\Tinker\pyRevit\Project[0m
+[31;1m[0m[36;1m[36;1m[0m[36;1m[0m[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m     | [31;1mVega\deploy\JPCVega*.zip')[0m

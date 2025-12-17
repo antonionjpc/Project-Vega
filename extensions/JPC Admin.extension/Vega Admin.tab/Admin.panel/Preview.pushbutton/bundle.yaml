@@ -1,0 +1,7 @@
+title: Preview
+tooltip: >-
+  Previews the current output window stylesheet
+engine:
+  clean: true
+context: zero-doc
+#background: '#333333'
