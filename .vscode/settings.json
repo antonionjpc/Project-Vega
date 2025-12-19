@@ -30,5 +30,21 @@
     ],
     "python.linting.enabled": true,
     "pyrevit-with-vscode.author": "Antonio Norsworthy",
-    "synthwave84.brightness": 0.99
+    "synthwave84.brightness": 0.99,
+    "chat.mcp.serverSampling": {
+        "Project Vega/.vscode/mcp.json: io.github.github/github-mcp-server": {
+            "allowedModels": [
+                "copilot/auto",
+                "copilot/claude-haiku-4.5",
+                "copilot/claude-sonnet-4.5",
+                "copilot/gemini-3-flash-preview",
+                "copilot/gemini-3-pro-preview",
+                "copilot/gpt-5-mini",
+                "copilot/gpt-5-codex",
+                "copilot/gpt-5.1-codex-mini",
+                "copilot/gpt-5.2",
+                "copilot/oswe-vscode-prime"
+            ]
+        }
+    }
 }

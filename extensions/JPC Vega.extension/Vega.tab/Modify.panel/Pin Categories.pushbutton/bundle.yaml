@@ -1,0 +1,9 @@
+title: |-
+    Pin
+    Categories
+tooltip: >-
+    Allows you to select one or more categories (e.g., Grids, Levels, Links) and pin all unpinned instances in the model.
+
+    Shift-Click:
+    Unpins all pinned instances in the selected categories.
+author: "{{author}}"

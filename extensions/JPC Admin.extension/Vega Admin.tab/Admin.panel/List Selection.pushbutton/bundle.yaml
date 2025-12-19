@@ -1,0 +1,6 @@
+title: |-
+    List
+    Selection
+tooltip: >-
+    Lists the selected element ids as clickable links. This is a quick way to go through a series of elements
+author: "{{author}}"

@@ -1,0 +1,8 @@
+is_global = true
+build_property.RootNamespace = pyRevitWPFForms
+build_property.ProjectDir = c:\Tinker\pyRevit\Project Vega\dev\pyRevitWPFForms\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.CsWinRTUseWindowsUIXamlProjections = false
+build_property.EffectiveAnalysisLevelStyle = 
+build_property.EnableCodeStyleSeverity = 

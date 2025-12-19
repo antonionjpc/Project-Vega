@@ -1,6 +1,9 @@
 title: Views
 layout:
   - Rename Views
+  - Move Views
+  - XLS Export
+  - XLS Import
 tooltip: >-
   Tools for managing, searching,
   and modifying views

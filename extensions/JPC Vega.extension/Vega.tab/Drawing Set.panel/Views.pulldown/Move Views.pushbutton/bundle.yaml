@@ -1,8 +1,7 @@
-title:
-  en: |-
-    Move Viewports (Model, Detail) To Other Sheets
-tooltip:
-  en: |-
+title: |-
+    Move Views
+tooltip: |-
+    Move viewports (Model, Detail) to other sheets:
     Open the source sheet. Run this script and select a destination sheet. Select
     viewports and press the Finish button on the options bar. The selected views
     will be moved to the destination sheet.
