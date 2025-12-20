@@ -455,15 +455,15 @@ tr:nth-child(even) {
     color: #9aa5ad; 
 }
 
-.omada-card.info { border-left: 4px solid #26C6DA; }
-.omada-card.warn { border-left: 4px solid #FFCA28; }
-.omada-card.fail { border-left: 4px solid #E57373; }
-.omada-card.ok { border-left: 4px solid #66BB6A; }
+.omada-card.info { border-left: 4px solid #4DB6AC; }
+.omada-card.warn { border-left: 4px solid #D1A740; }
+.omada-card.fail { border-left: 4px solid #CF6666; }
+.omada-card.ok  { border-left: 4px solid #58A964; }
 
-.omada-card.info { background: linear-gradient(180deg, rgba(38,198,218,0.08), rgba(18,18,18,0.08)); }
-.omada-card.warn { background: linear-gradient(180deg, rgba(255,202,40,0.08), rgba(18,18,18,0.08)); }
-.omada-card.fail { background: linear-gradient(180deg, rgba(229,115,115,0.10), rgba(18,18,18,0.08)); }
-.omada-card.ok { background: linear-gradient(180deg, rgba(102,187,106,0.08), rgba(18,18,18,0.08)); }
+.omada-card.info { background: linear-gradient(180deg, rgba(77,182,172,0.22), rgba(18,18,18,0.02)); }
+.omada-card.warn { background: linear-gradient(180deg, rgba(209,167,64,0.22), rgba(18,18,18,0.02)); }
+.omada-card.fail { background: linear-gradient(180deg, rgba(207,102,102,0.24), rgba(18,18,18,0.02)); }
+.omada-card.ok   { background: linear-gradient(180deg, rgba(88,169,100,0.22), rgba(18,18,18,0.02)); }
 
 .omada-actions { 
     background: #0f0f0f; 
@@ -511,25 +511,69 @@ tr:nth-child(even) {
     margin-right: 6px; 
 }
 .omada-legend .lbl { 
-    color: #9aa5ad; 
-    font-size: 12px; 
+    color: #cfd8dc; 
+    font-size: 13px; 
 }
 
 /* Small multiples grid for charts */
 .omada-charts { 
     display: grid; 
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
-    grid-gap: 12px; 
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); 
+    grid-gap: 10px; 
     align-items: start; 
 }
 .omada-charts canvas { 
     display: block; 
     width: 100% !important; 
     height: auto !important;
-    max-height: 240px;
+    max-height: 190px;
 }
 .omada-legend { grid-column: 1 / -1; }
+
+/* Fallback for browsers without CSS Grid (Edge Legacy) */
+@supports not (display: grid) {
+    .omada-charts { display: flex; flex-wrap: wrap; gap: 10px; }
+    .omada-charts canvas { flex: 1 1 280px; max-width: 100%; }
+    .omada-legend { width: 100%; }
+}
 
 /* Section helpers for sample pages */
 .section { padding: 12px 16px; }
 .section h2 { color: #cfd8dc; font-size: 20px; margin: 8px 0; }
+
+/* Section navigation */
+.omada-nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #0d0d0d;
+    border-bottom: 1px solid #2a2a2a;
+    padding: 8px 16px;
+}
+.omada-nav a {
+    color: #cfd8dc;
+    margin-right: 10px;
+    text-decoration: none;
+    font-size: 12px;
+}
+.omada-nav a:hover { color: #9fcfc8; text-decoration: underline; }
+
+/* High-contrast toggle */
+.hc .omada-card { border-color: #cfd8dc; }
+.hc .omada-legend { border-color: #cfd8dc; }
+.hc .omada-legend .lbl { color: #e6e6e6; }
+
+/* Print-friendly styles */
+@media print {
+    body { background: #fff; color: #000; }
+    .omada-nav { display: none; }
+    .section { padding: 8px 12px; }
+    .omada-card { box-shadow: none; background: #fff; border-color: #999; }
+    .omada-card h4 { color: #000; }
+    .omada-card .value { color: #000; }
+    .omada-legend { background: #fff; border-color: #999; }
+    .omada-legend .lbl { color: #000; }
+    .omada-charts canvas { max-height: none; }
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+}

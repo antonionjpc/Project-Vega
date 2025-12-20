@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Omada Dashboard Sample (Compact)</title>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="vega-outputstyles.css?v=20251219" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js"></script>
+  <script>
+    if (typeof Object.assign !== 'function') {
+      Object.assign = function(target) {
+        if (target == null) throw new TypeError('Cannot convert undefined or null to object');
+        var to = Object(target);
+        for (var i = 1; i < arguments.length; i++) {
+          var src = arguments[i];
+          if (src != null) { for (var key in src) { if (Object.prototype.hasOwnProperty.call(src, key)) { to[key] = src[key]; } } }
+        }
+        return to;
+      };
+    }
+  </script>
+</head>
+<body>
+  <div class="omada-nav">
+    <a href="#summary">Summary</a>
+    <a href="#warnings">Warnings</a>
+    <a href="#links">Links</a>
+    <a href="#views">Views</a>
+  </div>
+
+  <div class="section">
+    <a id="summary"></a>
+    <h2>Summary</h2>
+    <div class="card-wrap">
+      <div class="omada-grid">
+        <div class="omada-card ok"><h4>Model Health</h4><div class="value" id="kpi-health">82</div><div class="sub">Overall score</div></div>
+        <div class="omada-card warn"><h4>Open Warnings</h4><div class="value" id="kpi-warnings">120</div><div class="sub">Snapshot</div></div>
+        <div class="omada-card info"><h4>Out-of-date Links</h4><div class="value" id="kpi-links">4</div><div class="sub">>30 days</div></div>
+        <div class="omada-card ok"><h4>Views Ready</h4><div class="value" id="kpi-views">88%</div><div class="sub">On-sheet</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <a id="warnings"></a>
+    <h2>Warnings</h2>
+    <div class="omada-charts">
+      <canvas id="warnings-trend-spark" aria-label="Warnings trend (14 days)" role="img"></canvas>
+      <canvas id="warnings-doughnut" aria-label="Warnings count by type" role="img"></canvas>
+      <canvas id="warnings-horizontal" aria-label="Top warnings (ranked)" role="img"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <a id="links"></a>
+    <h2>RVT Links</h2>
+    <div class="omada-charts">
+      <canvas id="links-age-bar" aria-label="RVT Links by last sync age" role="img"></canvas>
+      <canvas id="links-mode-doughnut" aria-label="RVT Links Host vs Overlay" role="img"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <a id="views"></a>
+    <h2>Views</h2>
+    <div class="omada-charts">
+      <canvas id="views-ready-gauge" aria-label="Views readiness (on-sheet %)" role="img"></canvas>
+    </div>
+  </div>
+
+  <script>
+    var TITLE = '#e6e6e6';
+    var LABEL = '#cfd8dc';
+    function omadaDefaults(title, legendPosition) {
+      return {
+        responsive: true,
+        title: { display: !!title, text: title || '', fontSize: 20, fontColor: TITLE, fontStyle: 'bold', position: 'top', fullWidth: true, padding: 8 },
+        legend: { display: true, position: legendPosition || 'right', fullWidth: false, labels: { fontColor: LABEL, boxWidth: 12, padding: 14, usePointStyle: true, fontSize: 13 } },
+        tooltips: { enabled: true, intersect: true, backgroundColor: 'rgba(0,0,0,0.85)', displayColors: true, caretSize: 6, titleFontSize: 15, bodyFontSize: 13, footerFontSize: 12 },
+        maintainAspectRatio: true,
+        aspectRatio: 2.4,
+        layout: { padding: { left: 4, right: 20, top: 0, bottom: 0 } }
+      };
+    }
+    if (window.Chart && Chart.defaults && Chart.defaults.global) {
+      Chart.defaults.global.defaultFontFamily = 'Segoe UI, Arial, sans-serif';
+      Chart.defaults.global.defaultFontColor = LABEL;
+      Chart.defaults.global.defaultFontSize = 13;
+    }
+    var MBLUES   = ['#A6C5DF','#8CB5D6','#729FCB','#5E8BBE','#4E78A8'];
+    var MTEALS   = ['#9FCFC8','#7EBFB7','#61AAA3','#4AA6A0','#3C8E89'];
+    var MAMBERS  = ['#EBD39A','#D9BF82','#C8AB6C','#B89A57','#A78745'];
+    var MDANGER  = ['#D8A9A9','#C88F8F','#B87575','#A85F5F','#984C4C'];
+    var MNEUTRAL = ['#B0BEC5','#9AA7AE','#88979E','#6F8690','#5D7480'];
+
+    // Warnings trend sparkline (14 days)
+    (function(){
+      var series = [118,120,119,122,121,120,119,118,117,118,119,120,121,120];
+      new Chart(document.getElementById('warnings-trend-spark').getContext('2d'), {
+        type: 'line',
+        data: { labels: series.map(function(_,i){ return i+1; }), datasets: [ { data: series, borderColor: MBLUES[3], backgroundColor: 'rgba(0,0,0,0)', fill: false, pointRadius: 0 } ] },
+        options: Object.assign(omadaDefaults('Warnings Trend (14 Days)', 'right'), { legend: { display: false }, scales: { xAxes: [ { display: false } ], yAxes: [ { display: false } ] } })
+      });
+    })();
+
+    // Warnings doughnut
+    new Chart(document.getElementById('warnings-doughnut').getContext('2d'), {
+      type: 'doughnut',
+      data: { labels: ['Duplicates','Overlapping','Off-axis','Missing Imports','Linework'], datasets: [{ data: [40,28,22,18,12], backgroundColor: MBLUES, borderColor: '#141414', borderWidth: 1, hoverBorderColor: '#e0e0e0' }] },
+      options: Object.assign(omadaDefaults('Warning Count by Type', 'right'), { legend: { display: false }, tooltips: { callbacks: { label: function(tooltipItem, data){ var ds = data.datasets[tooltipItem.datasetIndex]; var val = ds.data[tooltipItem.index]; var total = ds.data.reduce(function(a,b){ return a+b; }, 0); var pct = Math.round(val/total*100); return data.labels[tooltipItem.index] + ': ' + val + ' ('+pct+'%)'; } } } })
+    });
+    (function(){
+      var html = "<div class='omada-legend'><h4>Warnings Legend</h4><ul>"+
+        "<li><span class='swatch' style='background:"+MBLUES[0] +"'></span><span class='lbl'>Duplicates</span></li>"+
+        "<li><span class='swatch' style='background:"+MBLUES[1] +"'></span><span class='lbl'>Overlapping</span></li>"+
+        "<li><span class='swatch' style='background:"+MBLUES[2] +"'></span><span class='lbl'>Off-axis</span></li>"+
+        "<li><span class='swatch' style='background:"+MBLUES[3] +"'></span><span class='lbl'>Missing Imports</span></li>"+
+        "<li><span class='swatch' style='background:"+MBLUES[4] +"'></span><span class='lbl'>Linework</span></li>"+
+        "</ul></div>";
+      var container = document.getElementById('warnings-doughnut');
+      container && container.parentNode && container.parentNode.insertAdjacentHTML('beforeend', html);
+    })();
+
+    // Warnings ranked horizontal bar
+    (function(){
+      var labels = ['Duplicates','Overlapping','Off-axis','Missing Imports','Linework'];
+      var values = [40,28,22,18,12];
+      var pairs = labels.map(function(l,i){ return { l: l, v: values[i] }; }).sort(function(a,b){ return b.v - a.v; });
+      var sLabels = pairs.map(function(p){ return p.l; });
+      var sValues = pairs.map(function(p){ return p.v; });
+      var tgt = 20;
+      new Chart(document.getElementById('warnings-horizontal').getContext('2d'), {
+        type: 'horizontalBar',
+        data: { labels: sLabels, datasets: [ { label: 'Count', data: sValues, backgroundColor: MBLUES[2] }, { label: 'Target', data: sLabels.map(function(){ return tgt; }), type: 'line', borderColor: MNEUTRAL[3], backgroundColor: 'rgba(0,0,0,0)', fill: false } ] },
+        options: Object.assign(omadaDefaults('Top Warnings (Ranked)', 'right'), { scales: { xAxes: [ { gridLines: { color: '#333', borderDash: [4,2] } } ], yAxes: [ { gridLines: { color: '#333', borderDash: [4,2] } } ] }, tooltips: { mode: 'index', intersect: false } })
+      });
+    })();
+
+    // RVT Links age buckets
+    new Chart(document.getElementById('links-age-bar').getContext('2d'), {
+      type: 'bar',
+      data: { labels: ['<7d','7–30d','30–90d','>90d'], datasets: [{ label: 'Links', data: [14,6,3,1], backgroundColor: [MTEALS[2], MAMBERS[2], MAMBERS[3], MDANGER[3]] }] },
+      options: Object.assign(omadaDefaults('RVT Links by Last Sync Age', 'right'), { scales: { xAxes: [{ gridLines: { color: '#333', borderDash: [4,2] }}], yAxes: [{ gridLines: { color: '#333', borderDash: [4,2] }}] } })
+    });
+
+    // RVT Links mode
+    new Chart(document.getElementById('links-mode-doughnut').getContext('2d'), {
+      type: 'doughnut',
+      data: { labels: ['Host','Overlay'], datasets: [{ data: [16,8], backgroundColor: [MTEALS[3], MNEUTRAL[3]], borderColor: '#141414', borderWidth: 1, hoverBorderColor: '#e0e0e0' }] },
+      options: Object.assign(omadaDefaults('RVT Links Mode', 'right'), { legend: { display: false }, tooltips: { callbacks: { label: function(tooltipItem, data){ var ds = data.datasets[tooltipItem.datasetIndex]; var val = ds.data[tooltipItem.index]; var total = ds.data.reduce(function(a,b){ return a+b; }, 0); var pct = Math.round(val/total*100); return data.labels[tooltipItem.index] + ': ' + val + ' ('+pct+'%)'; } } } })
+    });
+    (function(){
+      var html = "<div class='omada-legend'><h4>Links Mode Legend</h4><ul>"+
+        "<li><span class='swatch' style='background:"+MTEALS[3] +"'></span><span class='lbl'>Host</span></li>"+
+        "<li><span class='swatch' style='background:"+MNEUTRAL[3] +"'></span><span class='lbl'>Overlay</span></li>"+
+        "</ul></div>";
+      document.querySelector('#links-mode-doughnut').parentNode.insertAdjacentHTML('beforeend', html);
+    })();
+
+    // Views readiness gauge
+    (function(){
+      var on = 320, off = 45; var total = on + off; var pct = Math.round((on/total)*100);
+      document.getElementById('kpi-views').textContent = pct + '%';
+      new Chart(document.getElementById('views-ready-gauge').getContext('2d'), {
+        type: 'doughnut',
+        data: { labels: ['On Sheet','Not On Sheet'], datasets: [{ data: [on, off], backgroundColor: [MTEALS[2], MAMBERS[2]], borderColor: '#141414', borderWidth: 1, hoverBorderColor: '#e0e0e0' }] },
+        options: Object.assign(omadaDefaults('Views Readiness ('+pct+'%)', 'right'), { legend: { display: false }, tooltips: { callbacks: { label: function(tooltipItem, data){ var ds = data.datasets[tooltipItem.datasetIndex]; var val = ds.data[tooltipItem.index]; var total = ds.data.reduce(function(a,b){ return a+b; }, 0); var pct = Math.round(val/total*100); return data.labels[tooltipItem.index] + ': ' + val + ' ('+pct+'%)'; } } } })
+      });
+      var html = "<div class='omada-legend'><h4>Views Readiness</h4><ul>"+
+        "<li><span class='swatch' style='background:"+MTEALS[2] +"'></span><span class='lbl'>On Sheet</span></li>"+
+        "<li><span class='swatch' style='background:"+MAMBERS[2] +"'></span><span class='lbl'>Not On Sheet</span></li>"+
+        "</ul></div>";
+      document.querySelector('#views-ready-gauge').parentNode.insertAdjacentHTML('beforeend', html);
+    })();
+
+    // Next actions + KPI updates
+    (function(){
+      var warnings = 120, critical = 8, linksOld = 4, viewsOff = 45;
+      var health = Math.max(0, 100 - Math.min(100, (warnings/2 + critical*5 + linksOld*4 + viewsOff/2)));
+      document.getElementById('kpi-health').textContent = Math.round(health);
+      document.getElementById('kpi-warnings').textContent = warnings;
+      document.getElementById('kpi-links').textContent = linksOld;
+    })();
+  </script>
+</body>
+</html>
