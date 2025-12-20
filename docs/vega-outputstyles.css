@@ -1,0 +1,535 @@
+/* Vega Dark Theme Output Styles for pyRevit */
+/* Matches WindowBackground/Accent colors from WPF windows */
+
+body {
+    background-color: #000000;
+    color: #F2F2F2;
+    font-family: 'Segoe UI', Consolas, 'Courier New', monospace;
+    font-size: 12pt;
+    height: 100%;
+    margin: 0 0 15px 0;
+    padding: 0;
+    padding-top: 8px;
+    scrollbar-arrow-color: #F0ABFF;
+    scrollbar-base-color: #111;
+    scrollbar-face-color: #333;
+    scrollbar-highlight-color: #F0ABFF;
+    scrollbar-shadow-color: #000;
+    scrollbar-track-color: #111;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    background: #111;
+}
+
+table, th, td {
+    border-bottom: 1px solid #444;
+    padding: 8px;
+}
+
+th {
+    background-color: #F0ABFF;
+    color: #000;
+    font-weight: 600;
+}
+
+tr:nth-child(odd) {
+    background-color: #0a0a0a;
+}
+
+tr:nth-child(even) {
+    background-color: #1a1a1a;
+}
+
+.entry {
+    margin-bottom: 4px;
+    margin-top: 4px;
+    padding-left: 8px;
+    padding-right: 8px;
+    word-wrap: break-word;
+}
+
+.errorentry {
+    background: #331111;
+    border-radius: 4px;
+    border-left: 4px solid #E57373;
+    color: #E57373;
+    margin-top: 12px;
+    padding: 10px;
+}
+
+.logdefault {
+    border-radius: 0;
+    padding: 6px;
+    background: #111;
+    margin: 2px 0;
+}
+
+.logsuccess {
+    background: #1a2f1a;
+    border-left: 4px solid #81C784;
+    color: #81C784;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+.logerror {
+    background: #2f1a1a;
+    border-left: 4px solid #E57373;
+    color: #E57373;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+.logwarning {
+    background: #2f2a1a;
+    border-left: 4px solid #FFB74D;
+    color: #FFB74D;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+.logcritical {
+    background: #2f1a2f;
+    border-left: 4px solid #E91E63;
+    color: #E91E63;
+    padding: 8px;
+    margin: 4px 0;
+    font-weight: bold;
+}
+
+.logdeprecate {
+    background: #2a2a1a;
+    border-left: 4px solid #FFC107;
+    color: #FFC107;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+.coreupdatewarn {
+    background: #2f2a1a;
+    border: 1px solid #FFB74D;
+    border-radius: 6px;
+    color: #FFB74D;
+    padding: 20px;
+    margin: 15px 0;
+}
+
+.inlinewait {
+    background: #222;
+    border-radius: 4px;
+    border: 1px solid #444;
+    color: #F2F2F2;
+    margin: 8px;
+    padding: 10px;
+    word-wrap: break-word;
+}
+
+.emoji {
+    height: 14pt;
+    margin: -4px 0 0 0;
+    vertical-align: middle;
+}
+
+.progressindicator {
+    background: #F0ABFF;
+    border: 0;
+    top: 0;
+    font-size: 4pt;
+    height: 8px;
+    position: fixed;
+    width: 100%;
+}
+
+.progressbar {
+    background: #4FC3F7;
+    border: 0;
+    font-size: 4pt;
+    height: 100%;
+    width: 1%;
+}
+
+.elementlink {
+    background-color: #F0ABFF;
+    border-radius: 4px;
+    color: #000;
+    display: inline-block;
+    height: 20px;
+    font-size: 11pt;
+    font-weight: 600;
+    margin: 3px;
+    padding: 4px 8px;
+    text-align: center;
+    text-decoration: none;
+    vertical-align: middle;
+}
+
+.elementlink:hover {
+    background-color: #4FC3F7;
+    color: #000;
+}
+
+.elementlink:visited {
+    background-color: #81C784;
+    color: #000;
+}
+
+.code {
+    background: #1a1a1a;
+    border: 1px solid #444;
+    border-radius: 4px;
+    color: #F2F2F2;
+    font-family: 'Cascadia Code', 'Fira Code', Monaco, Consolas, 'Courier New', monospace;
+    line-height: 140%;
+    padding: 12px;
+    margin: 8px 0;
+}
+
+.nextpage {
+    page-break-after: always;
+}
+
+/* Test/unit styles */
+.unittest {
+    padding: 6px;
+    background: #111;
+    margin: 2px 0;
+}
+
+.unitteststart {
+    background: #2a2a2a;
+    border-left: 4px solid #F0ABFF;
+    padding: 8px;
+}
+
+.unittestokay {
+    background: #1a2f1a;
+    border-left: 4px solid #81C784;
+    color: #81C784;
+    padding: 6px;
+}
+
+.unittestfail {
+    background: #2f1a1a;
+    border-left: 4px solid #E57373;
+    color: #E57373;
+    padding: 6px;
+}
+
+.unittesterror {
+    background: #2f1a2f;
+    border-left: 4px solid #E91E63;
+    color: #E91E63;
+    padding: 6px;
+}
+
+/* Dashboard elements with dark theme */
+.dashboardRectNormal {
+    background-color: #1a2f1a;
+    border: 2px solid #81C784;
+    font-size: 2.5em;
+    font-variant: all-small-caps;
+    margin: 4px;
+    padding: 12px;
+    color: #81C784;
+    height: 100px;
+    width: 140px;
+    text-align: left;
+    font-weight: bold;
+    display: inline-table;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    text-transform: uppercase;
+    border-radius: 6px;
+}
+
+.dashboardRectMediocre {
+    background-color: #1a2a2f;
+    border: 2px solid #4FC3F7;
+    font-size: 2em;
+    font-variant: all-small-caps;
+    margin: 4px;
+    padding: 12px;
+    color: #4FC3F7;
+    height: 100px;
+    width: 140px;
+    text-align: left;
+    font-weight: bold;
+    display: inline-table;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    text-transform: uppercase;
+    border-radius: 6px;
+}
+
+.dashboardRectMediocre:hover {
+    background-color: #2a3a3f;
+}
+
+.dashboardRectCritical {
+    background-color: #2f1a1a;
+    border: 2px solid #E57373;
+    font-size: 2.5em;
+    margin: 4px;
+    padding: 12px;
+    color: #E57373;
+    height: 100px;
+    width: 140px;
+    text-align: left;
+    font-weight: bold;
+    display: inline-table;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    text-transform: uppercase;
+    border-radius: 6px;
+}
+
+.dashboardRectCritical:hover {
+    background-color: #3f2a2a;
+}
+
+.dashboardSmall {
+    font-size: 0.4em;
+    font-weight: 600;
+}
+
+.dashboardCenter {
+    text-align: center;
+}
+
+.dashboardLink {
+    color: #F2F2F2;
+    text-decoration: none;
+    font-weight: normal;
+    padding: 0px;
+}
+
+.dashboardLink:hover {
+    color: #F0ABFF;
+    text-decoration: underline;
+    font-weight: normal;
+}
+
+.dashboardNoLink {
+    color: #F2F2F2;
+    text-decoration: none;
+    font-weight: normal;
+    padding: 0px;
+}
+
+.dashboardNoLink:hover {
+    color: #F0ABFF;
+    text-decoration: none;
+    font-weight: normal;
+}
+
+/* Vega custom output styles integration */
+.vega-out { 
+    font-family: 'Segoe UI', Arial, sans-serif; 
+    font-size: 12px; 
+    line-height: 1.4; 
+    color: #F2F2F2; 
+}
+
+.vega-out h3 { 
+    margin: 12px 0 6px; 
+    font-size: 14px; 
+    font-weight: 600; 
+    color: #F0ABFF; 
+}
+
+.vega-banner { 
+    padding: 10px 14px; 
+    border-radius: 6px; 
+    margin: 16px 0; 
+    font-weight: 600; 
+}
+
+.vega-banner.success { 
+    background: rgba(129, 199, 132, 0.2); 
+    border: 1px solid #81C784; 
+    color: #81C784; 
+}
+
+.vega-banner.fail { 
+    background: rgba(229, 115, 115, 0.2); 
+    border: 1px solid #E57373; 
+    color: #E57373; 
+}
+
+.vega-banner.info { 
+    background: rgba(79, 195, 247, 0.2); 
+    border: 1px solid #4FC3F7; 
+    color: #4FC3F7; 
+}
+
+.vega-status-line { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    padding: 4px 8px; 
+    border-left: 4px solid #9E9E9E; 
+    background: #111; 
+    margin: 2px 0; 
+}
+
+.vega-status-line.pending { border-color: #9E9E9E; }
+.vega-status-line.active { border-color: #4FC3F7; }
+.vega-status-line.done { border-color: #81C784; }
+.vega-status-line.fail { border-color: #E57373; }
+
+.vega-status-label { 
+    min-width: 120px; 
+    font-weight: 600; 
+}
+
+.vega-table { 
+    border-collapse: collapse; 
+    margin: 10px 0; 
+}
+
+.vega-table th { 
+    text-align: left; 
+    padding: 4px 8px; 
+    background: #111; 
+    color: #F0ABFF; 
+    font-weight: 600; 
+    border-bottom: 1px solid #444; 
+}
+
+.vega-table td { 
+    padding: 4px 8px; 
+    border-bottom: 1px solid #444; 
+}
+
+.vega-badge { 
+    display: inline-block; 
+    padding: 2px 6px; 
+    border-radius: 4px; 
+    font-size: 11px; 
+    font-weight: 600; 
+}
+
+.vega-badge.pending { background: #9E9E9E; color: #000; }
+.vega-badge.active { background: #4FC3F7; color: #000; }
+.vega-badge.done { background: #81C784; color: #000; }
+.vega-badge.fail { background: #E57373; color: #000; }
+
+/* Omada-inspired dashboard cards */
+.omada-grid { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 10px; 
+    margin: 10px 0 14px; 
+}
+
+.omada-card { 
+    background: #121212; 
+    border: 1px solid #2a2a2a; 
+    border-radius: 10px; 
+    padding: 12px 14px; 
+    min-width: 180px; 
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35); 
+}
+
+.omada-card:hover {
+    border-color: #4FC3F7;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+}
+
+.omada-card h4 { 
+    margin: 0 0 6px; 
+    font-size: 12px; 
+    font-weight: 600; 
+    color: #cfd8dc; 
+}
+
+.omada-card .value { 
+    font-size: 26px; 
+    font-weight: 700; 
+    color: #e6e6e6; 
+}
+
+.omada-card .sub { 
+    margin-top: 4px; 
+    font-size: 11px; 
+    color: #9aa5ad; 
+}
+
+.omada-card.info { border-left: 4px solid #26C6DA; }
+.omada-card.warn { border-left: 4px solid #FFCA28; }
+.omada-card.fail { border-left: 4px solid #E57373; }
+.omada-card.ok { border-left: 4px solid #66BB6A; }
+
+.omada-card.info { background: linear-gradient(180deg, rgba(38,198,218,0.08), rgba(18,18,18,0.08)); }
+.omada-card.warn { background: linear-gradient(180deg, rgba(255,202,40,0.08), rgba(18,18,18,0.08)); }
+.omada-card.fail { background: linear-gradient(180deg, rgba(229,115,115,0.10), rgba(18,18,18,0.08)); }
+.omada-card.ok { background: linear-gradient(180deg, rgba(102,187,106,0.08), rgba(18,18,18,0.08)); }
+
+.omada-actions { 
+    background: #0f0f0f; 
+    border: 1px dashed #2a2a2a; 
+    border-radius: 8px; 
+    padding: 10px 12px; 
+    margin: 8px 0 16px; 
+}
+
+.omada-actions ul { 
+    margin: 6px 0 0; 
+}
+
+.omada-actions li { 
+    margin: 4px 0; 
+}
+
+/* External legend block for charts */
+.omada-legend { 
+    margin: 6px 0 10px; 
+    padding: 8px 10px; 
+    border: 1px solid #2a2a2a; 
+    border-radius: 6px; 
+    background: #0f0f0f; 
+}
+.omada-legend h4 { 
+    margin: 0 0 6px; 
+    color: #cfd8dc; 
+    font-size: 14px; 
+    font-weight: 600; 
+}
+.omada-legend ul { 
+    list-style: none; 
+    margin: 0; 
+    padding: 0; 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); 
+    grid-gap: 6px 12px; 
+}
+.omada-legend .swatch { 
+    width: 12px; 
+    height: 12px; 
+    border-radius: 2px; 
+    display: inline-block; 
+    margin-right: 6px; 
+}
+.omada-legend .lbl { 
+    color: #9aa5ad; 
+    font-size: 12px; 
+}
+
+/* Small multiples grid for charts */
+.omada-charts { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+    grid-gap: 12px; 
+    align-items: start; 
+}
+.omada-charts canvas { 
+    display: block; 
+    width: 100% !important; 
+    height: auto !important;
+    max-height: 240px;
+}
+.omada-legend { grid-column: 1 / -1; }
+
+/* Section helpers for sample pages */
+.section { padding: 12px 16px; }
+.section h2 { color: #cfd8dc; font-size: 20px; margin: 8px 0; }

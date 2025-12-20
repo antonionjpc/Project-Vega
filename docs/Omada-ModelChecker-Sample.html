@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Omada Dashboard Sample</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="vega-outputstyles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.min.js"></script>
+  
+</head>
+<body>
+  <div class="section">
+    <h2>Warnings</h2>
+    <div class="card-wrap">
+      <div class="omada-grid">
+        <div class="omada-card warn">
+          <h4>Total Warnings</h4>
+          <div class="value">120</div>
+          <div class="sub">Across all categories</div>
+        </div>
+        <div class="omada-card fail">
+          <h4>Critical Warnings</h4>
+          <div class="value">8</div>
+          <div class="sub">Requires immediate attention</div>
+        </div>
+        <div class="omada-card info">
+          <h4>Dominant Type</h4>
+          <div class="value">40</div>
+          <div class="sub">Duplicates</div>
+        </div>
+      </div>
+    </div>
+    <div class="omada-charts">
+      <canvas id="warnings-doughnut" height="200"></canvas>
+      <canvas id="warnings-line" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>RVT Links</h2>
+    <div class="omada-charts">
+      <canvas id="links-bar" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Views</h2>
+    <div class="card-wrap">
+      <div class="omada-grid">
+        <div class="omada-card ok"><h4>Views</h4><div class="value">365</div><div class="sub">Total</div></div>
+        <div class="omada-card info"><h4>Copied Views</h4><div class="value">42</div><div class="sub">Duplicates</div></div>
+        <div class="omada-card warn"><h4>Views not on Sheet</h4><div class="value">45</div><div class="sub">Need placement</div></div>
+      </div>
+    </div>
+    <div class="omada-charts">
+      <canvas id="views-bar" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Elements</h2>
+    <div class="omada-charts">
+      <canvas id="cat-doughnut" height="200"></canvas>
+      <canvas id="cat-waterfall" height="240"></canvas>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Worksets</h2>
+    <div class="omada-charts">
+      <canvas id="worksets-doughnut" height="200"></canvas>
+      <canvas id="worksets-bubble" height="200"></canvas>
+      <canvas id="worksets-transparency" height="200"></canvas>
+    </div>
+  </div>
+
+  <script>
+    var TITLE = '#e6e6e6';
+    var LABEL = '#cfd8dc';
+    function omadaDefaults(title, legendPosition) {
+      return {
+        title: { display: !!title, text: title || '', fontSize: 20, fontColor: TITLE, fontStyle: 'bold', position: 'top', fullWidth: true, padding: 12 },
+          legend: { display: true, position: legendPosition || 'right', fullWidth: false, labels: { fontColor: LABEL, boxWidth: 12, padding: 16, usePointStyle: true, fontSize: 13 } },
+        tooltips: { enabled: true, intersect: true, backgroundColor: 'rgba(0,0,0,0.85)', displayColors: true, caretSize: 6, titleFontSize: 14, bodyFontSize: 13, footerFontSize: 12 },
+          maintainAspectRatio: true,
+          aspectRatio: 2,
+          layout: { padding: { left: 4, right: 24, top: 0, bottom: 0 } }
+      };
+    }
+    var OMADA = ['#26C6DA','#42A5F5','#7E57C2','#AB47BC','#FF7043','#FFCA28','#66BB6A','#26A69A','#8D6E63','#78909C','#EC407A','#9CCC65'];
+
+    // Warnings doughnut (legend hidden; separate legend below)
+    new Chart(document.getElementById('warnings-doughnut').getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Duplicates','Overlapping','Off-axis','Missing Imports','Linework'],
+        datasets: [{ data: [40,28,22,18,12], backgroundColor: OMADA, borderColor: '#141414', borderWidth: 1, hoverBorderColor: '#e0e0e0' }]
+      },
+      options: Object.assign(omadaDefaults('Warning Count by Type', 'right'), { legend: { display: false } })
+    });
+    // Separate legend
+    (function(){
+      var html = "<div class='omada-legend'><h4>Warnings Legend</h4><ul>"+
+        "<li><span class='swatch' style='background:#26C6DA'></span><span class='lbl'>Duplicates</span></li>"+
+        "<li><span class='swatch' style='background:#42A5F5'></span><span class='lbl'>Overlapping</span></li>"+
+        "<li><span class='swatch' style='background:#7E57C2'></span><span class='lbl'>Off-axis</span></li>"+
+        "<li><span class='swatch' style='background:#AB47BC'></span><span class='lbl'>Missing Imports</span></li>"+
+        "<li><span class='swatch' style='background:#FF7043'></span><span class='lbl'>Linework</span></li>"+
+        "</ul></div>";
+      var container = document.getElementById('warnings-doughnut');
+      if (container && container.parentNode) {
+        container.parentNode.insertAdjacentHTML('beforeend', html);
+      }
+    })();
+
+    // Warnings line
+    new Chart(document.getElementById('warnings-line').getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: ['Duplicates','Overlapping','Off-axis','Missing Imports','Linework'],
+        datasets: [{ label: 'Warnings', data: [40,28,22,18,12], backgroundColor: '#EC407A', borderColor: '#EC407A', fill: false }]
+      },
+      options: omadaDefaults('Warnings by Type (Line)', 'right')
+    });
+
+    // Views bar (dotted grid, compact)
+    new Chart(document.getElementById('views-bar').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['On Sheet','Not On Sheet'],
+        datasets: [{ label: 'Views', data: [320,45], backgroundColor: ['#42A5F5','#FFCA28'] }]
+      },
+      options: Object.assign(omadaDefaults('Views On vs Not On Sheet', 'right'), { scales: { xAxes: [{ gridLines: { color: '#333', borderDash: [4,2] }}], yAxes: [{ gridLines: { color: '#333', borderDash: [4,2] }}] } })
+    });
+
+    // RVT Links: Pinned vs Unpinned
+    new Chart(document.getElementById('links-bar').getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: ['Pinned','Unpinned'],
+        datasets: [{ label: 'RVT Links', data: [18,6], backgroundColor: ['#66BB6A','#FF7043'] }]
+      },
+      options: Object.assign(omadaDefaults('Pinned vs Unpinned Links', 'right'), { scales: { xAxes: [{ gridLines: { color: '#333', borderDash: [4,2] }}], yAxes: [{ gridLines: { color: '#333', borderDash: [4,2] }}] } })
+    });
+
+    // Elements by Category doughnut (legend hidden; external legend)
+    new Chart(document.getElementById('cat-doughnut').getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Walls','Floors','Doors','Windows','Ceilings','Rooms','Furniture','Columns','Roofs','Stairs'],
+        datasets: [{ data: [5200,3100,1800,1600,1400,1200,900,800,700,600], backgroundColor: OMADA, borderColor: '#141414', borderWidth: 1, hoverBorderColor: '#e0e0e0' }]
+      },
+      options: Object.assign(omadaDefaults('Element Count by Category', 'right'), { legend: { display: false } })
+    });
+    // Separate legend for categories
+    (function(){
+      var catLabels = ['Walls','Floors','Doors','Windows','Ceilings','Rooms','Furniture','Columns','Roofs','Stairs'];
+      var html = "<div class='omada-legend'><h4>Categories Legend</h4><ul>" +
+        catLabels.map(function(lbl, i){ return "<li><span class='swatch' style='background:"+OMADA[i%OMADA.length]+"'></span><span class='lbl'>"+lbl+"</span></li>"; }).join('') +
+        "</ul></div>";
+      document.querySelector('#cat-doughnut').parentNode.insertAdjacentHTML('beforeend', html);
+    })();
+
+    // Elements waterfall (stacked bars + line)
+    (function() {
+      var labels = ['Walls','Floors','Doors','Windows','Ceilings','Rooms','Furniture','Columns','Roofs','Stairs'];
+      var deltas = [5200,3100,1800,1600,1400,1200,900,800,700,600];
+      var baseline = [], change = [], colors = [], cumulative = [];
+      var cur = 0;
+      deltas.forEach(function(d){ baseline.push(cur); change.push(Math.abs(d)); colors.push(d >= 0 ? '#66BB6A' : '#E57373'); cur += d; cumulative.push(cur); });
+      new Chart(document.getElementById('cat-waterfall').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            { label: 'Baseline', data: baseline, backgroundColor: 'rgba(0,0,0,0)', stack: 'stack1' },
+            { label: 'Change', data: change, backgroundColor: colors, stack: 'stack1' },
+            { label: 'Cumulative', data: cumulative, type: 'line', borderColor: '#42A5F5', backgroundColor: 'rgba(0,0,0,0)', fill: false }
+          ]
+        },
+        options: Object.assign(omadaDefaults('Elements by Category (Waterfall)', 'right'), { scales: { xAxes: [{ stacked: true }], yAxes: [{ stacked: true }] } })
+      });
+    })();
+
+    // Worksets doughnut (legend hidden; external legend)
+    new Chart(document.getElementById('worksets-doughnut').getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Core','Envelopes','Interiors','MEP','Site','Unassigned'],
+        datasets: [{ data: [2200,1600,1400,1800,400,200], backgroundColor: OMADA, borderColor: '#141414', borderWidth: 1, hoverBorderColor: '#e0e0e0' }]
+      },
+      options: Object.assign(omadaDefaults('Element Count by Workset', 'right'), { legend: { display: false } })
+    });
+    // Separate legend for worksets
+    (function(){
+      var wsLabels = ['Core','Envelopes','Interiors','MEP','Site','Unassigned'];
+      var html = "<div class='omada-legend'><h4>Worksets Legend</h4><ul>" +
+        wsLabels.map(function(lbl, i){ return "<li><span class='swatch' style='background:"+OMADA[i%OMADA.length]+"'></span><span class='lbl'>"+lbl+"</span></li>"; }).join('') +
+        "</ul></div>";
+      document.querySelector('#worksets-doughnut').parentNode.insertAdjacentHTML('beforeend', html);
+    })();
+
+    // Worksets bubble (transparent overlap)
+    new Chart(document.getElementById('worksets-bubble').getContext('2d'), {
+      type: 'bubble',
+      data: {
+        datasets: [{ label: 'Worksets', data: [{x:1,y:2200,r:22},{x:2,y:1600,r:18},{x:3,y:1400,r:16},{x:4,y:1800,r:19},{x:5,y:400,r:8},{x:6,y:200,r:6}], backgroundColor: 'rgba(38,166,154,0.5)' }]
+      },
+      options: Object.assign(omadaDefaults('Worksets Distribution (Bubble)', 'right'), { scales: { xAxes: [{ ticks: { beginAtZero: true }, gridLines: { color: '#333', borderDash: [4,2] }}], yAxes: [{ ticks: { beginAtZero: true }, gridLines: { color: '#333', borderDash: [4,2] }}] } })
+    });
+
+      // Worksets transparency bubble (transparent overlap)
+      new Chart(document.getElementById('worksets-transparency').getContext('2d'), {
+        type: 'bubble',
+        data: {
+          datasets: [{ label: 'Transparent Elements', data: [{x:1,y:120,r:12},{x:2,y:85,r:10},{x:3,y:64,r:9},{x:4,y:96,r:11},{x:5,y:12,r:6},{x:6,y:6,r:5}], backgroundColor: 'rgba(255,112,67,0.5)' }]
+        },
+        options: Object.assign(omadaDefaults('Transparency by Workset (Bubble)', 'right'), { scales: { xAxes: [{ ticks: { beginAtZero: true }, gridLines: { color: '#333', borderDash: [4,2] }}], yAxes: [{ ticks: { beginAtZero: true }, gridLines: { color: '#333', borderDash: [4,2] }}] } })
+      });
+
+      // Category count bubble (top categories)
+      (function() {
+        var catBubble = document.createElement('canvas');
+        catBubble.setAttribute('height', '200');
+        document.getElementById('cat-doughnut').parentNode.appendChild(catBubble);
+        new Chart(catBubble.getContext('2d'), {
+          type: 'bubble',
+          data: {
+            datasets: [{ label: 'Categories', data: [{x:1,y:5200,r:25},{x:2,y:3100,r:20},{x:3,y:1800,r:16},{x:4,y:1600,r:15},{x:5,y:1400,r:14},{x:6,y:1200,r:13},{x:7,y:900,r:12},{x:8,y:800,r:11},{x:9,y:700,r:10},{x:10,y:600,r:9}], backgroundColor: '#7E57C2' }]
+          },
+          options: Object.assign(omadaDefaults('Category Count (Bubble)', 'right'), { scales: { xAxes: [{ ticks: { beginAtZero: true }}], yAxes: [{ ticks: { beginAtZero: true }}] } })
+        });
+      })();
+  </script>
+</body>
+</html>

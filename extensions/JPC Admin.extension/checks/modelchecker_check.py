@@ -6,6 +6,8 @@ from pyrevit import revit, DB
 from pyrevit.compat import get_elementid_value_func
 
 from pyrevit.preflight import PreflightTestCase
+from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_doughnut_dataset, make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart
+from ui.omada_dashboard import warnings_summary, kpi_row
 
 # webpage with explanations of bad practices in revit maybe it could be configurable in the future?
 WIKI_ARTICLE = "https://www.modelical.com/en/gdocs/revit-arc-best-practices/"
@@ -13,6 +15,25 @@ WIKI_ARTICLE = "https://www.modelical.com/en/gdocs/revit-arc-best-practices/"
 # LISTS
 # COLORS for chart.js graphs - chartCategories.randomize_colors() sometimes
 # creates COLORS which are not distunguishable or visible
+
+def _variant_for(count, threshold):
+    """Map a metric value and threshold to an Omada card variant.
+
+    - ok: zero issues
+    - warn: below threshold (minor)
+    - fail: meets or exceeds threshold (major)
+    - info: fallback when threshold is not provided
+    """
+    try:
+        # Handle None or non-numeric thresholds gracefully
+        if threshold is None:
+            return "ok" if (count or 0) == 0 else "info"
+        # Numeric comparison
+        if (count or 0) == 0:
+            return "ok"
+        return "warn" if count < threshold else "fail"
+    except Exception:
+        return "info"
 COLORS = 10 * [
     "#ffc299",
     "#ff751a",
@@ -749,103 +770,149 @@ def checkModel(doc, output):
         rvtlinks_data = zip(*[rvtlinkdocsNameFormated, rvtlink_instance_name_formated, rvtlink_instance_pinned])
 
         output.print_table(rvtlinks_data, columns=['Instance File Name', 'Instance Name', 'Pinned status'], formats=None, title='', last_line_style='')
-        # Make row
-        htmlRowRVTlinks = (
-            dashboardRectMaker(rvtlinksCount, "RVTLinks", rvtlinksTres) + 
-            dashboardRectMaker(rvtlinkspinnedCountTrue, "RVTLinks<br>pinned", rvtlinksPinnedTres)
-        )
-        dashboardLeftMaker(htmlRowRVTlinks)
+        # Omada KPI row
+        kpi_row(output, [
+            {
+                "title": "RVTLinks",
+                "value": str(rvtlinksCount),
+                "subtext": "",
+                "variant": _variant_for(rvtlinksCount, rvtlinksTres),
+            },
+            {
+                "title": "RVTLinks<br>pinned",
+                "value": str(rvtlinkspinnedCountTrue),
+                "subtext": "",
+                "variant": _variant_for(rvtlinkspinnedCountTrue, rvtlinksPinnedTres),
+            },
+        ])
+
+        # Small multiples container for RVT Links charts
+        output.print_html("<div class='omada-charts'>")
+        try:
+            pinned = rvtlinkspinnedCountTrue
+            unpinned = max(rvtlinksCount - rvtlinkspinnedCountTrue, 0)
+            make_bar_chart(
+                output,
+                "Pinned vs Unpinned Links",
+                ["Pinned", "Unpinned"],
+                [
+                    {"label": "RVT Links", "data": [pinned, unpinned], "color": "#66BB6A"}
+                ],
+            )
+        except Exception:
+            pass
+        output.print_html("</div>")
 
     output.print_md("---")
     ## Views dashboard section
     # print Views section header
     output.print_md("# Views")
 
-    # Make row
-    htmlRowViews = (
-        dashboardRectMaker(viewCount, "Views", viewTres)
-        + dashboardRectMaker(
-            copiedView, "Copied Views", copiedViewTres
+    # Omada KPI row
+    kpi_row(output, [
+        {"title": "Views", "value": str(viewCount), "subtext": "", "variant": _variant_for(viewCount, viewTres)},
+        {"title": "Copied Views", "value": str(copiedView), "subtext": "", "variant": _variant_for(copiedView, copiedViewTres)},
+        {"title": "Views<br>not on Sheet", "value": str(viewsNotOnSheet), "subtext": "", "variant": _variant_for(viewsNotOnSheet, viewNotOnSheetTres)},
+    ])
+
+    # Bar chart: Views on vs not on sheet
+    try:
+        on_sheet = max(viewCount - viewsNotOnSheet, 0)
+        make_bar_chart(
+            output,
+            "Views On vs Not On Sheet",
+            ["On Sheet", "Not On Sheet"],
+            [
+                {"label": "Views", "data": [on_sheet, viewsNotOnSheet], "color": "#42A5F5"}
+            ],
         )
-        + dashboardRectMaker(
-            viewsNotOnSheet,
-            "Views<br>not on Sheet",
-            viewNotOnSheetTres
-        )
-    )
-    dashboardLeftMaker(htmlRowViews)
+    except Exception:
+        pass
 
     ## ViewTemplates dashboard section
     # print ViewTemplates section header
     output.print_md("# View Templates")
 
-    # Make row
-    htmlRowViews = (
-        dashboardRectMaker(len(viewTemplates), "View Templates", viewTemplatesTres)
-        + dashboardRectMaker(unusedViewTemplatesCount, "Unused View Templates", unusedViewTemplateTres)
-
-    )
-    dashboardLeftMaker(htmlRowViews)
+    # Omada KPI row
+    kpi_row(output, [
+        {"title": "View Templates", "value": str(len(viewTemplates)), "subtext": "", "variant": _variant_for(len(viewTemplates), viewTemplatesTres)},
+        {"title": "Unused View Templates", "value": str(unusedViewTemplatesCount), "subtext": "", "variant": _variant_for(unusedViewTemplatesCount, unusedViewTemplateTres)},
+    ])
 
     ## Schedule dashboard section
     # print Schedules section header
     output.print_md("# Schedules")
 
-    # Make row
-    htmlRowSchedules = (
-        dashboardRectMaker(
-            scheduleCount, "Schedules", scheduleTres
-        )
-        + dashboardRectMaker(
-            scheduleNotOnSheet,
-            "Schedules<br>not on Sheet",
-            schedulesNotOnSheetTres
-        )
-    )
-    dashboardLeftMaker(htmlRowSchedules)
+    # Omada KPI row
+    kpi_row(output, [
+        {"title": "Schedules", "value": str(scheduleCount), "subtext": "", "variant": _variant_for(scheduleCount, scheduleTres)},
+        {"title": "Schedules<br>not on Sheet", "value": str(scheduleNotOnSheet), "subtext": "", "variant": _variant_for(scheduleNotOnSheet, schedulesNotOnSheetTres)},
+    ])
 
     ## Sheets dashboard section
     # print Sheets section header
     output.print_md("# Sheets")
 
-    # Make row
-    htmlRowSheets = (
-        dashboardRectMaker(sheetCount, "Sheets", sheetsTres)
-    )
-    dashboardLeftMaker(htmlRowSheets)
+    # Omada KPI row
+    kpi_row(output, [
+        {"title": "Sheets", "value": str(sheetCount), "subtext": "", "variant": _variant_for(sheetCount, sheetsTres)},
+    ])
 
     ## Warnings dashboard section
     # print Warnings section header
     output.print_md("# Warnings")
     # Make row
     if allWarningsCount != 0:
-        htmlRowWarnings = (
-            dashboardRectMaker(
-                allWarningsCount, "Warnings", warningsTres
-            )
-            + dashboardRectMaker(
-                criticalWarningCount,
-                "Critical <br>Warnings",
-                criticalWarningsTres
-            )
-        )
-        dashboardLeftMaker(htmlRowWarnings)
-        # warnings count per type doughnut
+        # Omada KPI row
+        kpi_row(output, [
+            {"title": "Warnings", "value": str(allWarningsCount), "subtext": "", "variant": _variant_for(allWarningsCount, warningsTres)},
+            {"title": "Critical <br>Warnings", "value": str(criticalWarningCount), "subtext": "", "variant": _variant_for(criticalWarningCount, criticalWarningsTres)},
+        ])
+        # Omada-style KPI summary
+        try:
+            # Determine dominant warning type
+            top_label = None
+            top_count = None
+            if warnDescriptionHeadings and warnSet:
+                # warnSet aligns with labels
+                max_idx = max(range(len(warnSet)), key=lambda i: warnSet[i])
+                top_label = warnDescriptionHeadings[max_idx]
+                top_count = warnSet[max_idx]
+            warnings_summary(output, allWarningsCount, criticalWarningCount, top_label, top_count)
+        except Exception:
+            pass
+
+        # warnings charts: small multiples grid
+        output.print_html("<div class='omada-charts'>")
+        # warnings count per type doughnut (legend outside)
         chartWarnings = output.make_doughnut_chart()
-        chartWarnings.options.title = {
-            "display": True,
-            "text": "Warning Count by Type",
-            "fontSize": 25,
-            "fontColor": "#000",
-            "fontStyle": "bold",
-            "position": "left"
-        }
-        chartWarnings.options.legend = {"position": "top", "fullWidth": False}
+        apply_omada_defaults(chartWarnings, title_text="Warning Count by Type", legend_position="right")
+        chartWarnings.options.legend["display"] = False
         chartWarnings.data.labels = [x.encode('UTF-8') for x in warnDescriptionHeadings]
         set_w = chartWarnings.data.new_dataset("Not Standard")
         set_w.data = warnSet
-        set_w.backgroundColor = COLORS
+        set_w.backgroundColor = segment_colors_for(len(warnDescriptionHeadings))
+        style_doughnut_dataset(set_w)
+        chartWarnings.set_height(140)
+        chartWarnings.set_width(360)
         chartWarnings.draw()
+        try:
+            from ui.chart_theme import print_legend
+            print_legend(output, chartWarnings.data.labels, set_w.backgroundColor, title="Warnings Legend")
+        except Exception:
+            pass
+
+        # Line chart: Warning counts by type
+        try:
+            make_line_chart(
+                output,
+                "Warnings by Type (Line)",
+                [x.encode('UTF-8') for x in warnDescriptionHeadings],
+                [{"label": "Warnings", "data": warnSet, "color": "#EC407A"}],
+            )
+        except Exception:
+            pass
+        output.print_html("</div>")
     else:
         output.print_md("No warnings, good job!")
 
@@ -853,41 +920,30 @@ def checkModel(doc, output):
     # print Materials section header
     output.print_md("# Materials")
 
-    # Make row
-    htmlRowMaterials = (
-        dashboardRectMaker(
-            materialCount, "Materials", materialsTres
-        )
-    )
-    dashboardLeftMaker(htmlRowMaterials)
+    # Omada KPI row
+    kpi_row(output, [
+        {"title": "Materials", "value": str(materialCount), "subtext": "", "variant": _variant_for(materialCount, materialsTres)},
+    ])
 
     ## Line patterns dashboard section
     # print Line patterns section header
     output.print_md("# Line patterns")
 
-    # Make row
-    htmlRowLinePatterns = (dashboardRectMaker(
-            linePatternCount, "Line Patterns", linePatternsTres
-        )
-    )
-    dashboardLeftMaker(htmlRowLinePatterns)
+    # Omada KPI row
+    kpi_row(output, [
+        {"title": "Line Patterns", "value": str(linePatternCount), "subtext": "", "variant": _variant_for(linePatternCount, linePatternsTres)},
+    ])
 
     ## DWGs dashboard section
     # print DWGs section header
     output.print_md("# DWGs")
 
-    # Make row
-    htmlRowDWGs = (dashboardRectMaker(
-            importedDwg, "Imported DWGs", importedDwgTres
-        )
-        + dashboardRectMaker(
-            linkedDwg, "Linked DWGs", linkedDwgTres
-        )
-        + dashboardRectMaker(
-            dwgNotCurrentView, "DWGs in 3D", dwgNotCurrentViewTres
-        )
-    )
-    dashboardLeftMaker(htmlRowDWGs)
+    # Omada KPI row
+    kpi_row(output, [
+        {"title": "Imported DWGs", "value": str(importedDwg), "subtext": "", "variant": _variant_for(importedDwg, importedDwgTres)},
+        {"title": "Linked DWGs", "value": str(linkedDwg), "subtext": "", "variant": _variant_for(linkedDwg, linkedDwgTres)},
+        {"title": "DWGs in 3D", "value": str(dwgNotCurrentView), "subtext": "", "variant": _variant_for(dwgNotCurrentView, dwgNotCurrentViewTres)},
+    ])
 
     ## Loadable Families dashboard section
     # print Loadable Families section header
@@ -951,26 +1007,13 @@ def checkModel(doc, output):
 
     graphCatHeadings = [x.encode("UTF8") for x in graphCatHeadings]
 
-    # Make row
-    htmlRowLoadableFamilies = (
-        dashboardRectMaker(familyCount, "Families", familiesTres)
-        + dashboardRectMaker(
-            inPlaceFamilyCount,
-            "In Place <br>Families",
-            inPlaceFamilyTres
-        )
-        + dashboardRectMaker(
-            NotParamFamiliesCount,
-            "Families <br>not parametric",
-            notParamFamiliesTres
-        )
-        + dashboardRectMaker(
-            generic_model_elements_count, 
-            "Generic models", 
-            genericModelTres    
-        )
-    )
-    dashboardLeftMaker(htmlRowLoadableFamilies)
+    # Omada KPI row
+    kpi_row(output, [
+        {"title": "Families", "value": str(familyCount), "subtext": "", "variant": _variant_for(familyCount, familiesTres)},
+        {"title": "In Place <br>Families", "value": str(inPlaceFamilyCount), "subtext": "", "variant": _variant_for(inPlaceFamilyCount, inPlaceFamilyTres)},
+        {"title": "Families <br>not parametric", "value": str(NotParamFamiliesCount), "subtext": "", "variant": _variant_for(NotParamFamiliesCount, notParamFamiliesTres)},
+        {"title": "Generic models", "value": str(generic_model_elements_count), "subtext": "", "variant": _variant_for(generic_model_elements_count, genericModelTres)},
+    ])
 
 
     if inPlaceFamilyCount != 0:
@@ -987,20 +1030,12 @@ def checkModel(doc, output):
 
         # categories OUTPUT
         chartFCategories = output.make_doughnut_chart()
-        chartFCategories.options.title = {
-            "display": True,
-            "text": "InPlace Family Count by Category",
-            "fontSize": 25,
-            "fontColor": "#000",
-            "fontStyle": "bold",
-            "position": "left"
-        }
+        apply_omada_defaults(chartFCategories, "InPlace Family Count by Category", legend_position="right")
         chartFCategories.data.labels = graphFCatHeadings
         set_a = chartFCategories.data.new_dataset("Not Standard")
         set_a.data = fCatSet
-
-        set_a.backgroundColor = COLORS
-        # chartFCategories.randomize_colors()
+        set_a.backgroundColor = segment_colors_for(len(fCatSet))
+        style_doughnut_dataset(set_a)
         # scaling graph according to categories count - size of graph is
         # measured with legend which can be quite complex
         catFCount = len(graphFCatHeadings)
@@ -1019,83 +1054,102 @@ def checkModel(doc, output):
     # print Text Notes section header
     output.print_md("# Text Notes")
 
-    # Make row
-    htmlRowTextNotes = (dashboardRectMaker(
-            textnoteWFcount,
-            "Text - Width <br>Factor changed",
-            textnoteWFtres
-        )
-        + dashboardRectMaker(
-            capsCount, "Text - AllCaps", textnoteCaps
-        )
-    )
-    dashboardLeftMaker(htmlRowTextNotes)
+    # Omada KPI row
+    kpi_row(output, [
+        {
+            "title": "Text - Width <br>Factor changed",
+            "value": str(textnoteWFcount),
+            "subtext": "",
+            "variant": _variant_for(textnoteWFcount, textnoteWFtres),
+        },
+        {
+            "title": "Text - AllCaps",
+            "value": str(capsCount),
+            "subtext": "",
+            "variant": _variant_for(capsCount, textnoteCaps),
+        },
+    ])
 
     ## System families dashboard section
     # print System families section header
     output.print_md("# System Families")
 
-    # Make row
-    htmlRowTextNotes = (dashboardRectMaker(
-            ramp_collector, "Ramps", rampTres)
-        + dashboardRectMaker(
-            archColumn_collector,
-            "Architecural <br>Columns",
-            archTres
-        )
-        + dashboardRectMaker(
-            activated_analytical_model_elements_count, 
-            "elements with analytical model activated", 
-            activated_analytical_model_elements_count_tres   
-        )
-    )
-    dashboardLeftMaker(htmlRowTextNotes)
+    # Omada KPI row
+    kpi_row(output, [
+        {
+            "title": "Ramps",
+            "value": str(ramp_collector),
+            "subtext": "",
+            "variant": _variant_for(ramp_collector, rampTres),
+        },
+        {
+            "title": "Architecural <br>Columns",
+            "value": str(archColumn_collector),
+            "subtext": "",
+            "variant": _variant_for(archColumn_collector, archTres),
+        },
+        {
+            "title": "elements with analytical model activated",
+            "value": str(activated_analytical_model_elements_count),
+            "subtext": "",
+            "variant": _variant_for(activated_analytical_model_elements_count, activated_analytical_model_elements_count_tres),
+        },
+    ])
 
 
     ## Groups dashboard section
     # print Groups section header
     output.print_md("# Groups")
-    # Make row
-    htmlRowGroupsTypes = (
-        dashboardRectMaker(
-            detailGroupTypeCount,
-            "Detail Group <br>Types",
-            detailGroupTypeTres
-        )
-        + dashboardRectMaker(
-            modelGroupTypeCount,
-            "Model Group <br>Types",
-            modelGroupTypeTres
-        )
-    )
-    dashboardLeftMaker(htmlRowGroupsTypes)
+    # Types row
+    kpi_row(output, [
+        {
+            "title": "Detail Group <br>Types",
+            "value": str(detailGroupTypeCount),
+            "variant": _variant_for(detailGroupTypeCount, detailGroupTypeTres),
+            "subtext": "",
+        },
+        {
+            "title": "Model Group <br>Types",
+            "value": str(modelGroupTypeCount),
+            "variant": _variant_for(modelGroupTypeCount, modelGroupTypeTres),
+            "subtext": "",
+        },
+    ])
 
-    htmlRowGroups = (dashboardRectMaker(
-            detailGroupCount, "Detail Groups", detailGroupTres
-        )
-        + dashboardRectMaker(
-            modelGroupCount, "Model Groups", modelGroupTres
-        )
-    )
-    dashboardLeftMaker(htmlRowGroups)
+    # Instances row
+    kpi_row(output, [
+        {
+            "title": "Detail Groups",
+            "value": str(detailGroupCount),
+            "variant": _variant_for(detailGroupCount, detailGroupTres),
+            "subtext": "",
+        },
+        {
+            "title": "Model Groups",
+            "value": str(modelGroupCount),
+            "variant": _variant_for(modelGroupCount, modelGroupTres),
+            "subtext": "",
+        },
+    ])
 
     ## Reference Planes dashboard section
     # print Reference Planes section header
     output.print_md("# Reference Planes")
-    # Make row
-    htmlRowRefPlanes = (
-        dashboardRectMaker(
-            noNameRefPCount,
-            "NoName <br>Reference Planes",
-            noNameRefPTres
-        )
-        + dashboardRectMaker(
-            RefPCount,
-            "Reference Planes",
-            RefPTres
-        )
-    )
-    dashboardLeftMaker(htmlRowRefPlanes)
+    # Omada KPI row
+    kpi_row(output, [
+        {
+            "title": "NoName <br>Reference Planes",
+            "value": str(noNameRefPCount),
+            "variant": _variant_for(noNameRefPCount, noNameRefPTres),
+            "subtext": "",
+        },
+        {
+            "title": "Reference Planes",
+            "value": str(RefPCount),
+            "variant": _variant_for(RefPCount, RefPTres),
+            "subtext": "",
+        },
+    ])
 
     ## Phases dashboard section
     # print Phases section header
@@ -1108,47 +1162,80 @@ def checkModel(doc, output):
     # print Elements count section header
     output.print_md("# Elements count")
 
-    # Make row
-    htmlRowElementsCount = (dashboardRectMaker(
-            elementCount, "Elements", elementsTres
-        )
-    )
-    dashboardLeftMaker(htmlRowElementsCount)
+    # Omada KPI row
+    kpi_row(output, [
+        {
+            "title": "Elements",
+            "value": str(elementCount),
+            "variant": _variant_for(elementCount, elementsTres),
+            "subtext": "",
+        },
+    ])
 
     # divider
     print("\n\n\n\n")
 
-    # categories OUTPUT
+    # categories OUTPUT (small multiples grid)
+    output.print_html("<div class='omada-charts'>")
     chartCategories = output.make_doughnut_chart()
-    chartCategories.options.title = {
-        "display": True,
-        "text": "Element Count by Category",
-        "fontSize": 25,
-        "fontColor": "#000",
-        "fontStyle": "bold",
-    }
+    apply_omada_defaults(chartCategories, "Element Count by Category", legend_position="right")
+    chartCategories.options.legend["display"] = False
     chartCategories.data.labels = graphCatHeadings
     set_a = chartCategories.data.new_dataset("Not Standard")
     set_a.data = catSet
 
-    set_a.backgroundColor = COLORS
+    set_a.backgroundColor = segment_colors_for(len(catSet))
+    style_doughnut_dataset(set_a)
     # chartCategories.randomize_colors()
     # scaling graph according to categories count - size of graph is measured
     # with legend which can be quite complex
     catCount = len(graphCatHeadings)
     if catCount < 60:
-        chartCategories.set_height(150)
+        chartCategories.set_height(120)
     elif catCount < 85:
-        chartCategories.set_height(200)
+        chartCategories.set_height(140)
     elif catCount < 100:
-        chartCategories.set_height(250)
+        chartCategories.set_height(160)
     else:
-        chartCategories.set_height(300)
+        chartCategories.set_height(180)
+    chartCategories.set_width(380)
 
     chartCategories.draw()
+    # Separate legend
+    try:
+        from ui.chart_theme import print_legend
+        print_legend(output, chartCategories.data.labels, set_a.backgroundColor, title="Categories Legend")
+    except Exception:
+        pass
+
+    # Waterfall chart: Cumulative element count by category (top 15)
+    try:
+        # Prepare top categories by count
+        top_pairs = sorted(zip(graphCatHeadings, catSet), key=lambda p: p[1], reverse=True)[:15]
+        wf_labels = [p[0] for p in top_pairs]
+        wf_deltas = [p[1] for p in top_pairs]
+        make_waterfall_chart(output, "Elements by Category (Waterfall)", wf_labels, wf_deltas, start=0)
+    except Exception:
+        pass
 
     # divider
     print("\n\n\n\n")
+
+    # Bubble chart: Category counts (bubble)
+    try:
+        import math
+        max_cat = max(catSet) if catSet else 1
+        cat_points = []
+        for i in range(len(catSet)):
+            val = catSet[i]
+            radius = int(25 * (math.sqrt(val) / math.sqrt(max_cat))) if max_cat > 0 else 6
+            radius = max(6, min(25, radius))
+            cat_points.append({"x": i+1, "y": val, "r": radius})
+        make_bubble_groups_chart(output, "Category Count (Bubble)", [{"label": "Categories", "points": cat_points, "color": "#7E57C2"}])
+    except Exception:
+        pass
+
+    output.print_html("</div>")
 
     # elements by workset graph
     worksetNames = []
@@ -1159,23 +1246,48 @@ def checkModel(doc, output):
         .WhereElementIsNotElementType()
         .ToElements()
     )
+    transparentCounts = {}
     if doc.IsWorkshared:
         worksetTable = doc.GetWorksetTable()
         for element in elcollector:
-            worksetId = element.WorksetId
-            worksetKind = str(worksetTable.GetWorkset(worksetId).Kind)
-            if worksetKind == "UserWorkset":
-                worksetName = worksetTable.GetWorkset(worksetId).Name
-                if hasattr(element, "Name") and hasattr(element, "Category") and hasattr(element.Category, "Name"):
-                    if element.Name not in ('DefaultLocation', '', None) or element.Category.Name not in ('', None):
-                        # Removes the location objects from the list as well as empty elements or proxies
-                        if worksetName not in worksetNames:
-                            worksetNames.append(worksetName)
-                        graphWorksetsData.append(worksetName)
-                else:
-                    if "Unassigned" not in worksetNames:
-                        worksetNames.append("Unassigned")
-                    graphWorksetsData.append("Unassigned")
+            try:
+                worksetId = element.WorksetId
+                worksetKind = str(worksetTable.GetWorkset(worksetId).Kind)
+                if worksetKind == "UserWorkset":
+                    worksetName = worksetTable.GetWorkset(worksetId).Name
+                    if hasattr(element, "Name") and hasattr(element, "Category") and hasattr(element.Category, "Name"):
+                        if element.Name not in ('DefaultLocation', '', None) or element.Category.Name not in ('', None):
+                            # Removes the location objects from the list as well as empty elements or proxies
+                            if worksetName not in worksetNames:
+                                worksetNames.append(worksetName)
+                            graphWorksetsData.append(worksetName)
+                            # Transparency detection: check for a parameter named 'Transparency' with value > 0
+                            is_transparent = False
+                            try:
+                                for p in element.Parameters:
+                                    if hasattr(p, 'Definition') and p.Definition and getattr(p.Definition, 'Name', '') == 'Transparency':
+                                        val = None
+                                        try:
+                                            val = p.AsInteger()
+                                        except Exception:
+                                            try:
+                                                val = p.AsDouble()
+                                            except Exception:
+                                                val = None
+                                        if val and val > 0:
+                                            is_transparent = True
+                                            break
+                            except Exception:
+                                pass
+                            if is_transparent:
+                                transparentCounts[worksetName] = transparentCounts.get(worksetName, 0) + 1
+                    else:
+                        if "Unassigned" not in worksetNames:
+                            worksetNames.append("Unassigned")
+                        graphWorksetsData.append("Unassigned")
+                        # Unassigned transparency check omitted
+            except Exception:
+                pass
 
     # print worksetNames
     # sorting results in chart legend
@@ -1186,19 +1298,16 @@ def checkModel(doc, output):
 
     # Worksets OUTPUT print chart only when file is workshared
     if worksetNames:
+        output.print_html("<div class='omada-charts'>")
         chartWorksets = output.make_doughnut_chart()
-        chartWorksets.options.title = {
-            "display": True,
-            "text": "Element Count by Workset",
-            "fontSize": 25,
-            "fontColor": "#000",
-            "fontStyle": "bold",
-        }
+        apply_omada_defaults(chartWorksets, "Element Count by Workset", legend_position="right")
+        chartWorksets.options.legend["display"] = False
         chartWorksets.data.labels = worksetNames
         set_a = chartWorksets.data.new_dataset("Not Standard")
         set_a.data = worksetsSet
 
-        set_a.backgroundColor = COLORS
+        set_a.backgroundColor = segment_colors_for(len(worksetsSet))
+        style_doughnut_dataset(set_a)
 
         worksetsCount = len(worksetNames)
         if worksetsCount < 15:
@@ -1206,8 +1315,44 @@ def checkModel(doc, output):
         elif worksetsCount < 30:
             chartWorksets.set_height(160)
         else:
-            chartWorksets.set_height(200)
-            chartWorksets.draw()
+            chartWorksets.set_height(160)
+        chartWorksets.set_width(360)
+        chartWorksets.draw()
+        # Separate legend
+        try:
+            from ui.chart_theme import print_legend
+            print_legend(output, chartWorksets.data.labels, set_a.backgroundColor, title="Worksets Legend")
+        except Exception:
+            pass
+
+        # Bubble chart: Workset element sizes
+        try:
+            import math
+            max_ws = max(worksetsSet) if worksetsSet else 1
+            points = []
+            for i in range(len(worksetsSet)):
+                val = worksetsSet[i]
+                radius = int(25 * (math.sqrt(val) / math.sqrt(max_ws))) if max_ws > 0 else 6
+                radius = max(6, min(25, radius))
+                points.append({"x": i+1, "y": val, "r": radius})
+            make_bubble_groups_chart(output, "Worksets Distribution (Bubble)", [{"label": "Worksets", "points": points, "color": "#26A69A"}])
+        except Exception:
+            pass
+
+        # Bubble chart: Transparency by Workset
+        try:
+            import math
+            trans_points = []
+            max_t = max(transparentCounts.values()) if transparentCounts else 1
+            for i, ws in enumerate(worksetNames):
+                count_t = transparentCounts.get(ws, 0)
+                radius = int(25 * (math.sqrt(count_t) / math.sqrt(max_t))) if max_t > 0 else 6
+                radius = max(6, min(25, radius))
+                trans_points.append({"x": i+1, "y": count_t, "r": radius})
+            make_bubble_groups_chart(output, "Transparency by Workset (Bubble)", [{"label": "Transparent Elements", "points": trans_points, "color": "#FF7043"}])
+        except Exception:
+            pass
+        output.print_html("</div>")
 
 class ModelChecker(PreflightTestCase):
     """

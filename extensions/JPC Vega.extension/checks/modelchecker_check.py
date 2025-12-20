@@ -6,6 +6,8 @@ from pyrevit import revit, DB
 from pyrevit.compat import get_elementid_value_func
 
 from pyrevit.preflight import PreflightTestCase
+from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_doughnut_dataset
+from ui.omada_dashboard import warnings_summary
 
 # webpage with explanations of bad practices in revit maybe it could be configurable in the future?
 WIKI_ARTICLE = "https://www.modelical.com/en/gdocs/revit-arc-best-practices/"
@@ -830,21 +832,26 @@ def checkModel(doc, output):
             )
         )
         dashboardLeftMaker(htmlRowWarnings)
+        # Omada-style KPI summary
+        try:
+            top_label = None
+            top_count = None
+            if warnDescriptionHeadings and warnSet:
+                max_idx = max(range(len(warnSet)), key=lambda i: warnSet[i])
+                top_label = warnDescriptionHeadings[max_idx]
+                top_count = warnSet[max_idx]
+            warnings_summary(output, allWarningsCount, criticalWarningCount, top_label, top_count)
+        except Exception:
+            pass
+
         # warnings count per type doughnut
         chartWarnings = output.make_doughnut_chart()
-        chartWarnings.options.title = {
-            "display": True,
-            "text": "Warning Count by Type",
-            "fontSize": 25,
-            "fontColor": "#000",
-            "fontStyle": "bold",
-            "position": "left"
-        }
-        chartWarnings.options.legend = {"position": "top", "fullWidth": False}
+        apply_omada_defaults(chartWarnings, title_text="Warning Count by Type", legend_position="right")
         chartWarnings.data.labels = [x.encode('UTF-8') for x in warnDescriptionHeadings]
         set_w = chartWarnings.data.new_dataset("Not Standard")
         set_w.data = warnSet
-        set_w.backgroundColor = COLORS
+        set_w.backgroundColor = segment_colors_for(len(warnDescriptionHeadings))
+        style_doughnut_dataset(set_w)
         chartWarnings.draw()
     else:
         output.print_md("No warnings, good job!")

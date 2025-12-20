@@ -413,3 +413,119 @@ tr:nth-child(even) {
 .vega-badge.active { background: #4FC3F7; color: #000; }
 .vega-badge.done { background: #81C784; color: #000; }
 .vega-badge.fail { background: #E57373; color: #000; }
+
+/* Omada-inspired dashboard cards */
+.omada-grid { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 10px; 
+    margin: 10px 0 14px; 
+}
+
+.omada-card { 
+    background: #121212; 
+    border: 1px solid #2a2a2a; 
+    border-radius: 10px; 
+    padding: 12px 14px; 
+    min-width: 180px; 
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35); 
+}
+
+.omada-card:hover {
+    border-color: #4FC3F7;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+}
+
+.omada-card h4 { 
+    margin: 0 0 6px; 
+    font-size: 12px; 
+    font-weight: 600; 
+    color: #cfd8dc; 
+}
+
+.omada-card .value { 
+    font-size: 26px; 
+    font-weight: 700; 
+    color: #e6e6e6; 
+}
+
+.omada-card .sub { 
+    margin-top: 4px; 
+    font-size: 11px; 
+    color: #9aa5ad; 
+}
+
+.omada-card.info { border-left: 4px solid #26C6DA; }
+.omada-card.warn { border-left: 4px solid #FFCA28; }
+.omada-card.fail { border-left: 4px solid #E57373; }
+.omada-card.ok { border-left: 4px solid #66BB6A; }
+
+.omada-card.info { background: linear-gradient(180deg, rgba(38,198,218,0.08), rgba(18,18,18,0.08)); }
+.omada-card.warn { background: linear-gradient(180deg, rgba(255,202,40,0.08), rgba(18,18,18,0.08)); }
+.omada-card.fail { background: linear-gradient(180deg, rgba(229,115,115,0.10), rgba(18,18,18,0.08)); }
+.omada-card.ok { background: linear-gradient(180deg, rgba(102,187,106,0.08), rgba(18,18,18,0.08)); }
+
+.omada-actions { 
+    background: #0f0f0f; 
+    border: 1px dashed #2a2a2a; 
+    border-radius: 8px; 
+    padding: 10px 12px; 
+    margin: 8px 0 16px; 
+}
+
+.omada-actions ul { 
+    margin: 6px 0 0; 
+}
+
+.omada-actions li { 
+    margin: 4px 0; 
+}
+
+/* Separate HTML legend */
+.omada-legend { 
+    background: #0f0f0f; 
+    border: 1px solid #2a2a2a; 
+    border-radius: 8px; 
+    padding: 8px 10px; 
+    margin: 8px 0 16px; 
+}
+.omada-legend h4 { 
+    margin: 0 0 6px; 
+    font-size: 12px; 
+    font-weight: 600; 
+    color: #cfd8dc; 
+}
+.omada-legend ul { 
+    list-style: none; 
+    padding: 0; 
+    margin: 0; 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
+    grid-gap: 6px; 
+}
+.omada-legend li { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+}
+.omada-legend .swatch { 
+    width: 12px; 
+    height: 12px; 
+    border-radius: 6px; 
+    display: inline-block; 
+}
+.omada-legend .lbl { 
+    color: #cfd8dc; 
+    font-size: 12px; 
+}
+
+/* Small multiples grid for charts */
+.omada-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    grid-gap: 12px;
+    margin: 8px 0 16px;
+}
+.omada-charts canvas {
+    max-width: 100%;
+}

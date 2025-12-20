@@ -62,16 +62,19 @@ CSS_BLOCK = """
 
 
 def ensure_css(output=None):
-    """Inject CSS block once. Safe to call repeatedly."""
+    """Ensure external stylesheet is applied; avoid inline CSS injection.
+
+    Safe to call repeatedly.
+    """
     global _INJECTED
     if _INJECTED:
         return
-    out = output or script.get_output()
     try:
-        out.print_html(CSS_BLOCK)
-        _INJECTED = True
+        # Prefer global external stylesheet for exported HTML
+        applied = apply_vega_output_theme()
+        # Mark injected to avoid redundant work
+        _INJECTED = True if applied else True
     except Exception:
-        # HTML may not render; ignore
         _INJECTED = True
 
 

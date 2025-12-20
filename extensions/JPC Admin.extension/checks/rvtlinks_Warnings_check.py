@@ -7,6 +7,7 @@ from pyrevit import revit, DB
 
 from pyrevit.preflight import PreflightTestCase
 from pyrevit.compat import safe_strtype
+from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_doughnut_dataset
 
 WIKI_ARTICLE = ""
 
@@ -365,21 +366,14 @@ def checkModel(doc, output):
             # output.print_md(str(fileWarnings))
             output.print_md("# Warnings count<br />")
 
-            # Doughnut pie
+            # Doughnut pie (Omada-themed)
             chartWarnings = output.make_doughnut_chart()
-            chartWarnings.options.title = {
-                "display": True,
-                "text": "Warning Count by RVT link",
-                "fontSize": 25,
-                "fontColor": "#000",
-                "fontStyle": "bold",
-                "position": "left",
-            }
-            chartWarnings.options.legend = {"position": "top", "fullWidth": False}
+            apply_omada_defaults(chartWarnings, title_text="Warning Count by RVT link", legend_position="right")
             chartWarnings.data.labels = rvtlinkdocsName
             set_w = chartWarnings.data.new_dataset("Not Standard")
             set_w.data = warnings_count_num
-            set_w.backgroundColor = COLORS
+            set_w.backgroundColor = segment_colors_for(len(rvtlinkdocsName))
+            style_doughnut_dataset(set_w)
             chartWarnings.draw()
 
             # tables
