@@ -5,6 +5,8 @@ for legends, titles, and tooltip styling. Designed to work with
 pyrevit.coreutils.charts.PyRevitOutputChart.
 """
 from __future__ import print_function
+import json
+import time
 
 # Palette inspired by TP-Link Omada dark dashboard
 _OMADA_DARK_SEGMENTS = [
@@ -276,3 +278,130 @@ def print_legend(output, labels, colors, title=None):
         output.print_html("".join(html))
     except Exception:
         pass
+
+
+# ---- Inline Chart.js HTML helpers -----------------------------------------
+def _new_canvas_id(prefix="chart"):
+    try:
+        return "%s%s" % (prefix, int(time.time() * 1000))
+    except Exception:
+        return "%s%s" % (prefix, int(time.time()))
+
+
+def _default_options(title_text=None, legend_position="right", show_legend=True, aspect_ratio=2.1):
+    return {
+        "tooltips": {
+            "enabled": True,
+            "intersect": True,
+            "backgroundColor": "rgba(0,0,0,0.85)",
+            "displayColors": True,
+            "caretSize": 6,
+            "titleFontSize": 14,
+            "bodyFontSize": 13,
+            "footerFontSize": 12,
+        },
+        "maintainAspectRatio": True,
+        "aspectRatio": aspect_ratio,
+        "layout": {"padding": {"left": 4, "right": 24, "top": 0, "bottom": 0}},
+        "title": {
+            "display": bool(title_text),
+            "text": title_text or "",
+            "fontSize": 20,
+            "fontColor": _TITLE_COLOR,
+            "fontStyle": "bold",
+            "position": "top",
+            "fullWidth": True,
+            "padding": 12,
+        },
+        "legend": {
+            "display": bool(show_legend),
+            "position": legend_position,
+            "fullWidth": False,
+            "labels": {
+                "fontColor": _LABEL_COLOR,
+                "boxWidth": 12,
+                "padding": 16,
+                "fontSize": 13,
+                "usePointStyle": True,
+            },
+        },
+    }
+
+
+def inline_doughnut_chart_html(title, labels, data, colors=None, show_legend=False):
+    cid = _new_canvas_id("chart")
+    ds = {
+        "label": "Series",
+        "data": list(data or []),
+        "backgroundColor": colors or segment_colors_for(len(data or [])),
+        "borderColor": _BORDER_COLOR,
+        "borderWidth": 1,
+        "hoverBorderColor": _HOVER_BORDER_COLOR,
+    }
+    opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.1)
+    html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
+    html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    obj = {
+        "type": "doughnut",
+        "data": {"labels": list(labels or []), "datasets": [ds]},
+        "options": opts,
+    }
+    html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
+    html.append("</script>")
+    html.append("</div>")
+    return "".join(html)
+
+
+def inline_line_chart_html(title, labels, series_label, series, color="#26C6DA", aspect_ratio=3.0, show_legend=False):
+    cid = _new_canvas_id("chart")
+    ds = {
+        "label": series_label or "Series",
+        "data": list(series or []),
+        "backgroundColor": color,
+        "borderColor": color,
+        "fill": False,
+        "pointRadius": 0,
+    }
+    opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=aspect_ratio)
+    # Hide axes for sparkline-like charts if no title
+    if not title:
+        opts["title"]["display"] = False
+        opts["legend"]["display"] = False
+        opts["layout"] = {"padding": {"left": 0, "right": 0, "top": 0, "bottom": 0}}
+        opts["scales"] = {"xAxes": [{"display": False}], "yAxes": [{"display": False}]}
+    html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
+    html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    obj = {
+        "type": "line",
+        "data": {"labels": list(labels or []), "datasets": [ds]},
+        "options": opts,
+    }
+    html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
+    html.append("</script>")
+    html.append("</div>")
+    return "".join(html)
+
+
+def inline_bar_chart_html(title, labels, series_label, data, color=None, show_legend=True):
+    cid = _new_canvas_id("chart")
+    ds = {
+        "label": series_label or "Series",
+        "data": list(data or []),
+        "backgroundColor": color or segment_colors_for(len(data or [])),
+    }
+    opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.1)
+    opts["scales"] = {
+        "xAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+        "yAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+    }
+    html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
+    html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    obj = {
+        "type": "bar",
+        "data": {"labels": list(labels or []), "datasets": [ds]},
+        "options": opts,
+    }
+    html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
+    html.append("</script>")
+    html.append("</div>")
+    return "".join(html)

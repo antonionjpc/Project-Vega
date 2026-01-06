@@ -54,7 +54,7 @@ def actions(output, header, steps):
     output.print_html("".join(html))
 
 
-def warnings_summary(output, total_warnings, critical_count, top_label=None, top_count=None):
+def warnings_summary(output, total_warnings, critical_count, top_label=None, top_count=None, print_actions=True):
     """Convenience renderer for warnings KPIs and actions."""
     items = [
         {
@@ -79,36 +79,56 @@ def warnings_summary(output, total_warnings, critical_count, top_label=None, top
         })
     kpi_row(output, items)
 
-    # Suggested actions
-    steps = []
-    if critical_count:
-        steps.append("Resolve critical categories first (duplicates, overlaps, off-axis).")
-    if total_warnings:
-        steps.append("Use 'Review Warnings' in Revit to isolate and fix issues.")
-        steps.append("Filter warnings by type and address highest frequency first.")
-    else:
-        steps.append("No warnings detected. Maintain model hygiene policies.")
-    actions(output, "Recommended Actions", steps)
+    if print_actions:
+        # Suggested actions
+        steps = []
+        if critical_count:
+            steps.append("Resolve critical categories first (duplicates, overlaps, off-axis).")
+        if total_warnings:
+            steps.append("Use 'Review Warnings' in Revit to isolate and fix issues.")
+            steps.append("Filter warnings by type and address highest frequency first.")
+        else:
+            steps.append("No warnings detected. Maintain model hygiene policies.")
+        actions(output, "Recommended Actions", steps)
 
 
 def optimization_section(output, labels, sizes_mb):
-    """Render Optimization section charts (bar + doughnut) with legend-like labels.
+    """Render Optimization section in a four-column row-grid.
 
-    labels: list[str] of component categories
-    sizes_mb: list[number] corresponding to labels
+    Columns: Actions (Recommended), Legend (sizes), Bar chart, Doughnut chart
     """
-    # Bar chart (horizontal if supported by downstream consumer)
+    # Recommended actions (static suggestions to match sample layout)
+    rec_actions = [
+        "Purge unused families and groups",
+        "Review hidden elements in views",
+        "Disable analytical model for non-structural",
+        "Consolidate Enscape assets where possible",
+    ]
+    legend_steps = ["{}: {} MB".format(l, v) for l, v in zip(labels, sizes_mb)]
+
+    output.print_html("<div class='row-grid'>")
     try:
+        actions(output, "Optimization Actions", rec_actions)
+    except Exception:
+        pass
+    try:
+        actions(output, "Optimization Legend", legend_steps)
+    except Exception:
+        pass
+    # Bar chart (column 3)
+    try:
+        output.print_html("<div class='chart-item'>")
         make_bar_chart(output, 'Component File Sizes (MB)', labels, [
             {"label": "Size (MB)", "data": sizes_mb, "color": segment_colors_for(len(sizes_mb))[2] if isinstance(segment_colors_for(3), list) else None}
         ])
+        output.print_html("</div>")
     except Exception:
         pass
-    # Doughnut share chart
+    # Doughnut chart (column 4)
     try:
+        output.print_html("<div class='chart-item'>")
         make_doughnut(output, 'Optimization Size Share', labels, sizes_mb)
+        output.print_html("</div>")
     except Exception:
         pass
-    # Pseudo-legend as actions box to keep alignment in pyRevit output
-    steps = ["{}: {} MB".format(l, v) for l, v in zip(labels, sizes_mb)]
-    actions(output, "Optimization Legend", steps)
+    output.print_html("</div>")

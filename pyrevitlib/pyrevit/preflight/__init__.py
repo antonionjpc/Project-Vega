@@ -72,18 +72,36 @@ def run_preflight_check(check, doc, output):
 
 
 def get_all_preflight_checks():
-    """Find all the preflight checks in installed extensions."""
+    """Find all the preflight checks in installed extensions.
+
+    This implementation is resilient to missing paths or scripts:
+    - Skips extensions without a `checks/` directory
+    - Ignores non-existent or unloadable scripts
+    """
     preflight_checks = []
-    # get all installed ui extensions
-    for ext in extensionmgr.get_installed_ui_extensions():
-        # find the checks in the extension
-        for check_script in ext.get_checks():
-            # load the check source file so all the checks can be extracted
-            check_mod = \
-                imp.load_source(_get_check_name(check_script), check_script)
-            # extract the checks and wrap
+    try:
+        extensions = extensionmgr.get_installed_ui_extensions()
+    except Exception:
+        extensions = []
+    for ext in extensions:
+        check_paths = []
+        try:
+            check_paths = ext.get_checks() or []
+        except Exception:
+            check_paths = []
+        for check_script in check_paths:
+            try:
+                # Ensure path exists before attempting load
+                if not op.exists(check_script):
+                    continue
+                check_mod = imp.load_source(_get_check_name(check_script), check_script)
+            except Exception:
+                # Skip unloadable scripts without failing the entire discovery
+                continue
             for check_type in _grab_test_types(check_mod):
-                preflight_checks.append(
-                    PreflightCheck(ext, check_type, check_script)
-                )
+                try:
+                    preflight_checks.append(PreflightCheck(ext, check_type, check_script))
+                except Exception:
+                    # Defensive: skip any wrapping errors
+                    continue
     return preflight_checks

@@ -529,3 +529,33 @@ tr:nth-child(even) {
 .omada-charts canvas {
     max-width: 100%;
 }
+
+/* Sparkline strip: responsive grid grouping compact line charts */
+.spark-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-gap: 8px;
+    align-items: start;
+    margin: 8px 0 12px;
+}
+.spark-strip canvas {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 70px; /* keep sparklines compact */
+}
+
+/* Four-column row grid (Actions, Legend, Chart, Chart) */
+.row-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr 1fr 1fr;
+    grid-gap: 12px;
+    align-items: start;
+    margin: 8px 0 16px;
+}
+.chart-item {
+    margin: 4px 0;
+}
+.chart-item canvas {
+    max-width: 100%;
+}

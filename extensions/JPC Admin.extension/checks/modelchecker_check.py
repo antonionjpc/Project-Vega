@@ -6,7 +6,7 @@ from pyrevit import revit, DB
 from pyrevit.compat import get_elementid_value_func
 
 from pyrevit.preflight import PreflightTestCase
-from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_doughnut_dataset, make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart, make_sparkline
+from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_doughnut_dataset, make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart, make_sparkline, inline_line_chart_html, inline_doughnut_chart_html, inline_bar_chart_html
 from ui.omada_dashboard import warnings_summary, kpi_row, optimization_section
 
 # webpage with explanations of bad practices in revit maybe it could be configurable in the future?
@@ -866,11 +866,16 @@ def checkModel(doc, output):
         series_elems = [120,121,121,122,123,123,124,124,125,125,126,126,127,127]
         series_syncs = [3,2,3,4,3,5,4,3,2,4,3,3,5,4]
         series_purge = [0,1,0,0,2,0,0,1,0,0,0,1,0,0]
-        make_sparkline(output, 'Warnings Trend', series_warnings, color="#FFE6FF")
-        make_sparkline(output, 'Model Size (MB)', series_size, color="#6A4FB2")
-        make_sparkline(output, 'Element Count (k)', series_elems, color="#D0FBFF")
-        make_sparkline(output, 'Daily Syncs', series_syncs, color="#6F8690")
-        make_sparkline(output, 'Purge Actions', series_purge, color="#FF4BBF")
+        # Build single HTML block for spark-strip to nest charts like samples
+        labels_seq = list(range(1, len(series_warnings)+1))
+        html = ["<div class='spark-strip'>"]
+        html.append(inline_line_chart_html(None, labels_seq, 'Warnings Trend', series_warnings, color="#FFE6FF", aspect_ratio=3.0, show_legend=False))
+        html.append(inline_line_chart_html(None, labels_seq, 'Model Size (MB)', series_size, color="#6A4FB2", aspect_ratio=3.0, show_legend=False))
+        html.append(inline_line_chart_html(None, labels_seq, 'Element Count (k)', series_elems, color="#D0FBFF", aspect_ratio=3.0, show_legend=False))
+        html.append(inline_line_chart_html(None, labels_seq, 'Daily Syncs', series_syncs, color="#6F8690", aspect_ratio=3.0, show_legend=False))
+        html.append(inline_line_chart_html(None, labels_seq, 'Purge Actions', series_purge, color="#FF4BBF", aspect_ratio=3.0, show_legend=False))
+        html.append("</div>")
+        output.print_html("".join(html))
     except Exception:
         pass
 
@@ -884,51 +889,47 @@ def checkModel(doc, output):
             {"title": "Warnings", "value": str(allWarningsCount), "subtext": "", "variant": _variant_for(allWarningsCount, warningsTres)},
             {"title": "Critical <br>Warnings", "value": str(criticalWarningCount), "subtext": "", "variant": _variant_for(criticalWarningCount, criticalWarningsTres)},
         ])
-        # Omada-style KPI summary
+        # Omada-style KPI summary (without actions; will place actions inside grid)
         try:
-            # Determine dominant warning type
             top_label = None
             top_count = None
             if warnDescriptionHeadings and warnSet:
-                # warnSet aligns with labels
                 max_idx = max(range(len(warnSet)), key=lambda i: warnSet[i])
                 top_label = warnDescriptionHeadings[max_idx]
                 top_count = warnSet[max_idx]
-            warnings_summary(output, allWarningsCount, criticalWarningCount, top_label, top_count)
+            warnings_summary(output, allWarningsCount, criticalWarningCount, top_label, top_count, print_actions=False)
         except Exception:
             pass
 
-        # warnings charts: small multiples grid
-        output.print_html("<div class='omada-charts'>")
-        # warnings count per type doughnut (legend outside)
-        chartWarnings = output.make_doughnut_chart()
-        apply_omada_defaults(chartWarnings, title_text="Warning Count by Type", legend_position="right")
-        chartWarnings.options.legend["display"] = False
-        chartWarnings.data.labels = [x.encode('UTF-8') for x in warnDescriptionHeadings]
-        set_w = chartWarnings.data.new_dataset("Not Standard")
-        set_w.data = warnSet
-        set_w.backgroundColor = segment_colors_for(len(warnDescriptionHeadings))
-        style_doughnut_dataset(set_w)
-        chartWarnings.set_height(140)
-        chartWarnings.set_width(360)
-        chartWarnings.draw()
-        try:
-            from ui.chart_theme import print_legend
-            print_legend(output, chartWarnings.data.labels, set_w.backgroundColor, title="Warnings Legend")
-        except Exception:
-            pass
-
-        # Line chart: Warning counts by type
-        try:
-            make_line_chart(
-                output,
-                "Warnings by Type (Line)",
-                [x.encode('UTF-8') for x in warnDescriptionHeadings],
-                [{"label": "Warnings", "data": warnSet, "color": "#EC407A"}],
-            )
-        except Exception:
-            pass
-        output.print_html("</div>")
+        # Four-column row grid: actions, legend, charts x2 (single HTML block)
+        steps = []
+        if criticalWarningCount:
+            steps.append("Resolve critical categories first (duplicates, overlaps, off-axis).")
+        if allWarningsCount:
+            steps.append("Use 'Review Warnings' in Revit to isolate and fix issues.")
+            steps.append("Filter warnings by type and address highest frequency first.")
+        else:
+            steps.append("No warnings detected. Maintain model hygiene policies.")
+        labels_enc = [x for x in warnDescriptionHeadings]
+        colors = segment_colors_for(len(labels_enc))
+        # Build HTML
+        grid = ["<div class='row-grid'>"]
+        # Column 1: actions box
+        grid.append("<div class='omada-actions'><h4>Recommended Actions</h4><ul>")
+        for s in steps:
+            grid.append("<li>{}</li>".format(s))
+        grid.append("</ul></div>")
+        # Column 2: legend list
+        grid.append("<div class='omada-legend'><h4>Warnings Legend</h4><ul>")
+        for lbl, clr in zip(labels_enc, colors):
+            grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(clr, lbl))
+        grid.append("</ul></div>")
+        # Column 3: doughnut chart
+        grid.append(inline_doughnut_chart_html("Warning Count by Type", labels_enc, warnSet, colors, show_legend=False))
+        # Column 4: line chart
+        grid.append(inline_line_chart_html("Warnings by Type (Line)", labels_enc, "Warnings", warnSet, color="#EC407A", aspect_ratio=2.1, show_legend=True))
+        grid.append("</div>")
+        output.print_html("".join(grid))
     else:
         output.print_md("No warnings, good job!")
 
@@ -1071,7 +1072,30 @@ def checkModel(doc, output):
         output.print_md("# Optimization")
         labels_opt = ['Links','Families','Groups','3D Views','Views (Hidden)','Analytical Model','Materials','Enscape Assets']
         sizes_mb = [520,360,130,95,70,55,100,180]
-        optimization_section(output, labels_opt, sizes_mb)
+        # Build Optimization four-column grid in a single block
+        rec_actions = [
+            "Purge unused families and groups",
+            "Review hidden elements in views",
+            "Disable analytical model for non-structural",
+            "Consolidate Enscape assets where possible",
+        ]
+        grid = ["<div class='row-grid'>"]
+        # Column 1: actions
+        grid.append("<div class='omada-actions'><h4>Optimization Actions</h4><ul>")
+        for s in rec_actions:
+            grid.append("<li>{}</li>".format(s))
+        grid.append("</ul></div>")
+        # Column 2: legend
+        grid.append("<div class='omada-actions'><h4>Optimization Legend</h4><ul>")
+        for l, v in zip(labels_opt, sizes_mb):
+            grid.append("<li>{}: {} MB</li>".format(l, v))
+        grid.append("</ul></div>")
+        # Column 3: bar chart
+        grid.append(inline_bar_chart_html("Component File Sizes (MB)", labels_opt, "Size (MB)", sizes_mb, color=segment_colors_for(len(sizes_mb))[2] if isinstance(segment_colors_for(3), list) else None, show_legend=True))
+        # Column 4: doughnut chart
+        grid.append(inline_doughnut_chart_html("Optimization Size Share", labels_opt, sizes_mb, colors=segment_colors_for(len(sizes_mb)), show_legend=True))
+        grid.append("</div>")
+        output.print_html("".join(grid))
     except Exception:
         pass
 
