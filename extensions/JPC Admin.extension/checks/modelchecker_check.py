@@ -6,6 +6,7 @@ from pyrevit import revit, DB
 from pyrevit.compat import get_elementid_value_func
 
 from pyrevit.preflight import PreflightTestCase
+import os
 from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_doughnut_dataset, make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart, make_sparkline, inline_line_chart_html, inline_doughnut_chart_html, inline_bar_chart_html
 from ui.omada_dashboard import warnings_summary, kpi_row, optimization_section
 
@@ -301,6 +302,17 @@ def checkModel(doc, output):
                 printedName = file_path
     output.print_md("# **MODEL CHECKER**")
     output.print_md("---")
+
+    # Inject critical CSS inline to ensure styles load in pyRevit output window
+    try:
+        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
+        css_path = os.path.join(base_dir, 'lib', 'ui', 'vega-outputstyles.css')
+        if os.path.exists(css_path):
+            with open(css_path, 'r', encoding='utf-8') as f:
+                css_text = f.read()
+            output.print_html("<style>" + css_text + "</style>")
+    except Exception:
+        pass
 
     # first JS to avoid error in IE output window when at first run
     # this is most likely not proper way
@@ -882,56 +894,52 @@ def checkModel(doc, output):
     ## Warnings dashboard section
     # print Warnings section header
     output.print_md("# Warnings")
-    # Make row
-    if allWarningsCount != 0:
-        # Omada KPI row
-        kpi_row(output, [
-            {"title": "Warnings", "value": str(allWarningsCount), "subtext": "", "variant": _variant_for(allWarningsCount, warningsTres)},
-            {"title": "Critical <br>Warnings", "value": str(criticalWarningCount), "subtext": "", "variant": _variant_for(criticalWarningCount, criticalWarningsTres)},
-        ])
-        # Omada-style KPI summary (without actions; will place actions inside grid)
-        try:
-            top_label = None
-            top_count = None
-            if warnDescriptionHeadings and warnSet:
-                max_idx = max(range(len(warnSet)), key=lambda i: warnSet[i])
-                top_label = warnDescriptionHeadings[max_idx]
-                top_count = warnSet[max_idx]
-            warnings_summary(output, allWarningsCount, criticalWarningCount, top_label, top_count, print_actions=False)
-        except Exception:
-            pass
+    # Omada KPI row (always show)
+    kpi_row(output, [
+        {"title": "Warnings", "value": str(allWarningsCount), "subtext": "", "variant": _variant_for(allWarningsCount, warningsTres)},
+        {"title": "Critical <br>Warnings", "value": str(criticalWarningCount), "subtext": "", "variant": _variant_for(criticalWarningCount, criticalWarningsTres)},
+    ])
+    # Omada-style KPI summary (without actions; actions go inside grid)
+    try:
+        top_label = None
+        top_count = None
+        if warnDescriptionHeadings and warnSet:
+            max_idx = max(range(len(warnSet)), key=lambda i: warnSet[i])
+            top_label = warnDescriptionHeadings[max_idx]
+            top_count = warnSet[max_idx]
+        warnings_summary(output, allWarningsCount, criticalWarningCount, top_label, top_count, print_actions=False)
+    except Exception:
+        pass
 
-        # Four-column row grid: actions, legend, charts x2 (single HTML block)
-        steps = []
-        if criticalWarningCount:
-            steps.append("Resolve critical categories first (duplicates, overlaps, off-axis).")
-        if allWarningsCount:
-            steps.append("Use 'Review Warnings' in Revit to isolate and fix issues.")
-            steps.append("Filter warnings by type and address highest frequency first.")
-        else:
-            steps.append("No warnings detected. Maintain model hygiene policies.")
-        labels_enc = [x for x in warnDescriptionHeadings]
-        colors = segment_colors_for(len(labels_enc))
-        # Build HTML
-        grid = ["<div class='row-grid'>"]
-        # Column 1: actions box
-        grid.append("<div class='omada-actions'><h4>Recommended Actions</h4><ul>")
-        for s in steps:
-            grid.append("<li>{}</li>".format(s))
-        grid.append("</ul></div>")
-        # Column 2: legend list
-        grid.append("<div class='omada-legend'><h4>Warnings Legend</h4><ul>")
-        for lbl, clr in zip(labels_enc, colors):
-            grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(clr, lbl))
-        grid.append("</ul></div>")
-        # Column 3: doughnut chart
-        grid.append(inline_doughnut_chart_html("Warning Count by Type", labels_enc, warnSet, colors, show_legend=False))
-        # Column 4: line chart
-        grid.append(inline_line_chart_html("Warnings by Type (Line)", labels_enc, "Warnings", warnSet, color="#EC407A", aspect_ratio=2.1, show_legend=True))
-        grid.append("</div>")
-        output.print_html("".join(grid))
+    # Four-column row grid: actions, legend, charts x2 (single HTML block)
+    steps = []
+    if criticalWarningCount:
+        steps.append("Resolve critical categories first (duplicates, overlaps, off-axis).")
+    if allWarningsCount:
+        steps.append("Use 'Review Warnings' in Revit to isolate and fix issues.")
+        steps.append("Filter warnings by type and address highest frequency first.")
     else:
-        output.print_md("No warnings, good job!")
+        steps.append("No warnings detected. Maintain model hygiene policies.")
+    labels_enc = [x for x in warnDescriptionHeadings]
+    colors = segment_colors_for(len(labels_enc))
+    # Build HTML
+    grid = ["<div class='row-grid'>"]
+    # Column 1: actions box
+    grid.append("<div class='omada-actions'><h4>Recommended Actions</h4><ul>")
+    for s in steps:
+        grid.append("<li>{}</li>".format(s))
+    grid.append("</ul></div>")
+    # Column 2: legend list
+    grid.append("<div class='omada-legend'><h4>Warnings Legend</h4><ul>")
+    for lbl, clr in zip(labels_enc, colors):
+        grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(clr, lbl))
+    grid.append("</ul></div>")
+    # Column 3: doughnut chart
+    grid.append(inline_doughnut_chart_html("Warning Count by Type", labels_enc, warnSet, colors, show_legend=False))
+    # Column 4: line chart
+    grid.append(inline_line_chart_html("Warnings by Type (Line)", labels_enc, "Warnings", warnSet, color="#EC407A", aspect_ratio=2.1, show_legend=True))
+    grid.append("</div>")
+    output.print_html("".join(grid))
 
     ## Materials dashboard section
     # print Materials section header

@@ -531,12 +531,18 @@ tr:nth-child(even) {
 }
 
 /* Sparkline strip: responsive grid grouping compact line charts */
+/* Flexbox fallback for IE/WebBrowser */
 .spark-strip {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    grid-gap: 8px;
-    align-items: start;
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-wrap: wrap;
+    flex-wrap: wrap;
     margin: 8px 0 12px;
+}
+.spark-strip > * {
+    -ms-flex: 1 1 180px;
+    flex: 1 1 180px;
+    margin: 4px;
 }
 .spark-strip canvas {
     display: block;
@@ -544,18 +550,50 @@ tr:nth-child(even) {
     height: auto !important;
     max-height: 70px; /* keep sparklines compact */
 }
+/* Prefer CSS Grid where supported */
+@supports (display: grid) {
+    .spark-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        grid-gap: 8px;
+        align-items: start;
+        margin: 8px 0 12px;
+    }
+    .spark-strip > * { margin: 0; }
+}
 
 /* Four-column row grid (Actions, Legend, Chart, Chart) */
+/* Flexbox fallback for IE/WebBrowser */
 .row-grid {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr 1fr 1fr;
-    grid-gap: 12px;
-    align-items: start;
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-wrap: wrap;
+    flex-wrap: wrap;
     margin: 8px 0 16px;
+}
+.row-grid > * {
+    -ms-flex: 1 1 240px;
+    flex: 1 1 240px;
+    margin: 6px;
+}
+.row-grid .omada-actions {
+    -ms-flex: 1.1 1 260px;
+    flex: 1.1 1 260px;
 }
 .chart-item {
     margin: 4px 0;
 }
 .chart-item canvas {
     max-width: 100%;
+}
+/* Prefer CSS Grid where supported */
+@supports (display: grid) {
+    .row-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr 1fr 1fr;
+        grid-gap: 12px;
+        align-items: start;
+        margin: 8px 0 16px;
+    }
+    .row-grid > * { margin: 0; }
 }
