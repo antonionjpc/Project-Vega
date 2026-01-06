@@ -227,6 +227,39 @@ def make_bubble_groups_chart(output, title, series):
     chart.draw()
     return chart
 
+def make_doughnut(output, title, labels, data, colors=None):
+    """Create a styled doughnut chart with optional custom segment colors."""
+    chart = output.make_doughnut_chart()
+    apply_omada_defaults(chart, title_text=title, legend_position="right")
+    chart.data.labels = labels
+    ds = chart.data.new_dataset("Series")
+    ds.data = data
+    ds.backgroundColor = colors or segment_colors_for(len(data))
+    style_doughnut_dataset(ds)
+    chart.draw()
+    return chart
+
+def make_sparkline(output, label, series, color="#26C6DA"):
+    """Create a compact line chart for sparkline strips (no axes/title)."""
+    chart = output.make_line_chart()
+    # Apply defaults then override for compact view
+    apply_omada_defaults(chart, title_text=None, legend_position="right")
+    chart.data.labels = list(range(1, len(series)+1))
+    ds = chart.data.new_dataset(label or "Series")
+    ds.data = series
+    ds.borderColor = color
+    ds.backgroundColor = "rgba(0,0,0,0)"
+    ds.fill = False
+    ds.pointRadius = 0
+    # Hide legend/axes and tighten padding
+    chart.options.title = {"display": False}
+    chart.options.legend = {"display": False}
+    chart.options.layout = {"padding": {"left": 0, "right": 0, "top": 0, "bottom": 0}}
+    chart.options.scales = {"xAxes": [{"display": False}], "yAxes": [{"display": False}]}
+    chart.options.aspectRatio = 3.0
+    chart.draw()
+    return chart
+
 
 def print_legend(output, labels, colors, title=None):
     """Print a separate HTML legend block using provided labels and colors."""

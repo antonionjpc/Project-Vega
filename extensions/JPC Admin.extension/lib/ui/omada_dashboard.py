@@ -2,6 +2,8 @@
 
 from __future__ import print_function
 
+from .chart_theme import make_bar_chart, make_doughnut, segment_colors_for
+
 try:
     from pyrevit import coreutils
 except Exception:
@@ -87,3 +89,26 @@ def warnings_summary(output, total_warnings, critical_count, top_label=None, top
     else:
         steps.append("No warnings detected. Maintain model hygiene policies.")
     actions(output, "Recommended Actions", steps)
+
+
+def optimization_section(output, labels, sizes_mb):
+    """Render Optimization section charts (bar + doughnut) with legend-like labels.
+
+    labels: list[str] of component categories
+    sizes_mb: list[number] corresponding to labels
+    """
+    # Bar chart (horizontal if supported by downstream consumer)
+    try:
+        make_bar_chart(output, 'Component File Sizes (MB)', labels, [
+            {"label": "Size (MB)", "data": sizes_mb, "color": segment_colors_for(len(sizes_mb))[2] if isinstance(segment_colors_for(3), list) else None}
+        ])
+    except Exception:
+        pass
+    # Doughnut share chart
+    try:
+        make_doughnut(output, 'Optimization Size Share', labels, sizes_mb)
+    except Exception:
+        pass
+    # Pseudo-legend as actions box to keep alignment in pyRevit output
+    steps = ["{}: {} MB".format(l, v) for l, v in zip(labels, sizes_mb)]
+    actions(output, "Optimization Legend", steps)

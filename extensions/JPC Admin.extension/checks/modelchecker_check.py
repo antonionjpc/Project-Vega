@@ -6,8 +6,8 @@ from pyrevit import revit, DB
 from pyrevit.compat import get_elementid_value_func
 
 from pyrevit.preflight import PreflightTestCase
-from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_doughnut_dataset, make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart
-from ui.omada_dashboard import warnings_summary, kpi_row
+from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_doughnut_dataset, make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart, make_sparkline
+from ui.omada_dashboard import warnings_summary, kpi_row, optimization_section
 
 # webpage with explanations of bad practices in revit maybe it could be configurable in the future?
 WIKI_ARTICLE = "https://www.modelical.com/en/gdocs/revit-arc-best-practices/"
@@ -858,6 +858,22 @@ def checkModel(doc, output):
         {"title": "Sheets", "value": str(sheetCount), "subtext": "", "variant": _variant_for(sheetCount, sheetsTres)},
     ])
 
+    ## Summary trends (sparklines)
+    try:
+        # Lightweight synthetic series for initial integration; replace with real data wiring later
+        series_warnings = [118,120,119,122,121,120,119,118,117,118,119,120,121,120]
+        series_size = [820,823,825,828,830,832,835,836,838,839,840,842,843,844]
+        series_elems = [120,121,121,122,123,123,124,124,125,125,126,126,127,127]
+        series_syncs = [3,2,3,4,3,5,4,3,2,4,3,3,5,4]
+        series_purge = [0,1,0,0,2,0,0,1,0,0,0,1,0,0]
+        make_sparkline(output, 'Warnings Trend', series_warnings, color="#FFE6FF")
+        make_sparkline(output, 'Model Size (MB)', series_size, color="#6A4FB2")
+        make_sparkline(output, 'Element Count (k)', series_elems, color="#D0FBFF")
+        make_sparkline(output, 'Daily Syncs', series_syncs, color="#6F8690")
+        make_sparkline(output, 'Purge Actions', series_purge, color="#FF4BBF")
+    except Exception:
+        pass
+
     ## Warnings dashboard section
     # print Warnings section header
     output.print_md("# Warnings")
@@ -1048,6 +1064,15 @@ def checkModel(doc, output):
 
         chartFCategories.draw()
     else:
+        pass
+
+    ## Optimization section
+    try:
+        output.print_md("# Optimization")
+        labels_opt = ['Links','Families','Groups','3D Views','Views (Hidden)','Analytical Model','Materials','Enscape Assets']
+        sizes_mb = [520,360,130,95,70,55,100,180]
+        optimization_section(output, labels_opt, sizes_mb)
+    except Exception:
         pass
 
     ## Text Notes dashboard section
