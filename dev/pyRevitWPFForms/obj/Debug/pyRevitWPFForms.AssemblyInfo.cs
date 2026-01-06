@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyCopyrightAttribute("Copyright © 2014-2024")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("4.8.15.24089")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("4.8.15.24089+0912.5e2fac6e9b0a67f1dcaf8d1cd1682ad64435c2c0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("4.8.15.24089+0912.b4239b931c24637a812be600a8b60f822613a7dd")]
 [assembly: System.Reflection.AssemblyProductAttribute("pyRevitWPFForms")]
 [assembly: System.Reflection.AssemblyTitleAttribute("pyRevitWPFForms")]
 [assembly: System.Reflection.AssemblyVersionAttribute("4.8.15.24089")]
