@@ -425,3 +425,29 @@ def inline_bar_chart_html(title, labels, series_label, data, color=None, show_le
     html.append("</script>")
     html.append("</div>")
     return "".join(html)
+
+
+def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=None, show_legend=True):
+    cid = _new_canvas_id("chart")
+    ds = {
+        "label": series_label or "Series",
+        "data": list(data or []),
+        "backgroundColor": color or segment_colors_for(len(data or [])),
+    }
+    opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.1)
+    opts["scales"] = {
+        "xAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+        "yAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+    }
+    html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
+    html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    html.append(_CHART_DEFAULTS_SNIPPET)
+    obj = {
+        "type": "horizontalBar",
+        "data": {"labels": list(labels or []), "datasets": [ds]},
+        "options": opts,
+    }
+    html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
+    html.append("</script>")
+    html.append("</div>")
+    return "".join(html)
