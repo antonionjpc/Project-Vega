@@ -499,9 +499,16 @@ tr:nth-child(even) {
     list-style: none; 
     padding: 0; 
     margin: 0; 
-    display: grid; 
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); 
-    grid-gap: 6px; 
+    /* Fallback layout for IE/WebBrowser: inline-block items */
+    font-size: 0; /* remove inline-block gaps */
+}
+.omada-legend li { 
+    /* Fallback: inline-block columns */
+    display: inline-block; 
+    vertical-align: top; 
+    width: 48%; 
+    margin: 3px 1%; 
+    font-size: 12px; 
 }
 .omada-legend li { 
     display: flex; 
@@ -533,6 +540,8 @@ tr:nth-child(even) {
 /* Sparkline strip: responsive grid grouping compact line charts */
 /* Flexbox fallback for IE/WebBrowser */
 .spark-strip {
+    /* Inline-block fallback for older IE document modes */
+    font-size: 0; /* collapse inline-block gaps */
     display: -ms-flexbox;
     display: flex;
     -ms-flex-wrap: wrap;
@@ -540,9 +549,15 @@ tr:nth-child(even) {
     margin: 8px 0 12px;
 }
 .spark-strip > * {
+    /* Fallback: inline-block columns */
+    display: inline-block;
+    vertical-align: top;
+    width: 24%;
+    margin: 4px 0.5%;
+    box-sizing: border-box;
+    /* Flex sizing when supported */
     -ms-flex: 1 1 180px;
     flex: 1 1 180px;
-    margin: 4px;
 }
 .spark-strip canvas {
     display: block;
@@ -565,6 +580,8 @@ tr:nth-child(even) {
 /* Four-column row grid (Actions, Legend, Chart, Chart) */
 /* Flexbox fallback for IE/WebBrowser */
 .row-grid {
+    /* Inline-block fallback for older IE document modes */
+    font-size: 0; /* collapse inline-block gaps */
     display: -ms-flexbox;
     display: flex;
     -ms-flex-wrap: wrap;
@@ -572,11 +589,19 @@ tr:nth-child(even) {
     margin: 8px 0 16px;
 }
 .row-grid > * {
+    /* Fallback: inline-block columns */
+    display: inline-block;
+    vertical-align: top;
+    width: 24%;
+    margin: 6px 0.5%;
+    box-sizing: border-box;
+    /* Flex sizing when supported */
     -ms-flex: 1 1 240px;
     flex: 1 1 240px;
-    margin: 6px;
 }
 .row-grid .omada-actions {
+    /* Make Actions column slightly wider */
+    width: 28%;
     -ms-flex: 1.1 1 260px;
     flex: 1.1 1 260px;
 }
@@ -596,4 +621,12 @@ tr:nth-child(even) {
         margin: 8px 0 16px;
     }
     .row-grid > * { margin: 0; }
+}
+
+/* Headings inside actions/legend blocks for consistency */
+.omada-actions h4, .omada-legend h4 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cfd8dc;
 }

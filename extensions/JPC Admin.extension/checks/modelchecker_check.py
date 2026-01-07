@@ -7,8 +7,75 @@ from pyrevit.compat import get_elementid_value_func
 
 from pyrevit.preflight import PreflightTestCase
 import os
-from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_doughnut_dataset, make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart, make_sparkline, inline_line_chart_html, inline_doughnut_chart_html, inline_bar_chart_html
-from ui.omada_dashboard import warnings_summary, kpi_row, optimization_section
+
+# Lazy imports: prevent discovery-time failures if extension paths are not ready
+apply_omada_defaults = None
+segment_colors_for = None
+style_doughnut_dataset = None
+make_bar_chart = None
+make_line_chart = None
+make_waterfall_chart = None
+make_bubble_groups_chart = None
+make_sparkline = None
+inline_line_chart_html = None
+inline_doughnut_chart_html = None
+inline_bar_chart_html = None
+warnings_summary = None
+kpi_row = None
+optimization_section = None
+
+def _ensure_ui_imports():
+    """Load UI helper modules at runtime to avoid discovery import errors."""
+    global apply_omada_defaults, segment_colors_for, style_doughnut_dataset
+    global make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart, make_sparkline
+    global inline_line_chart_html, inline_doughnut_chart_html, inline_bar_chart_html
+    global warnings_summary, kpi_row, optimization_section
+    if inline_line_chart_html and kpi_row:
+        return
+    try:
+        from ui.chart_theme import (
+            apply_omada_defaults,
+            segment_colors_for,
+            style_doughnut_dataset,
+            make_bar_chart,
+            make_line_chart,
+            make_waterfall_chart,
+            make_bubble_groups_chart,
+            make_sparkline,
+            inline_line_chart_html,
+            inline_doughnut_chart_html,
+            inline_bar_chart_html,
+        )
+    except Exception:
+        # Fall back to no-op helpers to keep output running
+        def _seg(n):
+            return ["#26C6DA"] * int(n or 0)
+        segment_colors_for = segment_colors_for or _seg
+        def _inline_stub(*args, **kwargs):
+            return ""
+        inline_line_chart_html = inline_line_chart_html or _inline_stub
+        inline_doughnut_chart_html = inline_doughnut_chart_html or _inline_stub
+        inline_bar_chart_html = inline_bar_chart_html or _inline_stub
+    try:
+        from ui.omada_dashboard import warnings_summary, kpi_row, optimization_section
+    except Exception:
+        # Provide minimal fallbacks
+        def _warnings_summary(output, total, critical, top_label, top_count, print_actions=True):
+            output.print_md("## Warnings Summary")
+            output.print_md("- Total: {} | Critical: {}".format(total, critical))
+            if top_label:
+                output.print_md("- Dominant: {} ({})".format(top_label, top_count))
+        warnings_summary = warnings_summary or _warnings_summary
+        def _kpi_row(output, cards):
+            try:
+                html = ["<div class='omada-grid'>"]
+                for c in cards:
+                    html.append("<div class='omada-card'><h4>{}</h4><div class='value'>{}</div><div class='sub'>{}</div></div>".format(c.get("title",""), c.get("value",""), c.get("subtext","")))
+                html.append("</div>")
+                output.print_html("".join(html))
+            except Exception:
+                pass
+        kpi_row = kpi_row or _kpi_row
 
 # webpage with explanations of bad practices in revit maybe it could be configurable in the future?
 WIKI_ARTICLE = "https://www.modelical.com/en/gdocs/revit-arc-best-practices/"
@@ -272,6 +339,8 @@ def path2fileName(file_path, divider):
 
 def checkModel(doc, output):
     """Check given model"""
+    # Ensure UI modules are available at runtime
+    _ensure_ui_imports()
 
     # printing file name and heading
     name = doc.PathName
@@ -815,6 +884,64 @@ def checkModel(doc, output):
             pass
         output.print_html("</div>")
 
+        # Links row-grid: actions, legend, pinned vs unpinned (bar + doughnut)
+        try:
+            actions = [
+                "Pin critical links and monitor unloads.",
+                "Audit unused links; unload or remove stale references.",
+                "Standardize link naming and paths across teams.",
+            ]
+            pinned = rvtlinkspinnedCountTrue
+            unpinned = max(rvtlinksCount - rvtlinkspinnedCountTrue, 0)
+            grid = ["<div class='row-grid'>"]
+            # Actions
+            grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
+            for a in actions:
+                grid.append("<li>{}</li>".format(a))
+            grid.append("</ul></div>")
+            # Legend
+            grid.append("<div class='omada-legend'><h4>Links Status</h4><ul>")
+            grid.append("<li><span class='swatch' style='background:#66BB6A'></span><span class='lbl'>Pinned</span></li>")
+            grid.append("<li><span class='swatch' style='background:#E57373'></span><span class='lbl'>Unpinned</span></li>")
+            grid.append("</ul></div>")
+            # Charts
+            grid.append(inline_bar_chart_html("Pinned vs Unpinned Links", ["Pinned","Unpinned"], "RVT Links", [pinned, unpinned], color="#66BB6A", show_legend=True))
+            grid.append(inline_doughnut_chart_html("Links Readiness", ["Pinned","Unpinned"], [pinned, unpinned], colors=["#66BB6A","#E57373"], show_legend=False))
+            grid.append("</div>")
+            output.print_html("".join(grid))
+        except Exception:
+            pass
+
+        # Worksets row-grid: actions, legend, doughnut + bar
+        try:
+            actions = [
+                "Rebalance element counts across worksets.",
+                "Remove or archive unused worksets.",
+                "Avoid placing elements in 'Shared Levels and Grids'.",
+            ]
+            # Build top worksets list for bar (limit 10)
+            top_ws_pairs = sorted(zip(worksetNames, worksetsSet), key=lambda p: p[1], reverse=True)[:10]
+            top_ws_labels = [p[0] for p in top_ws_pairs]
+            top_ws_values = [p[1] for p in top_ws_pairs]
+            ws_colors = segment_colors_for(len(worksetsSet))
+            grid = ["<div class='row-grid'>"]
+            # Actions
+            grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
+            for a in actions:
+                grid.append("<li>{}</li>".format(a))
+            grid.append("</ul></div>")
+            # Legend
+            grid.append("<div class='omada-legend'><h4>Worksets Legend</h4><ul>")
+            for lbl, clr in zip(worksetNames, ws_colors):
+                grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(clr, lbl))
+            grid.append("</ul></div>")
+            # Charts
+            grid.append(inline_doughnut_chart_html("Element Count by Workset", worksetNames, worksetsSet, colors=ws_colors, show_legend=False))
+            grid.append(inline_bar_chart_html("Top Worksets", top_ws_labels, "Elements", top_ws_values, color="#AB47BC", show_legend=True))
+            grid.append("</div>")
+            output.print_html("".join(grid))
+        except Exception:
+            pass
     output.print_md("---")
     ## Views dashboard section
     # print Views section header
@@ -826,6 +953,38 @@ def checkModel(doc, output):
         {"title": "Copied Views", "value": str(copiedView), "subtext": "", "variant": _variant_for(copiedView, copiedViewTres)},
         {"title": "Views<br>not on Sheet", "value": str(viewsNotOnSheet), "subtext": "", "variant": _variant_for(viewsNotOnSheet, viewNotOnSheetTres)},
     ])
+    
+    # Views row-grid: actions, legend, discipline bar (simple), readiness gauge
+    try:
+        actions = [
+            "Place unassigned views; apply title blocks and templates.",
+            "Audit copied views; consolidate or archive duplicates.",
+            "Standardize view naming; enforce templates via QA.",
+        ]
+        on_sheet = max(0, (viewCount or 0) - (viewsNotOnSheet or 0))
+        off_sheet = max(0, (viewsNotOnSheet or 0))
+        readiness_total = max(1, on_sheet + off_sheet)
+        readiness_pct = int(round((on_sheet / float(readiness_total)) * 100))
+
+        grid = ["<div class='row-grid'>"]
+        # Actions
+        grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
+        for a in actions:
+            grid.append("<li>{}</li>".format(a))
+        grid.append("</ul></div>")
+        # Legend
+        grid.append("<div class='omada-legend'><h4>Views Readiness</h4><ul>")
+        grid.append("<li><span class='swatch' style='background:#C2F8FF'></span><span class='lbl'>On Sheet</span></li>")
+        grid.append("<li><span class='swatch' style='background:#5A4790'></span><span class='lbl'>Not On Sheet</span></li>")
+        grid.append("</ul></div>")
+        # Bar chart: On vs Not
+        grid.append(inline_bar_chart_html("Views by Placement", ["On Sheet","Not On Sheet"], "Views", [on_sheet, off_sheet], color="#42A5F5", show_legend=True))
+        # Gauge (doughnut): readiness percentage
+        grid.append(inline_doughnut_chart_html("Views Readiness ({}%)".format(readiness_pct), ["On","Off"], [on_sheet, off_sheet], colors=["#C2F8FF","#5A4790"], show_legend=False))
+        grid.append("</div>")
+        output.print_html("".join(grid))
+    except Exception:
+        pass
 
     # Bar chart: Views on vs not on sheet
     try:
@@ -1311,6 +1470,45 @@ def checkModel(doc, output):
         pass
 
     output.print_html("</div>")
+
+    # Elements row-grid: actions, legend, composition doughnut, top categories bar
+    try:
+        actions = [
+            "Reduce Generic Models; replace with specific categories.",
+            "Disable Analytical Model where not required.",
+            "Purge unused families and materials.",
+        ]
+        generic_cnt = int(generic_model_elements_count or 0)
+        analytical_cnt = int(activated_analytical_model_elements_count or 0)
+        total_cnt = int(elementCount or 0)
+        other_cnt = max(0, total_cnt - generic_cnt - analytical_cnt)
+        legend_labels = ["Generic Models","Analytical Enabled","Other Elements"]
+        legend_colors = ["#FFCA28","#42A5F5","#7E57C2"]
+        # Limit top categories to 10 for compact bar
+        try:
+            top_pairs = sorted(zip(graphCatHeadings, catSet), key=lambda p: p[1], reverse=True)[:10]
+            top_labels = [p[0] for p in top_pairs]
+            top_values = [p[1] for p in top_pairs]
+        except Exception:
+            top_labels, top_values = [], []
+        grid = ["<div class='row-grid'>"]
+        # Actions
+        grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
+        for a in actions:
+            grid.append("<li>{}</li>".format(a))
+        grid.append("</ul></div>")
+        # Legend
+        grid.append("<div class='omada-legend'><h4>Element Composition</h4><ul>")
+        for lbl, clr in zip(legend_labels, legend_colors):
+            grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(clr, lbl))
+        grid.append("</ul></div>")
+        # Charts
+        grid.append(inline_doughnut_chart_html("Elements Composition", legend_labels, [generic_cnt, analytical_cnt, other_cnt], colors=legend_colors, show_legend=False))
+        grid.append(inline_bar_chart_html("Top Categories", top_labels, "Count", top_values, color="#26C6DA", show_legend=True))
+        grid.append("</div>")
+        output.print_html("".join(grid))
+    except Exception:
+        pass
 
     # elements by workset graph
     worksetNames = []

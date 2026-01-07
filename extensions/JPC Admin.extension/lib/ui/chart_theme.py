@@ -294,6 +294,17 @@ def _new_canvas_id(prefix="chart"):
     return "%s%s%s" % (prefix, int(time.time() * 1000), counter)
 
 
+# One-time Chart.js defaults snippet to normalize typography/colors
+_CHART_DEFAULTS_SNIPPET = (
+    "try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){"
+    "var d=Chart.defaults.global;"
+    "d.defaultFontFamily='Segoe UI, Arial, sans-serif';"
+    "d.defaultFontColor='#cfd8dc';"
+    "d.defaultFontSize=12;"
+    "}}catch(e){}"
+)
+
+
 def _default_options(title_text=None, legend_position="right", show_legend=True, aspect_ratio=2.1):
     return {
         "tooltips": {
@@ -347,6 +358,7 @@ def inline_doughnut_chart_html(title, labels, data, colors=None, show_legend=Fal
     opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.1)
     html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
     html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    html.append(_CHART_DEFAULTS_SNIPPET)
     obj = {
         "type": "doughnut",
         "data": {"labels": list(labels or []), "datasets": [ds]},
@@ -377,6 +389,7 @@ def inline_line_chart_html(title, labels, series_label, series, color="#26C6DA",
         opts["scales"] = {"xAxes": [{"display": False}], "yAxes": [{"display": False}]}
     html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
     html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    html.append(_CHART_DEFAULTS_SNIPPET)
     obj = {
         "type": "line",
         "data": {"labels": list(labels or []), "datasets": [ds]},
@@ -402,6 +415,7 @@ def inline_bar_chart_html(title, labels, series_label, data, color=None, show_le
     }
     html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
     html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    html.append(_CHART_DEFAULTS_SNIPPET)
     obj = {
         "type": "bar",
         "data": {"labels": list(labels or []), "datasets": [ds]},
