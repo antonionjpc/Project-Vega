@@ -872,6 +872,24 @@ def checkModel(doc, output):
 
     ## Summary trends (sparklines)
     try:
+        # Summary Next Actions list (align with sample layout)
+        try:
+            next_actions = []
+            if (criticalWarningCount or 0) > 0:
+                next_actions.append("Resolve critical warnings immediately")
+            if (allWarningsCount or 0) > 100:
+                next_actions.append("Reduce duplicate and overlapping warnings")
+            if (locals().get('viewsNotOnSheet', 0) or 0) > 30:
+                next_actions.append("Place views not on sheet")
+            if next_actions:
+                block = ["<div class='omada-actions'><h4>Next Actions</h4><ul>"]
+                for item in next_actions:
+                    block.append("<li>{}</li>".format(item))
+                block.append("</ul></div>")
+                output.print_html("".join(block))
+        except Exception:
+            pass
+
         # Lightweight synthetic series for initial integration; replace with real data wiring later
         series_warnings = [118,120,119,122,121,120,119,118,117,118,119,120,121,120]
         series_size = [820,823,825,828,830,832,835,836,838,839,840,842,843,844]

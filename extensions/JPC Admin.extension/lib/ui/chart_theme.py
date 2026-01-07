@@ -8,6 +8,7 @@ from __future__ import print_function
 import json
 import time
 
+
 # Palette inspired by TP-Link Omada dark dashboard
 _OMADA_DARK_SEGMENTS = [
     "#26C6DA",  # cyan
@@ -282,10 +283,15 @@ def print_legend(output, labels, colors, title=None):
 
 # ---- Inline Chart.js HTML helpers -----------------------------------------
 def _new_canvas_id(prefix="chart"):
-    try:
-        return "%s%s" % (prefix, int(time.time() * 1000))
-    except Exception:
-        return "%s%s" % (prefix, int(time.time()))
+    """Return a unique canvas id.
+
+    Combine a millisecond timestamp with an incrementing counter to avoid
+    collisions when multiple charts are created in the same tick.
+    """
+    counter = getattr(_new_canvas_id, "counter", 0)
+    counter = (counter + 1) % 1000000
+    _new_canvas_id.counter = counter
+    return "%s%s%s" % (prefix, int(time.time() * 1000), counter)
 
 
 def _default_options(title_text=None, legend_position="right", show_legend=True, aspect_ratio=2.1):
