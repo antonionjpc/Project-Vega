@@ -318,7 +318,7 @@ _CHART_DEFAULTS_SNIPPET = (
     "var d=Chart.defaults.global;"
     "d.defaultFontFamily='Segoe UI, Arial, sans-serif';"
     "d.defaultFontColor='#cfd8dc';"
-    "d.defaultFontSize=12;"
+    "d.defaultFontSize=11;"
     "}}catch(e){}"
 )
 
@@ -332,22 +332,22 @@ def _default_options(title_text=None, legend_position="right", show_legend=True,
             "backgroundColor": "rgba(0,0,0,0.85)",
             "displayColors": True,
             "caretSize": 6,
-            "titleFontSize": 14,
-            "bodyFontSize": 13,
-            "footerFontSize": 12,
+            "titleFontSize": 12,
+            "bodyFontSize": 11,
+            "footerFontSize": 10,
         },
         "maintainAspectRatio": False,
         "aspectRatio": aspect_ratio,
-        "layout": {"padding": {"left": 8, "right": 20, "top": 0, "bottom": 0}},
+        "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}},
         "title": {
             "display": bool(title_text),
             "text": title_text or "",
-            "fontSize": 20,
+            "fontSize": 16,
             "fontColor": _TITLE_COLOR,
             "fontStyle": "bold",
             "position": "top",
             "fullWidth": True,
-            "padding": 12,
+            "padding": 8,
         },
         "legend": {
             "display": bool(show_legend),
@@ -355,11 +355,19 @@ def _default_options(title_text=None, legend_position="right", show_legend=True,
             "fullWidth": False,
             "labels": {
                 "fontColor": _LABEL_COLOR,
-                "boxWidth": 12,
-                "padding": 16,
-                "fontSize": 13,
+                "boxWidth": 10,
+                "padding": 8,
+                "fontSize": 11,
                 "usePointStyle": True,
             },
+        },
+        "scales": {
+            "xAxes": [{
+                "ticks": {"autoSkip": True, "maxRotation": 0, "minRotation": 0, "fontSize": 11, "padding": 2}
+            }],
+            "yAxes": [{
+                "ticks": {"autoSkip": True, "fontSize": 11, "padding": 2}
+            }]
         },
     }
 
@@ -429,9 +437,18 @@ def inline_bar_chart_html(title, labels, series_label, data, color=None, show_le
     }
     opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.1)
     opts["scales"] = {
-        "xAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}}],
-        "yAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+        "xAxes": [{
+            "gridLines": {"color": "#333", "borderDash": [4, 2]},
+            "ticks": {"autoSkip": True, "maxRotation": 0, "fontSize": 11, "maxTicksLimit": 6}
+        }],
+        "yAxes": [{
+            "gridLines": {"color": "#333", "borderDash": [4, 2]},
+            "ticks": {"autoSkip": True, "fontSize": 11, "maxTicksLimit": 6}
+        }],
     }
+    opts["elements"] = {"rectangle": {"borderSkipped": "left"}}
+    opts["barPercentage"] = 0.7
+    opts["categoryPercentage"] = 0.7
     html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
     html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
     html.append(_CHART_DEFAULTS_SNIPPET)
@@ -455,9 +472,17 @@ def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=No
     }
     opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.1)
     opts["scales"] = {
-        "xAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}}],
-        "yAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+        "xAxes": [{
+            "gridLines": {"color": "#333", "borderDash": [4, 2]},
+            "ticks": {"autoSkip": True, "fontSize": 11, "maxTicksLimit": 6}
+        }],
+        "yAxes": [{
+            "gridLines": {"color": "#333", "borderDash": [4, 2]},
+            "ticks": {"autoSkip": True, "fontSize": 11, "maxTicksLimit": 6}
+        }],
     }
+    opts["barPercentage"] = 0.7
+    opts["categoryPercentage"] = 0.7
     html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
     html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
     html.append(_CHART_DEFAULTS_SNIPPET)
@@ -482,8 +507,8 @@ def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,25
     }
     opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.0)
     opts["scales"] = {
-        "xAxes": [{"ticks": {"beginAtZero": True}, "gridLines": {"color": "#333", "borderDash": [4, 2]}}],
-        "yAxes": [{"ticks": {"beginAtZero": True}, "gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+        "xAxes": [{"ticks": {"beginAtZero": True, "autoSkip": True, "maxTicksLimit": 5, "fontSize": 11}, "gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+        "yAxes": [{"ticks": {"beginAtZero": True, "autoSkip": True, "maxTicksLimit": 5, "fontSize": 11}, "gridLines": {"color": "#333", "borderDash": [4, 2]}}],
     }
     html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
     html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
@@ -495,5 +520,7 @@ def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,25
     }
     html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
     html.append("</script>")
+    if not title and series_label:
+        html.append("<div class='spark-caption'>" + (series_label or "") + "</div>")
     html.append("</div>")
     return "".join(html)

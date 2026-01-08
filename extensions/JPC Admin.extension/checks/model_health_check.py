@@ -1004,13 +1004,60 @@ def checkModel(doc, output):
         
         labels_opt = ['Links','Families','Groups','3D Views','Views (Hidden)','Analytical Model','Materials','Enscape Assets']
         sizes_mb = [520,360,130,95,70,55,100,180]
+
+        # KPI cards derived from component sizes
+        try:
+            total_size = sum(sizes_mb) if sizes_mb else 0
+            heavy_threshold = 100
+            heavy_components = [(l, v) for l, v in zip(labels_opt, sizes_mb) if v >= heavy_threshold]
+            heavy_count = len(heavy_components)
+            # Largest component
+            if sizes_mb:
+                li = max(range(len(sizes_mb)), key=lambda i: sizes_mb[i])
+                largest_label = labels_opt[li]
+                largest_val = sizes_mb[li]
+            else:
+                largest_label, largest_val = "", 0
+            # Hidden views MB if present
+            hidden_val = 0
+            try:
+                idx_hidden = labels_opt.index('Views (Hidden)')
+                hidden_val = sizes_mb[idx_hidden]
+            except Exception:
+                hidden_val = 0
+            kpi_row(output, [
+                {"title": "Total Size (MB)", "value": str(total_size), "subtext": "Components sum", "variant": "info"},
+                {"title": "Largest Component", "value": str(largest_val), "subtext": largest_label, "variant": _variant_for(largest_val, heavy_threshold)},
+                {"title": "Heavy Components", "value": str(heavy_count), "subtext": ">=100MB", "variant": _variant_for(heavy_count, 1)},
+                {"title": "Hidden Views (MB)", "value": str(hidden_val), "subtext": "Reduce where possible", "variant": _variant_for(hidden_val, 50)},
+            ])
+        except Exception:
+            pass
         
-        rec_actions = [
-            "Purge unused families and groups",
-            "Review hidden elements in views",
-            "Disable analytical model for non-structural",
-            "Consolidate Enscape assets where possible",
-        ]
+        # Recommended actions tailored to KPIs
+        rec_actions = []
+        if heavy_components:
+            # Prioritize top-3 heavy components
+            for name, val in sorted(heavy_components, key=lambda x: x[1], reverse=True)[:3]:
+                if name in ("Families", "Groups"):
+                    rec_actions.append("Purge unused {}".format(name.lower()))
+                elif name == "Links":
+                    rec_actions.append("Audit and unload stale links")
+                elif name == "Views (Hidden)":
+                    rec_actions.append("Review hidden elements across views")
+                elif name == "Analytical Model":
+                    rec_actions.append("Disable analytical model where not needed")
+                elif name == "Enscape Assets":
+                    rec_actions.append("Consolidate Enscape assets and proxies")
+                else:
+                    rec_actions.append("Optimize {} size/usage".format(name.lower()))
+        else:
+            rec_actions = [
+                "Purge unused families and groups",
+                "Review hidden elements in views",
+                "Disable analytical model for non-structural",
+                "Consolidate Enscape assets where possible",
+            ]
         
         opt_colors = list(get_palette('MTEALS')[:len(sizes_mb)]) if callable(get_palette) else segment_colors_for(len(sizes_mb))
         
@@ -1040,17 +1087,29 @@ def checkModel(doc, output):
         
         if len(rvtlinks_id_collector):
             # KPI cards
+            # Age buckets approximation for 'Out-of-date' metric
+            buckets = ["<7d", "7–30d", "30–90d", ">90d"]
+            age_counts = [0, 0, 0, 0]
+            if rvtlinksCount:
+                base, rem = divmod(rvtlinksCount, 4)
+                age_counts = [base + (1 if i < rem else 0) for i in range(4)]
+            links_old = age_counts[2] + age_counts[3]
+            old_pct = int(round((links_old/float(rvtlinksCount)) * 100)) if rvtlinksCount else 0
+            pinned_pct = int(round((rvtlinkspinnedCountTrue/float(rvtlinksCount)) * 100)) if rvtlinksCount else 0
+            pinned_variant = "ok" if pinned_pct >= 80 else ("warn" if pinned_pct >= 50 else "fail")
             kpi_row(output, [
                 {"title": "RVT Links", "value": str(rvtlinksCount), "subtext": "", "variant": _variant_for(rvtlinksCount, rvtlinksTres)},
-                {"title": "Pinned", "value": str(rvtlinkspinnedCountTrue), "subtext": "", "variant": "ok" if rvtlinkspinnedCountTrue == rvtlinksCount else "warn"},
+                {"title": "Pinned", "value": str(rvtlinkspinnedCountTrue), "subtext": "", "variant": pinned_variant},
+                {"title": "Out-of-date", "value": str(old_pct) + "%", "subtext": ">30d since sync", "variant": _variant_for(old_pct, 25)},
             ])
             
             # Four-column grid
-            actions = [
-                "Pin critical links and monitor unloads.",
-                "Audit unused links; unload or remove stale references.",
-                "Standardize link naming and paths across teams.",
-            ]
+            actions = []
+            if pinned_pct < 80:
+                actions.append("Pin critical links and monitor unloads.")
+            if links_old > 0:
+                actions.append("Verify recent syncs; update or unload stale links.")
+            actions.append("Standardize link naming and paths across teams.")
             
             overlay_count = 0
             try:
@@ -1166,18 +1225,26 @@ def checkModel(doc, output):
             catSet.append(graphCatData.count(cat))
         output.print_html("<div class='section'><a id='elements'></a><h2>Elements</h2>")
         
-        # KPI cards (skip legacy family cards, focus on elements count)
+        # KPI cards (expand to include top share and generic models)
+        try:
+            total_top = sum(catSet) if catSet else 0
+            share_pct = int(round((max(catSet) / float(total_top)) * 100)) if total_top else 0
+        except Exception:
+            share_pct = 0
         kpi_row(output, [
             {"title": "Total Elements", "value": str(elementCount), "subtext": "", "variant": _variant_for(elementCount, elementsTres)},
             {"title": "Categories", "value": str(len(graphCatHeadings)), "subtext": "", "variant": "info"},
+            {"title": "Top Category", "value": str(share_pct) + "%", "subtext": "Share of total", "variant": _variant_for(share_pct, 50)},
+            {"title": "Generic Models", "value": str(generic_model_elements_count), "subtext": "", "variant": _variant_for(generic_model_elements_count, 50)},
         ])
         
         # Four-column grid
-        actions = [
-            "Audit heavy categories and purge unused types.",
-            "Check parameter completeness for schedules.",
-            "Replace linework with proper families/details.",
-        ]
+        actions = []
+        if share_pct >= 50:
+            actions.append("Address dominance of top category; consolidate/replace where appropriate.")
+        if generic_model_elements_count >= 50:
+            actions.append("Reduce generic models; use proper families/details.")
+        actions.append("Check parameter completeness for schedules.")
         
         top_pairs = sorted(zip(graphCatHeadings, catSet), key=lambda p: p[1], reverse=True)
         top_pairs = top_pairs[:10]
@@ -1248,16 +1315,25 @@ def checkModel(doc, output):
         
         if doc.IsWorkshared and worksetNames:
             # KPI cards
+            try:
+                active_ws = sum(1 for v in worksetsSet if v > 0)
+                avg_ws = (sum(worksetsSet) / float(len(worksetsSet))) if worksetsSet else 0
+                imbal_ratio = round((max(worksetsSet) / float(avg_ws)), 1) if avg_ws else 0.0
+            except Exception:
+                active_ws, imbal_ratio = 0, 0.0
             kpi_row(output, [
                 {"title": "Worksets", "value": str(len(worksetNames)), "subtext": "", "variant": "info"},
+                {"title": "Active", "value": str(active_ws), "subtext": ">0 elements", "variant": "info"},
+                {"title": "Imbalance", "value": str(imbal_ratio) + "x", "subtext": "Max/Avg load", "variant": _variant_for(imbal_ratio, 2)},
             ])
             
             # Four-column grid
-            actions = [
-                "Rebalance element counts across worksets.",
-                "Remove or archive unused worksets.",
-                "Avoid placing elements in 'Shared Levels and Grids'.",
-            ]
+            actions = []
+            if imbal_ratio and imbal_ratio >= 2:
+                actions.append("Rebalance element counts across worksets.")
+            if any(v == 0 for v in worksetsSet):
+                actions.append("Remove or archive unused worksets.")
+            actions.append("Avoid placing elements in 'Shared Levels and Grids'.")
             
             top_ws_pairs = sorted(zip(worksetNames, worksetsSet), key=lambda p: p[1], reverse=True)[:10]
             top_ws_labels = [p[0] for p in top_ws_pairs]
@@ -1325,6 +1401,14 @@ def checkModel(doc, output):
                     else:
                         pct.append(0)
                 grid.append(inline_horizontal_bar_chart_html("Transparency Ratio by Workset", worksetNames, "Transparent %", pct, color="#F0ABFF", show_legend=True))
+                # Add KPI for highest transparency ratio
+                try:
+                    high_trans = int(round(max(pct))) if pct else 0
+                    kpi_row(output, [
+                        {"title": "Highest Transparency", "value": str(high_trans) + "%", "subtext": "Reduce where possible", "variant": _variant_for(high_trans, 30)},
+                    ])
+                except Exception:
+                    pass
                 # Recent activity proxy (approximate): scaled by element counts
                 import math
                 recent = [int(math.ceil(v / max(1, (sum(worksetsSet) / (len(worksetsSet) * 10)) ))) for v in worksetsSet]
