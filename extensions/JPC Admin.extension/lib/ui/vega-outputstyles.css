@@ -20,9 +20,7 @@ body {
 
 /* Omada navigation bar */
 .omada-nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
+    /* Sticky often fails in IE/WebBrowser; use static block */
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -69,8 +67,7 @@ body {
 
 .section a {
     display: block;
-    position: relative;
-    top: -60px;
+    /* Avoid offset tricks that confuse IE doc modes */
     visibility: hidden;
 }
 
@@ -654,8 +651,9 @@ tr:nth-child(even) {
     /* Fallback: inline-block columns */
     display: inline-block;
     vertical-align: top;
-    width: 24%;
-    margin: 6px 0.5%;
+    /* Safer fallback in IE: two columns to prevent overlap */
+    width: 48%;
+    margin: 6px 1%;
     box-sizing: border-box;
     /* Flex sizing when supported */
     -ms-flex: 1 1 240px;
@@ -669,6 +667,8 @@ tr:nth-child(even) {
 }
 .chart-item {
     margin: 4px 0;
+    display: block;
+    width: 100%;
 }
 .chart-item canvas {
     max-width: 100%;

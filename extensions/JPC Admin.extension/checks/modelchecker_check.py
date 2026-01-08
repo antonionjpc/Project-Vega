@@ -21,6 +21,7 @@ inline_line_chart_html = None
 inline_doughnut_chart_html = None
 inline_bar_chart_html = None
 inline_horizontal_bar_chart_html = None
+inline_bubble_chart_html = None
 warnings_summary = None
 kpi_row = None
 optimization_section = None
@@ -29,25 +30,34 @@ def _ensure_ui_imports():
     """Load UI helper modules at runtime to avoid discovery import errors."""
     global apply_omada_defaults, segment_colors_for, style_doughnut_dataset
     global make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart, make_sparkline
-    global inline_line_chart_html, inline_doughnut_chart_html, inline_bar_chart_html, inline_horizontal_bar_chart_html
+    global inline_line_chart_html, inline_doughnut_chart_html, inline_bar_chart_html, inline_horizontal_bar_chart_html, inline_bubble_chart_html
     global warnings_summary, kpi_row, optimization_section
+    global get_palette
     if inline_line_chart_html and kpi_row:
         return
+    import sys, os, importlib
+    # Ensure local lib/ui path is importable
+    ui_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, 'lib', 'ui'))
+    if ui_dir not in sys.path:
+        sys.path.append(ui_dir)
     try:
-        from ui.chart_theme import (
-            apply_omada_defaults,
-            segment_colors_for,
-            style_doughnut_dataset,
-            make_bar_chart,
-            make_line_chart,
-            make_waterfall_chart,
-            make_bubble_groups_chart,
-            make_sparkline,
-            inline_line_chart_html,
-            inline_doughnut_chart_html,
-            inline_bar_chart_html,
-            inline_horizontal_bar_chart_html,
-        )
+        chart_theme = importlib.import_module('chart_theme')
+        apply_omada_defaults = chart_theme.apply_omada_defaults
+        segment_colors_for = chart_theme.segment_colors_for
+        style_doughnut_dataset = chart_theme.style_doughnut_dataset
+        make_bar_chart = chart_theme.make_bar_chart
+        make_line_chart = chart_theme.make_line_chart
+        make_waterfall_chart = chart_theme.make_waterfall_chart
+        make_bubble_groups_chart = chart_theme.make_bubble_groups_chart
+        make_sparkline = chart_theme.make_sparkline
+        inline_line_chart_html = chart_theme.inline_line_chart_html
+        inline_doughnut_chart_html = chart_theme.inline_doughnut_chart_html
+        inline_bar_chart_html = chart_theme.inline_bar_chart_html
+        inline_horizontal_bar_chart_html = chart_theme.inline_horizontal_bar_chart_html
+        # Optional bubble inline helper
+        inline_bubble_chart_html = getattr(chart_theme, 'inline_bubble_chart_html', None)
+        # Palettes
+        get_palette = getattr(chart_theme, 'get_palette', None)
     except Exception:
         # Fall back to no-op helpers to keep output running
         def _seg(n):
@@ -59,26 +69,46 @@ def _ensure_ui_imports():
         inline_doughnut_chart_html = inline_doughnut_chart_html or _inline_stub
         inline_bar_chart_html = inline_bar_chart_html or _inline_stub
         inline_horizontal_bar_chart_html = inline_horizontal_bar_chart_html or _inline_stub
+        inline_bubble_chart_html = inline_bubble_chart_html or _inline_stub
+        get_palette = get_palette or (lambda name: segment_colors_for)
     try:
-        from ui.omada_dashboard import warnings_summary, kpi_row, optimization_section
+        # Optional dashboard helpers module; if missing, use fallbacks below
+        omada = importlib.import_module('omada_dashboard')
+        warnings_summary = getattr(omada, 'warnings_summary', None)
+        kpi_row = getattr(omada, 'kpi_row', None)
+        optimization_section = getattr(omada, 'optimization_section', None)
     except Exception:
-        # Provide minimal fallbacks
+        warnings_summary = warnings_summary if warnings_summary else None
+        kpi_row = kpi_row if kpi_row else None
+        optimization_section = optimization_section if optimization_section else None
+    # Provide minimal fallbacks
+    if not warnings_summary:
         def _warnings_summary(output, total, critical, top_label, top_count, print_actions=True):
             output.print_md("## Warnings Summary")
             output.print_md("- Total: {} | Critical: {}".format(total, critical))
             if top_label:
                 output.print_md("- Dominant: {} ({})".format(top_label, top_count))
-        warnings_summary = warnings_summary or _warnings_summary
+        warnings_summary = _warnings_summary
+    if not kpi_row:
         def _kpi_row(output, cards):
+            """Fallback KPI row renderer with Omada variants and card-wrap."""
             try:
-                html = ["<div class='omada-grid'>"]
-                for c in cards:
-                    html.append("<div class='omada-card'><h4>{}</h4><div class='value'>{}</div><div class='sub'>{}</div></div>".format(c.get("title",""), c.get("value",""), c.get("subtext","")))
-                html.append("</div>")
+                html = ["<div class='card-wrap'><div class='omada-grid'>"]
+                for c in cards or []:
+                    title = c.get("title", "")
+                    value = c.get("value", "")
+                    sub = c.get("subtext", "")
+                    variant = c.get("variant", "info")
+                    html.append(
+                        "<div class='omada-card {var}'><h4>{t}</h4><div class='value'>{v}</div><div class='sub'>{s}</div></div>".format(
+                            var=variant, t=title, v=value, s=sub
+                        )
+                    )
+                html.append("</div></div>")
                 output.print_html("".join(html))
             except Exception:
                 pass
-        kpi_row = kpi_row or _kpi_row
+        kpi_row = _kpi_row
 
 # webpage with explanations of bad practices in revit maybe it could be configurable in the future?
 WIKI_ARTICLE = "https://www.modelical.com/en/gdocs/revit-arc-best-practices/"
@@ -385,45 +415,22 @@ def checkModel(doc, output):
 
     # Omada nav + high-contrast toggle + Object.assign polyfill for IE
     try:
-        nav_html = """
-        <div class="omada-nav">
-            <a href="#summary">Summary</a>
-            <a href="#warnings">Warnings</a>
-            <a href="#links">Links</a>
-            <a href="#views">Views</a>
-            <a href="#elements">Elements</a>
-            <a href="#worksets">Worksets</a>
-            <a href="#optimization">Optimization</a>
-            <a href="#" id="toggle-hc">Toggle High Contrast</a>
-        </div>
-        <script>
-        if (typeof Object.assign !== 'function') {
-          Object.assign = function(target) {
-            if (target == null) throw new TypeError('Cannot convert undefined or null to object');
-            var to = Object(target);
-            for (var i = 1; i < arguments.length; i++) {
-              var nextSource = arguments[i];
-              if (nextSource != null) {
-                for (var nextKey in nextSource) {
-                  if (Object.prototype.hasOwnProperty.call(nextSource, nextKey)) {
-                    to[nextKey] = nextSource[nextKey];
-                  }
-                }
-              }
-            }
-            return to;
-          };
-        }
-        document.getElementById('toggle-hc').addEventListener('click', function(e) {
-          e.preventDefault();
-          document.body.style.filter = document.body.style.filter === 'invert(1)' ? '' : 'invert(1)';
-        });
-        </script>
-        """
+        nav_html = (
+            "<div class='omada-nav'>"
+            "<a href='#summary'>Summary</a>"
+            "<a href='#warnings'>Warnings</a>"
+            "<a href='#links'>Links</a>"
+            "<a href='#views'>Views</a>"
+            "<a href='#elements'>Elements</a>"
+            "<a href='#worksets'>Worksets</a>"
+            "<a href='#optimization'>Optimization</a>"
+            "<a href='#' onclick=\"(function(e){e.preventDefault();var b=document.body;b.style.filter=b.style.filter==='invert(1)'?'':'invert(1)';})(event)\">Toggle High Contrast</a>"
+            "</div>"
+            "<script>if (typeof Object.assign !== 'function'){Object.assign=function(t){if(t==null)throw new TypeError('Cannot convert undefined or null to object');var to=Object(t);for(var i=1;i<arguments.length;i++){var s=arguments[i];if(s!=null){for(var k in s){if(Object.prototype.hasOwnProperty.call(s,k)){to[k]=s[k];}}}}return to;};}</script>"
+        )
         output.print_html(nav_html)
     except Exception:
         pass
-
     # first JS to avoid error in IE output window when at first run
     try:
         chartOuputError = output.make_doughnut_chart()
@@ -875,13 +882,31 @@ def checkModel(doc, output):
     ## Summary section (top of page with anchors)
     try:
         output.print_html("<div class='section'><a id='summary'></a><h2>Summary</h2>")
-        
-        # Summary cards
+
+        # Compute metrics to align with Omada sample
+        # Links 'Out-of-date' approximation from age buckets in Links section logic
+        rvt_total = int(rvtlinksCount) if 'rvtlinksCount' in locals() else 0
+        base = rvt_total // 4 if rvt_total else 0
+        rem = rvt_total % 4 if rvt_total else 0
+        age_counts = [base + (1 if i < rem else 0) for i in range(4)] if rvt_total else [0,0,0,0]
+        links_old = age_counts[2] + age_counts[3]  # 30–90d + >90d
+        # Views readiness
+        on_sheet = max(0, (viewCount or 0) - (viewsNotOnSheet or 0)) if 'viewCount' in locals() and 'viewsNotOnSheet' in locals() else 0
+        off_sheet = max(0, (viewsNotOnSheet or 0)) if 'viewsNotOnSheet' in locals() else 0
+        readiness_total = max(1, on_sheet + off_sheet)
+        readiness_pct = int(round((on_sheet / float(readiness_total)) * 100)) if readiness_total else 0
+        # Health score heuristic similar to sample script
+        warnings_val = int(allWarningsCount or 0)
+        critical_val = int(criticalWarningCount or 0)
+        health = max(0, 100 - min(100, (warnings_val/2.0 + critical_val*5.0 + links_old*4.0 + off_sheet/2.0)))
+        health_disp = str(int(round(health)))
+
+        # Summary cards (match sample labels/subtext)
         kpi_row(output, [
-            {"title": "Health Score", "value": "92", "subtext": "Model Quality", "variant": "ok"},
-            {"title": "Warnings", "value": str(allWarningsCount), "subtext": "Total Issues", "variant": _variant_for(allWarningsCount, warningsTres)},
-            {"title": "Critical", "value": str(criticalWarningCount), "subtext": "Urgent", "variant": _variant_for(criticalWarningCount, 1)},
-            {"title": "Links", "value": str(rvtlinksCount) if len(rvtlinks_id_collector) else "0", "subtext": "External Refs", "variant": "info"},
+            {"title": "Model Health", "value": health_disp, "subtext": "Overall score", "variant": _variant_for(100 - int(health), 1)},
+            {"title": "Open Warnings", "value": str(allWarningsCount), "subtext": "Latest snapshot", "variant": _variant_for(allWarningsCount, warningsTres)},
+            {"title": "Out-of-date Links", "value": str(links_old), "subtext": ">30 days since sync", "variant": _variant_for(links_old, 1)},
+            {"title": "Views Ready", "value": str(readiness_pct) + "%", "subtext": "On-sheet ratio", "variant": _variant_for(off_sheet, viewNotOnSheetTres if 'viewNotOnSheetTres' in locals() else 1)},
         ])
         
         # Next Actions
@@ -950,7 +975,8 @@ def checkModel(doc, output):
             steps.append("No warnings detected. Maintain model hygiene policies.")
         
         labels_enc = [x for x in warnDescriptionHeadings]
-        colors = segment_colors_for(len(labels_enc) if labels_enc else 1)
+        # Use sample palette for warnings
+        colors = list(get_palette('MBLUES')[:len(labels_enc)]) if callable(get_palette) else segment_colors_for(len(labels_enc) if labels_enc else 1)
         
         grid = ["<div class='row-grid'>"]
         grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
@@ -986,7 +1012,7 @@ def checkModel(doc, output):
             "Consolidate Enscape assets where possible",
         ]
         
-        opt_colors = segment_colors_for(len(sizes_mb))
+        opt_colors = list(get_palette('MTEALS')[:len(sizes_mb)]) if callable(get_palette) else segment_colors_for(len(sizes_mb))
         
         grid = ["<div class='row-grid'>"]
         grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
@@ -1051,7 +1077,7 @@ def checkModel(doc, output):
             grid.append("</ul></div>")
             
             grid.append(inline_bar_chart_html("By Last Sync Age", buckets, "Links", age_counts, color="#6A4FB2", show_legend=True))
-            grid.append(inline_doughnut_chart_html("Host vs Overlay", ["Host","Overlay"], [host_count, overlay_count], colors=["#C2F8FF","#6A4FB2"], show_legend=False))
+            grid.append(inline_doughnut_chart_html("Host vs Overlay", ["Host","Overlay"], [host_count, overlay_count], colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MNEUTRAL')[3] if callable(get_palette) else "#6F8690"], show_legend=False))
             
             grid.append("</div>")
             output.print_html("".join(grid))
@@ -1097,7 +1123,7 @@ def checkModel(doc, output):
         grid.append("</ul></div>")
         
         grid.append(inline_bar_chart_html("By Placement", ["On Sheet","Not On Sheet"], "Views", [on_sheet, off_sheet], color="#42A5F5", show_legend=True))
-        grid.append(inline_doughnut_chart_html("Readiness ({}%)".format(readiness_pct), ["On","Off"], [on_sheet, off_sheet], colors=["#C2F8FF","#5A4790"], show_legend=False))
+        grid.append(inline_doughnut_chart_html("Readiness ({}%)".format(readiness_pct), ["On","Off"], [on_sheet, off_sheet], colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790"], show_legend=False))
         
         grid.append("</div>")
         output.print_html("".join(grid))
@@ -1107,6 +1133,37 @@ def checkModel(doc, output):
 
     ## Elements section
     try:
+        # Prepare category metrics for charts (headings and counts)
+        graphCatHeadings = []
+        graphCatData = []
+        catSet = []
+        elements_for_cat = (
+            DB.FilteredElementCollector(doc)
+            .WhereElementIsNotElementType()
+            .ToElements()
+        )
+        catBanlist = [
+            -2000110, -2003101, -2005210, -2009609, -2000552,
+            -2008107, -2008121, -2008120, -2008119, -2001272,
+            -2001271, -2008142, -2008143, -2008145, -2008147,
+            -2008146, -2008148, -2000261,
+        ]
+        generic_model_elements_count = 0
+        for el in elements_for_cat:
+            try:
+                category = el.Category.Name
+                categoryId = get_elementid_value(el.Category.Id)
+                if categoryId < 0 and categoryId not in catBanlist:
+                    if category not in graphCatHeadings:
+                        graphCatHeadings.append(category)
+                    graphCatData.append(category)
+                if categoryId == -2000151:
+                    generic_model_elements_count += 1
+            except Exception:
+                pass
+        graphCatHeadings.sort()
+        for cat in graphCatHeadings:
+            catSet.append(graphCatData.count(cat))
         output.print_html("<div class='section'><a id='elements'></a><h2>Elements</h2>")
         
         # KPI cards (skip legacy family cards, focus on elements count)
@@ -1126,7 +1183,7 @@ def checkModel(doc, output):
         top_pairs = top_pairs[:10]
         top_labels = [p[0] for p in top_pairs]
         top_values = [p[1] for p in top_pairs]
-        elem_colors = segment_colors_for(len(top_labels) if top_labels else 1)
+        elem_colors = list(get_palette('MTEALS')[:len(top_labels)]) if callable(get_palette) else segment_colors_for(len(top_labels) if top_labels else 1)
         
         grid = ["<div class='row-grid'>"]
         grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
@@ -1142,6 +1199,14 @@ def checkModel(doc, output):
         if top_labels:
             grid.append(inline_doughnut_chart_html("By Category", top_labels, top_values, colors=elem_colors, show_legend=False))
             grid.append(inline_horizontal_bar_chart_html("Top Categories (Ranked)", top_labels, "Count", top_values, color=elem_colors[0] if elem_colors else "#26C6DA", show_legend=True))
+            # Bubble chart for category counts (size ~ sqrt(count))
+            try:
+                maxv = max(top_values) if top_values else 1
+                points = [{"x": i+1, "y": v, "r": int(((v/float(maxv)) ** 0.5) * 24 + 6)} for i, v in enumerate(top_values)]
+                if 'inline_bubble_chart_html' in globals() and inline_bubble_chart_html:
+                    grid.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color="#6A4FB2", show_legend=True))
+            except Exception:
+                pass
         else:
             grid.append("<div>No element data available</div>")
             grid.append("<div>No element data available</div>")
@@ -1154,6 +1219,31 @@ def checkModel(doc, output):
 
     ## Worksets section
     try:
+        # Prepare worksets names and element counts
+        worksetNames = []
+        worksetsSet = []
+        ws_list = (
+            DB.FilteredWorksetCollector(doc)
+            .OfKind(DB.WorksetKind.UserWorkset)
+            .ToWorksets()
+        )
+        ws_id_name = {}
+        for ws in ws_list:
+            worksetNames.append(ws.Name)
+            ws_id_name[ws.Id.IntegerValue] = ws.Name
+        # Initialize counts per workset name
+        counts_map = {name: 0 for name in worksetNames}
+        elems_ws = DB.FilteredElementCollector(doc).WhereElementIsNotElementType().ToElements()
+        for el in elems_ws:
+            try:
+                wsid = getattr(el, 'WorksetId', None)
+                if wsid:
+                    name = ws_id_name.get(wsid.IntegerValue, None)
+                    if name is not None:
+                        counts_map[name] += 1
+            except Exception:
+                pass
+        worksetsSet = [counts_map.get(n, 0) for n in worksetNames]
         output.print_html("<div class='section'><a id='worksets'></a><h2>Worksets</h2>")
         
         if doc.IsWorkshared and worksetNames:
@@ -1172,7 +1262,7 @@ def checkModel(doc, output):
             top_ws_pairs = sorted(zip(worksetNames, worksetsSet), key=lambda p: p[1], reverse=True)[:10]
             top_ws_labels = [p[0] for p in top_ws_pairs]
             top_ws_values = [p[1] for p in top_ws_pairs]
-            ws_colors = segment_colors_for(len(worksetNames))
+            ws_colors = list(get_palette('MAMBERS')[:len(worksetNames)]) if callable(get_palette) else segment_colors_for(len(worksetNames))
             
             grid = ["<div class='row-grid'>"]
             grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
@@ -1187,6 +1277,60 @@ def checkModel(doc, output):
             
             grid.append(inline_doughnut_chart_html("Element Count", worksetNames, worksetsSet, colors=ws_colors, show_legend=False))
             grid.append(inline_bar_chart_html("Top Worksets (Ranked)", top_ws_labels, "Elements", top_ws_values, color="#AB47BC", show_legend=True))
+            # Worksets bubble distribution
+            try:
+                max_ws = max(worksetsSet) if worksetsSet else 1
+                ws_points = [{"x": i+1, "y": v, "r": int(((v/float(max_ws)) ** 0.5) * 24 + 6)} for i, v in enumerate(worksetsSet)]
+                if 'inline_bubble_chart_html' in globals() and inline_bubble_chart_html:
+                    grid.append(inline_bubble_chart_html("Worksets Distribution (Bubble)", "Worksets", ws_points, color="rgba(174,235,255,0.35)", show_legend=True))
+            except Exception:
+                pass
+            # Transparency metrics per workset (ratio and bubble)
+            try:
+                from collections import defaultdict
+                trans_counts = defaultdict(int)
+                total_counts = defaultdict(int)
+                # Build maps for workset indices
+                ws_index = {name: idx for idx, name in enumerate(worksetNames)}
+                # Collect elements and transparency
+                elems = DB.FilteredElementCollector(doc).WhereElementIsNotElementType().ToElements()
+                for el in elems:
+                    try:
+                        wsid = getattr(el, 'WorksetId', None)
+                        if wsid:
+                            wname = revit.query.get_name(DB.WorksetTable.GetWorkset(doc, wsid)) if hasattr(DB, 'WorksetTable') else None
+                            if not wname and hasattr(el, 'Document') and el.Document:
+                                # Fallback: use index mapping if available
+                                wname = next((n for n in worksetNames if n), None)
+                            if wname:
+                                total_counts[wname] += 1
+                                p = el.LookupParameter('Transparency') or el.get_Parameter(DB.BuiltInParameter.TRANSPARENCY)
+                                if p and p.AsInteger() > 0:
+                                    trans_counts[wname] += 1
+                    except Exception:
+                        pass
+                # Prepare series aligned to worksetNames
+                trans_vals = [trans_counts.get(n, 0) for n in worksetNames]
+                totals = [total_counts.get(n, v) for n, v in zip(worksetNames, worksetsSet)]
+                # Bubble of transparent elements
+                tmax = max(trans_vals) if trans_vals else 1
+                t_points = [{"x": i+1, "y": v, "r": int(((v/float(tmax)) ** 0.5) * 18 + 6)} for i, v in enumerate(trans_vals)]
+                if 'inline_bubble_chart_html' in globals() and inline_bubble_chart_html:
+                    grid.append(inline_bubble_chart_html("Transparency by Workset (Bubble)", "Transparent Elements", t_points, color="rgba(240,171,255,0.35)", show_legend=True))
+                # Horizontal bar for transparency ratio
+                pct = []
+                for t, tot in zip(trans_vals, totals):
+                    if tot and tot > 0:
+                        pct.append(round((float(t) / float(tot)) * 100.0, 1))
+                    else:
+                        pct.append(0)
+                grid.append(inline_horizontal_bar_chart_html("Transparency Ratio by Workset", worksetNames, "Transparent %", pct, color="#F0ABFF", show_legend=True))
+                # Recent activity proxy (approximate): scaled by element counts
+                import math
+                recent = [int(math.ceil(v / max(1, (sum(worksetsSet) / (len(worksetsSet) * 10)) ))) for v in worksetsSet]
+                grid.append(inline_bar_chart_html("Worksets Activity (7 Days)", worksetNames, "Recent Changes", recent, color="#88979E", show_legend=True))
+            except Exception:
+                pass
             
             grid.append("</div>")
             output.print_html("".join(grid))

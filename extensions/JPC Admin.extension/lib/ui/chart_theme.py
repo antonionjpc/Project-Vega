@@ -30,6 +30,24 @@ _LABEL_COLOR = "#cfd8dc"
 _BORDER_COLOR = "#141414"
 _HOVER_BORDER_COLOR = "#e0e0e0"
 
+# Palettes matching Omada sample (docs/Omada-ModelChecker-Sample.html)
+MBLUES   = ['#F0ABFF','#F5C2FF','#FAD6FF','#FFE6FF','#FFF0FF']
+MTEALS   = ['#AEEBFF','#B7F5FF','#C2F8FF','#D0FBFF','#E6FDFF']
+MAMBERS  = ['#3B2A5A','#4A3873','#5A4790','#6A4FB2','#7B62C8']
+MDANGER  = ['#FF9EE1','#FF7FD5','#FF61C9','#FF4BBF','#FF37B6']
+MNEUTRAL = ['#B0BEC5','#9AA7AE','#88979E','#6F8690','#5D7480']
+
+def get_palette(name):
+    """Return a named palette list matching the sample."""
+    name = (name or '').upper()
+    return {
+        'MBLUES': MBLUES,
+        'MTEALS': MTEALS,
+        'MAMBERS': MAMBERS,
+        'MDANGER': MDANGER,
+        'MNEUTRAL': MNEUTRAL,
+    }.get(name, MTEALS)
+
 
 def segment_colors_for(count):
     """Return a list of `count` segment colors using the Omada palette.
@@ -305,8 +323,9 @@ _CHART_DEFAULTS_SNIPPET = (
 )
 
 
-def _default_options(title_text=None, legend_position="right", show_legend=True, aspect_ratio=2.1):
+def _default_options(title_text=None, legend_position="right", show_legend=True, aspect_ratio=1.8):
     return {
+        "responsive": True,
         "tooltips": {
             "enabled": True,
             "intersect": True,
@@ -317,9 +336,9 @@ def _default_options(title_text=None, legend_position="right", show_legend=True,
             "bodyFontSize": 13,
             "footerFontSize": 12,
         },
-        "maintainAspectRatio": True,
+        "maintainAspectRatio": False,
         "aspectRatio": aspect_ratio,
-        "layout": {"padding": {"left": 4, "right": 24, "top": 0, "bottom": 0}},
+        "layout": {"padding": {"left": 8, "right": 20, "top": 0, "bottom": 0}},
         "title": {
             "display": bool(title_text),
             "text": title_text or "",
@@ -445,6 +464,33 @@ def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=No
     obj = {
         "type": "horizontalBar",
         "data": {"labels": list(labels or []), "datasets": [ds]},
+        "options": opts,
+    }
+    html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
+    html.append("</script>")
+    html.append("</div>")
+    return "".join(html)
+
+
+def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,255,0.35)", show_legend=True):
+    """Render a bubble chart inline using provided points [{x,y,r}]."""
+    cid = _new_canvas_id("chart")
+    ds = {
+        "label": series_label or "Series",
+        "data": list(points or []),
+        "backgroundColor": color,
+    }
+    opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.0)
+    opts["scales"] = {
+        "xAxes": [{"ticks": {"beginAtZero": True}, "gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+        "yAxes": [{"ticks": {"beginAtZero": True}, "gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+    }
+    html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
+    html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    html.append(_CHART_DEFAULTS_SNIPPET)
+    obj = {
+        "type": "bubble",
+        "data": {"datasets": [ds]},
         "options": opts,
     }
     html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
