@@ -38,7 +38,6 @@
     <a href="#elements">Elements</a>
     <a href="#worksets">Worksets</a>
     <a href="#optimization">Optimization</a>
-    <a href="#" id="toggle-hc">Toggle High Contrast</a>
   </div>
   <div class="section">
     <a id="summary"></a>
@@ -547,13 +546,7 @@
             options: Object.assign(omadaDefaults('Worksets Activity (7 Days)', 'right'), { scales: { xAxes: [ { gridLines: { color: '#333', borderDash: [4,2] } } ], yAxes: [ { gridLines: { color: '#333', borderDash: [4,2] }, ticks: { beginAtZero: true } } ] } })
           });
         })();
-        // High contrast toggle
-        (function(){
-          var btn = document.getElementById('toggle-hc');
-          if (btn) {
-            btn.addEventListener('click', function(ev){ ev.preventDefault(); document.body.classList.toggle('hc'); });
-          }
-        })();
+        
   </script>
 </body>
 </html>

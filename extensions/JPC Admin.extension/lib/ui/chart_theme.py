@@ -11,18 +11,11 @@ import time
 
 # Palette inspired by TP-Link Omada dark dashboard
 _OMADA_DARK_SEGMENTS = [
-    "#26C6DA",  # cyan
-    "#42A5F5",  # blue
-    "#7E57C2",  # purple
-    "#AB47BC",  # magenta
-    "#FF7043",  # orange
-    "#FFCA28",  # amber
-    "#66BB6A",  # green
-    "#26A69A",  # teal
-    "#8D6E63",  # brown
-    "#78909C",  # blue grey
-    "#EC407A",  # pink
-    "#9CCC65",  # light green
+    "#AEEBFF",  # teal/cyan
+    "#6A4FB2",  # purple
+    "#F0ABFF",  # lilac
+    "#FF4BBF",  # magenta
+    "#88979E",  # neutral grey
 ]
 
 _TITLE_COLOR = "#e6e6e6"
@@ -57,6 +50,7 @@ def segment_colors_for(count):
     if count <= 0:
         return []
     colors = []
+    # Use unified Omada palette by default
     base = _OMADA_DARK_SEGMENTS
     for i in range(count):
         colors.append(base[i % len(base)])
@@ -75,12 +69,12 @@ def apply_omada_defaults(chart, title_text=None, legend_position="right"):
     chart.options.title = {
         "display": bool(title_text),
         "text": title_text or "",
-        "fontSize": 20,
+        "fontSize": 16,
         "fontColor": _TITLE_COLOR,
         "fontStyle": "bold",
         "position": "top",
         "fullWidth": True,
-        "padding": 12,
+        "padding": 10,
     }
 
     # Legend
@@ -90,9 +84,9 @@ def apply_omada_defaults(chart, title_text=None, legend_position="right"):
         "fullWidth": False,
         "labels": {
             "fontColor": _LABEL_COLOR,
-            "boxWidth": 12,
-            "padding": 16,
-            "fontSize": 13,
+            "boxWidth": 10,
+            "padding": 12,
+            "fontSize": 11,
             "usePointStyle": True,
         },
     }
@@ -110,11 +104,11 @@ def apply_omada_defaults(chart, title_text=None, legend_position="right"):
     }
 
     # General
-    chart.options.maintainAspectRatio = True
-    chart.options.aspectRatio = 2.1
+    chart.options.maintainAspectRatio = False
+    chart.options.aspectRatio = 2.0
     # Layout padding to prevent legend overlap on the right
     chart.options.layout = {
-        "padding": {"left": 4, "right": 24, "top": 0, "bottom": 0}
+        "padding": {"left": 4, "right": 16, "top": 0, "bottom": 0}
     }
 
 def hex_to_rgba(hex_color, alpha=0.5):
@@ -318,7 +312,7 @@ _CHART_DEFAULTS_SNIPPET = (
     "var d=Chart.defaults.global;"
     "d.defaultFontFamily='Segoe UI, Arial, sans-serif';"
     "d.defaultFontColor='#cfd8dc';"
-    "d.defaultFontSize=11;"
+    "d.defaultFontSize=10;"
     "}}catch(e){}"
 )
 
@@ -332,9 +326,9 @@ def _default_options(title_text=None, legend_position="right", show_legend=True,
             "backgroundColor": "rgba(0,0,0,0.85)",
             "displayColors": True,
             "caretSize": 6,
-            "titleFontSize": 12,
-            "bodyFontSize": 11,
-            "footerFontSize": 10,
+            "titleFontSize": 11,
+            "bodyFontSize": 10,
+            "footerFontSize": 9,
         },
         "maintainAspectRatio": False,
         "aspectRatio": aspect_ratio,
@@ -342,7 +336,7 @@ def _default_options(title_text=None, legend_position="right", show_legend=True,
         "title": {
             "display": bool(title_text),
             "text": title_text or "",
-            "fontSize": 16,
+            "fontSize": 14,
             "fontColor": _TITLE_COLOR,
             "fontStyle": "bold",
             "position": "top",
@@ -357,16 +351,16 @@ def _default_options(title_text=None, legend_position="right", show_legend=True,
                 "fontColor": _LABEL_COLOR,
                 "boxWidth": 10,
                 "padding": 8,
-                "fontSize": 11,
+                "fontSize": 10,
                 "usePointStyle": True,
             },
         },
         "scales": {
             "xAxes": [{
-                "ticks": {"autoSkip": True, "maxRotation": 0, "minRotation": 0, "fontSize": 11, "padding": 2}
+                "ticks": {"autoSkip": True, "maxRotation": 0, "minRotation": 0, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}
             }],
             "yAxes": [{
-                "ticks": {"autoSkip": True, "fontSize": 11, "padding": 2}
+                "ticks": {"autoSkip": True, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}
             }]
         },
     }
@@ -424,6 +418,8 @@ def inline_line_chart_html(title, labels, series_label, series, color="#26C6DA",
     }
     html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
     html.append("</script>")
+    if not title and series_label:
+        html.append("<div class='spark-caption'>" + (series_label or "") + "</div>")
     html.append("</div>")
     return "".join(html)
 
@@ -474,11 +470,11 @@ def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=No
     opts["scales"] = {
         "xAxes": [{
             "gridLines": {"color": "#333", "borderDash": [4, 2]},
-            "ticks": {"autoSkip": True, "fontSize": 11, "maxTicksLimit": 6}
+            "ticks": {"autoSkip": True, "fontSize": 10, "maxTicksLimit": 5}
         }],
         "yAxes": [{
             "gridLines": {"color": "#333", "borderDash": [4, 2]},
-            "ticks": {"autoSkip": True, "fontSize": 11, "maxTicksLimit": 6}
+            "ticks": {"autoSkip": True, "fontSize": 10, "maxTicksLimit": 5}
         }],
     }
     opts["barPercentage"] = 0.7
@@ -496,6 +492,63 @@ def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=No
     html.append("</div>")
     return "".join(html)
 
+
+def inline_horizontal_bar_with_target_html(title, labels, series_label, data, target, color=None, target_color="#F0ABFF", show_legend=True):
+    """Render a horizontal bar chart with an overlaid target line.
+
+    - Bars show the ranked values per label
+    - A dashed line overlays at the same target value for all categories
+    """
+    cid = _new_canvas_id("chart")
+    bar_ds = {
+        "label": series_label or "Series",
+        "data": list(data or []),
+        "backgroundColor": color or segment_colors_for(len(data or [])),
+    }
+    # Line overlay at constant target across categories
+    tgt_vals = [float(target or 0)] * len(list(labels or []))
+    line_ds = {
+        "type": "line",
+        "label": "Target",
+        "data": tgt_vals,
+        "fill": False,
+        "borderColor": target_color or "#F0ABFF",
+        "backgroundColor": "rgba(0,0,0,0)",
+        "borderWidth": 2,
+        "pointRadius": 0,
+        "borderDash": [6, 4],
+        "showLine": True,
+        "spanGaps": True,
+        "order": 99,
+        "yAxisID": "y-axis-0",
+        "xAxisID": "x-axis-0",
+    }
+    opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.2)
+    opts["scales"] = {
+        "xAxes": [{
+            "gridLines": {"color": "#333", "borderDash": [4, 2]},
+            "ticks": {"autoSkip": True, "fontSize": 10, "maxTicksLimit": 5}
+        }],
+        "yAxes": [{
+            "gridLines": {"color": "#333", "borderDash": [4, 2]},
+            "ticks": {"autoSkip": True, "fontSize": 10, "maxTicksLimit": 5}
+        }],
+    }
+    opts["elements"] = {"rectangle": {"borderSkipped": "left"}, "line": {"tension": 0}}
+    opts["barPercentage"] = 0.7
+    opts["categoryPercentage"] = 0.7
+    html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
+    html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    html.append(_CHART_DEFAULTS_SNIPPET)
+    obj = {
+        "type": "horizontalBar",
+        "data": {"labels": list(labels or []), "datasets": [bar_ds, line_ds]},
+        "options": opts,
+    }
+    html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
+    html.append("</script>")
+    html.append("</div>")
+    return "".join(html)
 
 def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,255,0.35)", show_legend=True):
     """Render a bubble chart inline using provided points [{x,y,r}]."""
@@ -522,5 +575,37 @@ def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,25
     html.append("</script>")
     if not title and series_label:
         html.append("<div class='spark-caption'>" + (series_label or "") + "</div>")
+    html.append("</div>")
+    return "".join(html)
+
+
+def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True):
+    """Render a stacked bar chart inline.
+
+    datasets: list of dicts [{label, data, color}]
+    """
+    cid = _new_canvas_id("chart")
+    ds_objs = []
+    for s in (datasets or []):
+        ds_objs.append({
+            "label": s.get("label", "Series"),
+            "data": list(s.get("data", [])),
+            "backgroundColor": s.get("color") or segment_colors_for(len(labels or [])),
+        })
+    opts = _default_options(title_text=title, legend_position="right", show_legend=show_legend, aspect_ratio=2.1)
+    opts["scales"] = {
+        "xAxes": [{"stacked": True, "gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+        "yAxes": [{"stacked": True, "gridLines": {"color": "#333", "borderDash": [4, 2]}}],
+    }
+    html = ["<div class='chart-item'>", "<canvas id='{}'></canvas>".format(cid), "<script>"]
+    html.append("var ctx=document.getElementById('{}').getContext('2d');".format(cid))
+    html.append(_CHART_DEFAULTS_SNIPPET)
+    obj = {
+        "type": "bar",
+        "data": {"labels": list(labels or []), "datasets": ds_objs},
+        "options": opts,
+    }
+    html.append("var chart=new Chart(ctx, {});".format(json.dumps(obj)))
+    html.append("</script>")
     html.append("</div>")
     return "".join(html)

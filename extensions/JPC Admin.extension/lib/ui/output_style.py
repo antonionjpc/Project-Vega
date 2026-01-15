@@ -23,14 +23,14 @@ from pyrevit import output as pyrevit_output
 
 # Core palette (kept simple; could read from XAML in future)
 COLORS = {
-    'bg': '#000000',
+    'bg': '#0f0f12',
     'fg': '#F2F2F2',
-    'accent': "#F0ABFF",
-    'pending': '#9E9E9E',
-    'active': '#4FC3F7',
-    'done': "#99F2CD",
-    'fail': '#E57373',
-    'dim': '#BFBFBF',
+    'accent': "#F0ABFF",      # lilac
+    'pending': '#88979E',      # neutral
+    'active': '#AEEBFF',       # teal/cyan
+    'done': "#6A4FB2",        # purple
+    'fail': '#FF4BBF',         # danger magenta
+    'dim': '#9AA7AE',
 }
 
 _INJECTED = False
@@ -40,10 +40,10 @@ CSS_BLOCK = """
   .vega-out { font-family: Segoe UI, Arial, sans-serif; font-size:12px; line-height:1.4; color:%(fg)s; }
   .vega-out h3 { margin:12px 0 6px; font-size:14px; font-weight:600; color:%(accent)s; }
   .vega-banner { padding:10px 14px; border-radius:6px; margin:16px 0; font-weight:600; }
-  .vega-banner.success { background:%(done)s22; border:1px solid %(done)s; color:%(done)s; }
-  .vega-banner.fail { background:%(fail)s22; border:1px solid %(fail)s; color:%(fail)s; }
-  .vega-banner.info { background:%(active)s22; border:1px solid %(active)s; color:%(active)s; }
-  .vega-status-line { display:flex; align-items:center; gap:8px; padding:4px 8px; border-left:4px solid %(pending)s; background:#111; margin:2px 0; }
+    .vega-banner.success { background:%(done)s22; border:1px solid %(done)s; color:%(done)s; }
+    .vega-banner.fail { background:%(fail)s22; border:1px solid %(fail)s; color:%(fail)s; }
+    .vega-banner.info { background:%(active)s22; border:1px solid %(active)s; color:%(active)s; }
+    .vega-status-line { display:flex; align-items:center; gap:8px; padding:4px 8px; border-left:4px solid %(pending)s; background:#111; margin:2px 0; }
   .vega-status-line.pending { border-color:%(pending)s; }
   .vega-status-line.active { border-color:%(active)s; }
   .vega-status-line.done { border-color:%(done)s; }
@@ -53,10 +53,10 @@ CSS_BLOCK = """
   .vega-table th { text-align:left; padding:4px 8px; background:#111; color:%(accent)s; font-weight:600; border-bottom:1px solid #222; }
   .vega-table td { padding:4px 8px; border-bottom:1px solid #222; }
   .vega-badge { display:inline-block; padding:2px 6px; border-radius:4px; font-size:11px; font-weight:600; }
-  .vega-badge.pending { background:%(pending)s; color:#000; }
-  .vega-badge.active { background:%(active)s; color:#000; }
-  .vega-badge.done { background:%(done)s; color:#000; }
-  .vega-badge.fail { background:%(fail)s; color:#000; }
+    .vega-badge.pending { background:%(pending)s; color:#000; }
+    .vega-badge.active { background:%(active)s; color:#000; }
+    .vega-badge.done { background:%(done)s; color:#000; }
+    .vega-badge.fail { background:%(fail)s; color:#000; }
 </style>
 """ % COLORS
 

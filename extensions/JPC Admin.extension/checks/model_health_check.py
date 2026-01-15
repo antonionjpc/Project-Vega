@@ -21,6 +21,7 @@ inline_line_chart_html = None
 inline_doughnut_chart_html = None
 inline_bar_chart_html = None
 inline_horizontal_bar_chart_html = None
+inline_horizontal_bar_with_target_html = None
 inline_bubble_chart_html = None
 warnings_summary = None
 kpi_row = None
@@ -30,7 +31,7 @@ def _ensure_ui_imports():
     """Load UI helper modules at runtime to avoid discovery import errors."""
     global apply_omada_defaults, segment_colors_for, style_doughnut_dataset
     global make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart, make_sparkline
-    global inline_line_chart_html, inline_doughnut_chart_html, inline_bar_chart_html, inline_horizontal_bar_chart_html, inline_bubble_chart_html
+    global inline_line_chart_html, inline_doughnut_chart_html, inline_bar_chart_html, inline_horizontal_bar_chart_html, inline_horizontal_bar_with_target_html, inline_bubble_chart_html, inline_stacked_bar_chart_html
     global warnings_summary, kpi_row, optimization_section
     global get_palette
     if inline_line_chart_html and kpi_row:
@@ -54,8 +55,10 @@ def _ensure_ui_imports():
         inline_doughnut_chart_html = chart_theme.inline_doughnut_chart_html
         inline_bar_chart_html = chart_theme.inline_bar_chart_html
         inline_horizontal_bar_chart_html = chart_theme.inline_horizontal_bar_chart_html
+        inline_horizontal_bar_with_target_html = getattr(chart_theme, 'inline_horizontal_bar_with_target_html', None)
         # Optional bubble inline helper
         inline_bubble_chart_html = getattr(chart_theme, 'inline_bubble_chart_html', None)
+        inline_stacked_bar_chart_html = getattr(chart_theme, 'inline_stacked_bar_chart_html', None)
         # Palettes
         get_palette = getattr(chart_theme, 'get_palette', None)
     except Exception:
@@ -70,6 +73,7 @@ def _ensure_ui_imports():
         inline_bar_chart_html = inline_bar_chart_html or _inline_stub
         inline_horizontal_bar_chart_html = inline_horizontal_bar_chart_html or _inline_stub
         inline_bubble_chart_html = inline_bubble_chart_html or _inline_stub
+        inline_horizontal_bar_with_target_html = inline_horizontal_bar_with_target_html or _inline_stub
         get_palette = get_palette or (lambda name: segment_colors_for)
     try:
         # Optional dashboard helpers module; if missing, use fallbacks below
@@ -81,6 +85,14 @@ def _ensure_ui_imports():
         warnings_summary = warnings_summary if warnings_summary else None
         kpi_row = kpi_row if kpi_row else None
         optimization_section = optimization_section if optimization_section else None
+    # Ensure global Vega stylesheet is applied to pyRevit output
+    try:
+        output_style = importlib.import_module('output_style')
+        apply_theme = getattr(output_style, 'apply_vega_output_theme', None)
+        if callable(apply_theme):
+            apply_theme()
+    except Exception:
+        pass
     # Provide minimal fallbacks
     if not warnings_summary:
         def _warnings_summary(output, total, critical, top_label, top_count, print_actions=True):
@@ -812,7 +824,7 @@ def checkModel(doc, output):
     #Call for phases definition
     phase = inner_lists(DocPhases(doc,rvtlinkdocs))
 
-    ### tresholds ###
+    ### thresholds ###
     # RVT links
     rvtlinksTres = 100
     rvtlinksPinnedTres =  -1 # The logic for threshold sometimes needs to be reverted
@@ -829,15 +841,15 @@ def checkModel(doc, output):
     viewNotOnSheetTres = viewCount * 0.2
     copiedViewTres = viewCount * 0.2
     # View Templates
-    viewTemplatesTres = 500
+    viewTemplatesTres = 50
     unusedViewTemplateTres = len(viewTemplates) * 0.2
     # Sheets
-    sheetsTres = 500
+    sheetsTres = 50
     # Schedules
-    scheduleTres = 500
+    scheduleTres = 50
     schedulesNotOnSheetTres = scheduleCount * 0.3
     # Warnings
-    warningsTres = 500
+    warningsTres = 50
     criticalWarningsTres = 0
     # Materials
     materialsTres = 150
@@ -866,21 +878,37 @@ def checkModel(doc, output):
     # Analytical model activated elements
     activated_analytical_model_elements_count_tres = 0
     # Groups
-    detailGroupTypeTres = 30
-    detailGroupTres = 500
+    detailGroupTypeTres = 20
+    detailGroupTres = 50
     modelGroupTypeTres = 30
-    modelGroupTres = 200
+    modelGroupTres = 50
     # Reference planes
     noNameRefPTres = 0
     RefPTres = 20
     # Elements count
-    elementsTres = 1000000
+    elementsTres = 100000
 
 
     ### Dashboard starts here: Omada sample layout ###
 
     ## Summary section (top of page with anchors)
     try:
+        # Omada top navigation (high-contrast toggle removed for unification)
+        try:
+            nav = [
+                "<div class='omada-nav'>",
+                "<a href='#summary'>Summary</a>",
+                "<a href='#warnings'>Warnings</a>",
+                "<a href='#links'>Links</a>",
+                "<a href='#views'>Views</a>",
+                "<a href='#elements'>Elements</a>",
+                "<a href='#worksets'>Worksets</a>",
+                "<a href='#optimization'>Optimization</a>",
+                "</div>"
+            ]
+            output.print_html("".join(nav))
+        except Exception:
+            pass
         output.print_html("<div class='section'><a id='summary'></a><h2>Summary</h2>")
 
         # Compute metrics to align with Omada sample
@@ -987,10 +1015,15 @@ def checkModel(doc, output):
         grid.append("<div class='omada-legend' id='warnings-legend'><h4>Legend</h4><ul>")
         for lbl, clr in zip(labels_enc, colors):
             grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(clr, lbl))
+        # Add Target legend entry (dashed line indicator)
+        grid.append("<li><span class='swatch' style='background:transparent;border:2px dashed #F0ABFF'></span><span class='lbl'>Target ({})</span></li>".format(int(warningsTres) if isinstance(warningsTres, (int, float)) else warningsTres))
         grid.append("</ul></div>")
         
         grid.append(inline_doughnut_chart_html("Warning Count by Type", labels_enc, warnSet, colors, show_legend=False))
-        grid.append(inline_horizontal_bar_chart_html("Warnings by Type (Ranked)", labels_enc, "Count", warnSet, color="#EC407A", show_legend=True))
+        if callable(inline_horizontal_bar_with_target_html):
+            grid.append(inline_horizontal_bar_with_target_html("Warnings by Type (Ranked)", labels_enc, "Count", warnSet, warningsTres, color="#6A4FB2", target_color="#F0ABFF", show_legend=True))
+        else:
+            grid.append(inline_horizontal_bar_chart_html("Warnings by Type (Ranked)", labels_enc, "Count", warnSet, color="#6A4FB2", show_legend=True))
         
         grid.append("</div>")
         output.print_html("".join(grid))
@@ -1135,7 +1168,15 @@ def checkModel(doc, output):
             grid.append("<li><span class='swatch' style='background:#6A4FB2'></span><span class='lbl'>Overlay</span></li>")
             grid.append("</ul></div>")
             
-            grid.append(inline_bar_chart_html("By Last Sync Age", buckets, "Links", age_counts, color="#6A4FB2", show_legend=True))
+            # Match sample: per-bucket colors (teal, amber/purple, purple, danger)
+            try:
+                c0 = (get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF")
+                c1 = (get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790")
+                c2 = (get_palette('MAMBERS')[3] if callable(get_palette) else "#6A4FB2")
+                c3 = (get_palette('MDANGER')[3] if callable(get_palette) else "#FF4BBF")
+                grid.append(inline_bar_chart_html("By Last Sync Age", buckets, "Links", age_counts, color=[c0,c1,c2,c3], show_legend=True))
+            except Exception:
+                grid.append(inline_bar_chart_html("By Last Sync Age", buckets, "Links", age_counts, color="#6A4FB2", show_legend=True))
             grid.append(inline_doughnut_chart_html("Host vs Overlay", ["Host","Overlay"], [host_count, overlay_count], colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MNEUTRAL')[3] if callable(get_palette) else "#6F8690"], show_legend=False))
             
             grid.append("</div>")
@@ -1181,7 +1222,59 @@ def checkModel(doc, output):
         grid.append("<li><span class='swatch' style='background:#5A4790'></span><span class='lbl'>Not On Sheet</span></li>")
         grid.append("</ul></div>")
         
-        grid.append(inline_bar_chart_html("By Placement", ["On Sheet","Not On Sheet"], "Views", [on_sheet, off_sheet], color="#42A5F5", show_legend=True))
+        # Stacked discipline vs placement bar chart
+        try:
+            from collections import defaultdict
+            disc_keys = ["Architecture","Structure","MEP","Other"]
+            on_counts = defaultdict(int)
+            off_counts = defaultdict(int)
+            placed_ids = set()
+            try:
+                vps = DB.FilteredElementCollector(doc).OfClass(DB.Viewport).ToElements()
+                placed_ids = set(vp.ViewId for vp in vps)
+            except Exception:
+                placed_ids = set()
+            views = DB.FilteredElementCollector(doc).OfClass(DB.View).ToElements()
+            for v in views:
+                try:
+                    if getattr(v, 'IsTemplate', False):
+                        continue
+                    # Discipline
+                    disc = None
+                    try:
+                        disc = str(getattr(v, 'Discipline', None))
+                    except Exception:
+                        disc = None
+                    if not disc:
+                        p = v.LookupParameter('Discipline') or v.get_Parameter(DB.BuiltInParameter.VIEW_DISCIPLINE)
+                        disc = p.AsString() if p else None
+                    key = 'Other'
+                    if disc:
+                        dlow = disc.lower()
+                        if 'arch' in dlow:
+                            key = 'Architecture'
+                        elif 'struct' in dlow:
+                            key = 'Structure'
+                        elif 'mep' in dlow or 'mech' in dlow or 'elect' in dlow or 'plumb' in dlow:
+                            key = 'MEP'
+                    # Placement
+                    if v.Id in placed_ids:
+                        on_counts[key] += 1
+                    else:
+                        off_counts[key] += 1
+                except Exception:
+                    pass
+            labels = disc_keys
+            ds = [
+                {"label": "On Sheet", "data": [on_counts[k] for k in labels], "color": (get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF")},
+                {"label": "Not On Sheet", "data": [off_counts[k] for k in labels], "color": (get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790")},
+            ]
+            if 'inline_stacked_bar_chart_html' in globals() and inline_stacked_bar_chart_html:
+                grid.append(inline_stacked_bar_chart_html("Views by Discipline & Placement", labels, ds, show_legend=True))
+        except Exception:
+            # Fallback simple placement bar
+            grid.append(inline_bar_chart_html("By Placement", ["On Sheet","Not On Sheet"], "Views", [on_sheet, off_sheet], color="#6A4FB2", show_legend=True))
+        # Readiness gauge
         grid.append(inline_doughnut_chart_html("Readiness ({}%)".format(readiness_pct), ["On","Off"], [on_sheet, off_sheet], colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790"], show_legend=False))
         
         grid.append("</div>")
@@ -1264,16 +1357,19 @@ def checkModel(doc, output):
         grid.append("</ul></div>")
         
         if top_labels:
-            grid.append(inline_doughnut_chart_html("By Category", top_labels, top_values, colors=elem_colors, show_legend=False))
-            grid.append(inline_horizontal_bar_chart_html("Top Categories (Ranked)", top_labels, "Count", top_values, color=elem_colors[0] if elem_colors else "#26C6DA", show_legend=True))
-            # Bubble chart for category counts (size ~ sqrt(count))
+            # Column 3: doughnut + bubble stacked in same cell
+            col3 = []
+            col3.append(inline_doughnut_chart_html("By Category", top_labels, top_values, colors=elem_colors, show_legend=False))
             try:
                 maxv = max(top_values) if top_values else 1
                 points = [{"x": i+1, "y": v, "r": int(((v/float(maxv)) ** 0.5) * 24 + 6)} for i, v in enumerate(top_values)]
                 if 'inline_bubble_chart_html' in globals() and inline_bubble_chart_html:
-                    grid.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color="#6A4FB2", show_legend=True))
+                    col3.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color="#6A4FB2", show_legend=True))
             except Exception:
                 pass
+            grid.append("<div>" + "".join(col3) + "</div>")
+            # Column 4: ranked horizontal bar
+            grid.append(inline_horizontal_bar_chart_html("Top Categories (Ranked)", top_labels, "Count", top_values, color=elem_colors[0] if elem_colors else "#26C6DA", show_legend=True))
         else:
             grid.append("<div>No element data available</div>")
             grid.append("<div>No element data available</div>")
@@ -1351,16 +1447,17 @@ def checkModel(doc, output):
                 grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(clr, lbl))
             grid.append("</ul></div>")
             
-            grid.append(inline_doughnut_chart_html("Element Count", worksetNames, worksetsSet, colors=ws_colors, show_legend=False))
-            grid.append(inline_bar_chart_html("Top Worksets (Ranked)", top_ws_labels, "Elements", top_ws_values, color="#AB47BC", show_legend=True))
-            # Worksets bubble distribution
+            # Column 3: doughnut + bubble stacked together
+            col3 = []
+            col3.append(inline_doughnut_chart_html("Element Count", worksetNames, worksetsSet, colors=ws_colors, show_legend=False))
             try:
                 max_ws = max(worksetsSet) if worksetsSet else 1
                 ws_points = [{"x": i+1, "y": v, "r": int(((v/float(max_ws)) ** 0.5) * 24 + 6)} for i, v in enumerate(worksetsSet)]
                 if 'inline_bubble_chart_html' in globals() and inline_bubble_chart_html:
-                    grid.append(inline_bubble_chart_html("Worksets Distribution (Bubble)", "Worksets", ws_points, color="rgba(174,235,255,0.35)", show_legend=True))
+                    col3.append(inline_bubble_chart_html("Worksets Distribution (Bubble)", "Worksets", ws_points, color="rgba(174,235,255,0.35)", show_legend=True))
             except Exception:
                 pass
+            grid.append("<div>" + "".join(col3) + "</div>")
             # Transparency metrics per workset (ratio and bubble)
             try:
                 from collections import defaultdict
@@ -1388,11 +1485,12 @@ def checkModel(doc, output):
                 # Prepare series aligned to worksetNames
                 trans_vals = [trans_counts.get(n, 0) for n in worksetNames]
                 totals = [total_counts.get(n, v) for n, v in zip(worksetNames, worksetsSet)]
-                # Bubble of transparent elements
+                # Column 4: stack transparency bubble + ratio bar + activity bar
+                col4 = []
                 tmax = max(trans_vals) if trans_vals else 1
                 t_points = [{"x": i+1, "y": v, "r": int(((v/float(tmax)) ** 0.5) * 18 + 6)} for i, v in enumerate(trans_vals)]
                 if 'inline_bubble_chart_html' in globals() and inline_bubble_chart_html:
-                    grid.append(inline_bubble_chart_html("Transparency by Workset (Bubble)", "Transparent Elements", t_points, color="rgba(240,171,255,0.35)", show_legend=True))
+                    col4.append(inline_bubble_chart_html("Transparency by Workset (Bubble)", "Transparent Elements", t_points, color="rgba(240,171,255,0.35)", show_legend=True))
                 # Horizontal bar for transparency ratio
                 pct = []
                 for t, tot in zip(trans_vals, totals):
@@ -1400,19 +1498,12 @@ def checkModel(doc, output):
                         pct.append(round((float(t) / float(tot)) * 100.0, 1))
                     else:
                         pct.append(0)
-                grid.append(inline_horizontal_bar_chart_html("Transparency Ratio by Workset", worksetNames, "Transparent %", pct, color="#F0ABFF", show_legend=True))
-                # Add KPI for highest transparency ratio
-                try:
-                    high_trans = int(round(max(pct))) if pct else 0
-                    kpi_row(output, [
-                        {"title": "Highest Transparency", "value": str(high_trans) + "%", "subtext": "Reduce where possible", "variant": _variant_for(high_trans, 30)},
-                    ])
-                except Exception:
-                    pass
+                col4.append(inline_horizontal_bar_chart_html("Transparency Ratio by Workset", worksetNames, "Transparent %", pct, color="#F0ABFF", show_legend=True))
                 # Recent activity proxy (approximate): scaled by element counts
                 import math
                 recent = [int(math.ceil(v / max(1, (sum(worksetsSet) / (len(worksetsSet) * 10)) ))) for v in worksetsSet]
-                grid.append(inline_bar_chart_html("Worksets Activity (7 Days)", worksetNames, "Recent Changes", recent, color="#88979E", show_legend=True))
+                col4.append(inline_bar_chart_html("Worksets Activity (7 Days)", worksetNames, "Recent Changes", recent, color="#88979E", show_legend=True))
+                grid.append("<div>" + "".join(col4) + "</div>")
             except Exception:
                 pass
             
@@ -1514,8 +1605,8 @@ class ModelChecker(PreflightTestCase):
         In place family count per category donut chart
     """
 
-    name = "Model Checker"
-    author = "David Vadkerti, Jean-Marc Couffin"
+    name = "Model Health Check"
+    author = ""
 
 
     def startTest(self, doc, output):
