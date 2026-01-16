@@ -1056,7 +1056,7 @@ class ModelChecker(PreflightTestCase):
     """
 
     name = "Audit All (Including Links)"
-    author = "Jean-Marc Couffin"
+    author = " "
 
     def setUp(self, doc, output):  # framework signature requires 'doc' & 'output' names
         # doc currently not used; keep reference for clarity / future use
