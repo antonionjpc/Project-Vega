@@ -1,10 +1,8 @@
-"""
-.NET imports
+"""Common .NET imports preloaded for Revit Python Wrapper.
 
-This module ensures most commonly used .NET classes are loaded for you.for
+This module ensures frequently used .NET classes are available.
 
 >>> from rpw.utils.dotnet import List, Enum, Process
-
 """
 
 import sys

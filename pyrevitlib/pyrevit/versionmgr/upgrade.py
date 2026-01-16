@@ -8,10 +8,10 @@ from pyrevit.coreutils import appdata
 
 
 def upgrade_user_config(user_config):  # pylint: disable=W0613
-    """Upgarde user configurations.
+    """Upgrade user configurations.
 
     Args:
-        user_config (:obj:`pyrevit.userconfig.PyRevitConfig`): config object
+        user_config (pyrevit.userconfig.PyRevitConfig): config object
     """
     # upgrade value formats
     for section in user_config:

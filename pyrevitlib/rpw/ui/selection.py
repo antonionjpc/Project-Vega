@@ -1,6 +1,4 @@
-"""
-`uidoc.Selection` Wrapper
-"""
+"""`uidoc.Selection` wrapper."""
 
 import sys
 
@@ -27,37 +25,31 @@ if revit.host and revit.doc:
 
 
 class Selection(BaseObjectWrapper, ElementSet):
-    """
-    >>> from rpw import ui
-    >>> selection = ui.Selection()
-    >>> selection[0]
-    FirstElement
-    >>> selection.element_ids
-    [ SomeElementId, SomeElementId, ...]
-    >>> selection.elements
-    [ SomeElement, SomeElement, ...]
-    >>> len(selection)
-    2
+    """Wrapper around `Revit.UI.Selection` with iterable helpers.
 
-    Wrapped Element:
-        _revit_object = `Revit.UI.Selection`
+    Examples:
+        >>> from rpw import ui
+        >>> selection = ui.Selection()
+        >>> selection[0]
+        FirstElement
+        >>> selection.element_ids
+        [ SomeElementId, SomeElementId, ...]
+        >>> selection.elements
+        [ SomeElement, SomeElement, ...]
+        >>> len(selection)
+        2
     """
 
     _revit_object_class = UI.Selection.Selection
 
     def __init__(self, elements_or_ids=None, uidoc=revit.uidoc):
-        """
-        Initializes Selection. Elements or ElementIds are optional.
-        If no elements are provided on intiialization,
-        selection handler will be created with selected elements.
+        """Initialize selection, optionally seeding with elements or ids.
+
+        If no elements are provided on initialization, the current UI
+        selection is used.
 
         Args:
-            elements ([DB.Element or DB.ElementID]): Elements or ElementIds
-
-        >>> selection = Selection(SomeElement)
-        >>> selection = Selection(SomeElementId)
-        >>> selection = Selection([Element, Element, Element, ...])
-
+            elements (iterable[DB.Element|DB.ElementId]): Elements or ids.
         """
 
         BaseObjectWrapper.__init__(self, uidoc.Selection)
@@ -70,7 +62,7 @@ class Selection(BaseObjectWrapper, ElementSet):
         ElementSet.__init__(self, elements_or_ids, doc=self.uidoc.Document)
 
     def add(self, elements_or_ids, select=True):
-        """Adds elements to selection.
+        """Add elements to the selection.
 
         Args:
             elements ([DB.Element or DB.ElementID]): Elements or ElementIds
@@ -86,26 +78,16 @@ class Selection(BaseObjectWrapper, ElementSet):
             self.update()
 
     def update(self):
-        """Forces UI selection to match the Selection() object"""
+        """Force UI selection to match the Selection object."""
         self._revit_object.SetElementIds(self.get_element_ids(as_list=True))
 
     def clear(self):
-        """Clears Selection
-
-        >>> selection = Selection()
-        >>> selection.clear()
-
-        Returns:
-            None
-        """
+        """Clear the selection and update the UI."""
         ElementSet.clear(self)
         self.update()
 
     def __getitem__(self, index):
-        """
-        Overrides ElementSet __getitem__ to retrieve from selection
-        based on index.
-        """
+        """Return selection item by index, iterating the selection."""
         # https://github.com/gtalarico/revitpythonwrapper/issues/32
         for n, element in enumerate(self.__iter__()):
             if n == index:
@@ -114,15 +96,7 @@ class Selection(BaseObjectWrapper, ElementSet):
             raise IndexError("Index is out of range")
 
     def __bool__(self):
-        """
-        Returns:
-            bool: `False` if selection  is empty, `True` otherwise
-
-        >>> len(selection)
-        2
-        >>> Selection() is True
-        True
-        """
+        """Return True if selection has any elements; otherwise False."""
         return super(Selection, obj).__bool__()
 
     def __repr__(self):
@@ -130,20 +104,19 @@ class Selection(BaseObjectWrapper, ElementSet):
 
 
 class Pick(BaseObject):
-    """Pick Class
+    """Helper for UI pick operations (elements, points, rectangles).
 
-    Handles all pick* methods in the Seletion Class
-
-    >>> from rpw import ui
-    >>> ui.Pick.pick_element()
-    <rpw:reference>
-    >>> ui.Pick.pick_element(multiple=True)
-    [<rpw:reference>, ...]
+    Examples:
+        >>> from rpw import ui
+        >>> ui.Pick.pick_element()
+        <rpw:reference>
+        >>> ui.Pick.pick_element(multiple=True)
+        [<rpw:reference>, ...]
     """
 
     @classmethod
     def _pick(cls, obj_type, msg="Pick:", multiple=False, linked=False):
-        """Note: Moved Reference Logic to Referenc Wrapper."""
+        """Pick objects of a given type, returning Reference wrappers."""
 
         try:
             if multiple:
@@ -161,12 +134,7 @@ class Pick(BaseObject):
 
     @classmethod
     def pick_box(cls, msg, style="directional"):
-        """
-        PickBox
-
-        Returns:
-            XYZ Points (``XYZ``): Min and Max Points of Box
-        """
+        """Pick a box and return XYZ bounds as min/max points."""
         # This seems kind of usless right now.
         PICK_STYLE = {
             "crossing": UI.Selection.PickBoxStyle.Crossing,
@@ -179,12 +147,7 @@ class Pick(BaseObject):
 
     @classmethod
     def pick_by_rectangle(cls, msg):
-        """
-        PickBox
-
-        Returns:
-            Elements (``List``): List of wrapped Elements
-        """
+        """Pick by rectangle and return wrapped elements."""
         # TODO: Implement ISelectFilter overload
         # NOTE: This is the only method that returns elements
         refs = PickElementsByRectangle(msg)
@@ -192,30 +155,12 @@ class Pick(BaseObject):
 
     @classmethod
     def pick_element(cls, msg="Pick Element(s)", multiple=False):
-        """
-        Pick Element
-
-        Args:
-            msg (str): Message to show
-            multiple (bool): False to pick single element, True for multiple
-
-        Returns:
-            reference (``Reference``): :any:`Reference` Class
-        """
+        """Pick element(s) and return Reference wrappers."""
         return cls._pick(ObjectType.Element, msg=msg, multiple=multiple)
 
     @classmethod
     def pick_pt_on_element(cls, msg="Pick Pt On Element(s)", multiple=False):
-        """
-        Pick Point On Element
-
-        Args:
-            msg (str): Message to show
-            multiple (bool): False to pick single point, True for multiple
-
-        Returns:
-            reference (``Reference``): :any:`Reference` Class
-        """
+        """Pick point(s) on an element and return Reference wrappers."""
         return cls._pick(ObjectType.PointOnElement, msg=msg, multiple=multiple)
 
     @classmethod

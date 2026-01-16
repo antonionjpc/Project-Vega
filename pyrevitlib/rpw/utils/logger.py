@@ -1,18 +1,17 @@
-"""
-Rpw Logger
+"""Lightweight logger helpers for Revit Python Wrapper.
 
 Usage:
-
     >>> from rpw.utils.logger import logger
     >>> logger.info('My logger message')
     >>> logger.error('My error message')
-
 """
 
 import sys
 
 
 class mockLoggerWrapper:
+    """Null logger used when standard logging is unavailable."""
+
     def __init__(*args, **kwargs):
         pass
 
@@ -24,35 +23,7 @@ class mockLoggerWrapper:
 
 
 class LoggerWrapper:
-    """
-    Logger Wrapper to extend loggers functionality.
-    The logger is called in the same as the regular python logger,
-    but also as a few extra features.
-
-    >>> logger.info('Message')
-    [INFO]  Message
-
-    Log Title
-
-    >>> logger.title('Message')
-    =========
-    Message
-    =========
-
-    Disable logger
-
-    >>> logger.disable()
-
-    Log Errors: This method appends errmsg to self.errors.
-    This allows you to check  if an error occured, and if it did not,
-    close console window.
-
-    >>> logger.error('Message')
-    [ERROR]  Message
-    >>> print(logger.errors)
-    ['Message']
-
-    """
+    """Logger wrapper extending Python logging with convenience methods."""
 
     def __init__(self):
 
@@ -130,6 +101,7 @@ class LoggerWrapper:
 
 
 def deprecate_warning(depracated, replaced_by=None):
+    """Log a deprecation warning with optional replacement suggestion."""
     msg = "{} has been deprecated and will be removed soon.".format(depracated)
     if replaced_by:
         msg += " Use {} instead".format(replaced_by)
