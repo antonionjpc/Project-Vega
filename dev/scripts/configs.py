@@ -1,4 +1,5 @@
 """Dev scripts configs"""
+
 import os.path as op
 
 
@@ -21,9 +22,7 @@ CPYTHONRUNTIME = op.join(DEVPATH, "modules/pyRevitLabs.Python.Net.sln")
 DIRECTORY_BUILD_PROPS = op.join(DEVPATH, "Directory.Build.props")
 
 # cli autocomplete files
-USAGEPATTERNS = op.join(
-    DEVPATH, "pyRevitLabs/pyRevitCLI/Resources/UsagePatterns.txt"
-)
+USAGEPATTERNS = op.join(DEVPATH, "pyRevitLabs/pyRevitCLI/Resources/UsagePatterns.txt")
 AUTOCOMPPATH = "dev/pyRevitLabs/pyRevitCLIAutoComplete"
 AUTOCOMP = op.join(AUTOCOMPPATH, "pyrevit-autocomplete.go")
 AUTOCOMPBIN = op.join(BINPATH, "pyrevit-autocomplete.exe")
@@ -73,10 +72,8 @@ INSTALLER_FILES = [
 PYREVIT_COMMON_MSI_PROPSFILE = op.join(RELEASE_PATH, "pyrevit-common.props")
 PYREVIT_CLI_MSI_PROPSFILE = op.join(RELEASE_PATH, "pyrevit-cli.props")
 PYREVIT_CLI_MSI_INSTALLERFILE = op.join(RELEASE_PATH, "pyrevit-cli.wixproj")
-PYREVIT_MSI_PROPS_FILES = [
-]
-PYREVIT_MSI_INSTALLER_FILES = [
-]
+PYREVIT_MSI_PROPS_FILES = []
+PYREVIT_MSI_INSTALLER_FILES = []
 
 PYREVIT_CLI_MSI_PROPS_FILES = [
     PYREVIT_CLI_MSI_PROPSFILE,

@@ -12,15 +12,15 @@ import System
 
 PY2 = sys.version_info[0] == 2
 PY3 = sys.version_info[0] == 3
-IRONPY = '.net' in sys.version.lower()
+IRONPY = ".net" in sys.version.lower()
 IRONPY2 = PY2 and IRONPY
 IRONPY3 = PY3 and IRONPY
 NETCORE = System.Environment.Version.Major >= 8  # Revit 2025 onwards
-NETFRAMEWORK = not NETCORE # Revit 2024 and earlier
+NETFRAMEWORK = not NETCORE  # Revit 2024 and earlier
 NO_REVIT = -1
 REVIT_NETCORE_VERSION = 2025
 
-#pylint: disable=import-error,unused-import
+# pylint: disable=import-error,unused-import
 if PY3:
     __builtins__["unicode"] = str
 
@@ -56,16 +56,16 @@ def _get_revit_version():
         return int(__revit__.ControlledApplication.VersionNumber)
 
 
-#pylint: disable=C0103
+# pylint: disable=C0103
 safe_strtype = str
 if PY2:
     # https://gist.github.com/gornostal/1f123aaf838506038710
-    safe_strtype = lambda x: unicode(x)  #pylint: disable=E0602,unnecessary-lambda
+    safe_strtype = lambda x: unicode(x)  # pylint: disable=E0602,unnecessary-lambda
 
 
 def get_elementid_value_func():
     """Returns the ElementId value extraction function based on the Revit version.
-    
+
     Follows API changes in Revit 2024.
 
     Returns:
@@ -78,6 +78,7 @@ def get_elementid_value_func():
         add_sheet_revids = {get_elementid_value(x) x in self.revit_sheet.GetAdditionalRevisionIds()}
         ```
     """
+
     def get_value_post2024(item):
         return item.Value
 

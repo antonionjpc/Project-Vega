@@ -1,7 +1,8 @@
 """Base module to interact with Revit ribbon."""
+
 from collections import OrderedDict
 
-#pylint: disable=W0703,C0302,C0103
+# pylint: disable=W0703,C0302,C0103
 from pyrevit import HOST_APP, EXEC_PARAMS, PyRevitException
 from pyrevit.compat import safe_strtype
 from pyrevit import coreutils
@@ -20,7 +21,7 @@ from pyrevit.revit import ui
 mlogger = get_logger(__name__)
 
 
-PYREVIT_TAB_IDENTIFIER = 'pyrevit_tab'
+PYREVIT_TAB_IDENTIFIER = "pyrevit_tab"
 
 ICON_SMALL = 16
 ICON_MEDIUM = 24
@@ -28,10 +29,10 @@ ICON_LARGE = 32
 
 DEFAULT_DPI = 96
 
-DEFAULT_TOOLTIP_IMAGE_FORMAT = '.png'
-DEFAULT_TOOLTIP_VIDEO_FORMAT = '.swf'
+DEFAULT_TOOLTIP_IMAGE_FORMAT = ".png"
+DEFAULT_TOOLTIP_VIDEO_FORMAT = ".swf"
 if HOST_APP.is_newer_than(2019, or_equal=True):
-    DEFAULT_TOOLTIP_VIDEO_FORMAT = '.mp4'
+    DEFAULT_TOOLTIP_VIDEO_FORMAT = ".mp4"
 
 
 def argb_to_brush(argb_color):
@@ -43,13 +44,14 @@ def argb_to_brush(argb_color):
         r = argb_color[-6:-4]
         if len(argb_color) > 7:
             a = argb_color[-8:-6]
-        return Media.SolidColorBrush(Media.Color.FromArgb(
+        return Media.SolidColorBrush(
+            Media.Color.FromArgb(
                 Convert.ToInt32("0x" + a, 16),
                 Convert.ToInt32("0x" + r, 16),
                 Convert.ToInt32("0x" + g, 16),
-                Convert.ToInt32("0x" + b, 16)
-                )
+                Convert.ToInt32("0x" + b, 16),
             )
+        )
     except Exception as color_ex:
         mlogger.error("Bad color format %s | %s", argb_color, color_ex)
 
@@ -76,6 +78,7 @@ def load_bitmapimage(image_file):
 # Helper classes and functions -------------------------------------------------
 class PyRevitUIError(PyRevitException):
     """Common base class for all pyRevit ui-related exceptions."""
+
     pass
 
 
@@ -92,12 +95,13 @@ class ButtonIcons(object):
         icon_file_path (str): icon image file path
         filestream (IO.FileStream): io stream containing image binary data
     """
+
     def __init__(self, image_file):
         self.icon_file_path = image_file
         self.check_icon_size()
-        self.filestream = IO.FileStream(image_file,
-                                        IO.FileMode.Open,
-                                        IO.FileAccess.Read)
+        self.filestream = IO.FileStream(
+            image_file, IO.FileMode.Open, IO.FileAccess.Read
+        )
 
     @staticmethod
     def recolour(image_data, size, stride, color):
@@ -111,20 +115,22 @@ class ButtonIcons(object):
                 # G = image_data[idx+1]
                 # B = image_data[idx]
                 # luminance = (0.299*R + 0.587*G + 0.114*B)
-                image_data[idx] = color >> 0 & 0xff       # blue
-                image_data[idx+1] = color >> 8 & 0xff     # green
-                image_data[idx+2] = color >> 16 & 0xff    # red
+                image_data[idx] = color >> 0 & 0xFF  # blue
+                image_data[idx + 1] = color >> 8 & 0xFF  # green
+                image_data[idx + 2] = color >> 16 & 0xFF  # red
 
     def check_icon_size(self):
         """Verify icon size is within acceptable range."""
         image = System.Drawing.Image.FromFile(self.icon_file_path)
         image_size = max(image.Width, image.Height)
         if image_size > 96:
-            mlogger.warning('Icon file is too large. Large icons adversely '
-                            'affect the load time since they need to be '
-                            'processed and adjusted for screen scaling. '
-                            'Keep icons at max 96x96 pixels: %s',
-                            self.icon_file_path)
+            mlogger.warning(
+                "Icon file is too large. Large icons adversely "
+                "affect the load time since they need to be "
+                "processed and adjusted for screen scaling. "
+                "Keep icons at max 96x96 pixels: %s",
+                self.icon_file_path,
+            )
 
     def create_bitmap(self, icon_size):
         """Resamples image and creates bitmap for the given size.
@@ -137,8 +143,9 @@ class ButtonIcons(object):
         Returns:
             (Imaging.BitmapSource): object containing image data at given size
         """
-        mlogger.debug('Creating %sx%s bitmap from: %s',
-                      icon_size, icon_size, self.icon_file_path)
+        mlogger.debug(
+            "Creating %sx%s bitmap from: %s", icon_size, icon_size, self.icon_file_path
+        )
         adjusted_icon_size = icon_size * 2
         adjusted_dpi = DEFAULT_DPI * 2
         screen_scaling = HOST_APP.proc_screen_scalefactor
@@ -163,13 +170,16 @@ class ButtonIcons(object):
 
         scaled_size = int(adjusted_icon_size * screen_scaling)
         scaled_dpi = int(adjusted_dpi * screen_scaling)
-        bitmap_source = \
-            Imaging.BitmapSource.Create(scaled_size, scaled_size,
-                                        scaled_dpi, scaled_dpi,
-                                        image_format,
-                                        palette,
-                                        image_data,
-                                        stride)
+        bitmap_source = Imaging.BitmapSource.Create(
+            scaled_size,
+            scaled_size,
+            scaled_dpi,
+            scaled_dpi,
+            image_format,
+            palette,
+            image_data,
+            stride,
+        )
         return bitmap_source
 
     @property
@@ -208,8 +218,9 @@ class GenericPyRevitUIContainer(object):
         name (str): container name
         itemdata_mode (bool): if container is wrapping UI.*ItemData
     """
+
     def __init__(self):
-        self.name = ''
+        self.name = ""
         self._rvtapi_object = None
         self._sub_pyrvt_components = OrderedDict()
         self.itemdata_mode = False
@@ -221,15 +232,15 @@ class GenericPyRevitUIContainer(object):
         return iter(self._sub_pyrvt_components.values())
 
     def __repr__(self):
-        return 'Name: {} RevitAPIObject: {}'.format(self.name,
-                                                    self._rvtapi_object)
+        return "Name: {} RevitAPIObject: {}".format(self.name, self._rvtapi_object)
 
     def _get_component(self, cmp_name):
         try:
             return self._sub_pyrvt_components[cmp_name]
         except KeyError:
-            raise PyRevitUIError('Can not retrieve item {} from {}'
-                                 .format(cmp_name, self))
+            raise PyRevitUIError(
+                "Can not retrieve item {} from {}".format(cmp_name, self)
+            )
 
     def _add_component(self, new_component):
         self._sub_pyrvt_components[new_component.name] = new_component
@@ -238,24 +249,25 @@ class GenericPyRevitUIContainer(object):
         try:
             self._sub_pyrvt_components.pop(expired_cmp_name)
         except KeyError:
-            raise PyRevitUIError('Can not remove item {} from {}'
-                                 .format(expired_cmp_name, self))
+            raise PyRevitUIError(
+                "Can not remove item {} from {}".format(expired_cmp_name, self)
+            )
 
     @property
     def visible(self):
         """Is container visible."""
-        if hasattr(self._rvtapi_object, 'Visible'):
+        if hasattr(self._rvtapi_object, "Visible"):
             return self._rvtapi_object.Visible
-        elif hasattr(self._rvtapi_object, 'IsVisible'):
+        elif hasattr(self._rvtapi_object, "IsVisible"):
             return self._rvtapi_object.IsVisible
         else:
             return self._visible
 
     @visible.setter
     def visible(self, value):
-        if hasattr(self._rvtapi_object, 'Visible'):
+        if hasattr(self._rvtapi_object, "Visible"):
             self._rvtapi_object.Visible = value
-        elif hasattr(self._rvtapi_object, 'IsVisible'):
+        elif hasattr(self._rvtapi_object, "IsVisible"):
             self._rvtapi_object.IsVisible = value
         else:
             self._visible = value
@@ -263,18 +275,18 @@ class GenericPyRevitUIContainer(object):
     @property
     def enabled(self):
         """Is container enabled."""
-        if hasattr(self._rvtapi_object, 'Enabled'):
+        if hasattr(self._rvtapi_object, "Enabled"):
             return self._rvtapi_object.Enabled
-        elif hasattr(self._rvtapi_object, 'IsEnabled'):
+        elif hasattr(self._rvtapi_object, "IsEnabled"):
             return self._rvtapi_object.IsEnabled
         else:
             return self._enabled
 
     @enabled.setter
     def enabled(self, value):
-        if hasattr(self._rvtapi_object, 'Enabled'):
+        if hasattr(self._rvtapi_object, "Enabled"):
             self._rvtapi_object.Enabled = value
-        elif hasattr(self._rvtapi_object, 'IsEnabled'):
+        elif hasattr(self._rvtapi_object, "IsEnabled"):
             self._rvtapi_object.IsEnabled = value
         else:
             self._enabled = value
@@ -284,15 +296,17 @@ class GenericPyRevitUIContainer(object):
             if self._visible is not None:
                 self.visible = self._visible
         except Exception as visible_err:
-            raise PyRevitUIError('Error setting .visible {} | {} '
-                                 .format(self, visible_err))
+            raise PyRevitUIError(
+                "Error setting .visible {} | {} ".format(self, visible_err)
+            )
 
         try:
             if self._enabled is not None:
                 self.enabled = self._enabled
         except Exception as enable_err:
-            raise PyRevitUIError('Error setting .enabled {} | {} '
-                                 .format(self, enable_err))
+            raise PyRevitUIError(
+                "Error setting .enabled {} | {} ".format(self, enable_err)
+            )
 
     def get_rvtapi_object(self):
         """Return underlying Revit API object for this container."""
@@ -314,11 +328,9 @@ class GenericPyRevitUIContainer(object):
         """Return underlying AdWindows API object for this container."""
         # FIXME: return type
         rvtapi_obj = self._rvtapi_object
-        getRibbonItemMethod = \
-            rvtapi_obj.GetType().GetMethod(
-                'getRibbonItem',
-                BindingFlags.NonPublic | BindingFlags.Instance
-                )
+        getRibbonItemMethod = rvtapi_obj.GetType().GetMethod(
+            "getRibbonItem", BindingFlags.NonPublic | BindingFlags.Instance
+        )
         if getRibbonItemMethod:
             return getRibbonItemMethod.Invoke(rvtapi_obj, None)
 
@@ -397,8 +409,7 @@ class GenericPyRevitUIContainer(object):
         for sub_cmp in self._sub_pyrvt_components.values():
             if child_name == sub_cmp.name:
                 return sub_cmp
-            elif hasattr(sub_cmp, 'ui_title') \
-                    and child_name == sub_cmp.ui_title:
+            elif hasattr(sub_cmp, "ui_title") and child_name == sub_cmp.ui_title:
                 return sub_cmp
 
             component = sub_cmp.find_child(child_name)
@@ -414,7 +425,7 @@ class GenericPyRevitUIContainer(object):
             self.visible = True
             self._dirty = True
         except Exception:
-            raise PyRevitUIError('Can not activate: {}'.format(self))
+            raise PyRevitUIError("Can not activate: {}".format(self))
 
     def deactivate(self):
         """Deactivate this container in ui."""
@@ -423,7 +434,7 @@ class GenericPyRevitUIContainer(object):
             self.visible = False
             self._dirty = True
         except Exception:
-            raise PyRevitUIError('Can not deactivate: {}'.format(self))
+            raise PyRevitUIError("Can not deactivate: {}".format(self))
 
     def get_updated_items(self):
         # FIXME: reduntant, this is a use case and should be on uimaker side?
@@ -442,7 +453,7 @@ class GenericPyRevitUIContainer(object):
         """
         apiobj = self.get_rvtapi_object()
         litem_idx = ritem_idx = None
-        if hasattr(apiobj, 'Panels'):
+        if hasattr(apiobj, "Panels"):
             for item in apiobj.Panels:
                 if item.Source.AutomationName == item_name:
                     litem_idx = apiobj.Panels.IndexOf(item)
@@ -463,7 +474,7 @@ class GenericPyRevitUIContainer(object):
         # FIXME: verify docs description is correct
         apiobj = self.get_rvtapi_object()
         litem_idx = None
-        if hasattr(apiobj, 'Panels'):
+        if hasattr(apiobj, "Panels"):
             for item in apiobj.Panels:
                 if item.Source.AutomationName == item_name:
                     litem_idx = apiobj.Panels.IndexOf(item)
@@ -479,7 +490,7 @@ class GenericPyRevitUIContainer(object):
         """
         apiobj = self.get_rvtapi_object()
         litem_idx = ritem_idx = None
-        if hasattr(apiobj, 'Panels'):
+        if hasattr(apiobj, "Panels"):
             for item in apiobj.Panels:
                 if item.Source.AutomationName == item_name:
                     litem_idx = apiobj.Panels.IndexOf(item)
@@ -499,7 +510,7 @@ class GenericPyRevitUIContainer(object):
         """
         apiobj = self.get_rvtapi_object()
         litem_idx = None
-        if hasattr(apiobj, 'Panels'):
+        if hasattr(apiobj, "Panels"):
             for item in apiobj.Panels:
                 if item.Source.AutomationName == item_name:
                     litem_idx = apiobj.Panels.IndexOf(item)
@@ -512,6 +523,7 @@ class GenericPyRevitUIContainer(object):
 # (These elements are native and can not be modified) --------------------------
 class GenericRevitNativeUIContainer(GenericPyRevitUIContainer):
     """Common base type for native Revit API UI containers."""
+
     def __init__(self):
         GenericPyRevitUIContainer.__init__(self)
 
@@ -534,23 +546,24 @@ class GenericRevitNativeUIContainer(GenericPyRevitUIContainer):
         Under current implementation, raises PyRevitUIError exception as
         native Revit API UI components should not be changed.
         """
-        raise PyRevitUIError('Can not de/activate native item: {}'
-                             .format(self))
+        raise PyRevitUIError("Can not de/activate native item: {}".format(self))
 
 
 class RevitNativeRibbonButton(GenericRevitNativeUIContainer):
     """Revit API UI native ribbon button."""
+
     def __init__(self, adwnd_ribbon_button):
         GenericRevitNativeUIContainer.__init__(self)
 
-        self.name = \
-            safe_strtype(adwnd_ribbon_button.AutomationName)\
-            .replace('\r\n', ' ')
+        self.name = safe_strtype(adwnd_ribbon_button.AutomationName).replace(
+            "\r\n", " "
+        )
         self._rvtapi_object = adwnd_ribbon_button
 
 
 class RevitNativeRibbonGroupItem(GenericRevitNativeUIContainer):
     """Revit API UI native ribbon button."""
+
     def __init__(self, adwnd_ribbon_item):
         GenericRevitNativeUIContainer.__init__(self)
 
@@ -575,6 +588,7 @@ class RevitNativeRibbonGroupItem(GenericRevitNativeUIContainer):
 
 class RevitNativeRibbonPanel(GenericRevitNativeUIContainer):
     """Revit API UI native ribbon button."""
+
     def __init__(self, adwnd_ribbon_panel):
         GenericRevitNativeUIContainer.__init__(self)
 
@@ -594,34 +608,35 @@ class RevitNativeRibbonPanel(GenericRevitNativeUIContainer):
                     for sub_rvtapi_item in adwnd_ribbon_item.Items:
                         all_adwnd_ribbon_items.append(sub_rvtapi_item)
                 except Exception as append_err:
-                    mlogger.debug('Can not get RibbonFoldPanel children: %s '
-                                  '| %s', adwnd_ribbon_item, append_err)
+                    mlogger.debug(
+                        "Can not get RibbonFoldPanel children: %s " "| %s",
+                        adwnd_ribbon_item,
+                        append_err,
+                    )
             else:
                 all_adwnd_ribbon_items.append(adwnd_ribbon_item)
 
         # processing the panel slideout for exising ribbon items
-        for adwnd_slideout_item \
-                in adwnd_ribbon_panel.Source.SlideOutPanelItemsView:
+        for adwnd_slideout_item in adwnd_ribbon_panel.Source.SlideOutPanelItemsView:
             all_adwnd_ribbon_items.append(adwnd_slideout_item)
 
         # processing the cleaned children list and
         # creating pyRevit native ribbon objects
         for adwnd_ribbon_item in all_adwnd_ribbon_items:
             try:
-                if isinstance(adwnd_ribbon_item,
-                              AdWindows.RibbonButton) \
-                        or isinstance(adwnd_ribbon_item,
-                                      AdWindows.RibbonToggleButton):
-                    self._add_component(
-                        RevitNativeRibbonButton(adwnd_ribbon_item))
-                elif isinstance(adwnd_ribbon_item,
-                                AdWindows.RibbonSplitButton):
-                    self._add_component(
-                        RevitNativeRibbonGroupItem(adwnd_ribbon_item))
+                if isinstance(adwnd_ribbon_item, AdWindows.RibbonButton) or isinstance(
+                    adwnd_ribbon_item, AdWindows.RibbonToggleButton
+                ):
+                    self._add_component(RevitNativeRibbonButton(adwnd_ribbon_item))
+                elif isinstance(adwnd_ribbon_item, AdWindows.RibbonSplitButton):
+                    self._add_component(RevitNativeRibbonGroupItem(adwnd_ribbon_item))
 
             except Exception as append_err:
-                mlogger.debug('Can not create native ribbon item: %s '
-                              '| %s', adwnd_ribbon_item, append_err)
+                mlogger.debug(
+                    "Can not create native ribbon item: %s " "| %s",
+                    adwnd_ribbon_item,
+                    append_err,
+                )
 
     def ribbon_item(self, item_name):
         """Get panel item with given name.
@@ -639,6 +654,7 @@ class RevitNativeRibbonPanel(GenericRevitNativeUIContainer):
 
 class RevitNativeRibbonTab(GenericRevitNativeUIContainer):
     """Revit API UI native ribbon tab."""
+
     def __init__(self, adwnd_ribbon_tab):
         GenericRevitNativeUIContainer.__init__(self)
 
@@ -650,12 +666,13 @@ class RevitNativeRibbonTab(GenericRevitNativeUIContainer):
             for adwnd_ribbon_panel in adwnd_ribbon_tab.Panels:
                 # only listing visible panels
                 if adwnd_ribbon_panel.IsVisible:
-                    self._add_component(
-                        RevitNativeRibbonPanel(adwnd_ribbon_panel)
-                    )
+                    self._add_component(RevitNativeRibbonPanel(adwnd_ribbon_panel))
         except Exception as append_err:
-            mlogger.debug('Can not get native panels for this native tab: %s '
-                          '| %s', adwnd_ribbon_tab, append_err)
+            mlogger.debug(
+                "Can not get native panels for this native tab: %s " "| %s",
+                adwnd_ribbon_tab,
+                append_err,
+            )
 
     def ribbon_panel(self, panel_name):
         """Get panel with given name.
@@ -692,8 +709,7 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
         # when container is in itemdata_mode, self._rvtapi_object is a
         # RibbonItemData and not an actual ui item a sunsequent call to
         # create_data_items will create ui for RibbonItemData objects
-        self.itemdata_mode = isinstance(self._rvtapi_object,
-                                        UI.RibbonItemData)
+        self.itemdata_mode = isinstance(self._rvtapi_object, UI.RibbonItemData)
 
         self.ui_title = self.name
         if not self.itemdata_mode:
@@ -717,8 +733,9 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
                 rvtapi_obj.LargeImage = button_icon.medium_bitmap
             self._dirty = True
         except Exception as icon_err:
-            raise PyRevitUIError('Error in applying icon to button > {} : {}'
-                                 .format(icon_file, icon_err))
+            raise PyRevitUIError(
+                "Error in applying icon to button > {} : {}".format(icon_file, icon_err)
+            )
 
     def set_tooltip(self, tooltip):
         try:
@@ -730,8 +747,9 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
                     adwindows_obj.ToolTip.Content = None
             self._dirty = True
         except Exception as tooltip_err:
-            raise PyRevitUIError('Item does not have tooltip property: {}'
-                                 .format(tooltip_err))
+            raise PyRevitUIError(
+                "Item does not have tooltip property: {}".format(tooltip_err)
+            )
 
     def set_tooltip_ext(self, tooltip_ext):
         try:
@@ -743,8 +761,10 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
                     adwindows_obj.ToolTip.ExpandedContent = None
             self._dirty = True
         except Exception as tooltip_err:
-            raise PyRevitUIError('Item does not have extended '
-                                 'tooltip property: {}'.format(tooltip_err))
+            raise PyRevitUIError(
+                "Item does not have extended "
+                "tooltip property: {}".format(tooltip_err)
+            )
 
     def set_tooltip_image(self, tooltip_image):
         try:
@@ -765,8 +785,11 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
             else:
                 self.tooltip_image = tooltip_image
         except Exception as ttimage_err:
-            raise PyRevitUIError('Error setting tooltip image {} | {} '
-                                 .format(tooltip_image, ttimage_err))
+            raise PyRevitUIError(
+                "Error setting tooltip image {} | {} ".format(
+                    tooltip_image, ttimage_err
+                )
+            )
 
     def set_tooltip_video(self, tooltip_video):
         try:
@@ -787,8 +810,11 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
             else:
                 self.tooltip_video = tooltip_video
         except Exception as ttvideo_err:
-            raise PyRevitUIError('Error setting tooltip video {} | {} '
-                                 .format(tooltip_video, ttvideo_err))
+            raise PyRevitUIError(
+                "Error setting tooltip video {} | {} ".format(
+                    tooltip_video, ttvideo_err
+                )
+            )
 
     def set_tooltip_media(self, tooltip_media):
         if tooltip_media.endswith(DEFAULT_TOOLTIP_IMAGE_FORMAT):
@@ -797,25 +823,24 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
             self.set_tooltip_video(tooltip_media)
 
     def reset_highlights(self):
-        if hasattr(AdInternal.Windows, 'HighlightMode'):
+        if hasattr(AdInternal.Windows, "HighlightMode"):
             adwindows_obj = self.get_adwindows_object()
             if adwindows_obj:
-                adwindows_obj.Highlight = \
-                    coreutils.get_enum_none(AdInternal.Windows.HighlightMode)
+                adwindows_obj.Highlight = coreutils.get_enum_none(
+                    AdInternal.Windows.HighlightMode
+                )
 
     def highlight_as_new(self):
-        if hasattr(AdInternal.Windows, 'HighlightMode'):
+        if hasattr(AdInternal.Windows, "HighlightMode"):
             adwindows_obj = self.get_adwindows_object()
             if adwindows_obj:
-                adwindows_obj.Highlight = \
-                    AdInternal.Windows.HighlightMode.New
+                adwindows_obj.Highlight = AdInternal.Windows.HighlightMode.New
 
     def highlight_as_updated(self):
-        if hasattr(AdInternal.Windows, 'HighlightMode'):
+        if hasattr(AdInternal.Windows, "HighlightMode"):
             adwindows_obj = self.get_adwindows_object()
             if adwindows_obj:
-                adwindows_obj.Highlight = \
-                    AdInternal.Windows.HighlightMode.Updated
+                adwindows_obj.Highlight = AdInternal.Windows.HighlightMode.Updated
 
     def process_deferred(self):
         GenericPyRevitUIContainer.process_deferred(self)
@@ -824,15 +849,21 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
             if self.tooltip_image:
                 self.set_tooltip_image(self.tooltip_image)
         except Exception as ttvideo_err:
-            raise PyRevitUIError('Error setting deffered tooltip image {} | {} '
-                                 .format(self.tooltip_video, ttvideo_err))
+            raise PyRevitUIError(
+                "Error setting deffered tooltip image {} | {} ".format(
+                    self.tooltip_video, ttvideo_err
+                )
+            )
 
         try:
             if self.tooltip_video:
                 self.set_tooltip_video(self.tooltip_video)
         except Exception as ttvideo_err:
-            raise PyRevitUIError('Error setting deffered tooltip video {} | {} '
-                                 .format(self.tooltip_video, ttvideo_err))
+            raise PyRevitUIError(
+                "Error setting deffered tooltip video {} | {} ".format(
+                    self.tooltip_video, ttvideo_err
+                )
+            )
 
     def get_contexthelp(self):
         return self.get_rvtapi_object().GetContextualHelp()
@@ -858,8 +889,8 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
 
     def get_control_id(self):
         adwindows_obj = self.get_adwindows_object()
-        if adwindows_obj and hasattr(adwindows_obj, 'Id'):
-            return getattr(adwindows_obj, 'Id', '')
+        if adwindows_obj and hasattr(adwindows_obj, "Id"):
+            return getattr(adwindows_obj, "Id", "")
 
     @property
     def assembly_name(self):
@@ -889,8 +920,7 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
         # itemdata_mode, only the necessary RibbonItemData objects will
         # be created for children a sunsequent call to create_data_items
         # will create ui for RibbonItemData objects
-        self.itemdata_mode = isinstance(self._rvtapi_object,
-                                        UI.RibbonItemData)
+        self.itemdata_mode = isinstance(self._rvtapi_object, UI.RibbonItemData)
 
         # if button group shows the active button icon, then the child
         # buttons need to have large icons
@@ -907,14 +937,16 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
                 self._add_component(_PyRevitRibbonButton(revit_button))
 
     def is_splitbutton(self):
-        return isinstance(self._rvtapi_object, UI.SplitButton) \
-               or isinstance(self._rvtapi_object, UI.SplitButtonData)
+        return isinstance(self._rvtapi_object, UI.SplitButton) or isinstance(
+            self._rvtapi_object, UI.SplitButtonData
+        )
 
     def set_rvtapi_object(self, rvtapi_obj):
         GenericPyRevitUIContainer.set_rvtapi_object(self, rvtapi_obj)
         if self.is_splitbutton():
-            self.get_rvtapi_object().IsSynchronizedWithCurrentItem = \
+            self.get_rvtapi_object().IsSynchronizedWithCurrentItem = (
                 self._sync_with_cur_item
+            )
 
     def create_data_items(self):
         # iterate through data items and their associated revit
@@ -924,8 +956,9 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
 
             # create item in ui and get correspoding revit ui objects
             if isinstance(pyrvt_ui_item, _PyRevitRibbonButton):
-                rvtapi_ribbon_item = \
-                    self.get_rvtapi_object().AddPushButton(rvtapi_data_obj)
+                rvtapi_ribbon_item = self.get_rvtapi_object().AddPushButton(
+                    rvtapi_data_obj
+                )
                 rvtapi_ribbon_item.ItemText = pyrvt_ui_item.get_title()
 
                 # replace data object with the newly create ribbon item
@@ -947,8 +980,9 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
             self._sync_with_cur_item = state
             self._dirty = True
         except Exception as sync_item_err:
-            raise PyRevitUIError('Item is not a split button. '
-                                 '| {}'.format(sync_item_err))
+            raise PyRevitUIError(
+                "Item is not a split button. " "| {}".format(sync_item_err)
+            )
 
     def set_icon(self, icon_file, icon_size=ICON_LARGE):
         try:
@@ -961,8 +995,9 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
                 rvtapi_obj.LargeImage = button_icon.medium_bitmap
             self._dirty = True
         except Exception as icon_err:
-            raise PyRevitUIError('Error in applying icon to button > {} : {}'
-                                 .format(icon_file, icon_err))
+            raise PyRevitUIError(
+                "Error in applying icon to button > {} : {}".format(icon_file, icon_err)
+            )
 
     def get_contexthelp(self):
         return self.get_rvtapi_object().GetContextualHelp()
@@ -973,32 +1008,41 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
             self.get_rvtapi_object().SetContextualHelp(ch)
 
     def reset_highlights(self):
-        if hasattr(AdInternal.Windows, 'HighlightMode'):
+        if hasattr(AdInternal.Windows, "HighlightMode"):
             adwindows_obj = self.get_adwindows_object()
             if adwindows_obj:
-                adwindows_obj.HighlightDropDown = \
-                    coreutils.get_enum_none(AdInternal.Windows.HighlightMode)
+                adwindows_obj.HighlightDropDown = coreutils.get_enum_none(
+                    AdInternal.Windows.HighlightMode
+                )
 
     def highlight_as_new(self):
-        if hasattr(AdInternal.Windows, 'HighlightMode'):
+        if hasattr(AdInternal.Windows, "HighlightMode"):
             adwindows_obj = self.get_adwindows_object()
             if adwindows_obj:
-                adwindows_obj.HighlightDropDown = \
-                    AdInternal.Windows.HighlightMode.New
+                adwindows_obj.HighlightDropDown = AdInternal.Windows.HighlightMode.New
 
     def highlight_as_updated(self):
-        if hasattr(AdInternal.Windows, 'HighlightMode'):
+        if hasattr(AdInternal.Windows, "HighlightMode"):
             adwindows_obj = self.get_adwindows_object()
             if adwindows_obj:
-                adwindows_obj.HighlightDropDown = \
+                adwindows_obj.HighlightDropDown = (
                     AdInternal.Windows.HighlightMode.Updated
+                )
 
-    def create_push_button(self, button_name, asm_location, class_name,
-                           icon_path='',
-                           tooltip='', tooltip_ext='', tooltip_media='',
-                           ctxhelpurl=None,
-                           avail_class_name=None,
-                           update_if_exists=False, ui_title=None):
+    def create_push_button(
+        self,
+        button_name,
+        asm_location,
+        class_name,
+        icon_path="",
+        tooltip="",
+        tooltip_ext="",
+        tooltip_media="",
+        ctxhelpurl=None,
+        avail_class_name=None,
+        update_if_exists=False,
+        ui_title=None,
+    ):
         if self.contains(button_name):
             if update_if_exists:
                 existing_item = self._get_component(button_name)
@@ -1010,25 +1054,34 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
                         rvtapi_obj.AssemblyName = asm_location
                         rvtapi_obj.ClassName = class_name
                         if avail_class_name:
-                            existing_item.get_rvtapi_object() \
-                                .AvailabilityClassName = avail_class_name
+                            existing_item.get_rvtapi_object().AvailabilityClassName = (
+                                avail_class_name
+                            )
                 except Exception as asm_update_err:
-                    mlogger.debug('Error updating button asm info: %s '
-                                  '| %s', button_name, asm_update_err)
+                    mlogger.debug(
+                        "Error updating button asm info: %s " "| %s",
+                        button_name,
+                        asm_update_err,
+                    )
 
                 if not icon_path:
-                    mlogger.debug('Icon not set for %s', button_name)
+                    mlogger.debug("Icon not set for %s", button_name)
                 else:
                     try:
                         # if button group shows the active button icon,
                         # then the child buttons need to have large icons
-                        existing_item.set_icon(icon_path,
-                                               icon_size=ICON_LARGE
-                                               if self._use_active_item_icon
-                                               else ICON_MEDIUM)
+                        existing_item.set_icon(
+                            icon_path,
+                            icon_size=(
+                                ICON_LARGE
+                                if self._use_active_item_icon
+                                else ICON_MEDIUM
+                            ),
+                        )
                     except PyRevitUIError as iconerr:
-                        mlogger.error('Error adding icon for %s | %s',
-                                      button_name, iconerr)
+                        mlogger.error(
+                            "Error adding icon for %s | %s", button_name, iconerr
+                        )
 
                 existing_item.set_tooltip(tooltip)
                 existing_item.set_tooltip_ext(tooltip_ext)
@@ -1039,9 +1092,12 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
                 # update self ctx before changing the existing item ctx help
                 self_ctxhelp = self.get_contexthelp()
                 ctx_help = existing_item.get_contexthelp()
-                if self_ctxhelp and ctx_help \
-                        and self_ctxhelp.HelpType == ctx_help.HelpType \
-                        and self_ctxhelp.HelpPath == ctx_help.HelpPath:
+                if (
+                    self_ctxhelp
+                    and ctx_help
+                    and self_ctxhelp.HelpType == ctx_help.HelpType
+                    and self_ctxhelp.HelpPath == ctx_help.HelpPath
+                ):
                     self.set_contexthelp(ctxhelpurl)
                 # now change the existing item ctx help
                 existing_item.set_contexthelp(ctxhelpurl)
@@ -1052,22 +1108,20 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
                 existing_item.activate()
                 return
             else:
-                raise PyRevitUIError('Push button already exits and update '
-                                     'is not allowed: {}'.format(button_name))
+                raise PyRevitUIError(
+                    "Push button already exits and update "
+                    "is not allowed: {}".format(button_name)
+                )
 
-        mlogger.debug('Parent does not include this button. Creating: %s',
-                      button_name)
+        mlogger.debug("Parent does not include this button. Creating: %s", button_name)
         try:
-            button_data = \
-                UI.PushButtonData(button_name,
-                                  button_name,
-                                  asm_location,
-                                  class_name)
+            button_data = UI.PushButtonData(
+                button_name, button_name, asm_location, class_name
+            )
             if avail_class_name:
                 button_data.AvailabilityClassName = avail_class_name
             if not self.itemdata_mode:
-                ribbon_button = \
-                    self.get_rvtapi_object().AddPushButton(button_data)
+                ribbon_button = self.get_rvtapi_object().AddPushButton(button_data)
                 new_button = _PyRevitRibbonButton(ribbon_button)
             else:
                 new_button = _PyRevitRibbonButton(button_data)
@@ -1076,20 +1130,29 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
                 new_button.set_title(ui_title)
 
             if not icon_path:
-                mlogger.debug('Icon not set for %s', button_name)
+                mlogger.debug("Icon not set for %s", button_name)
             else:
-                mlogger.debug('Creating icon for push button %s from file: %s',
-                              button_name, icon_path)
+                mlogger.debug(
+                    "Creating icon for push button %s from file: %s",
+                    button_name,
+                    icon_path,
+                )
                 try:
                     # if button group shows the active button icon,
                     # then the child buttons need to have large icons
                     new_button.set_icon(
                         icon_path,
-                        icon_size=ICON_LARGE
-                        if self._use_active_item_icon else ICON_MEDIUM)
+                        icon_size=(
+                            ICON_LARGE if self._use_active_item_icon else ICON_MEDIUM
+                        ),
+                    )
                 except PyRevitUIError as iconerr:
-                    mlogger.debug('Error adding icon for %s from %s '
-                                  '| %s', button_name, icon_path, iconerr)
+                    mlogger.debug(
+                        "Error adding icon for %s from %s " "| %s",
+                        button_name,
+                        icon_path,
+                        iconerr,
+                    )
 
             new_button.set_tooltip(tooltip)
             new_button.set_tooltip_ext(tooltip_ext)
@@ -1099,15 +1162,14 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
             new_button.set_contexthelp(ctxhelpurl)
             # if this is the first button being added
             if not self.keys():
-                mlogger.debug('Setting ctx help on parent: %s', ctxhelpurl)
+                mlogger.debug("Setting ctx help on parent: %s", ctxhelpurl)
                 self.set_contexthelp(ctxhelpurl)
 
             new_button.set_dirty_flag()
             self._add_component(new_button)
 
         except Exception as create_err:
-            raise PyRevitUIError('Can not create button '
-                                 '| {}'.format(create_err))
+            raise PyRevitUIError("Can not create button " "| {}".format(create_err))
 
     def add_separator(self):
         if not self.itemdata_mode:
@@ -1144,13 +1206,13 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
             # _PyRevitRibbonGroupItem for existing group items
             # _PyRevitRibbonPanel will find its existing ribbon items internally
             if isinstance(revit_ribbon_item, UI.PulldownButton):
-                self._add_component(
-                    _PyRevitRibbonGroupItem(revit_ribbon_item))
+                self._add_component(_PyRevitRibbonGroupItem(revit_ribbon_item))
             elif isinstance(revit_ribbon_item, UI.PushButton):
                 self._add_component(_PyRevitRibbonButton(revit_ribbon_item))
             else:
-                raise PyRevitUIError('Can not determin ribbon item type: {}'
-                                     .format(revit_ribbon_item))
+                raise PyRevitUIError(
+                    "Can not determin ribbon item type: {}".format(revit_ribbon_item)
+                )
 
     def get_adwindows_object(self):
         for panel in self.parent_tab.Panels:
@@ -1172,18 +1234,15 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
 
     def set_panel_background(self, argb_color):
         panel_adwnd_obj = self.get_adwindows_object()
-        panel_adwnd_obj.CustomPanelBackground = \
-            argb_to_brush(argb_color)
+        panel_adwnd_obj.CustomPanelBackground = argb_to_brush(argb_color)
 
     def set_title_background(self, argb_color):
         panel_adwnd_obj = self.get_adwindows_object()
-        panel_adwnd_obj.CustomPanelTitleBarBackground = \
-            argb_to_brush(argb_color)
+        panel_adwnd_obj.CustomPanelTitleBarBackground = argb_to_brush(argb_color)
 
     def set_slideout_background(self, argb_color):
         panel_adwnd_obj = self.get_adwindows_object()
-        panel_adwnd_obj.CustomSlideOutPanelBackground = \
-            argb_to_brush(argb_color)
+        panel_adwnd_obj.CustomSlideOutPanelBackground = argb_to_brush(argb_color)
 
     def reset_highlights(self):
         # no highlighting options for panels
@@ -1220,8 +1279,7 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
             self.get_rvtapi_object().AddSlideOut()
             self._dirty = True
         except Exception as slideout_err:
-            raise PyRevitUIError('Error adding slide out: {}'
-                                 .format(slideout_err))
+            raise PyRevitUIError("Error adding slide out: {}".format(slideout_err))
 
     def _create_data_items(self):
         # FIXME: if one item changes in stack and others dont change,
@@ -1231,8 +1289,7 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
         # get a list of data item names and the
         # associated revit api data objects
         pyrvt_data_item_names = [x.name for x in self if x.itemdata_mode]
-        rvtapi_data_objs = [x.get_rvtapi_object()
-                            for x in self if x.itemdata_mode]
+        rvtapi_data_objs = [x.get_rvtapi_object() for x in self if x.itemdata_mode]
 
         # list of newly created revit_api ribbon items
         created_rvtapi_ribbon_items = []
@@ -1242,32 +1299,35 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
 
         # if there are two or 3 items, create a proper stack
         if data_obj_count == 2 or data_obj_count == 3:
-            created_rvtapi_ribbon_items = \
-                self.get_rvtapi_object().AddStackedItems(*rvtapi_data_objs)
+            created_rvtapi_ribbon_items = self.get_rvtapi_object().AddStackedItems(
+                *rvtapi_data_objs
+            )
         # if there is only one item added,
         # add that to panel and forget about stacking
         elif data_obj_count == 1:
-            rvtapi_pushbutton = \
-                self.get_rvtapi_object().AddItem(*rvtapi_data_objs)
+            rvtapi_pushbutton = self.get_rvtapi_object().AddItem(*rvtapi_data_objs)
             created_rvtapi_ribbon_items.append(rvtapi_pushbutton)
         # if no items have been added, log the empty stack and return
         elif data_obj_count == 0:
-            mlogger.debug('No new items has been added to stack. '
-                          'Skipping stack creation.')
+            mlogger.debug(
+                "No new items has been added to stack. " "Skipping stack creation."
+            )
         # if none of the above, more than 3 items have been added.
         # Cleanup data item cache and raise an error.
         else:
             for pyrvt_data_item_name in pyrvt_data_item_names:
                 self._remove_component(pyrvt_data_item_name)
-            raise PyRevitUIError('Can not create stack of {}. '
-                                 'Stack can only have 2 or 3 items.'
-                                 .format(data_obj_count))
+            raise PyRevitUIError(
+                "Can not create stack of {}. "
+                "Stack can only have 2 or 3 items.".format(data_obj_count)
+            )
 
         # now that items are created and revit api objects are ready
         # iterate over the ribbon items and inject revit api objects
         # into the child pyrevit items
-        for rvtapi_ribbon_item, pyrvt_data_item_name \
-                in zip(created_rvtapi_ribbon_items, pyrvt_data_item_names):
+        for rvtapi_ribbon_item, pyrvt_data_item_name in zip(
+            created_rvtapi_ribbon_items, pyrvt_data_item_names
+        ):
             pyrvt_ui_item = self._get_component(pyrvt_data_item_name)
             # pyrvt_ui_item only had button data info.
             # Now that ui ribbon item has created, update pyrvt_ui_item
@@ -1291,14 +1351,22 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
         button_adwnd_obj = dlg_button.get_adwindows_object()
         panel_adwnd_obj.Source.Items.Remove(button_adwnd_obj)
         panel_adwnd_obj.Source.DialogLauncher = button_adwnd_obj
-        mlogger.debug('Added panel dialog button %s', dlg_button.name)
+        mlogger.debug("Added panel dialog button %s", dlg_button.name)
 
-    def create_push_button(self, button_name, asm_location, class_name,
-                           icon_path='',
-                           tooltip='', tooltip_ext='', tooltip_media='',
-                           ctxhelpurl=None,
-                           avail_class_name=None,
-                           update_if_exists=False, ui_title=None):
+    def create_push_button(
+        self,
+        button_name,
+        asm_location,
+        class_name,
+        icon_path="",
+        tooltip="",
+        tooltip_ext="",
+        tooltip_media="",
+        ctxhelpurl=None,
+        avail_class_name=None,
+        update_if_exists=False,
+        ui_title=None,
+    ):
         if self.contains(button_name):
             if update_if_exists:
                 existing_item = self._get_component(button_name)
@@ -1312,8 +1380,11 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                         if avail_class_name:
                             rvtapi_obj.AvailabilityClassName = avail_class_name
                 except Exception as asm_update_err:
-                    mlogger.debug('Error updating button asm info: %s '
-                                  '| %s', button_name, asm_update_err)
+                    mlogger.debug(
+                        "Error updating button asm info: %s " "| %s",
+                        button_name,
+                        asm_update_err,
+                    )
 
                 existing_item.set_tooltip(tooltip)
                 existing_item.set_tooltip_ext(tooltip_ext)
@@ -1326,31 +1397,32 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                     existing_item.set_title(ui_title)
 
                 if not icon_path:
-                    mlogger.debug('Icon not set for %s', button_name)
+                    mlogger.debug("Icon not set for %s", button_name)
                 else:
                     try:
                         existing_item.set_icon(icon_path, icon_size=ICON_LARGE)
                     except PyRevitUIError as iconerr:
-                        mlogger.error('Error adding icon for %s '
-                                      '| %s', button_name, iconerr)
+                        mlogger.error(
+                            "Error adding icon for %s " "| %s", button_name, iconerr
+                        )
                 existing_item.activate()
             else:
-                raise PyRevitUIError('Push button already exits and update '
-                                     'is not allowed: {}'.format(button_name))
+                raise PyRevitUIError(
+                    "Push button already exits and update "
+                    "is not allowed: {}".format(button_name)
+                )
         else:
-            mlogger.debug('Parent does not include this button. Creating: %s',
-                          button_name)
+            mlogger.debug(
+                "Parent does not include this button. Creating: %s", button_name
+            )
             try:
-                button_data = \
-                    UI.PushButtonData(button_name,
-                                      button_name,
-                                      asm_location,
-                                      class_name)
+                button_data = UI.PushButtonData(
+                    button_name, button_name, asm_location, class_name
+                )
                 if avail_class_name:
                     button_data.AvailabilityClassName = avail_class_name
                 if not self.itemdata_mode:
-                    ribbon_button = \
-                        self.get_rvtapi_object().AddItem(button_data)
+                    ribbon_button = self.get_rvtapi_object().AddItem(button_data)
                     new_button = _PyRevitRibbonButton(ribbon_button)
                 else:
                     new_button = _PyRevitRibbonButton(button_data)
@@ -1359,16 +1431,24 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                     new_button.set_title(ui_title)
 
                 if not icon_path:
-                    mlogger.debug('Parent ui item is a panel and '
-                                  'panels don\'t have icons.')
+                    mlogger.debug(
+                        "Parent ui item is a panel and " "panels don't have icons."
+                    )
                 else:
-                    mlogger.debug('Creating icon for push button %s '
-                                  'from file: %s', button_name, icon_path)
+                    mlogger.debug(
+                        "Creating icon for push button %s " "from file: %s",
+                        button_name,
+                        icon_path,
+                    )
                     try:
                         new_button.set_icon(icon_path, icon_size=ICON_LARGE)
                     except PyRevitUIError as iconerr:
-                        mlogger.error('Error adding icon for %s from %s '
-                                      '| %s', button_name, icon_path, iconerr)
+                        mlogger.error(
+                            "Error adding icon for %s from %s " "| %s",
+                            button_name,
+                            icon_path,
+                            iconerr,
+                        )
 
                 new_button.set_tooltip(tooltip)
                 new_button.set_tooltip_ext(tooltip_ext)
@@ -1381,11 +1461,11 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                 self._add_component(new_button)
 
             except Exception as create_err:
-                raise PyRevitUIError('Can not create button | {}'
-                                     .format(create_err))
+                raise PyRevitUIError("Can not create button | {}".format(create_err))
 
-    def _create_button_group(self, pulldowndata_type, item_name, icon_path,
-                             update_if_exists=False):
+    def _create_button_group(
+        self, pulldowndata_type, item_name, icon_path, update_if_exists=False
+    ):
         if self.contains(item_name):
             if update_if_exists:
                 exiting_item = self._get_component(item_name)
@@ -1393,84 +1473,110 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                 if icon_path:
                     exiting_item.set_icon(icon_path)
             else:
-                raise PyRevitUIError('Pull down button already exits and '
-                                     'update is not allowed: {}'
-                                     .format(item_name))
+                raise PyRevitUIError(
+                    "Pull down button already exits and "
+                    "update is not allowed: {}".format(item_name)
+                )
         else:
-            mlogger.debug('Panel does not include this pull down button. '
-                          'Creating: %s', item_name)
+            mlogger.debug(
+                "Panel does not include this pull down button. " "Creating: %s",
+                item_name,
+            )
             try:
                 # creating pull down button data and add to child list
                 pdbutton_data = pulldowndata_type(item_name, item_name)
                 if not self.itemdata_mode:
-                    mlogger.debug('Creating pull down button: %s in %s',
-                                  item_name, self)
-                    new_push_button = \
-                        self.get_rvtapi_object().AddItem(pdbutton_data)
+                    mlogger.debug(
+                        "Creating pull down button: %s in %s", item_name, self
+                    )
+                    new_push_button = self.get_rvtapi_object().AddItem(pdbutton_data)
                     pyrvt_pdbutton = _PyRevitRibbonGroupItem(new_push_button)
                     try:
                         pyrvt_pdbutton.set_icon(icon_path)
                     except PyRevitUIError as iconerr:
-                        mlogger.debug('Error adding icon for %s from %s '
-                                      '| %s', item_name, icon_path, iconerr)
+                        mlogger.debug(
+                            "Error adding icon for %s from %s " "| %s",
+                            item_name,
+                            icon_path,
+                            iconerr,
+                        )
                 else:
-                    mlogger.debug('Creating pull down button under stack: '
-                                  '%s in %s', item_name, self)
+                    mlogger.debug(
+                        "Creating pull down button under stack: " "%s in %s",
+                        item_name,
+                        self,
+                    )
                     pyrvt_pdbutton = _PyRevitRibbonGroupItem(pdbutton_data)
                     try:
                         pyrvt_pdbutton.set_icon(icon_path)
                     except PyRevitUIError as iconerr:
-                        mlogger.debug('Error adding icon for %s from %s '
-                                      '| %s', item_name, icon_path, iconerr)
+                        mlogger.debug(
+                            "Error adding icon for %s from %s " "| %s",
+                            item_name,
+                            icon_path,
+                            iconerr,
+                        )
 
                 pyrvt_pdbutton.set_dirty_flag()
                 self._add_component(pyrvt_pdbutton)
 
             except Exception as button_err:
-                raise PyRevitUIError('Can not create pull down button: {}'
-                                     .format(button_err))
+                raise PyRevitUIError(
+                    "Can not create pull down button: {}".format(button_err)
+                )
 
-    def create_pulldown_button(self, item_name, icon_path,
-                               update_if_exists=False):
-        self._create_button_group(UI.PulldownButtonData, item_name, icon_path,
-                                  update_if_exists)
+    def create_pulldown_button(self, item_name, icon_path, update_if_exists=False):
+        self._create_button_group(
+            UI.PulldownButtonData, item_name, icon_path, update_if_exists
+        )
 
-    def create_split_button(self, item_name, icon_path,
-                            update_if_exists=False):
-        if self.itemdata_mode and HOST_APP.is_older_than('2017'):
-            raise PyRevitUIError('Revits earlier than 2017 do not support '
-                                 'split buttons in a stack.')
+    def create_split_button(self, item_name, icon_path, update_if_exists=False):
+        if self.itemdata_mode and HOST_APP.is_older_than("2017"):
+            raise PyRevitUIError(
+                "Revits earlier than 2017 do not support " "split buttons in a stack."
+            )
         else:
-            self._create_button_group(UI.SplitButtonData, item_name, icon_path,
-                                      update_if_exists)
+            self._create_button_group(
+                UI.SplitButtonData, item_name, icon_path, update_if_exists
+            )
             self.ribbon_item(item_name).sync_with_current_item(True)
 
-    def create_splitpush_button(self, item_name, icon_path,
-                                update_if_exists=False):
-        if self.itemdata_mode and HOST_APP.is_older_than('2017'):
-            raise PyRevitUIError('Revits earlier than 2017 do not support '
-                                 'split buttons in a stack.')
+    def create_splitpush_button(self, item_name, icon_path, update_if_exists=False):
+        if self.itemdata_mode and HOST_APP.is_older_than("2017"):
+            raise PyRevitUIError(
+                "Revits earlier than 2017 do not support " "split buttons in a stack."
+            )
         else:
-            self._create_button_group(UI.SplitButtonData, item_name, icon_path,
-                                      update_if_exists)
+            self._create_button_group(
+                UI.SplitButtonData, item_name, icon_path, update_if_exists
+            )
             self.ribbon_item(item_name).sync_with_current_item(False)
 
-    def create_panel_push_button(self, button_name, asm_location, class_name,
-                                 tooltip='', tooltip_ext='', tooltip_media='',
-                                 ctxhelpurl=None,
-                                 avail_class_name=None,
-                                 update_if_exists=False):
-        self.create_push_button(button_name=button_name,
-                                asm_location=asm_location,
-                                class_name=class_name,
-                                icon_path=None,
-                                tooltip=tooltip,
-                                tooltip_ext=tooltip_ext,
-                                tooltip_media=tooltip_media,
-                                ctxhelpurl=ctxhelpurl,
-                                avail_class_name=avail_class_name,
-                                update_if_exists=update_if_exists,
-                                ui_title=None)
+    def create_panel_push_button(
+        self,
+        button_name,
+        asm_location,
+        class_name,
+        tooltip="",
+        tooltip_ext="",
+        tooltip_media="",
+        ctxhelpurl=None,
+        avail_class_name=None,
+        update_if_exists=False,
+    ):
+        self.create_push_button(
+            button_name=button_name,
+            asm_location=asm_location,
+            class_name=class_name,
+            icon_path=None,
+            tooltip=tooltip,
+            tooltip_ext=tooltip_ext,
+            tooltip_media=tooltip_media,
+            ctxhelpurl=ctxhelpurl,
+            avail_class_name=avail_class_name,
+            update_if_exists=update_if_exists,
+            ui_title=None,
+        )
         self.set_dlglauncher(self.button(button_name))
 
 
@@ -1493,13 +1599,15 @@ class _PyRevitRibbonTab(GenericPyRevitUIContainer):
                 # feeding _sub_pyrvt_ribbon_panels with an instance of
                 # _PyRevitRibbonPanel for existing panels _PyRevitRibbonPanel
                 # will find its existing ribbon items internally
-                new_pyrvt_panel = _PyRevitRibbonPanel(revit_ui_panel,
-                                                      self._rvtapi_object)
+                new_pyrvt_panel = _PyRevitRibbonPanel(
+                    revit_ui_panel, self._rvtapi_object
+                )
                 self._add_component(new_pyrvt_panel)
         except:
             # if .GetRibbonPanels fails, this tab is an existing native tab
-            raise PyRevitUIError('Can not get panels for this tab: {}'
-                                 .format(self._rvtapi_object))
+            raise PyRevitUIError(
+                "Can not get panels for this tab: {}".format(self._rvtapi_object)
+            )
 
     def get_adwindows_object(self):
         return self.get_rvtapi_object()
@@ -1518,8 +1626,9 @@ class _PyRevitRibbonTab(GenericPyRevitUIContainer):
 
     @staticmethod
     def check_pyrevit_tab(revit_ui_tab):
-        return hasattr(revit_ui_tab, 'Tag') \
-               and revit_ui_tab.Tag == PYREVIT_TAB_IDENTIFIER
+        return (
+            hasattr(revit_ui_tab, "Tag") and revit_ui_tab.Tag == PYREVIT_TAB_IDENTIFIER
+        )
 
     def is_pyrevit_tab(self):
         return self.get_rvtapi_object().Tag == PYREVIT_TAB_IDENTIFIER
@@ -1534,23 +1643,24 @@ class _PyRevitRibbonTab(GenericPyRevitUIContainer):
                 exiting_pyrvt_panel = self._get_component(panel_name)
                 exiting_pyrvt_panel.activate()
             else:
-                raise PyRevitUIError('RibbonPanel already exits and update '
-                                     'is not allowed: {}'.format(panel_name))
+                raise PyRevitUIError(
+                    "RibbonPanel already exits and update "
+                    "is not allowed: {}".format(panel_name)
+                )
         else:
             try:
                 # creating panel in tab
-                ribbon_panel = \
-                    HOST_APP.uiapp.CreateRibbonPanel(self.name, panel_name)
+                ribbon_panel = HOST_APP.uiapp.CreateRibbonPanel(self.name, panel_name)
                 # creating _PyRevitRibbonPanel object and
                 # add new panel to list of current panels
-                pyrvt_ribbon_panel = _PyRevitRibbonPanel(ribbon_panel,
-                                                         self._rvtapi_object)
+                pyrvt_ribbon_panel = _PyRevitRibbonPanel(
+                    ribbon_panel, self._rvtapi_object
+                )
                 pyrvt_ribbon_panel.set_dirty_flag()
                 self._add_component(pyrvt_ribbon_panel)
 
             except Exception as panel_err:
-                raise PyRevitUIError('Can not create panel: {}'
-                                     .format(panel_err))
+                raise PyRevitUIError("Can not create panel: {}".format(panel_err))
 
 
 class _PyRevitUI(GenericPyRevitUIContainer):
@@ -1577,14 +1687,12 @@ class _PyRevitUI(GenericPyRevitUIContainer):
             # pyrevit tabs (PYREVIT_TAB_IDENTIFIER) anyway.
             # if revit_ui_tab.IsVisible
             try:
-                if not all_native \
-                        and _PyRevitRibbonTab.check_pyrevit_tab(revit_ui_tab):
+                if not all_native and _PyRevitRibbonTab.check_pyrevit_tab(revit_ui_tab):
                     new_pyrvt_tab = _PyRevitRibbonTab(revit_ui_tab)
                 else:
                     new_pyrvt_tab = RevitNativeRibbonTab(revit_ui_tab)
                 self._add_component(new_pyrvt_tab)
-                mlogger.debug('Tab added to the list of tabs: %s',
-                              new_pyrvt_tab.name)
+                mlogger.debug("Tab added to the list of tabs: %s", new_pyrvt_tab.name)
             except PyRevitUIError:
                 # if _PyRevitRibbonTab(revit_ui_tab) fails,
                 # Revit restricts access to its panels RevitNativeRibbonTab
@@ -1592,19 +1700,19 @@ class _PyRevitUI(GenericPyRevitUIContainer):
                 # to interact with existing native ui
                 new_pyrvt_tab = RevitNativeRibbonTab(revit_ui_tab)
                 self._add_component(new_pyrvt_tab)
-                mlogger.debug('Native tab added to the list of tabs: %s',
-                              new_pyrvt_tab.name)
+                mlogger.debug(
+                    "Native tab added to the list of tabs: %s", new_pyrvt_tab.name
+                )
 
     def get_adwindows_ribbon_control(self):
         return AdWindows.ComponentManager.Ribbon
 
     @staticmethod
-    def toggle_ribbon_updator(
-            state,
-            flow_direction=Windows.FlowDirection.LeftToRight):
+    def toggle_ribbon_updator(state, flow_direction=Windows.FlowDirection.LeftToRight):
         # cancel out the ribbon updator from previous runtime version
-        current_ribbon_updator = \
-            envvars.get_pyrevit_env_var(envvars.RIBBONUPDATOR_ENVVAR)
+        current_ribbon_updator = envvars.get_pyrevit_env_var(
+            envvars.RIBBONUPDATOR_ENVVAR
+        )
         if current_ribbon_updator:
             current_ribbon_updator.StopUpdatingRibbon()
 
@@ -1616,29 +1724,26 @@ class _PyRevitUI(GenericPyRevitUIContainer):
             try:
                 main_wnd = ui.get_mainwindow()
                 ribbon_root_type = ui.get_ribbon_roottype()
-                panel_set = \
-                    main_wnd.FindFirstChild[ribbon_root_type](main_wnd)
+                panel_set = main_wnd.FindFirstChild[ribbon_root_type](main_wnd)
             except Exception as raex:
-                mlogger.error('Error activating ribbon updator. | %s', raex)
+                mlogger.error("Error activating ribbon updator. | %s", raex)
                 return
 
             if panel_set:
                 types.RibbonEventUtils.StartUpdatingRibbon(
                     panelSet=panel_set,
                     flowDir=flow_direction,
-                    tagTag=PYREVIT_TAB_IDENTIFIER
+                    tagTag=PYREVIT_TAB_IDENTIFIER,
                 )
                 # set the new colorizer
                 envvars.set_pyrevit_env_var(
-                    envvars.RIBBONUPDATOR_ENVVAR,
-                    types.RibbonEventUtils
-                    )
+                    envvars.RIBBONUPDATOR_ENVVAR, types.RibbonEventUtils
+                )
 
     def set_RTL_flow(self):
         _PyRevitUI.toggle_ribbon_updator(
-            state=True,
-            flow_direction=Windows.FlowDirection.RightToLeft
-            )
+            state=True, flow_direction=Windows.FlowDirection.RightToLeft
+        )
 
     def set_LTR_flow(self):
         # default is LTR, make sure any existing is stopped
@@ -1660,8 +1765,10 @@ class _PyRevitUI(GenericPyRevitUIContainer):
                 existing_pyrvt_tab = self._get_component(tab_name)
                 existing_pyrvt_tab.activate()
             else:
-                raise PyRevitUIError('RibbonTab already exits and update is '
-                                     'not allowed: {}'.format(tab_name))
+                raise PyRevitUIError(
+                    "RibbonTab already exits and update is "
+                    "not allowed: {}".format(tab_name)
+                )
         else:
             try:
                 # creating tab in Revit ui
@@ -1670,8 +1777,7 @@ class _PyRevitUI(GenericPyRevitUIContainer):
                 # not return the created tab object.
                 # so find the tab object in exiting ui
                 revit_tab_ctrl = None
-                for exiting_rvt_ribbon_tab in \
-                        AdWindows.ComponentManager.Ribbon.Tabs:
+                for exiting_rvt_ribbon_tab in AdWindows.ComponentManager.Ribbon.Tabs:
                     if exiting_rvt_ribbon_tab.Title == tab_name:
                         revit_tab_ctrl = exiting_rvt_ribbon_tab
 
@@ -1679,17 +1785,18 @@ class _PyRevitUI(GenericPyRevitUIContainer):
                 # the recovered RibbonTab object
                 # and add new _PyRevitRibbonTab to list of current tabs
                 if revit_tab_ctrl:
-                    pyrvt_ribbon_tab = _PyRevitRibbonTab(revit_tab_ctrl,
-                                                         is_pyrvt_tab=True)
+                    pyrvt_ribbon_tab = _PyRevitRibbonTab(
+                        revit_tab_ctrl, is_pyrvt_tab=True
+                    )
                     pyrvt_ribbon_tab.set_dirty_flag()
                     self._add_component(pyrvt_ribbon_tab)
                 else:
-                    raise PyRevitUIError('Tab created but can not '
-                                         'be obtained from ui.')
+                    raise PyRevitUIError(
+                        "Tab created but can not " "be obtained from ui."
+                    )
 
             except Exception as tab_create_err:
-                raise PyRevitUIError('Can not create tab: {}'
-                                     .format(tab_create_err))
+                raise PyRevitUIError("Can not create tab: {}".format(tab_create_err))
 
 
 # Public function to return an instance of _PyRevitUI which is used

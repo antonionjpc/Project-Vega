@@ -35,24 +35,23 @@ from pyrevit.userconfig import user_config
 from pyrevit import DB
 
 
-#pylint: disable=W0703,C0302,C0103
+# pylint: disable=W0703,C0302,C0103
 mlogger = logger.get_logger(__name__)
 
 
-DEFAULT_STYLESHEET_NAME = 'outputstyles.css'
+DEFAULT_STYLESHEET_NAME = "outputstyles.css"
 
 
-def docclosing_eventhandler(sender, args):  #pylint: disable=W0613
+def docclosing_eventhandler(sender, args):  # pylint: disable=W0613
     """Close all output window on document closing."""
     ScriptConsoleManager.CloseActiveOutputWindows()
 
 
 def setup_output_closer():
     """Setup document closing event listener."""
-    HOST_APP.app.DocumentClosing += \
-        framework.EventHandler[DB.Events.DocumentClosingEventArgs](
-            docclosing_eventhandler
-            )
+    HOST_APP.app.DocumentClosing += framework.EventHandler[
+        DB.Events.DocumentClosingEventArgs
+    ](docclosing_eventhandler)
 
 
 def set_stylesheet(stylesheet):
@@ -62,8 +61,7 @@ def set_stylesheet(stylesheet):
         stylesheet (str): full path to stylesheet file
     """
     if op.isfile(stylesheet):
-        envvars.set_pyrevit_env_var(envvars.OUTPUT_STYLESHEET_ENVVAR,
-                                    stylesheet)
+        envvars.set_pyrevit_env_var(envvars.OUTPUT_STYLESHEET_ENVVAR, stylesheet)
         # do not store this setting forcefully
         # each repo should default to its own stylesheet
         # user_config.output_stylesheet = stylesheet
@@ -81,8 +79,9 @@ def get_default_stylesheet():
 
 def reset_stylesheet():
     """Reset active stylesheet to default."""
-    envvars.set_pyrevit_env_var(envvars.OUTPUT_STYLESHEET_ENVVAR,
-                                get_default_stylesheet())
+    envvars.set_pyrevit_env_var(
+        envvars.OUTPUT_STYLESHEET_ENVVAR, get_default_stylesheet()
+    )
 
 
 # setup output window stylesheet
@@ -155,10 +154,10 @@ class PyRevitOutputWindow(object):
         EXEC_PARAMS.output_stream.PrintDebugInfo = value
 
     def _get_head_element(self):
-        return self.renderer.Document.GetElementsByTagName('head')[0]
+        return self.renderer.Document.GetElementsByTagName("head")[0]
 
     def _get_body_element(self):
-        return self.renderer.Document.GetElementsByTagName('body')[0]
+        return self.renderer.Document.GetElementsByTagName("body")[0]
 
     def self_destruct(self, seconds):
         """Set self-destruct (close window) timer.
@@ -245,9 +244,9 @@ class PyRevitOutputWindow(object):
             ```
         """
         if body:
-            self.inject_to_body('script', script_code, attribs=attribs)
+            self.inject_to_body("script", script_code, attribs=attribs)
         else:
-            self.inject_to_head('script', script_code, attribs=attribs)
+            self.inject_to_head("script", script_code, attribs=attribs)
 
     def add_style(self, style_code, attribs=None):
         """Inject style tag into current html head of the output window.
@@ -262,7 +261,7 @@ class PyRevitOutputWindow(object):
             output.add_style('body { color: blue; }')
             ```
         """
-        self.inject_to_head('style', style_code, attribs=attribs)
+        self.inject_to_head("style", style_code, attribs=attribs)
 
     def get_head_html(self):
         """str: Return inner code of html head element."""
@@ -290,11 +289,12 @@ class PyRevitOutputWindow(object):
             font_family (str): font family name e.g. 'Courier New'
             font_size (int): font size e.g. 16
         """
-        self.renderer.Font = \
-            framework.Drawing.Font(font_family,
-                                   font_size,
-                                   framework.Drawing.FontStyle.Regular,
-                                   framework.Drawing.GraphicsUnit.Point)
+        self.renderer.Font = framework.Drawing.Font(
+            font_family,
+            font_size,
+            framework.Drawing.FontStyle.Regular,
+            framework.Drawing.GraphicsUnit.Point,
+        )
 
     def resize(self, width, height):
         """Resize window to the new width and height."""
@@ -304,12 +304,8 @@ class PyRevitOutputWindow(object):
     def center(self):
         """Center the output window on the screen."""
         screen_area = HOST_APP.proc_screen_workarea
-        left = \
-            (abs(screen_area.Right - screen_area.Left) / 2) \
-                - (self.get_width() / 2)
-        top = \
-            (abs(screen_area.Top - screen_area.Bottom) / 2) \
-                - (self.get_height() / 2)
+        left = (abs(screen_area.Right - screen_area.Left) / 2) - (self.get_width() / 2)
+        top = (abs(screen_area.Top - screen_area.Bottom) / 2) - (self.get_height() / 2)
         self.window.Left = left
         self.window.Top = top
 
@@ -342,8 +338,7 @@ class PyRevitOutputWindow(object):
         if all_open_outputs:
             ScriptConsoleManager.CloseActiveOutputWindows(self.window)
         else:
-            ScriptConsoleManager.CloseActiveOutputWindows(self.window,
-                                                         self.output_id)
+            ScriptConsoleManager.CloseActiveOutputWindows(self.window, self.output_id)
 
     def hide(self):
         """Hide the window."""
@@ -382,11 +377,10 @@ class PyRevitOutputWindow(object):
             dest_file (str): full path of the destination html file
         """
         if self.renderer:
-            html = \
-                self.renderer.Document.Body.OuterHtml.encode('ascii', 'ignore')
+            html = self.renderer.Document.Body.OuterHtml.encode("ascii", "ignore")
             doc_txt = self.renderer.DocumentText
-            full_html = doc_txt.lower().replace('<body></body>', html)
-            with open(dest_file, 'w') as output_file:
+            full_html = doc_txt.lower().replace("<body></body>", html)
+            with open(dest_file, "w") as output_file:
                 output_file.write(full_html)
 
     def open_url(self, dest_url):
@@ -405,7 +399,7 @@ class PyRevitOutputWindow(object):
             dest_file (str): full path of the target html file
         """
         self.show()
-        self.open_url('file:///' + dest_file)
+        self.open_url("file:///" + dest_file)
 
     def update_progress(self, cur_value, max_value):
         """Activate and update the output window progress bar.
@@ -505,8 +499,7 @@ class PyRevitOutputWindow(object):
             output.print_html('<strong>Title</strong>')
             ```
         """
-        print(coreutils.prepare_html_str(html_str),
-              end="")
+        print(coreutils.prepare_html_str(html_str), end="")
 
     @staticmethod
     def print_code(code_str):
@@ -521,12 +514,10 @@ class PyRevitOutputWindow(object):
         code_div = '<div class="code">{}</div>'
         print(
             coreutils.prepare_html_str(
-                code_div.format(
-                    code_str.replace('    ', '&nbsp;'*4)
-                    )
-                ),
-            end=""
-            )
+                code_div.format(code_str.replace("    ", "&nbsp;" * 4))
+            ),
+            end="",
+        )
 
     @staticmethod
     def print_md(md_str):
@@ -538,14 +529,15 @@ class PyRevitOutputWindow(object):
             output.print_md('### Title')
             ```
         """
-        tables_ext = 'pyrevit.coreutils.markdown.extensions.tables'
+        tables_ext = "pyrevit.coreutils.markdown.extensions.tables"
         markdown_html = markdown.markdown(md_str, extensions=[tables_ext])
-        markdown_html = markdown_html.replace('\n', '').replace('\r', '')
+        markdown_html = markdown_html.replace("\n", "").replace("\r", "")
         html_code = coreutils.prepare_html_str(markdown_html)
         print(html_code, end="")
 
-    def print_table(self, table_data, columns=None, formats=None,
-                    title='', last_line_style=''):
+    def print_table(
+        self, table_data, columns=None, formats=None, title="", last_line_style=""
+    ):
         """Print provided data in a table in output window.
 
         Args:
@@ -576,46 +568,48 @@ class PyRevitOutputWindow(object):
             formats = []
 
         if last_line_style:
-            self.add_style('tr:last-child {{ {style} }}'
-                           .format(style=last_line_style))
+            self.add_style("tr:last-child {{ {style} }}".format(style=last_line_style))
 
-        zipper = itertools.izip_longest #pylint: disable=E1101
-        adjust_base_col = '|'
-        adjust_extra_col = ':---|'
-        base_col = '|'
-        extra_col = '{data}|'
+        zipper = itertools.izip_longest  # pylint: disable=E1101
+        adjust_base_col = "|"
+        adjust_extra_col = ":---|"
+        base_col = "|"
+        extra_col = "{data}|"
 
         # find max column count
         max_col = max([len(x) for x in table_data])
 
-        header = ''
+        header = ""
         if columns:
             header = base_col
-            for idx, col_name in zipper(range(max_col), columns, fillvalue=''): #pylint: disable=W0612
+            for idx, col_name in zipper(
+                range(max_col), columns, fillvalue=""
+            ):  # pylint: disable=W0612
                 header += extra_col.format(data=col_name)
 
-            header += '\n'
+            header += "\n"
 
         justifier = adjust_base_col
         for idx in range(max_col):
             justifier += adjust_extra_col
 
-        justifier += '\n'
+        justifier += "\n"
 
-        rows = ''
+        rows = ""
         for entry in table_data:
             row = base_col
-            for idx, attrib, attr_format \
-                    in zipper(range(max_col), entry, formats, fillvalue=''):
+            for idx, attrib, attr_format in zipper(
+                range(max_col), entry, formats, fillvalue=""
+            ):
                 if attr_format:
                     value = attr_format.format(attrib)
                 else:
                     value = attrib
                 row += extra_col.format(data=value)
-            rows += row + '\n'
+            rows += row + "\n"
 
         table = header + justifier + rows
-        self.print_md('### {title}'.format(title=title))
+        self.print_md("### {title}".format(title=title))
         self.print_md(table)
 
     def print_image(self, image_path):
@@ -627,15 +621,11 @@ class PyRevitOutputWindow(object):
             output.print_image(r'C:\image.gif')
             ```
         """
-        self.print_html(
-            "<span><img src=\"file:///{0}\"></span>".format(
-                image_path
-            )
-        )
+        self.print_html('<span><img src="file:///{0}"></span>'.format(image_path))
 
-    def insert_divider(self, level=''):
+    def insert_divider(self, level=""):
         """Add horizontal rule to the output window."""
-        self.print_md('%s\n-----' % level)
+        self.print_md("%s\n-----" % level)
 
     def next_page(self):
         """Add hidden next page tag to the output window.
@@ -654,7 +644,7 @@ class PyRevitOutputWindow(object):
         Args:
             element_ids (ElementId | list[ElementId]): single or multiple ids
             title (str): tile of the link. defaults to list of element ids
-            
+
 
         Returns:
             (str): clickable link
@@ -668,7 +658,7 @@ class PyRevitOutputWindow(object):
         """
         return coreutils.prepare_html_str(
             linkmaker.make_link(element_ids, contents=title)
-            )
+        )
 
     def make_chart(self, version=None):
         """:obj:`PyRevitOutputChart`: Return chart object."""
@@ -677,68 +667,58 @@ class PyRevitOutputWindow(object):
     def make_line_chart(self, version=None):
         """:obj:`PyRevitOutputChart`: Return line chart object."""
         return charts.PyRevitOutputChart(
-            self,
-            chart_type=charts.LINE_CHART,
-            version=version
-            )
+            self, chart_type=charts.LINE_CHART, version=version
+        )
 
     def make_stacked_chart(self, version=None):
         """:obj:`PyRevitOutputChart`: Return stacked chart object."""
         chart = charts.PyRevitOutputChart(
-            self,
-            chart_type=charts.LINE_CHART,
-            version=version
-            )
-        chart.options.scales = {'yAxes': [{'stacked': True, }]}
+            self, chart_type=charts.LINE_CHART, version=version
+        )
+        chart.options.scales = {
+            "yAxes": [
+                {
+                    "stacked": True,
+                }
+            ]
+        }
         return chart
 
     def make_bar_chart(self, version=None):
         """:obj:`PyRevitOutputChart`: Return bar chart object."""
         return charts.PyRevitOutputChart(
-            self,
-            chart_type=charts.BAR_CHART,
-            version=version
-            )
+            self, chart_type=charts.BAR_CHART, version=version
+        )
 
     def make_radar_chart(self, version=None):
         """:obj:`PyRevitOutputChart`: Return radar chart object."""
         return charts.PyRevitOutputChart(
-            self,
-            chart_type=charts.RADAR_CHART,
-            version=version
-            )
+            self, chart_type=charts.RADAR_CHART, version=version
+        )
 
     def make_polar_chart(self, version=None):
         """:obj:`PyRevitOutputChart`: Return polar chart object."""
         return charts.PyRevitOutputChart(
-            self,
-            chart_type=charts.POLAR_CHART,
-            version=version
-            )
+            self, chart_type=charts.POLAR_CHART, version=version
+        )
 
     def make_pie_chart(self, version=None):
         """:obj:`PyRevitOutputChart`: Return pie chart object."""
         return charts.PyRevitOutputChart(
-            self,
-            chart_type=charts.PIE_CHART,
-            version=version
-            )
+            self, chart_type=charts.PIE_CHART, version=version
+        )
 
     def make_doughnut_chart(self, version=None):
         """:obj:`PyRevitOutputChart`: Return dougnut chart object."""
         return charts.PyRevitOutputChart(
-            self,
-            chart_type=charts.DOUGHNUT_CHART,
-            version=version
-            )
+            self, chart_type=charts.DOUGHNUT_CHART, version=version
+        )
 
     def make_bubble_chart(self, version=None):
         """:obj:`PyRevitOutputChart`: Return bubble chart object."""
         return charts.PyRevitOutputChart(
-            self,
-            chart_type=charts.BUBBLE_CHART,
-            version=version
-            )
+            self, chart_type=charts.BUBBLE_CHART, version=version
+        )
 
 
 def get_output():

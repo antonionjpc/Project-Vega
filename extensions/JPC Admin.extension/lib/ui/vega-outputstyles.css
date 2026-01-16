@@ -721,6 +721,14 @@ tr:nth-child(even) {
     height: auto !important;
     max-height: 220px;
 }
+.chart-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.chart-stack canvas {
+    max-height: 220px;
+}
 .spark-caption {
     margin-top: 2px;
     font-size: 10px;

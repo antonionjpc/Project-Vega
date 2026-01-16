@@ -1,4 +1,5 @@
 """Wrapping needed airtable api functions"""
+
 import os
 import logging
 from typing import List

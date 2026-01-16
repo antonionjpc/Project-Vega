@@ -49,42 +49,45 @@ class FamilyInstance(Element, CategoryMixin):
     """
 
     _revit_object_class = DB.FamilyInstance
-    _collector_params = {'of_class': _revit_object_class, 'is_not_type': True}
+    _collector_params = {"of_class": _revit_object_class, "is_not_type": True}
 
     def get_symbol(self, wrapped=True):
-        """ ``DB.FamilySymbol`` of the ``DB.FamilyInstance`` """
+        """``DB.FamilySymbol`` of the ``DB.FamilyInstance``"""
         symbol = self._revit_object.Symbol
         return FamilySymbol(symbol) if wrapped else symbol
 
     @property
     def symbol(self):
-        """ Wrapped ``DB.FamilySymbol`` of the ``DB.FamilyInstance`` """
-        deprecate_warning('FamilyInstance.symbol',
-                          'FamilyInstance.get_symbol(wrapped=True)')
+        """Wrapped ``DB.FamilySymbol`` of the ``DB.FamilyInstance``"""
+        deprecate_warning(
+            "FamilyInstance.symbol", "FamilyInstance.get_symbol(wrapped=True)"
+        )
         return self.get_symbol(wrapped=True)
 
     def get_family(self, wrapped=True):
-        """ Wrapped ``DB.Family`` of the ``DB.FamilyInstance`` """
+        """Wrapped ``DB.Family`` of the ``DB.FamilyInstance``"""
         symbol = self.get_symbol()
         return symbol.get_family(wrapped=wrapped)
 
     @property
     def family(self):
-        """ Wrapped ``DB.Family`` of the ``DB.FamilyInstance`` """
-        deprecate_warning('FamilyInstance.family',
-                          'FamilyInstance.get_family(wrapped=True)')
+        """Wrapped ``DB.Family`` of the ``DB.FamilyInstance``"""
+        deprecate_warning(
+            "FamilyInstance.family", "FamilyInstance.get_family(wrapped=True)"
+        )
         return self.get_family(wrapped=True)
 
     def get_siblings(self, wrapped=True):
-        """ Other ``DB.FamilyInstance`` of the same ``DB.FamilySymbol`` """
+        """Other ``DB.FamilyInstance`` of the same ``DB.FamilySymbol``"""
         symbol = self.get_symbol()
         return symbol.get_instances(wrapped=wrapped)
 
     @property
     def siblings(self):
-        """ Other ``DB.FamilyInstance`` of the same ``DB.FamilySymbol`` """
-        deprecate_warning('FamilyInstance.siblings',
-                          'FamilyInstance.get_siblings(wrapped=True)')
+        """Other ``DB.FamilyInstance`` of the same ``DB.FamilySymbol``"""
+        deprecate_warning(
+            "FamilyInstance.siblings", "FamilyInstance.get_siblings(wrapped=True)"
+        )
         return self.get_siblings(wrapped=True)
 
     @property
@@ -105,13 +108,13 @@ class FamilyInstance(Element, CategoryMixin):
         if self.in_assembly:
             assembly_id = self._revit_object.AssemblyInstanceId
             assembly = self.doc.GetElement()
-            return  Element(assembly) if wrapped else assembly
+            return Element(assembly) if wrapped else assembly
         else:
             return None
 
     def __repr__(self):
         symbol_name = self.get_symbol(wrapped=True).name
-        return super(FamilyInstance, self).__repr__(data={'symbol': symbol_name})
+        return super(FamilyInstance, self).__repr__(data={"symbol": symbol_name})
 
 
 class FamilySymbol(Element, CategoryMixin):
@@ -130,8 +133,9 @@ class FamilySymbol(Element, CategoryMixin):
     Attribute:
         _revit_object (DB.FamilySymbol): Wrapped ``DB.FamilySymbol``
     """
+
     _revit_object_class = DB.FamilySymbol
-    _collector_params = {'of_class': _revit_object_class, 'is_type': True}
+    _collector_params = {"of_class": _revit_object_class, "is_type": True}
 
     def get_family(self, wrapped=True):
         """
@@ -145,9 +149,10 @@ class FamilySymbol(Element, CategoryMixin):
     @property
     def family(self):
         """Returns:
-            :any:`Family`: Wrapped ``DB.Family`` of the symbol """
-        deprecate_warning('FamilySymbol.family',
-                          'FamilySymbol.get_family(wrapped=True)')
+        :any:`Family`: Wrapped ``DB.Family`` of the symbol"""
+        deprecate_warning(
+            "FamilySymbol.family", "FamilySymbol.get_family(wrapped=True)"
+        )
         return self.get_family(wrapped=True)
 
     def get_instances(self, wrapped=True):
@@ -166,8 +171,9 @@ class FamilySymbol(Element, CategoryMixin):
             [``DB.FamilyInstance``]: List of model instances
                 of the symbol (unwrapped)
         """
-        deprecate_warning('FamilySymbol.instances',
-                          'FamilySymbol.get_instances(wrapped=True)')
+        deprecate_warning(
+            "FamilySymbol.instances", "FamilySymbol.get_instances(wrapped=True)"
+        )
         return self.get_instances(wrapped=True)
 
     def get_siblings(self, wrapped=True):
@@ -182,13 +188,13 @@ class FamilySymbol(Element, CategoryMixin):
 
     @property
     def siblings(self):
-        deprecate_warning('FamilySymbol.siblings',
-                          'FamilySymbol.get_siblings(wrapped=True)')
+        deprecate_warning(
+            "FamilySymbol.siblings", "FamilySymbol.get_siblings(wrapped=True)"
+        )
         return self.get_siblings(wrapped=True)
 
-
     def __repr__(self):
-        return super(FamilySymbol, self).__repr__(data={'name': self.name})
+        return super(FamilySymbol, self).__repr__(data={"name": self.name})
 
 
 class Family(Element, CategoryMixin):
@@ -200,11 +206,11 @@ class Family(Element, CategoryMixin):
     """
 
     _revit_object_class = DB.Family
-    _collector_params = {'of_class': _revit_object_class}
+    _collector_params = {"of_class": _revit_object_class}
 
     def get_instances(self, wrapped=True):
         """Returns:
-            [``DB.FamilyInstance``]: List of model instances in this family (unwrapped)
+        [``DB.FamilyInstance``]: List of model instances in this family (unwrapped)
         """
         # There has to be a better way
         instances = []
@@ -215,13 +221,12 @@ class Family(Element, CategoryMixin):
 
     @property
     def instances(self):
-        deprecate_warning('Family.instances',
-                          'Family.get_instances(wrapped=True)')
+        deprecate_warning("Family.instances", "Family.get_instances(wrapped=True)")
         return self.get_instances(wrapped=True)
 
     def get_symbols(self, wrapped=True):
         """Returns:
-            [``DB.FamilySymbol``]: List of Symbol Types in the family (unwrapped)
+        [``DB.FamilySymbol``]: List of Symbol Types in the family (unwrapped)
         """
         symbols_ids = self._revit_object.GetFamilySymbolIds()
         elements = [self.doc.GetElement(i) for i in symbols_ids]
@@ -229,28 +234,27 @@ class Family(Element, CategoryMixin):
 
     @property
     def symbols(self):
-        deprecate_warning('Family.symbols',
-                          'Family.get_symbols(wrapped=True)')
+        deprecate_warning("Family.symbols", "Family.get_symbols(wrapped=True)")
         return self.get_symbols(wrapped=True)
 
     def get_siblings(self, wrapped=True):
         """Returns:
-            [``DB.Family``]: List of Family elements in the same category (unwrapped)
+        [``DB.Family``]: List of Family elements in the same category (unwrapped)
         """
         return self.category.get_families(wrapped=wrapped)
 
     @property
     def siblings(self):
         """Returns:
-            [``DB.Family``]: List of Family elements in the same category (unwrapped)
+        [``DB.Family``]: List of Family elements in the same category (unwrapped)
         """
         return self.get_siblings(wrapped=True)
 
     @property
     def _category(self):
         """Returns:
-            :any:`Category`: Wrapped ``DB.Category`` of the Family """
+        :any:`Category`: Wrapped ``DB.Category`` of the Family"""
         return self._revit_object.FamilyCategory
 
     def __repr__(self):
-        return super(Family, self).__repr__({'name': self.name})
+        return super(Family, self).__repr__({"name": self.name})

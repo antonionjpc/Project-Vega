@@ -1,4 +1,5 @@
 """Wrapping needed github api v3 functions"""
+
 import os
 import logging
 import json
@@ -49,8 +50,7 @@ def get_ticket(ticket: str):
         ticket_labels = []
         if labels := issue.get("labels", []):
             ticket_labels = [
-                LabelInfo(name=x["name"], description=x["description"])
-                for x in labels
+                LabelInfo(name=x["name"], description=x["description"]) for x in labels
             ]
         else:
             ticket_labels = []

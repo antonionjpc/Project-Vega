@@ -25,11 +25,11 @@ Copyright 2017 Gui Talarico
 
 """
 
-__title__ = 'revitpythonwrapper'
-__version__ = '1.7.4'
-__maintainer__ = ['Gui Talarico', 'Ehsan Iran-Nejad']
-__license__ = 'MIT'
-__contact__ = 'github.com/gtalarico/revitpythonwrapper'
+__title__ = "revitpythonwrapper"
+__version__ = "1.7.4"
+__maintainer__ = ["Gui Talarico", "Ehsan Iran-Nejad"]
+__license__ = "MIT"
+__contact__ = "github.com/gtalarico/revitpythonwrapper"
 
 from rpw.utils.logger import logger
 from rpw.__revit import revit, DB, UI

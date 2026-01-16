@@ -12,24 +12,26 @@ class MockObject(object):
     This is used only when clr import fail, meaning code is being executed
     outside of Revit (sphinx)
     """
+
     # Defines for custom override for objects where the type is important
     # This is needed for example, so forms won't inherit form MockObject
     # which breaks sphinx autodoc
-    MOCK_OVERRIDE = {'System.Windows.Window': object,
-                     'Controls.Label': object,
-                     'Controls.Button': object,
-                     'Controls.TextBox': object,
-                     'Controls.CheckBox': object,
-                     'Controls.ComboBox': object,
-                     'Controls.Separator': object,
-                     }
+    MOCK_OVERRIDE = {
+        "System.Windows.Window": object,
+        "Controls.Label": object,
+        "Controls.Button": object,
+        "Controls.TextBox": object,
+        "Controls.CheckBox": object,
+        "Controls.ComboBox": object,
+        "Controls.Separator": object,
+    }
 
     def __init__(self, *args, **kwargs):
-        self.fullname = kwargs.get('fullname', '<Unamed Import>')
+        self.fullname = kwargs.get("fullname", "<Unamed Import>")
 
     def __getattr__(self, attr):
         logger.debug("Getting Atts:{} from {}')".format(attr, self.fullname))
-        path_and_attr = '.'.join([self.fullname, attr])
+        path_and_attr = ".".join([self.fullname, attr])
         # print(path_and_attr)
         if path_and_attr in MockObject.MOCK_OVERRIDE:
             return MockObject.MOCK_OVERRIDE[path_and_attr]
@@ -56,17 +58,18 @@ class MockImporter(object):
     # http://dangerontheranger.blogspot.com/2012/07/how-to-use-sysmetapath-with-python.html
     # http://blog.dowski.com/2008/07/31/customizing-the-python-import-system/
 
-    dotnet_modules = ['clr',
-                      'Autodesk',
-                      'RevitServices',
-                      'IronPython',
-                      'System',
-                      'wpf',
-                      'Rhino',
-                      ]
+    dotnet_modules = [
+        "clr",
+        "Autodesk",
+        "RevitServices",
+        "IronPython",
+        "System",
+        "wpf",
+        "Rhino",
+    ]
 
     def find_module(self, fullname, path=None):
-        logger.debug('Loading : {}'.format(fullname))
+        logger.debug("Loading : {}".format(fullname))
         for module in self.dotnet_modules:
             if fullname.startswith(module):
                 return self
@@ -74,12 +77,12 @@ class MockImporter(object):
 
     def load_module(self, fullname):
         """This method is called by Python if CustomImporter.find_module
-           does not return None. fullname is the fully-qualified name
-           of the module/package that was requested."""
+        does not return None. fullname is the fully-qualified name
+        of the module/package that was requested."""
         if fullname in sys.modules:
             return sys.modules[fullname]
         else:
-            logger.debug('Importing Mock Module: {}'.format(fullname))
+            logger.debug("Importing Mock Module: {}".format(fullname))
             # mod = imp.new_module(fullname)
             # import pdb; pdb.set_trace()
             mod = MockObject(fullname=fullname)

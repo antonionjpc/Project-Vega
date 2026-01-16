@@ -1,4 +1,5 @@
 """Manage tasks related to the build environment"""
+
 # pylint: disable=invalid-name,broad-except
 import sys
 import os.path as op

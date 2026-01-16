@@ -12,7 +12,7 @@ Usage:
 import sys
 
 
-class mockLoggerWrapper():
+class mockLoggerWrapper:
     def __init__(*args, **kwargs):
         pass
 
@@ -23,7 +23,7 @@ class mockLoggerWrapper():
         pass
 
 
-class LoggerWrapper():
+class LoggerWrapper:
     """
     Logger Wrapper to extend loggers functionality.
     The logger is called in the same as the regular python logger,
@@ -62,7 +62,7 @@ class LoggerWrapper():
         # formatter = logging.Formatter("[%(levelname)s] %(message)s [%(module)s:%(lineno)s]")
         handler.setFormatter(formatter)
 
-        logger = logging.getLogger('rpw_logger')
+        logger = logging.getLogger("rpw_logger")
         logger.addHandler(handler)
         logger.setLevel(logging.INFO)
 
@@ -70,7 +70,7 @@ class LoggerWrapper():
         formatter_title = logging.Formatter("%(message)s")
         handler_title.setFormatter(formatter_title)
 
-        logger_title = logging.getLogger('rpw_logger_title')
+        logger_title = logging.getLogger("rpw_logger_title")
         logger_title.addHandler(handler_title)
         logger_title.setLevel(logging.INFO)
 
@@ -79,7 +79,7 @@ class LoggerWrapper():
         self.errors = []
 
     def disable(self):
-        """ Sets logger level to logging.CRICITAL """
+        """Sets logger level to logging.CRICITAL"""
         self._logger.setLevel(logging.CRITICAL)
 
     def verbose(self, verbose):
@@ -99,40 +99,42 @@ class LoggerWrapper():
             self._logger.setLevel(logging.INFO)
 
     def title(self, msg):
-        """ Log Message on logging.INFO level with lines above and below """
-        print('=' * 100)
+        """Log Message on logging.INFO level with lines above and below"""
+        print("=" * 100)
         self._logger_title.info(msg)
-        print('=' * 100)
+        print("=" * 100)
 
     def info(self, msg):
-        """ Log Message on logging.INFO level """
+        """Log Message on logging.INFO level"""
         self._logger.info(msg)
 
     def debug(self, msg):
-        """ Log Message on logging.DEBUG level """
+        """Log Message on logging.DEBUG level"""
         self._logger.debug(msg)
 
     def warning(self, msg):
-        """ Log Message on logging.WARNING level """
+        """Log Message on logging.WARNING level"""
         self._logger.warning(msg)
 
     def error(self, msg):
-        """ Log Message on logging.ERROR level """
+        """Log Message on logging.ERROR level"""
         self._logger.error(msg)
         self.errors.append(msg)
 
     def critical(self, msg):
-        """ Log Message on logging.CRITICAL level """
+        """Log Message on logging.CRITICAL level"""
         self._logger.critical(msg)
 
     def setLevel(self, level):
         self._logger.setLevel(level)
 
+
 def deprecate_warning(depracated, replaced_by=None):
-    msg = '{} has been deprecated and will be removed soon.'.format(depracated)
+    msg = "{} has been deprecated and will be removed soon.".format(depracated)
     if replaced_by:
-        msg += ' Use {} instead'.format(replaced_by)
+        msg += " Use {} instead".format(replaced_by)
     logger.warning(msg)
+
 
 try:
     import logging

@@ -1,4 +1,5 @@
 """Configure and start the telemetry server"""
+
 import os
 import os.path as op
 import signal
@@ -23,7 +24,7 @@ def _get_test_bin():
     return op.join(configs.TELEMETRYSERVERPATH, bin_fname)
 
 
-def _handle_break(signum, stack):   #pylint: disable=unused-argument
+def _handle_break(signum, stack):  # pylint: disable=unused-argument
     os.remove(_get_test_bin())
     print("\nStopped telemetry test server")
     sys.exit(0)
@@ -48,7 +49,7 @@ def build_telem(args: Dict[str, str]):
     report = utils.system(
         [go_tool, "get", r"./..."],
         cwd=op.abspath(configs.TELEMETRYSERVERPATH),
-        dump_stdout=True
+        dump_stdout=True,
     )
     print("Telemetry server dependencies successfully updated")
 
@@ -86,5 +87,5 @@ def start_telem(_: Dict[str, str]):
             "--events=events",
             "--port=8090",
         ],
-        dump_stdout=True
+        dump_stdout=True,
     )

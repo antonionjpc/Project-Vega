@@ -48,7 +48,9 @@ More Information about openNURBES in the links below:
     * `openNURBS <http://developer.rhino3d.com/guides/opennurbs/what-is-opennurbs/>`_
 
 """
+
 from rpw.utils.dotnet import clr
-clr.AddReference('Rhino3dmIO')
+
+clr.AddReference("Rhino3dmIO")
 
 import Rhino

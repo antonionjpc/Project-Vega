@@ -57,16 +57,16 @@ class View(Element):
 
     _revit_object_category = DB.BuiltInCategory.OST_Views
     _revit_object_class = DB.View
-    _collector_params = {'of_class': _revit_object_class, 'is_type': False}
+    _collector_params = {"of_class": _revit_object_class, "is_type": False}
 
     @property
     def view_type(self):
-        """ ViewType attribute """
+        """ViewType attribute"""
         return ViewType(self._revit_object.ViewType)
 
     @property
     def view_family_type(self):
-        """ ViewFamilyType attribute """
+        """ViewFamilyType attribute"""
         # NOTE: This can return Empty, as Some Views like SystemBrowser have no Type
         view_type_id = self._revit_object.GetTypeId()
         view_type = self.doc.GetElement(view_type_id)
@@ -75,18 +75,18 @@ class View(Element):
 
     @property
     def view_family(self):
-        """ ViewFamily attribute """
+        """ViewFamily attribute"""
         # Some Views don't have a ViewFamilyType
-        return getattr(self.view_family_type, 'view_family', None)
+        return getattr(self.view_family_type, "view_family", None)
 
     @property
     def siblings(self):
-        """ Collect all views of the same ``ViewType`` """
+        """Collect all views of the same ``ViewType``"""
         return self.view_type.views
 
     @property
     def override(self):
-        """ Access to overrides.
+        """Access to overrides.
 
         For more information see :any:`OverrideGraphicSettings`
 
@@ -103,12 +103,14 @@ class View(Element):
         # self._revit_object.ChangeTypeId(type_reference)
 
     def __repr__(self):
-        return super(View, self).__repr__(data={
-                                'view_name': self.name,
-                                'view_family_type': getattr(self.view_family_type, 'name', None),
-                                'view_type': self.view_type.name,
-                                'view_family': getattr(self.view_family, 'name', None)
-                                                })
+        return super(View, self).__repr__(
+            data={
+                "view_name": self.name,
+                "view_family_type": getattr(self.view_family_type, "name", None),
+                "view_type": self.view_type.name,
+                "view_family": getattr(self.view_family, "name", None),
+            }
+        )
 
 
 class ViewPlan(View):
@@ -118,8 +120,9 @@ class ViewPlan(View):
     ``ViewType`` is ViewType.FloorPlan or  ViewType.CeilingPlan
 
     """
+
     _revit_object_class = DB.ViewPlan
-    _collector_params = {'of_class': _revit_object_class, 'is_type': False}
+    _collector_params = {"of_class": _revit_object_class, "is_type": False}
 
     @property
     def level(self):
@@ -127,55 +130,66 @@ class ViewPlan(View):
 
 
 class ViewSheet(View):
-    """ ViewSheet Wrapper. ``ViewType`` is ViewType.DrawingSheet """
+    """ViewSheet Wrapper. ``ViewType`` is ViewType.DrawingSheet"""
+
     _revit_object_class = DB.ViewSheet
-    _collector_params = {'of_class': _revit_object_class, 'is_type': False}
+    _collector_params = {"of_class": _revit_object_class, "is_type": False}
 
 
 class ViewSchedule(View):
-    """ ViewSchedule Wrapper. ``ViewType`` is ViewType.Schedule """
+    """ViewSchedule Wrapper. ``ViewType`` is ViewType.Schedule"""
+
     _revit_object_class = DB.ViewSchedule
-    _collector_params = {'of_class': _revit_object_class, 'is_type': False}
+    _collector_params = {"of_class": _revit_object_class, "is_type": False}
 
 
 class ViewSection(View):
-    """ DB.ViewSection Wrapper. ``ViewType`` is ViewType.DrawingSheet """
+    """DB.ViewSection Wrapper. ``ViewType`` is ViewType.DrawingSheet"""
+
     _revit_object_class = DB.ViewSection
-    _collector_params = {'of_class': _revit_object_class, 'is_type': False}
+    _collector_params = {"of_class": _revit_object_class, "is_type": False}
 
 
 class View3D(View):
-    """ DB.View3D Wrapper. ``ViewType`` is ViewType.ThreeD """
+    """DB.View3D Wrapper. ``ViewType`` is ViewType.ThreeD"""
+
     _revit_object_class = DB.View3D
-    _collector_params = {'of_class': _revit_object_class, 'is_type': False}
+    _collector_params = {"of_class": _revit_object_class, "is_type": False}
 
 
 class ViewFamilyType(Element):
-    """ View Family Type Wrapper """
+    """View Family Type Wrapper"""
+
     _revit_object_class = DB.ViewFamilyType
-    _collector_params = {'of_class': _revit_object_class, 'is_type': True}
+    _collector_params = {"of_class": _revit_object_class, "is_type": True}
 
     @property
     def view_family(self):
-        """ Returns ViewFamily Enumerator """
+        """Returns ViewFamily Enumerator"""
         # Autodesk.Revit.DB.ViewFamily.FloorPlan
         return ViewFamily(self._revit_object.ViewFamily)
 
     @property
     def views(self):
-        """ Collect All Views of the same ViewFamilyType """
-        views = Collector(of_class='View').get_elements(wrapped=True)
-        return [view for view in views if
-                getattr(view.view_family_type, '_revit_object', None) == self.unwrap()]
+        """Collect All Views of the same ViewFamilyType"""
+        views = Collector(of_class="View").get_elements(wrapped=True)
+        return [
+            view
+            for view in views
+            if getattr(view.view_family_type, "_revit_object", None) == self.unwrap()
+        ]
 
     def __repr__(self):
-        return super(ViewFamilyType, self).__repr__(data={'name': self.name,
-                                                          'view_family': self.view_family.name,
-                                                          })
+        return super(ViewFamilyType, self).__repr__(
+            data={
+                "name": self.name,
+                "view_family": self.view_family.name,
+            }
+        )
 
 
 class ViewFamily(BaseObjectWrapper):
-    """ ViewFamily Enumerator Wrapper.
+    """ViewFamily Enumerator Wrapper.
     An enumerated type that corresponds to the type of a Revit view.
     http://www.revitapidocs.com/2015/916ed7b6-0a2e-c607-5d35-9ff9303b1f46.htm
 
@@ -187,26 +201,30 @@ class ViewFamily(BaseObjectWrapper):
     Schedule, Section, Sheet, StructuralPlan
     ThreeDimensional, Walkthrough
     """
+
     _revit_object_class = DB.ViewFamily
 
     @property
     def name(self):
-        """ ToString() of View Family Enumerator """
+        """ToString() of View Family Enumerator"""
         return self._revit_object.ToString()
 
     @property
     def views(self):
-        """ Collect All Views of the same ViewFamily """
-        views = Collector(of_class='View').get_elements(wrapped=True)
-        return [view for view in views if
-                getattr(view.view_family, '_revit_object', None) == self.unwrap()]
+        """Collect All Views of the same ViewFamily"""
+        views = Collector(of_class="View").get_elements(wrapped=True)
+        return [
+            view
+            for view in views
+            if getattr(view.view_family, "_revit_object", None) == self.unwrap()
+        ]
 
     def __repr__(self):
-        return super(ViewFamily, self).__repr__(data={'family': self.name})
+        return super(ViewFamily, self).__repr__(data={"family": self.name})
 
 
 class ViewType(BaseObjectWrapper):
-    """ ViewType Wrapper.
+    """ViewType Wrapper.
     An enumerated type listing available view types.
     http://www.revitapidocs.com/2015/bf04dabc-05a3-baf0-3564-f96c0bde3400.htm
 
@@ -219,21 +237,22 @@ class ViewType(BaseObjectWrapper):
         Schedule, Section, SystemBrowser,
         ThreeD, Undefined, Walkthrough
     """
+
     _revit_object_class = DB.ViewType
 
     @property
     def name(self):
-        """ ToString() of View Family Enumerator """
+        """ToString() of View Family Enumerator"""
         return self._revit_object.ToString()
 
     @property
     def views(self):
-        """ Collect All Views of the same ViewType """
-        views = Collector(of_class='View').get_elements(wrapped=True)
+        """Collect All Views of the same ViewType"""
+        views = Collector(of_class="View").get_elements(wrapped=True)
         return [view for view in views if view.view_type.unwrap() == self.unwrap()]
 
     def __repr__(self):
-        return super(ViewType, self).__repr__(data={'view_type': self.name})
+        return super(ViewType, self).__repr__(data={"view_type": self.name})
 
 
 class ViewPlanType(BaseObjectWrapper):
@@ -245,8 +264,7 @@ class ViewPlanType(BaseObjectWrapper):
 
 
 class OverrideGraphicSettings(BaseObjectWrapper):
-
-    """ Internal Wrapper for OverrideGraphicSettings - view.override
+    """Internal Wrapper for OverrideGraphicSettings - view.override
 
 
 
@@ -291,7 +309,7 @@ class OverrideGraphicSettings(BaseObjectWrapper):
                 category_id = to_category_id(target)
                 self._set_category_overrides(category_id)
             except (RpwTypeError, RpwCoerceError) as errmsg:
-                logger.debug('Not Category, Trying Element Override')
+                logger.debug("Not Category, Trying Element Override")
                 element_id = to_element_id(target)
                 self._set_element_overrides(element_id)
 

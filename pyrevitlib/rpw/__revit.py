@@ -21,6 +21,7 @@ you would need:
 >>> from rpw import revit, db, ui, DB, UI
 
 """  #
+
 import rpw
 from rpw.utils.dotnet import clr, Process
 from rpw.utils.logger import logger
@@ -50,9 +51,9 @@ class Revit(BaseObject):
 
     """
 
-    class HOSTS():
-        RPS = 'RPS'
-        DYNAMO = 'Dynamo'
+    class HOSTS:
+        RPS = "RPS"
+        DYNAMO = "Dynamo"
 
     def __init__(self):
         try:
@@ -64,21 +65,27 @@ class Revit(BaseObject):
                 self.uiapp = self.find_dynamo_uiapp()
                 self._host = Revit.HOSTS.DYNAMO
             except Exception as errmsg:
-                logger.warning('Revit Application handle could not be found')
+                logger.warning("Revit Application handle could not be found")
 
         try:
             # Add DB UI Import to globals so it can be imported by rpw
-            clr.AddReference('RevitAPI')
-            clr.AddReference('RevitAPIUI')
+            clr.AddReference("RevitAPI")
+            clr.AddReference("RevitAPIUI")
             from Autodesk.Revit import DB, UI
-            globals().update({'DB': DB, 'UI': UI})
+
+            globals().update({"DB": DB, "UI": UI})
         except Exception:
             # Replace Globals with Mock Objects for Sphinx and ipy direct exec.
-            logger.warning('RevitAPI References could not be added')
+            logger.warning("RevitAPI References could not be added")
             from rpw.utils.sphinx_compat import MockObject
-            globals().update({'DB': MockObject(fullname='Autodesk.Revit.DB'),
-                              'UI': MockObject(fullname='Autodesk.Revit.DB')})
-            self.uiapp = MockObject(fullname='Autodesk.Revit.UI.UIApplication')
+
+            globals().update(
+                {
+                    "DB": MockObject(fullname="Autodesk.Revit.DB"),
+                    "UI": MockObject(fullname="Autodesk.Revit.DB"),
+                }
+            )
+            self.uiapp = MockObject(fullname="Autodesk.Revit.UI.UIApplication")
             self._host = None
 
     def find_dynamo_uiapp(self):
@@ -87,12 +94,13 @@ class Revit(BaseObject):
         from RevitServices.Persistence import DocumentManager
 
         import sys
-        sys.path.append(r'C:\Program Files (x86)\IronPython 2.7\Lib')
+
+        sys.path.append(r"C:\Program Files (x86)\IronPython 2.7\Lib")
         return DocumentManager.Instance.CurrentUIApplication
 
     @property
     def host(self):
-        """ Host is set based on how revit handle was found.
+        """Host is set based on how revit handle was found.
 
         Returns:
             Host (str): Revit Application Host ['RPS', 'Dynamo']
@@ -100,21 +108,21 @@ class Revit(BaseObject):
         return self._host
 
     def open(self, path):
-        """ Opens New Document """
+        """Opens New Document"""
 
     @property
     def doc(self):
-        """ Returns: uiapp.ActiveUIDocument.Document """
-        return getattr(self.uiapp.ActiveUIDocument, 'Document', None)
+        """Returns: uiapp.ActiveUIDocument.Document"""
+        return getattr(self.uiapp.ActiveUIDocument, "Document", None)
 
     @property
     def uidoc(self):
-        """ Returns: uiapp.ActiveUIDocument """
-        return getattr(self.uiapp, 'ActiveUIDocument', None)
+        """Returns: uiapp.ActiveUIDocument"""
+        return getattr(self.uiapp, "ActiveUIDocument", None)
 
     @property
     def active_view(self):
-        """ Returns: uidoc.ActiveView """
+        """Returns: uidoc.ActiveView"""
         return rpw.db.Element(self.uidoc.ActiveView)
 
     @active_view.setter
@@ -123,43 +131,44 @@ class Revit(BaseObject):
 
     @property
     def app(self):
-        """ Returns: uidoc.Application """
+        """Returns: uidoc.Application"""
         return self.uiapp.Application
 
     @property
     def docs(self):
-        """ Returns: uidoc.Application.Documents """
+        """Returns: uidoc.Application.Documents"""
         return [doc for doc in self.app.Documents]
 
     @property
     def username(self):
-        """ Returns: uidoc.Application.Username """
+        """Returns: uidoc.Application.Username"""
         return self.uiapp.Application.Username
 
     @property
     def version(self):
-        """ Returns: uidoc.Application.Username """
+        """Returns: uidoc.Application.Username"""
         return RevitVersion(self.uiapp)
 
     @property
     def process(self):
-        """ Returns: Process.GetCurrentProcess() """
+        """Returns: Process.GetCurrentProcess()"""
         return Process.GetCurrentProcess()
 
     @property
     def process_id(self):
-        """ Returns: Process.GetCurrentProcess() """
+        """Returns: Process.GetCurrentProcess()"""
         return self.process.Id
 
     @property
     def process_name(self):
-        """ Returns: Process.GetCurrentProcess() """
+        """Returns: Process.GetCurrentProcess()"""
         return self.process.ProcessName
 
     def __repr__(self):
-        return '<{version} [{process}:{pid}]>'.format(version=self.version,
-                                                      process=self.process_name,
-                                                      pid=self.process_id)
+        return "<{version} [{process}:{pid}]>".format(
+            version=self.version, process=self.process_name, pid=self.process_id
+        )
+
     # Check what this is
     # @property
     # def process(self):
@@ -169,7 +178,7 @@ class Revit(BaseObject):
     #     return Screen.FromHandle(Process.GetCurrentProcess().MainWindowHandle)
 
 
-class RevitVersion():
+class RevitVersion:
     def __init__(self, uiapp):
         self.uiapp = uiapp
 
@@ -186,19 +195,18 @@ class RevitVersion():
         return self.uiapp.Application.VersionBuild
 
     def __lt__(self, other):
-        """ Handle Version Comparison Logic"""
+        """Handle Version Comparison Logic"""
         raise NotImplemented
 
     def __gt__(self, other):
-        """ Handle Version Comparison Logic"""
+        """Handle Version Comparison Logic"""
         raise NotImplemented
 
     def __repr__(self):
-        return '<Version: {year}: {build}>'.format(year=self.name,
-                                                   build=self.build)
+        return "<Version: {year}: {build}>".format(year=self.name, build=self.build)
 
     def __str__(self):
-        return '{name}:{build}'.format(name=self.name, build=self.build)
+        return "{name}:{build}".format(name=self.name, build=self.build)
 
 
 revit = Revit()

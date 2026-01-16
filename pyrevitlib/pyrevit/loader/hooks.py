@@ -1,4 +1,5 @@
 """Hooks management."""
+
 import os.path as op
 import re
 from collections import namedtuple
@@ -18,20 +19,23 @@ SUPPORTED_LANGUAGES = [
     exts.PYTHON_SCRIPT_FILE_FORMAT,
     exts.CSHARP_SCRIPT_FILE_FORMAT,
     exts.VB_SCRIPT_FILE_FORMAT,
-    ]
+]
 
-#pylint: disable=W0703,C0302,C0103
+# pylint: disable=W0703,C0302,C0103
 mlogger = get_logger(__name__)
 
 
-ExtensionEventHook = namedtuple('ExtensionEventHook', [
-    'id',
-    'name',
-    'target',
-    'script',
-    'syspaths',
-    'extension_name',
-    ])
+ExtensionEventHook = namedtuple(
+    "ExtensionEventHook",
+    [
+        "id",
+        "name",
+        "target",
+        "script",
+        "syspaths",
+        "extension_name",
+    ],
+)
 
 
 def get_hooks_handler():
@@ -68,23 +72,19 @@ def _get_hook_parts(extension, hook_script):
     # finds the two parts of the hook script name
     # e.g command-before-exec[ID_INPLACE_COMPONENT].py
     # ('command-before-exec', 'ID_INPLACE_COMPONENT')
-    parts = re.findall(
-        r'([a-z -]+)\[?([A-Z _]+)?\]?\..+',
-        op.basename(hook_script)
-        )
+    parts = re.findall(r"([a-z -]+)\[?([A-Z _]+)?\]?\..+", op.basename(hook_script))
     if parts:
         return parts[0]
     else:
-        return '', ''
+        return "", ""
 
 
 def _create_hook_id(extension, hook_script):
     hook_script_id = op.basename(hook_script)
     pieces = [extension.unique_name, hook_script_id]
     return coreutils.cleanup_string(
-        exts.UNIQUE_ID_SEPARATOR.join(pieces),
-        skip=[exts.UNIQUE_ID_SEPARATOR]
-        ).lower()
+        exts.UNIQUE_ID_SEPARATOR.join(pieces), skip=[exts.UNIQUE_ID_SEPARATOR]
+    ).lower()
 
 
 def get_extension_hooks(extension):
@@ -138,8 +138,9 @@ def register_hooks(extension):
                 extensionName=ext_hook.extension_name,
             )
         except Exception as hookEx:
-            mlogger.error("Failed registering hook script %s | %s",
-                          ext_hook.script, hookEx)
+            mlogger.error(
+                "Failed registering hook script %s | %s", ext_hook.script, hookEx
+            )
 
 
 def unregister_hooks(extension):
@@ -173,7 +174,7 @@ def deactivate():
 
 def setup_hooks(session_id=None):
     """Setup the hooks for the given session.
-    
+
     If no session is specified, use the current one.
 
     Args:

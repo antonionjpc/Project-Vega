@@ -1,4 +1,5 @@
 """Set various metadata properties across source files"""
+
 import sys
 import os
 import os.path as op
@@ -40,9 +41,7 @@ def _modify_contents(files, finder, new_value):
         contents = []
         file_changed = False
         with open(text_file, "r") as sfile:
-            logger.debug(
-                "Setting version in file %s to %s", text_file, new_value
-            )
+            logger.debug("Setting version in file %s to %s", text_file, new_value)
             for cline in sfile.readlines():
                 newcline = finder.sub(new_value, cline)
                 if cline != newcline:

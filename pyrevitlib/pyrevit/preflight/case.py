@@ -1,4 +1,5 @@
 """Base Preflight test class that defines the minimum interface."""
+
 # pylama:ignore=D401
 
 

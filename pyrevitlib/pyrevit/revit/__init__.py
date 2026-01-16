@@ -1,4 +1,5 @@
 """Revit application wrapper."""
+
 import types
 import sys
 
@@ -8,7 +9,7 @@ from pyrevit import framework
 from pyrevit.coreutils.logger import get_logger
 from pyrevit import DB, UI
 
-#pylint: disable=W0401
+# pylint: disable=W0401
 from pyrevit.revit.db import *
 from pyrevit.revit.db import query
 from pyrevit.revit.db import select
@@ -34,7 +35,7 @@ from pyrevit.revit import bim360
 from pyrevit.revit import dc3dserver
 
 
-#pylint: disable=W0703,C0302,C0103
+# pylint: disable=W0703,C0302,C0103
 mlogger = get_logger(__name__)
 
 
@@ -52,6 +53,7 @@ def get_imported_symbol(symbol_name):
 
 class RevitWrapper(types.ModuleType):
     """Revit application wrapper."""
+
     def __init__(self):
         pass
 
@@ -62,8 +64,9 @@ class RevitWrapper(types.ModuleType):
     def __getattr__(self, attr_name):
         attr = get_imported_symbol(attr_name)
         if not attr:
-            raise AttributeError('\'module\' object has no attribute \'{}\''
-                                 .format(attr_name))
+            raise AttributeError(
+                "'module' object has no attribute '{}'".format(attr_name)
+            )
         return attr
 
     @property
@@ -134,7 +137,7 @@ class RevitWrapper(types.ModuleType):
         HOST_APP.post_command(command_id)
 
 
-class ErrorSwallower():
+class ErrorSwallower:
     """Suppresses warnings during script execution.
 
     Examples:
@@ -155,14 +158,14 @@ class ErrorSwallower():
         """Failure processing event handler."""
         try:
             failure_accesssor = event_args.GetFailuresAccessor()
-            mlogger.debug('request for failure processing...')
+            mlogger.debug("request for failure processing...")
             result = event_args.GetProcessingResult()
-            mlogger.debug('current failure processing result: %s', result)
+            mlogger.debug("current failure processing result: %s", result)
             result = self._fswallower.preprocess_failures(failure_accesssor)
-            mlogger.debug('setting failure processing results to: %s', result)
+            mlogger.debug("setting failure processing results to: %s", result)
             event_args.SetProcessingResult(result)
         except Exception as fpex:
-            mlogger.error('Error occured while processing failures. | %s', fpex)
+            mlogger.error("Error occured while processing failures. | %s", fpex)
 
     def get_swallowed_errors(self):
         """Return swallowed errors."""
@@ -181,8 +184,9 @@ class ErrorSwallower():
         """Stop listening to failure processing events."""
         HOST_APP.app.FailuresProcessing -= self.on_failure_processing
         if exception and self._logerror:
-            mlogger.error('Error in ErrorSwallower Context. | %s:%s',
-                          exception, exception_value)
+            mlogger.error(
+                "Error in ErrorSwallower Context. | %s:%s", exception, exception_value
+            )
 
 
 sys.modules[__name__] = RevitWrapper()

@@ -23,7 +23,7 @@ class Category(BaseObjectWrapper):
 
     @property
     def name(self):
-        """ Returns name of the Category """
+        """Returns name of the Category"""
         return self._revit_object.Name
 
     def get_families(self, wrapped=True, doc=None):
@@ -43,8 +43,7 @@ class Category(BaseObjectWrapper):
 
     @property
     def families(self):
-        deprecate_warning('Category.families',
-                          'Category.get_families(wrapped=True')
+        deprecate_warning("Category.families", "Category.get_families(wrapped=True")
         return self.get_families(wrapped=True)
 
     def get_symbols(self, wrapped=True):
@@ -57,8 +56,7 @@ class Category(BaseObjectWrapper):
 
     @property
     def symbols(self):
-        deprecate_warning('Category.symbols',
-                          'Category.get_symbols(wrapped=True')
+        deprecate_warning("Category.symbols", "Category.get_symbols(wrapped=True")
         return self.get_symbols(wrapped=True)
 
     def get_instances(self, wrapped=True):
@@ -71,19 +69,18 @@ class Category(BaseObjectWrapper):
 
     @property
     def instances(self):
-        deprecate_warning('Category.instances',
-                          'Category.get_instances(wrapped=True')
+        deprecate_warning("Category.instances", "Category.get_instances(wrapped=True")
         return self.get_instances(wrapped=True)
 
     @property
     def builtin(self):
-        """ Returns BuiltInCategory of the Category """
+        """Returns BuiltInCategory of the Category"""
         return BicEnum.from_category_id(self._revit_object.Id)
 
     @property
     def _builtin_enum(self):
-        deprecate_warning('Category._builtin_enum()', 'Category.builtin')
+        deprecate_warning("Category._builtin_enum()", "Category.builtin")
         return self.builtin
 
     def __repr__(self):
-        return super(Category, self).__repr__({'name': self.name})
+        return super(Category, self).__repr__({"name": self.name})

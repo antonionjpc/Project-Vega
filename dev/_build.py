@@ -1,4 +1,5 @@
 """Build all"""
+
 import os
 import os.path as op
 import shutil
@@ -12,7 +13,7 @@ import _labs as labs
 import _telem as telem
 
 
-ARTIFACTS = ['bin', 'obj', '.vs', 'TestResults']
+ARTIFACTS = ["bin", "obj", ".vs", "TestResults"]
 
 
 def clean_build(_: Dict[str, str]):

@@ -38,8 +38,8 @@ Examples:
     ... ./pyRevitLabs.MadMilkman.Ini.dll
 
 """
-#pylint: disable=import-error,invalid-name,broad-except,superfluous-parens
-#pylint: disable=global-statement
+# pylint: disable=import-error,invalid-name,broad-except,superfluous-parens
+# pylint: disable=global-statement
 import sys
 import errno
 import subprocess
@@ -52,26 +52,27 @@ import re
 # from docopt import docopt
 
 
-__binname__ = op.splitext(op.basename(__file__))[0] # grab script name
-__version__ = '1.0'
+__binname__ = op.splitext(op.basename(__file__))[0]  # grab script name
+__version__ = "1.0"
 
 
 class CMDArgs:
     """Data type to hold command line args"""
+
     def __init__(self, args):
-        self.prefix = args['<prefix>']
-        self.ilbins = args['<dll-file>']
-        self.dasm = args['--dasm']
-        self.nsfix = args['--nsfix']
-        self.ilfix = args['--ilfix']
-        self.resfix = args['--resfix']
-        self.asm = args['--asm']
-        self.rempk = args['--remove-pk']
-        self.dotnetver = args['--dotnet-ver']
-        self.ildasm_path = args['--ildasm-path']
-        self.ilasm_path = args['--ilasm-path']
-        self.debug = args['--debug']
-        self.verbose = args['--verbose']
+        self.prefix = args["<prefix>"]
+        self.ilbins = args["<dll-file>"]
+        self.dasm = args["--dasm"]
+        self.nsfix = args["--nsfix"]
+        self.ilfix = args["--ilfix"]
+        self.resfix = args["--resfix"]
+        self.asm = args["--asm"]
+        self.rempk = args["--remove-pk"]
+        self.dotnetver = args["--dotnet-ver"]
+        self.ildasm_path = args["--ildasm-path"]
+        self.ilasm_path = args["--ilasm-path"]
+        self.debug = args["--debug"]
+        self.verbose = args["--verbose"]
 
 
 # this tool tries to find the ildasm.exe and ilasm.exe
@@ -104,12 +105,11 @@ def find_ildasm_path():
     root = op.expandvars(ILDASM_ROOT)
     for ventry in os.listdir(root):
         if re.match(r"v\d+\.", ventry):
-            bin_dir = op.join(root, ventry, 'bin')
+            bin_dir = op.join(root, ventry, "bin")
             for netfxentry in os.listdir(bin_dir):
                 if re.match(r"NETFX\s4\.7", netfxentry):
-                    ildasm_path = op.join(bin_dir, netfxentry, 'ildasm.exe')
-                    print("using ildasm (.net 4.7 sdk): %s" %
-                          ildasm_path.lower())
+                    ildasm_path = op.join(bin_dir, netfxentry, "ildasm.exe")
+                    print("using ildasm (.net 4.7 sdk): %s" % ildasm_path.lower())
                     return ildasm_path
                 elif re.match(r"NETFX\s4\.7", netfxentry):
                     panic(
@@ -124,9 +124,8 @@ def find_ilasm_path():
     root = op.expandvars(ILASM_ROOT)
     for ventry in os.listdir(root):
         if re.match(r"v4\.", ventry):
-            ilasm_path = op.join(root, ventry, 'ilasm.exe')
-            print("using ilasm (%s): %s" %
-                  (ventry.lower(), ilasm_path.lower()))
+            ilasm_path = op.join(root, ventry, "ilasm.exe")
+            print("using ilasm (%s): %s" % (ventry.lower(), ilasm_path.lower()))
             return ilasm_path
 
 
@@ -142,15 +141,18 @@ def ildasm(ns_prefix, il_binary):
     ildasm_exe = find_ildasm_path() or ILDASM_EXE
     if not (ildasm_exe and op.exists(ildasm_exe)):
         panic("can not find ildasm")
-    il_file_name = ns_prefix + '.' + op.splitext(op.basename(il_binary))[0] + '.il'
+    il_file_name = ns_prefix + "." + op.splitext(op.basename(il_binary))[0] + ".il"
     il_file = op.join(op.dirname(il_binary), il_file_name)
-    res = run_ilprocess(ildasm_exe, [
-        '"%s"' % il_binary,
-        '/NOBAR',
-        '/TYPELIST',
-        # '/ALL',
-        '/OUT="%s"' % il_file
-        ])
+    res = run_ilprocess(
+        ildasm_exe,
+        [
+            '"%s"' % il_binary,
+            "/NOBAR",
+            "/TYPELIST",
+            # '/ALL',
+            '/OUT="%s"' % il_file,
+        ],
+    )
     if res.returncode != 0:
         panic("Error disassembling %s" % il_binary, errcode=res.returncode)
     return il_file
@@ -161,25 +163,25 @@ def extract_namespaces(il_file):
     extern_ns_list = set()
     ns_list = set()
     record_ns = False
-    with codecs.open(il_file, 'r') as ilf:
+    with codecs.open(il_file, "r") as ilf:
         for illine in ilf.readlines():
             # start/pause recording namespaces
-            if illine.startswith('.typelist'):
+            if illine.startswith(".typelist"):
                 record_ns = True
-            elif illine.startswith('}'):
+            elif illine.startswith("}"):
                 record_ns = False
 
             if record_ns:
-                tokens = illine.strip().split('.')
+                tokens = illine.strip().split(".")
                 if tokens and tokens[0].isalnum():
                     ns_list.add(tokens[0])
 
             # grab extern namespaces
-            ext_ns_m = re.match(r'.assembly extern\s(.+)$', illine)
+            ext_ns_m = re.match(r".assembly extern\s(.+)$", illine)
             if ext_ns_m:
                 extern_ns_list.add(ext_ns_m.groups()[0])
 
-            if illine.startswith('.module'):
+            if illine.startswith(".module"):
                 break
 
     return ns_list - extern_ns_list
@@ -189,28 +191,30 @@ def fix_resfiles(cwd, nsdict):
     """Fix name of extracted resource files based on given ns rename dict"""
     for entry in os.listdir(cwd):
         for cur_ns, new_ns in nsdict.items():
-            if entry.startswith(cur_ns) \
-                    and not entry.endswith('.dll') \
-                    and op.isfile(op.join(cwd, entry)):
+            if (
+                entry.startswith(cur_ns)
+                and not entry.endswith(".dll")
+                and op.isfile(op.join(cwd, entry))
+            ):
                 os.rename(
-                    op.join(cwd, entry),
-                    op.join(cwd, entry.replace(cur_ns, new_ns))
-                    )
+                    op.join(cwd, entry), op.join(cwd, entry.replace(cur_ns, new_ns))
+                )
 
 
 # FIXME: https://developercommunity.visualstudio.com/solutions/806165/view.html
 IL_FIXES = {
-    r"ldc\.r4(\s+)inf":   r"ldc.r4\g<1>(00 00 80 7F)",
-    r"ldc\.r4(\s+)-inf":  r"ldc.r4\g<1>(00 00 80 FF)",
-    r"ldc\.r8(\s+)inf":   r"ldc.r8\g<1>(00 00 00 00 00 00 F0 7F)",
-    r"ldc\.r8(\s+)-inf":  r"ldc.r8\g<1>(00 00 00 00 00 00 F0 FF)",
+    r"ldc\.r4(\s+)inf": r"ldc.r4\g<1>(00 00 80 7F)",
+    r"ldc\.r4(\s+)-inf": r"ldc.r4\g<1>(00 00 80 FF)",
+    r"ldc\.r8(\s+)inf": r"ldc.r8\g<1>(00 00 00 00 00 00 F0 7F)",
+    r"ldc\.r8(\s+)-inf": r"ldc.r8\g<1>(00 00 00 00 00 00 F0 FF)",
 }
+
 
 def apply_il_fixes(il_line):
     """Apply misc IL corrections"""
     global HAD_FIXES
     # FIXME: with .net 4.8 https://github.com/dotnet/roslyn/issues/35147#issuecomment-485033534
-    if il_line.startswith('.custom (UNKNOWN_OWNER)'):
+    if il_line.startswith(".custom (UNKNOWN_OWNER)"):
         HAD_FIXES = True
         return il_line, -1
 
@@ -226,16 +230,16 @@ def fixns(il_file, ns_prefix):
     """Fixed the namespaces in given .il file"""
     illines = []
     cur_ns_list = extract_namespaces(il_file)
-    nsdict = {x: '%s.%s' % (ns_prefix, x) for x in cur_ns_list}
+    nsdict = {x: "%s.%s" % (ns_prefix, x) for x in cur_ns_list}
     if cur_ns_list:
         skipping_pk = False
-        with codecs.open(il_file, 'r') as ilf:
+        with codecs.open(il_file, "r") as ilf:
             for illine in ilf.readlines():
                 # discard public key start --------------
-                if '.publickey =' in illine:
+                if ".publickey =" in illine:
                     skipping_pk = True
                     continue
-                elif skipping_pk and '.hash algorithm' in illine:
+                elif skipping_pk and ".hash algorithm" in illine:
                     skipping_pk = False
                     continue
                 if skipping_pk:
@@ -246,14 +250,11 @@ def fixns(il_file, ns_prefix):
                 edited_line, err = apply_il_fixes(edited_line)
                 if err == 0:
                     for cur_ns, new_ns in nsdict.items():
-                        edited_line = \
-                            re.sub(
-                                r"([\s:(])%s" % cur_ns,
-                                r"\g<1>%s" % new_ns,
-                                edited_line
-                            )
+                        edited_line = re.sub(
+                            r"([\s:(])%s" % cur_ns, r"\g<1>%s" % new_ns, edited_line
+                        )
                     illines.append(edited_line)
-        with codecs.open(il_file, 'w') as ilf:
+        with codecs.open(il_file, "w") as ilf:
             ilf.writelines(illines)
     if HAD_FIXES:
         print("IL fixes has been applied")
@@ -267,12 +268,12 @@ def ilasm(il_file):
         panic("Can not find ilasm")
     il_name = op.splitext(op.basename(il_file))[0]
     cwd = op.dirname(il_file)
-    new_il_binary_name = il_name + '.dll'
+    new_il_binary_name = il_name + ".dll"
     new_il_binary = op.join(cwd, new_il_binary_name)
     ilasm_args = [
-        '%s' % il_file,
-        '/DLL',
-        '/OUTPUT=%s' % new_il_binary,
+        "%s" % il_file,
+        "/DLL",
+        "/OUTPUT=%s" % new_il_binary,
     ]
     # FIXME: currently this func skips the .res files
     # il_res = op.join(cwd, il_name + '.res')
@@ -280,8 +281,7 @@ def ilasm(il_file):
     #     ilasm_args.append('/RESOURCE="%s"' % il_res)
 
     res = run_ilprocess(ilasm_exe, ilasm_args)
-    if res.returncode != 0 \
-            or 'Operation completed successfully' not in str(res.stdout):
+    if res.returncode != 0 or "Operation completed successfully" not in str(res.stdout):
         panic("Error assembling %s" % il_file, errcode=res.returncode)
     return new_il_binary
 
@@ -291,9 +291,11 @@ def cleanup(cwd, ns_prefix):
     # FIXME: is not perfect, artifacts still remain
     # FIXME: ensure other files in the same dir are not deleted
     for entry in os.listdir(cwd):
-        if entry.startswith(ns_prefix) \
-                and not entry.endswith('.dll') \
-                and op.isfile(op.join(cwd, entry)):
+        if (
+            entry.startswith(ns_prefix)
+            and not entry.endswith(".dll")
+            and op.isfile(op.join(cwd, entry))
+        ):
             rm_target = op.join(cwd, entry)
             print("cleaning %s" % rm_target)
             os.remove(rm_target)
@@ -313,7 +315,7 @@ def ilpfxns(ns_prefix, il_binary):
     # fix_resfiles(cwd, fixedns_dict)
 
     # # reassemble
-    new_il_binary = ''
+    new_il_binary = ""
     # new_il_binary = ilasm(il_file)
 
     # # remove temp files
@@ -340,6 +342,6 @@ if __name__ == "__main__":
     prefix = sys.argv[1]
     for targetdll in sys.argv[2:]:
         print("\033[1m==> fixing %s\033[0m" % op.basename(targetdll))
-        print("applying \"%s\" prefix to IL namespaces" % prefix)
+        print('applying "%s" prefix to IL namespaces' % prefix)
         newdll = ilpfxns(prefix, targetdll)
         print("successfilly generated new IL binary: %s" % newdll.lower())

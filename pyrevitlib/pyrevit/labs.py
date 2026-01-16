@@ -1,43 +1,45 @@
 """Wrapper module for pyRevitLabs functionality."""
+
 import logging
 import os.path as op
-#pylint: disable=W0703,C0302,C0103,W0614,E0401,W0611,C0413
-#pylint: disable=superfluous-parens,useless-import-alias
+
+# pylint: disable=W0703,C0302,C0103,W0614,E0401,W0611,C0413
+# pylint: disable=superfluous-parens,useless-import-alias
 from pyrevit import HOST_APP
 from pyrevit.framework import clr
 from pyrevit.compat import PY2
 
 # try loading pyrevitlabs
-clr.AddReference('Nett')
-clr.AddReference('MadMilkman.Ini')
-clr.AddReference('OpenMcdf')
-clr.AddReference('YamlDotNet')
-clr.AddReference('pyRevitLabs.NLog')
-clr.AddReference('pyRevitLabs.MahAppsMetro')
+clr.AddReference("Nett")
+clr.AddReference("MadMilkman.Ini")
+clr.AddReference("OpenMcdf")
+clr.AddReference("YamlDotNet")
+clr.AddReference("pyRevitLabs.NLog")
+clr.AddReference("pyRevitLabs.MahAppsMetro")
 # roslyn csharp compiler dependencies are referenced by
 # pyRevitLabs.Common thus loading ahead
-clr.AddReference('System.Threading.Tasks.Extensions')
-clr.AddReference('System.Collections.Immutable')
-clr.AddReference('System.Numerics.Vectors')
-clr.AddReference('System.Text.Encoding.CodePages')
+clr.AddReference("System.Threading.Tasks.Extensions")
+clr.AddReference("System.Collections.Immutable")
+clr.AddReference("System.Numerics.Vectors")
+clr.AddReference("System.Text.Encoding.CodePages")
 # Revit, and its builtin addons, ship multiple versions of this assembly
 # let's make sure our specific version is loaded
-clr.AddReference('System.Runtime.CompilerServices.Unsafe')
-clr.AddReference('System.Memory')
+clr.AddReference("System.Runtime.CompilerServices.Unsafe")
+clr.AddReference("System.Memory")
 # clr.AddReference('System.Memory')
-clr.AddReference('System.Reflection.Metadata')
-clr.AddReference('Microsoft.CodeAnalysis')
-clr.AddReference('Microsoft.CodeAnalysis.CSharp')
+clr.AddReference("System.Reflection.Metadata")
+clr.AddReference("Microsoft.CodeAnalysis")
+clr.AddReference("Microsoft.CodeAnalysis.CSharp")
 # and now
-clr.AddReference('pyRevitLabs.Common')
-clr.AddReference('pyRevitLabs.CommonCLI')
-clr.AddReference('pyRevitLabs.CommonWPF')
-clr.AddReference('pyRevitLabs.Emojis')
-clr.AddReference('pyRevitLabs.Language')
-clr.AddReference('pyRevitLabs.DeffrelDB')
-clr.AddReference('pyRevitLabs.TargetApps.Revit')
-clr.AddReference('pyRevitLabs.PyRevit')
-clr.AddReference('PythonStubsBuilder')
+clr.AddReference("pyRevitLabs.Common")
+clr.AddReference("pyRevitLabs.CommonCLI")
+clr.AddReference("pyRevitLabs.CommonWPF")
+clr.AddReference("pyRevitLabs.Emojis")
+clr.AddReference("pyRevitLabs.Language")
+clr.AddReference("pyRevitLabs.DeffrelDB")
+clr.AddReference("pyRevitLabs.TargetApps.Revit")
+clr.AddReference("pyRevitLabs.PyRevit")
+clr.AddReference("PythonStubsBuilder")
 import Nett
 import MadMilkman.Ini
 import OpenMcdf
@@ -64,13 +66,14 @@ mlogger = logger.get_logger(__name__)
 # setup logger
 class PyRevitOutputTarget(NLog.Targets.TargetWithLayout):
     """NLog target to direct log messages to pyRevit output window."""
+
     def Write(self, asyncLogEvent):
         """Write event handler."""
         try:
             event = asyncLogEvent.LogEvent
             level = self.convert_level(event.Level)
             if mlogger.is_enabled_for(level):
-                print(self.Layout.Render(event))    #pylint: disable=E1101
+                print(self.Layout.Render(event))  # pylint: disable=E1101
         except Exception as e:
             print(e)
 
@@ -104,8 +107,11 @@ def extract_build_from_exe(proc_path):
     # Revit 2021 has a bug on .VersionBuild
     ## it reports identical value as .VersionNumber
     pinfo = TargetApps.Revit.RevitProductData.GetBinaryProductInfo(proc_path)
-    return "{}({})".format(pinfo.build, pinfo.target) \
-        if pinfo.build else "20000101_0000(x64)"
+    return (
+        "{}({})".format(pinfo.build, pinfo.target)
+        if pinfo.build
+        else "20000101_0000(x64)"
+    )
 
 
 # activate binding resolver
@@ -113,7 +119,7 @@ if HOST_APP.is_older_than(2019):
     PyRevit.PyRevitBindings.ActivateResolver()
 
 # configure NLog
-#pylint: disable=W0201
+# pylint: disable=W0201
 if PY2:
     config = NLog.Config.LoggingConfiguration()
     target = PyRevitOutputTarget()

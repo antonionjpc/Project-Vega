@@ -4,17 +4,18 @@ rlcompleter from native library. Modified for Dynamo Compatibility
 
 """
 
-
 __all__ = ["Completer"]
 
 try:
     import __builtin__
     import keyword
+
     builtin_dir = __builtin__.__dict__
 except:
     builtin_dir = {}
     keyword = []
     pass
+
 
 class Completer:
     def __init__(self, namespace):
@@ -34,7 +35,7 @@ class Completer:
 
         if namespace and not isinstance(namespace, dict):
             # Python 3 syntax fix: proper exception construction
-            raise TypeError('namespace must be a dictionary')
+            raise TypeError("namespace must be a dictionary")
 
         self.namespace = namespace
 
@@ -56,7 +57,7 @@ class Completer:
             return None
 
     def _callable_postfix(self, val, word):
-        if hasattr(val, '__call__'):
+        if hasattr(val, "__call__"):
             word = word + "("
         return word
 
@@ -95,6 +96,7 @@ class Completer:
 
         """
         import re
+
         m = re.match(r"(\w+(\.\w+)*)\.(\w*)", text)
         if not m:
             return []
@@ -108,8 +110,8 @@ class Completer:
         words = set(dir(thisobject))
         words.discard("__builtins__")
 
-        if hasattr(thisobject, '__class__'):
-            words.add('__class__')
+        if hasattr(thisobject, "__class__"):
+            words.add("__class__")
             words.update(get_class_members(thisobject.__class__))
         matches = []
         n = len(attr)
@@ -124,9 +126,10 @@ class Completer:
         matches.sort()
         return matches
 
+
 def get_class_members(klass):
     ret = dir(klass)
-    if hasattr(klass,'__bases__'):
+    if hasattr(klass, "__bases__"):
         for base in klass.__bases__:
             ret = ret + get_class_members(base)
     return ret

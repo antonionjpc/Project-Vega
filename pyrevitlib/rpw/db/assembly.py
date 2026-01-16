@@ -1,4 +1,4 @@
-""" Assembly Wrappers """
+"""Assembly Wrappers"""
 
 from rpw import revit, DB
 from rpw.db.element import Element
@@ -11,6 +11,7 @@ from rpw.utils.mixins import CategoryMixin
 # TODO: Tests
 # TODO: Inherit from FamilyInstance Instead
 
+
 class AssemblyInstance(Element, CategoryMixin):
     """
     `DB.AssemblyInstance` Wrapper
@@ -20,11 +21,11 @@ class AssemblyInstance(Element, CategoryMixin):
     """
 
     _revit_object_class = DB.AssemblyInstance
-    _collector_params = {'of_class': _revit_object_class, 'is_type': False}
+    _collector_params = {"of_class": _revit_object_class, "is_type": False}
 
     @property
     def symbol(self):
-        """ Alias to AssemblyInstance.type """
+        """Alias to AssemblyInstance.type"""
         return self.type
 
     def get_elements(self, wrapped=True):
@@ -40,7 +41,7 @@ class AssemblyInstance(Element, CategoryMixin):
         return [Element(e) if wrapped else e for e in elements]
 
     def __repr__(self):
-        return Element.__repr__(self, data={'name': self.Name})
+        return Element.__repr__(self, data={"name": self.Name})
 
 
 class AssemblyType(FamilySymbol, CategoryMixin):
@@ -53,11 +54,11 @@ class AssemblyType(FamilySymbol, CategoryMixin):
     """
 
     _revit_object_class = DB.AssemblyType
-    _collector_params = {'of_class': _revit_object_class, 'is_type': True}
+    _collector_params = {"of_class": _revit_object_class, "is_type": True}
 
     @property
     def siblings(self):
-        """ Returns all assembly types """
+        """Returns all assembly types"""
         return [Element.from_id(t) for t in self._revit_object.GetSimilarTypes()]
 
     @property
@@ -70,6 +71,5 @@ class AssemblyType(FamilySymbol, CategoryMixin):
         #                              **Area._collector_params)
         # return collector.wrapped_elements
 
-
     def __repr__(self):
-        return Element.__repr__(self, data={'name': self.name})
+        return Element.__repr__(self, data={"name": self.name})

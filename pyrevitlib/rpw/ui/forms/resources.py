@@ -15,9 +15,9 @@ import pyrevit.engine as eng
 
 # WPF/Form Imports
 clr.AddReference("PresentationFramework")  # System.Windows: Controls, ?
-clr.AddReference("WindowsBase")            # System.Windows.Input
-clr.AddReference("System.Drawing")         # FontFamily
-clr.AddReference('System.Windows.Forms') # Forms
+clr.AddReference("WindowsBase")  # System.Windows.Input
+clr.AddReference("System.Drawing")  # FontFamily
+clr.AddReference("System.Windows.Forms")  # Forms
 
 import System.Windows
 from System.Windows import Window
@@ -36,10 +36,10 @@ from System.Windows import HorizontalAlignment, VerticalAlignment, Thickness
 from System.Windows import Forms
 
 
-ASSEMBLY_FILE_TYPE = 'dll'
-ASSEMBLY_FILE_EXT = '.dll'
+ASSEMBLY_FILE_TYPE = "dll"
+ASSEMBLY_FILE_EXT = ".dll"
 
-ipy_assmname = '{prefix}IronPython'.format(prefix=eng.EnginePrefix)
+ipy_assmname = "{prefix}IronPython".format(prefix=eng.EnginePrefix)
 ipy_dllpath = op.join(eng.EnginePath, ipy_assmname + ASSEMBLY_FILE_EXT)
 if PY3:
     clr.AddReference(ipy_dllpath)
@@ -50,7 +50,7 @@ import IronPython
 
 # WPF
 wpf = None
-wpf_assmname = '{prefix}IronPython.Wpf'.format(prefix=eng.EnginePrefix)
+wpf_assmname = "{prefix}IronPython.Wpf".format(prefix=eng.EnginePrefix)
 wpf_dllpath = op.join(eng.EnginePath, wpf_assmname + ASSEMBLY_FILE_EXT)
 try:
     clr.AddReference(wpf_assmname)

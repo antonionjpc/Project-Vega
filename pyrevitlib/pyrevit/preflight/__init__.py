@@ -8,6 +8,7 @@ All preflight checks are subclassed from a base class and are recognized
 automatically by the preflight module. Each test case, can perform ``setUp()``,
 ``startTest()``, ``tearDown()``, and ``doCleanups()``.
 """
+
 import os.path as op
 import imp
 import inspect
@@ -21,9 +22,11 @@ def _grab_test_types(module):
     testtypes = []
     for mem in inspect.getmembers(module):
         mobj = mem[1]
-        if inspect.isclass(mobj) \
-                and issubclass(mobj, PreflightTestCase) \
-                and mobj is not PreflightTestCase:
+        if (
+            inspect.isclass(mobj)
+            and issubclass(mobj, PreflightTestCase)
+            and mobj is not PreflightTestCase
+        ):
             testtypes.append(mobj)
     return testtypes
 
@@ -38,8 +41,9 @@ class PreflightCheck(object):
 
     def __init__(self, extension, check_type, script_path):
         self.check_case = check_type
-        self.name = getattr(self.check_case, "name", None) \
-            or _get_check_name(script_path)
+        self.name = getattr(self.check_case, "name", None) or _get_check_name(
+            script_path
+        )
         self.script_path = script_path
 
         self.extension = extension.name
@@ -50,10 +54,10 @@ class PreflightCheck(object):
             if extension_pkg:
                 self.author = extension_pkg.author
 
-        desc_lines = getattr(self.check_case, "__doc__", "").strip().split('\n')
+        desc_lines = getattr(self.check_case, "__doc__", "").strip().split("\n")
         if desc_lines:
             self.subtitle = desc_lines[0]
-            self.description = '\n'.join([x.strip() for x in desc_lines[1:]])
+            self.description = "\n".join([x.strip() for x in desc_lines[1:]])
 
 
 def run_preflight_check(check, doc, output):
@@ -100,7 +104,9 @@ def get_all_preflight_checks():
                 continue
             for check_type in _grab_test_types(check_mod):
                 try:
-                    preflight_checks.append(PreflightCheck(ext, check_type, check_script))
+                    preflight_checks.append(
+                        PreflightCheck(ext, check_type, check_script)
+                    )
                 except Exception:
                     # Defensive: skip any wrapping errors
                     continue

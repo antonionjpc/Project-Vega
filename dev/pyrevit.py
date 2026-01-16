@@ -41,6 +41,7 @@
     CERTIFICATEPASSWORD     certificate password
 
 """  # pylint: disable=line-too-long
+
 # - [ ] run tests?
 # - [ ] optional arguments
 
@@ -59,6 +60,7 @@ from scripts.utils import Command
 
 # functions
 import _install as install
+
 # import _apidocspy as apidocspy # not used by new documentation workflow
 import _autocomplete as autoc
 import _labs as labs
@@ -107,7 +109,12 @@ COMMANDS = [
     # release
     Command(name="release", target="", args=["<tag>"], run=release.create_release),
     # notify issue threads
-    Command(name="notify", target="", args=["<build>", "<url>", "[<tag>]"], run=clog.notify_issues),
+    Command(
+        name="notify",
+        target="",
+        args=["<build>", "<url>", "[<tag>]"],
+        run=clog.notify_issues,
+    ),
     # signning builds
     Command(name="sign", target="addcert", args=[], run=release.setup_certificate),
     Command(name="sign", target="products", args=[], run=release.sign_binaries),
@@ -133,8 +140,12 @@ COMMANDS = [
     # reports
     Command(name="report", target="sloc", args=[], run=misc.count_sloc),
     Command(name="report", target="downloads", args=[], run=misc.report_dls),
-    Command(name="report", target="changelog", args=["[<tag>]"], run=clog.report_changelog),
-    Command(name="report", target="releasenotes", args=[], run=clog.generate_release_notes),
+    Command(
+        name="report", target="changelog", args=["[<tag>]"], run=clog.report_changelog
+    ),
+    Command(
+        name="report", target="releasenotes", args=[], run=clog.generate_release_notes
+    ),
     # misc
     Command(name="add", target="host", args=[], run=hostdata.add_hostdata),
     Command(name="help", target="", args=[], run=print_help),

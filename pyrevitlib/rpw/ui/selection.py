@@ -1,6 +1,7 @@
 """
 `uidoc.Selection` Wrapper
 """
+
 import sys
 
 import rpw
@@ -69,7 +70,7 @@ class Selection(BaseObjectWrapper, ElementSet):
         ElementSet.__init__(self, elements_or_ids, doc=self.uidoc.Document)
 
     def add(self, elements_or_ids, select=True):
-        """ Adds elements to selection.
+        """Adds elements to selection.
 
         Args:
             elements ([DB.Element or DB.ElementID]): Elements or ElementIds
@@ -85,11 +86,11 @@ class Selection(BaseObjectWrapper, ElementSet):
             self.update()
 
     def update(self):
-        """ Forces UI selection to match the Selection() object """
+        """Forces UI selection to match the Selection() object"""
         self._revit_object.SetElementIds(self.get_element_ids(as_list=True))
 
     def clear(self):
-        """ Clears Selection
+        """Clears Selection
 
         >>> selection = Selection()
         >>> selection.clear()
@@ -107,10 +108,10 @@ class Selection(BaseObjectWrapper, ElementSet):
         """
         # https://github.com/gtalarico/revitpythonwrapper/issues/32
         for n, element in enumerate(self.__iter__()):
-            if n ==index:
+            if n == index:
                 return element
         else:
-            raise IndexError('Index is out of range')
+            raise IndexError("Index is out of range")
 
     def __bool__(self):
         """
@@ -125,11 +126,11 @@ class Selection(BaseObjectWrapper, ElementSet):
         return super(Selection, obj).__bool__()
 
     def __repr__(self):
-        return super(Selection, self).__repr__(data={'count': len(self)})
+        return super(Selection, self).__repr__(data={"count": len(self)})
 
 
 class Pick(BaseObject):
-    """ Pick Class
+    """Pick Class
 
     Handles all pick* methods in the Seletion Class
 
@@ -141,8 +142,8 @@ class Pick(BaseObject):
     """
 
     @classmethod
-    def _pick(cls, obj_type, msg='Pick:', multiple=False, linked=False):
-        """ Note: Moved Reference Logic to Referenc Wrapper."""
+    def _pick(cls, obj_type, msg="Pick:", multiple=False, linked=False):
+        """Note: Moved Reference Logic to Referenc Wrapper."""
 
         try:
             if multiple:
@@ -150,7 +151,7 @@ class Pick(BaseObject):
             else:
                 reference = PickObject(obj_type, msg)
         except RevitExceptions.OperationCanceledException:
-            logger.debug('ui.Pick aborted by user')
+            logger.debug("ui.Pick aborted by user")
             sys.exit(0)
 
         if multiple:
@@ -159,7 +160,7 @@ class Pick(BaseObject):
             return Reference(reference, linked=linked)
 
     @classmethod
-    def pick_box(cls, msg, style='directional'):
+    def pick_box(cls, msg, style="directional"):
         """
         PickBox
 
@@ -167,10 +168,11 @@ class Pick(BaseObject):
             XYZ Points (``XYZ``): Min and Max Points of Box
         """
         # This seems kind of usless right now.
-        PICK_STYLE = {'crossing': UI.Selection.PickBoxStyle.Crossing,
-                      'enclosing': UI.Selection.PickBoxStyle.Enclosing,
-                      'directional': UI.Selection.PickBoxStyle.Directional,
-                      }
+        PICK_STYLE = {
+            "crossing": UI.Selection.PickBoxStyle.Crossing,
+            "enclosing": UI.Selection.PickBoxStyle.Enclosing,
+            "directional": UI.Selection.PickBoxStyle.Directional,
+        }
 
         pick_box = PickBox(PICK_STYLE[style])
         return (XYZ(pick_box.Min), XYZ(pick_box.Max))
@@ -189,7 +191,7 @@ class Pick(BaseObject):
         return [Element(ref) for ref in refs]
 
     @classmethod
-    def pick_element(cls, msg='Pick Element(s)', multiple=False):
+    def pick_element(cls, msg="Pick Element(s)", multiple=False):
         """
         Pick Element
 
@@ -203,7 +205,7 @@ class Pick(BaseObject):
         return cls._pick(ObjectType.Element, msg=msg, multiple=multiple)
 
     @classmethod
-    def pick_pt_on_element(cls, msg='Pick Pt On Element(s)', multiple=False):
+    def pick_pt_on_element(cls, msg="Pick Pt On Element(s)", multiple=False):
         """
         Pick Point On Element
 
@@ -217,7 +219,7 @@ class Pick(BaseObject):
         return cls._pick(ObjectType.PointOnElement, msg=msg, multiple=multiple)
 
     @classmethod
-    def pick_edge(cls, msg='Pick Edge(s)', multiple=False):
+    def pick_edge(cls, msg="Pick Edge(s)", multiple=False):
         """
         Pick Edge
 
@@ -231,7 +233,7 @@ class Pick(BaseObject):
         return cls._pick(ObjectType.Edge, msg=msg, multiple=multiple)
 
     @classmethod
-    def pick_face(cls, msg='Pick Face(s)', multiple=False):
+    def pick_face(cls, msg="Pick Face(s)", multiple=False):
         """
         Pick Face
 
@@ -245,7 +247,7 @@ class Pick(BaseObject):
         return cls._pick(ObjectType.Face, msg=msg, multiple=multiple)
 
     @classmethod
-    def pick_linked_element(cls, msg='Pick Linked Element', multiple=False):
+    def pick_linked_element(cls, msg="Pick Linked Element", multiple=False):
         """
         Pick Linked Element
 
@@ -256,10 +258,12 @@ class Pick(BaseObject):
         Returns:
             reference (``Reference``): :any:`Reference` Class
         """
-        return cls._pick(ObjectType.LinkedElement, msg=msg, multiple=multiple, linked=True)
+        return cls._pick(
+            ObjectType.LinkedElement, msg=msg, multiple=multiple, linked=True
+        )
 
     @classmethod
-    def pick_pt(cls, msg='Pick Point', snap=None):
+    def pick_pt(cls, msg="Pick Point", snap=None):
         """
         Pick Point location
 
@@ -275,18 +279,18 @@ class Pick(BaseObject):
         """
 
         SNAPS = {
-                 'none': ObjectSnapTypes["None"],
-                 'endpoints': ObjectSnapTypes.Endpoints,
-                 'midpoints': ObjectSnapTypes.Midpoints,
-                 'nearest': ObjectSnapTypes.Nearest,
-                 'workplanegrid': ObjectSnapTypes.WorkPlaneGrid,
-                 'intersections': ObjectSnapTypes.Intersections,
-                 'centers': ObjectSnapTypes.Centers,
-                 'perpendicular': ObjectSnapTypes.Perpendicular,
-                 'tangents': ObjectSnapTypes.Tangents,
-                 'quadrants': ObjectSnapTypes.Quadrants,
-                 'points': ObjectSnapTypes.Points,
-                 }
+            "none": ObjectSnapTypes["None"],
+            "endpoints": ObjectSnapTypes.Endpoints,
+            "midpoints": ObjectSnapTypes.Midpoints,
+            "nearest": ObjectSnapTypes.Nearest,
+            "workplanegrid": ObjectSnapTypes.WorkPlaneGrid,
+            "intersections": ObjectSnapTypes.Intersections,
+            "centers": ObjectSnapTypes.Centers,
+            "perpendicular": ObjectSnapTypes.Perpendicular,
+            "tangents": ObjectSnapTypes.Tangents,
+            "quadrants": ObjectSnapTypes.Quadrants,
+            "points": ObjectSnapTypes.Points,
+        }
 
         if snap:
             return XYZ(PickPoint(SNAPS[snap], msg))

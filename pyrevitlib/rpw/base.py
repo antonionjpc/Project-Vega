@@ -37,24 +37,24 @@ from rpw.utils.logger import logger
 
 class BaseObject(object):
 
-        def __init__(self, *args, **kwargs):
-            pass
+    def __init__(self, *args, **kwargs):
+        pass
 
-        def ToString(self, *args, **kwargs):
-            # Show correct repr on Dynamo
-            return self.__repr__(*args, **kwargs)
+    def ToString(self, *args, **kwargs):
+        # Show correct repr on Dynamo
+        return self.__repr__(*args, **kwargs)
 
-        # def __dir__(self):
-        # TODO: Implement Dir on BaseOBject and BaseObjectWrapper for proper AC
-            # return list(self.__dict__)
+    # def __dir__(self):
+    # TODO: Implement Dir on BaseOBject and BaseObjectWrapper for proper AC
+    # return list(self.__dict__)
 
-        # TODO: Clean up repr. remove wraps, add brackets to data
-        def __repr__(self, data=''):
-            if data:
-                data = ' '.join(['{0}:{1}'.format(k, v) for k, v in data.iteritems()])
-            return '<rpw:{class_name} | {data}>'.format(
-                                        class_name=self.__class__.__name__,
-                                        data=data)
+    # TODO: Clean up repr. remove wraps, add brackets to data
+    def __repr__(self, data=""):
+        if data:
+            data = " ".join(["{0}:{1}".format(k, v) for k, v in data.iteritems()])
+        return "<rpw:{class_name} | {data}>".format(
+            class_name=self.__class__.__name__, data=data
+        )
 
 
 class BaseObjectWrapper(BaseObject):
@@ -81,7 +81,7 @@ class BaseObjectWrapper(BaseObject):
         if enforce_type and not isinstance(revit_object, _revit_object_class):
             raise rpw.exceptions.RpwTypeError(_revit_object_class, type(revit_object))
 
-        object.__setattr__(self, '_revit_object', revit_object)
+        object.__setattr__(self, "_revit_object", revit_object)
 
     def __getattr__(self, attr):
         """
@@ -90,16 +90,18 @@ class BaseObjectWrapper(BaseObject):
         already exists.
         """
         try:
-            return getattr(self.__dict__['_revit_object'], attr)
+            return getattr(self.__dict__["_revit_object"], attr)
         # except AttributeError:
-            # This lower/snake case to be converted.
-            # This automatically gives acess to all names in lower case format
-            # x.name (if was not already defined, will get x.Name)
-            # Note: will not Work for setters, unless defined by wrapper
-            # attr_pascal_case = rpw.utils.coerce.to_pascal_case(attr)
-            # return getattr(self.__dict__['_revit_object'], attr_pascal_case)
+        # This lower/snake case to be converted.
+        # This automatically gives acess to all names in lower case format
+        # x.name (if was not already defined, will get x.Name)
+        # Note: will not Work for setters, unless defined by wrapper
+        # attr_pascal_case = rpw.utils.coerce.to_pascal_case(attr)
+        # return getattr(self.__dict__['_revit_object'], attr_pascal_case)
         except KeyError:
-            raise rpw.exceptions.RpwException('BaseObjectWrapper is missing _revit_object')
+            raise rpw.exceptions.RpwException(
+                "BaseObjectWrapper is missing _revit_object"
+            )
 
     def __setattr__(self, attr, value):
         """
@@ -112,20 +114,18 @@ class BaseObjectWrapper(BaseObject):
             object.__setattr__(self, attr, value)
 
     def unwrap(self):
-        """ Returns the Original Wrapped Element """
+        """Returns the Original Wrapped Element"""
         return self._revit_object
 
     def __repr__(self, data={}, to_string=None):
-        """ ToString can be overriden for objects in which the method is
-        not consistent - ie. XYZ.ToString returns pt tuple not Class Name """
+        """ToString can be overriden for objects in which the method is
+        not consistent - ie. XYZ.ToString returns pt tuple not Class Name"""
         class_name = self.__class__.__name__
 
         revit_object_name = to_string or self._revit_object.ToString()
-        revit_class_name = revit_object_name.split('.')[-1]
+        revit_class_name = revit_object_name.split(".")[-1]
         if class_name != revit_class_name:
-            class_name = '{} % {}'.format(class_name, revit_class_name)
+            class_name = "{} % {}".format(class_name, revit_class_name)
 
-        data = ''.join([' [{0}:{1}]'.format(k, v) for k, v in data.iteritems()])
-        return '<rpw:{class_name}{data}>'.format(class_name=class_name,
-                                                    data=data
-                                                    )
+        data = "".join([" [{0}:{1}]".format(k, v) for k, v in data.iteritems()])
+        return "<rpw:{class_name}{data}>".format(class_name=class_name, data=data)

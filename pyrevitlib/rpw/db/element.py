@@ -73,16 +73,15 @@ class Element(BaseObjectWrapper, CategoryMixin):
         _revit_object_class = cls._revit_object_class
 
         if element is None:
-            raise RpwTypeError('Element or Element Child', 'None')
+            raise RpwTypeError("Element or Element Child", "None")
 
         # TODO: Handle double wrapping
-        if hasattr(element, 'unwrap'):
-            raise RpwTypeError('revit element', 'wrapped element: {}'.format(element))
+        if hasattr(element, "unwrap"):
+            raise RpwTypeError("revit element", "wrapped element: {}".format(element))
 
         # Ensure Wrapped Element is instance of Class Wrapper or decendent
         if not isinstance(element, _revit_object_class):
-            raise RpwTypeError(_revit_object_class.__name__,
-                               element.__class__.__name__)
+            raise RpwTypeError(_revit_object_class.__name__, element.__class__.__name__)
 
         # Ensure Wrapped Element is instance of Class Wrapper or decendent
         if not isinstance(element, _revit_object_class):
@@ -94,7 +93,7 @@ class Element(BaseObjectWrapper, CategoryMixin):
 
         for wrapper_class in defined_wrapper_classes:
             class_name = wrapper_class.__name__
-            if type(element) is getattr(wrapper_class, '_revit_object_class', None):
+            if type(element) is getattr(wrapper_class, "_revit_object_class", None):
                 # Found Mathing Class, Use Wrapper
                 # print('Found Mathing Class, Use Wrapper: {}'.format(class_name))
                 return super(Element, cls).__new__(wrapper_class, element, **kwargs)
@@ -104,7 +103,9 @@ class Element(BaseObjectWrapper, CategoryMixin):
 
         # No early return. Should not reach this point
         element_class_name = element.__class__.__name__
-        raise RpwException('Factory does not support type: {}'.format(element_class_name))
+        raise RpwException(
+            "Factory does not support type: {}".format(element_class_name)
+        )
 
     def __init__(self, element, doc=None):
         """
@@ -154,12 +155,12 @@ class Element(BaseObjectWrapper, CategoryMixin):
 
     @property
     def name(self):
-        """ Name Property """
+        """Name Property"""
         return DB.Element.Name.__get__(self.unwrap())
 
     @name.setter
     def name(self, value):
-        """ Name Property Setter """
+        """Name Property Setter"""
         return DB.Element.Name.__set__(self.unwrap(), value)
 
     @classmethod
@@ -185,13 +186,15 @@ class Element(BaseObjectWrapper, CategoryMixin):
         [<rpw:WallInstance % DB.Wall symbol:Basic Wall>]
 
         """
-        _collector_params = getattr(cls, '_collector_params', None)
+        _collector_params = getattr(cls, "_collector_params", None)
 
         if _collector_params:
             kwargs.update(_collector_params)
             return rpw.db.Collector(**kwargs)
         else:
-            raise RpwException('Wrapper cannot collect by class: {}'.format(cls.__name__))
+            raise RpwException(
+                "Wrapper cannot collect by class: {}".format(cls.__name__)
+            )
 
     @staticmethod
     def from_int(id_int, doc=None):
@@ -249,20 +252,19 @@ class Element(BaseObjectWrapper, CategoryMixin):
         except RpwTypeError:
             raise
 
-
     @staticmethod
     def Factory(element):
-        deprecate_warning('Element.Factory()', replaced_by='Element()')
+        deprecate_warning("Element.Factory()", replaced_by="Element()")
         return Element(element)
 
     def delete(self):
-        """ Deletes Element from Model """
+        """Deletes Element from Model"""
         self.doc.Delete(self._revit_object.Id)
 
     def __repr__(self, data=None):
         if data is None:
             data = {}
-        element_id = getattr(self._revit_object, 'Id', None)
+        element_id = getattr(self._revit_object, "Id", None)
         if element_id:
-            data.update({'id': element_id})
+            data.update({"id": element_id})
         return super(Element, self).__repr__(data=data)

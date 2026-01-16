@@ -1,4 +1,5 @@
 """Create pyRevit change log"""
+
 # pylint: disable=invalid-name,broad-except
 import re
 import logging
@@ -69,9 +70,7 @@ class Change:
             if default_class.pattern:
                 message = default_class.pattern
 
-        return message.format(
-            number=self.ticket, url=self.url, title=self.title
-        )
+        return message.format(number=self.ticket, url=self.url, title=self.title)
 
     @classmethod
     def find_ticket(cls, message):
@@ -298,8 +297,7 @@ def generate_release_notes(args: Dict[str, str]):
     # add easy download links
     print("# Downloads")
     print(
-        ":small_blue_diamond: See **Assets** "
-        "section below for all download options"
+        ":small_blue_diamond: See **Assets** " "section below for all download options"
     )
     print("### pyRevit")
     pyrevit_installer = (
@@ -312,8 +310,7 @@ def generate_release_notes(args: Dict[str, str]):
     )
 
     pyrevit_admin_installer = (
-        configs.PYREVIT_ADMIN_INSTALLER_NAME.format(version=install_version)
-        + ".exe"
+        configs.PYREVIT_ADMIN_INSTALLER_NAME.format(version=install_version) + ".exe"
     )
     print(
         "- :package: [pyRevit {version} Installer]({url}) "
@@ -360,7 +357,9 @@ def notify_issues(args: Dict[str, str]):
         comment = f":package: New public release are available for {link}"
         target_tag = target_tag or _find_previous_tag()
     elif target_build == "wip":
-        comment = f":package: New work-in-progress (wip) builds are available for {link}"
+        comment = (
+            f":package: New work-in-progress (wip) builds are available for {link}"
+        )
         target_tag = target_tag or _find_latest_tag()
 
     print(f"Fetching changes up to {target_tag}")

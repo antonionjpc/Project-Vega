@@ -1,4 +1,5 @@
 """Dev scripts utilities"""
+
 # pylint: disable=bad-continuation
 import sys
 import os
@@ -36,9 +37,7 @@ def system(
 ):
     """Run a command and return the stdout"""
     if dump_stdout:
-        res = subprocess.run(
-            args, stderr=subprocess.STDOUT, check=False, cwd=cwd
-        )
+        res = subprocess.run(args, stderr=subprocess.STDOUT, check=False, cwd=cwd)
         return ""
     else:
         res = subprocess.run(args, capture_output=True, check=False, cwd=cwd)
@@ -47,14 +46,13 @@ def system(
 
 def where(program_name):
     """Test if a program is available on PATH"""
-    if op.exists(program_name) \
-            or (sys.platform == "win32" and op.exists(program_name + ".exe")):
+    if op.exists(program_name) or (
+        sys.platform == "win32" and op.exists(program_name + ".exe")
+    ):
         return True
 
     finder = "where" if sys.platform == "win32" else "which"
-    res = subprocess.run(
-        [finder, program_name], check=False, capture_output=True
-    )
+    res = subprocess.run([finder, program_name], check=False, capture_output=True)
     return res.stdout != b""
 
 

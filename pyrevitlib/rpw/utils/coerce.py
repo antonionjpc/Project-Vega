@@ -20,7 +20,7 @@ def to_element_id(element_reference):
     <Element Id>
 
     """
-    if hasattr(element_reference, 'Id'):
+    if hasattr(element_reference, "Id"):
         element_id = element_reference.Id
     elif isinstance(element_reference, DB.Reference):
         element_id = element_reference.ElementId
@@ -31,7 +31,7 @@ def to_element_id(element_reference):
     elif element_reference == DB.ElementId.InvalidElementId:
         element_id = element_reference
     else:
-        raise RpwTypeError('Element, ElementId, or int', type(element_reference))
+        raise RpwTypeError("Element, ElementId, or int", type(element_reference))
     return element_id
 
 
@@ -59,9 +59,10 @@ def to_element_ids(element_references):
     element_references = to_iterable(element_references)
     return [to_element_id(e_ref) for e_ref in element_references]
 
+
 # TODO: Add case to unwrap rpw elements
 def to_element(element_reference, doc=revit.doc):
-    """ Same as to_elements but for a single object """
+    """Same as to_elements but for a single object"""
     if isinstance(element_reference, DB.Element):
         element = element_reference
     elif isinstance(element_reference, DB.ElementId):
@@ -70,10 +71,10 @@ def to_element(element_reference, doc=revit.doc):
         element = doc.GetElement(element_reference)
     elif isinstance(element_reference, int):
         element = doc.GetElement(DB.ElementId(element_reference))
-    elif hasattr(element_reference, 'unwrap'):
+    elif hasattr(element_reference, "unwrap"):
         element = element_reference.unwrap()
     else:
-        raise RpwTypeError('Element, ElementId, or int', type(element_reference))
+        raise RpwTypeError("Element, ElementId, or int", type(element_reference))
     return element
 
 
@@ -103,7 +104,7 @@ def to_elements(element_references, doc=revit.doc):
 
 
 def to_class(class_reference):
-    """ Coerces a class or class reference to a Class.
+    """Coerces a class or class reference to a Class.
 
     >>> from rpw.utils.coerce import to_class
     >>> to_class('Wall')
@@ -121,11 +122,11 @@ def to_class(class_reference):
         return getattr(DB, class_reference)
     if isinstance(class_reference, type):
         return class_reference
-    raise RpwTypeError('Class Type, Class Type Name', type(class_reference))
+    raise RpwTypeError("Class Type, Class Type Name", type(class_reference))
 
 
 def to_category(category_reference, fuzzy=True):
-    """ Coerces a category, category name or category id to a BuiltInCategory.
+    """Coerces a category, category name or category id to a BuiltInCategory.
 
     >>> from rpw.utils.coerce import to_category
     >>> to_category('OST_Walls')
@@ -151,8 +152,7 @@ def to_category(category_reference, fuzzy=True):
             return BicEnum.get(category_reference)
     if isinstance(category_reference, DB.ElementId):
         return BicEnum.from_category_id(category_reference)
-    raise RpwTypeError('Category Type, Category Type Name',
-                       type(category_reference))
+    raise RpwTypeError("Category Type, Category Type Name", type(category_reference))
 
 
 def to_category_id(category_reference, fuzzy=True):
@@ -192,19 +192,19 @@ def to_iterable(item_or_iterable):
     Returns:
         (`iterable`): Same as input
     """
-    if hasattr(item_or_iterable, '__iter__'):
+    if hasattr(item_or_iterable, "__iter__"):
         return item_or_iterable
     else:
         return [item_or_iterable]
 
 
 def to_pascal_case(snake_str):
-    """ Converts Snake Case to Pascal Case
+    """Converts Snake Case to Pascal Case
 
     >>> to_pascal_case('family_name')
     'FamilyName'
     """
-    components = snake_str.split('_')
+    components = snake_str.split("_")
     return "".join(x.title() for x in components)
 
 

@@ -17,7 +17,7 @@ try:
     import clr
 except ImportError:
     # Running Sphinx. Import MockImporter
-    logger.warning('Error Importing CLR. Loading Mock Importer')
+    logger.warning("Error Importing CLR. Loading Mock Importer")
     sys.meta_path.append(MockImporter())
 
 ################
@@ -25,8 +25,9 @@ except ImportError:
 ################
 
 import clr
-clr.AddReference('System')                 # Enum, Diagnostics
-clr.AddReference('System.Collections')     # List
+
+clr.AddReference("System")  # Enum, Diagnostics
+clr.AddReference("System.Collections")  # List
 
 # Core Imports
 from System import Enum

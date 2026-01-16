@@ -1367,7 +1367,7 @@ def checkModel(doc, output):
                     col3.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color="#6A4FB2", show_legend=True))
             except Exception:
                 pass
-            grid.append("<div>" + "".join(col3) + "</div>")
+            grid.append("<div class='chart-stack'>" + "".join(col3) + "</div>")
             # Column 4: ranked horizontal bar
             grid.append(inline_horizontal_bar_chart_html("Top Categories (Ranked)", top_labels, "Count", top_values, color=elem_colors[0] if elem_colors else "#26C6DA", show_legend=True))
         else:
@@ -1457,7 +1457,7 @@ def checkModel(doc, output):
                     col3.append(inline_bubble_chart_html("Worksets Distribution (Bubble)", "Worksets", ws_points, color="rgba(174,235,255,0.35)", show_legend=True))
             except Exception:
                 pass
-            grid.append("<div>" + "".join(col3) + "</div>")
+            grid.append("<div class='chart-stack'>" + "".join(col3) + "</div>")
             # Transparency metrics per workset (ratio and bubble)
             try:
                 from collections import defaultdict
@@ -1503,7 +1503,7 @@ def checkModel(doc, output):
                 import math
                 recent = [int(math.ceil(v / max(1, (sum(worksetsSet) / (len(worksetsSet) * 10)) ))) for v in worksetsSet]
                 col4.append(inline_bar_chart_html("Worksets Activity (7 Days)", worksetNames, "Recent Changes", recent, color="#88979E", show_legend=True))
-                grid.append("<div>" + "".join(col4) + "</div>")
+                grid.append("<div class='chart-stack'>" + "".join(col4) + "</div>")
             except Exception:
                 pass
             

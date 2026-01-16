@@ -5,18 +5,20 @@ from rpw.base import BaseObjectWrapper
 
 class BoundingBox(BaseObjectWrapper):
 
-#     """ BoundingBoxElement receives a Revit Object for access to properties.
-#     Usage:
-#     bbox = BoundingBoxElement(element)
-#     bbox.element: element
-#     Properties:
-#     bbox.min: min coordinate of bounding box
-#     bbox.max: min coordinate of bounding box
-#     bbox.average: min coordinate of bounding box
-#     """
-#
+    #     """ BoundingBoxElement receives a Revit Object for access to properties.
+    #     Usage:
+    #     bbox = BoundingBoxElement(element)
+    #     bbox.element: element
+    #     Properties:
+    #     bbox.min: min coordinate of bounding box
+    #     bbox.max: min coordinate of bounding box
+    #     bbox.average: min coordinate of bounding box
+    #     """
+    #
     def __init__(self, element):
         raise NotImplemented
+
+
 #         self.element = element
 #         self.bbox = element.get_BoundingBox(revit.doc.ActiveView)
 #

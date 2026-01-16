@@ -1,4 +1,5 @@
 """Manage pyRevit release tasks"""
+
 # pylint: disable=invalid-name,broad-except
 import sys
 import os
@@ -42,16 +43,12 @@ def _get_new_product_code():
 
 
 def _installer_set_uuid(product_code: str, installer_files: List[str]):
-    uuid_finder = re.compile(
-        r"^#define MyAppUUID \"(\w{8}-\w{4}-\w{4}-\w{4}-\w{12})\""
-    )
+    uuid_finder = re.compile(r"^#define MyAppUUID \"(\w{8}-\w{4}-\w{4}-\w{4}-\w{12})\"")
     for installer_file in installer_files:
         contents = []
         file_changed = False
         with open(installer_file, "r") as instfile:
-            logger.debug(
-                "Setting uuid in file %s to %s", installer_file, product_code
-            )
+            logger.debug("Setting uuid in file %s to %s", installer_file, product_code)
             for cline in instfile.readlines():
                 if uuid_finder.match(cline):
                     newcline = uuid_finder.sub(
@@ -67,9 +64,7 @@ def _installer_set_uuid(product_code: str, installer_files: List[str]):
                 instfile.writelines(contents)
 
 
-def _msi_set_uuid(
-    product_code: str, upgrade_code: str, installer_files: List[str]
-):
+def _msi_set_uuid(product_code: str, upgrade_code: str, installer_files: List[str]):
     for installer_file in installer_files:
         namespace = "http://schemas.microsoft.com/developer/msbuild/2003"
         dom = ET.parse(installer_file)
@@ -95,9 +90,7 @@ def _update_product_data_file(ver, key, cli=False):
         index = pdata.index(first_cli)
         pdata.insert(
             index,
-            PyRevitProduct(
-                product="pyRevit CLI", release=ver, version=ver, key=key
-            ),
+            PyRevitProduct(product="pyRevit CLI", release=ver, version=ver, key=key),
         )
 
     else:
@@ -106,9 +99,7 @@ def _update_product_data_file(ver, key, cli=False):
 
         pdata.insert(
             0,
-            PyRevitProduct(
-                product="pyRevit", release=ver, version=ver, key=key
-            ),
+            PyRevitProduct(product="pyRevit", release=ver, version=ver, key=key),
         )
 
     with open(configs.PYREVIT_PRODUCTS_DATAFILE, "w") as dfile:
@@ -292,9 +283,7 @@ def _build_choco_packages():
 
     download_url = base_url + pyrevit_cli_admin_installer
     sha256_hash = hashlib.sha256()
-    installer_file = op.join(
-        configs.DISTRIBUTE_PATH, pyrevit_cli_admin_installer
-    )
+    installer_file = op.join(configs.DISTRIBUTE_PATH, pyrevit_cli_admin_installer)
     with open(installer_file, "rb") as f:
         # read and update hash string value in blocks of 4K
         for byte_block in iter(lambda: f.read(4096), b""):
@@ -349,9 +338,7 @@ def sign_installers(_: Dict[str, str]):
         installer_msi = installer_msi_fmt.format(version=install_version)
         _sign_binary(f"{installer_msi}.msi", cert.name, cert.fingerprint)
 
-    installer_nupkg = configs.PYREVIT_CHOCO_NUPKG_FILE.format(
-        version=install_version
-    )
+    installer_nupkg = configs.PYREVIT_CHOCO_NUPKG_FILE.format(version=install_version)
     _sign_nupkg(installer_nupkg, cert.filename, cert.password)
 
 

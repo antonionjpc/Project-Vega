@@ -1,4 +1,5 @@
 """Manage pyRevit labs tasks"""
+
 # pylint: disable=invalid-name,broad-except
 import sys
 import os.path as op
@@ -37,7 +38,7 @@ def _build(name: str, sln: str, config: str, print_output: Optional[bool] = Fals
             "-c",
             f"{config}",
         ],
-        dump_stdout=print_output
+        dump_stdout=print_output,
     )
     passed, report = utils.parse_dotnet_build_output(report)
     if not passed:

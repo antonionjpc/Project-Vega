@@ -1,20 +1,20 @@
-""" Collection of Class Mixins """
+"""Collection of Class Mixins"""
 
 import rpw
+
 # from rpw import revit, db, DB # Fixes Circular Import
 from rpw.exceptions import RpwCoerceError
 from rpw.utils.logger import deprecate_warning
 
 
-class ByNameCollectMixin():
-
-    """ Adds name, by_name(), and by_name_or_element_ref() methods.
+class ByNameCollectMixin:
+    """Adds name, by_name(), and by_name_or_element_ref() methods.
     This is for class inheritance only, used to reduce duplication
     """
 
     @property
     def name(self):
-        """ Returns object's Name attribute """
+        """Returns object's Name attribute"""
         return self._revit_object.Name
 
     @classmethod
@@ -36,7 +36,7 @@ class ByNameCollectMixin():
         e = cls.collect(where=lambda e: e.name.lower() == name.lower()).get_first()
         if e:
             return e
-        raise RpwCoerceError('by_name({})'.format(name), cls)
+        raise RpwCoerceError("by_name({})".format(name), cls)
 
     @classmethod
     def by_name_or_element_ref(cls, reference):
@@ -52,11 +52,8 @@ class ByNameCollectMixin():
             return cls(reference)
 
 
-
-class CategoryMixin():
-
-    """ Adds category and get_category methods.
-    """
+class CategoryMixin:
+    """Adds category and get_category methods."""
 
     @property
     def _category(self):
@@ -68,10 +65,10 @@ class CategoryMixin():
 
     @property
     def category(self):
-        """ Wrapped ``DB.Category`` """
-        deprecate_warning('.category', 'get_category()')
+        """Wrapped ``DB.Category``"""
+        deprecate_warning(".category", "get_category()")
         return rpw.db.Category(self._category)
 
     def get_category(self, wrapped=True):
-        """ Wrapped ``DB.Category``"""
+        """Wrapped ``DB.Category``"""
         return rpw.db.Category(self._category) if wrapped else self._category

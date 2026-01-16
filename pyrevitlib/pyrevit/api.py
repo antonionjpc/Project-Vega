@@ -5,16 +5,17 @@ Examples:
     from pyrevit.api import AdWindows
     ```
 """
+
 import os.path as op
 
-#pylint: disable=E0401,W0611,W0703,C0413
+# pylint: disable=E0401,W0611,W0703,C0413
 from pyrevit.framework import clr
 
-clr.AddReference('RevitAPI')
-clr.AddReference('RevitAPIUI')
-clr.AddReference('AdWindows')
-clr.AddReference('UIFramework')
-clr.AddReference('UIFrameworkServices')
+clr.AddReference("RevitAPI")
+clr.AddReference("RevitAPIUI")
+clr.AddReference("AdWindows")
+clr.AddReference("UIFramework")
+clr.AddReference("UIFrameworkServices")
 
 import UIFramework
 import UIFrameworkServices
@@ -46,7 +47,7 @@ def is_product_demo():
     Returns:
         (bool): True if product is using demo license
     """
-    return get_product_serial_number() == '000-00000000'
+    return get_product_serial_number() == "000-00000000"
 
 
 def is_api_object(data_type):
@@ -58,5 +59,5 @@ def is_api_object(data_type):
     Returns:
         (bool): True if object belongs to Revit API
     """
-    if hasattr(data_type, 'GetType'):
-        return 'Autodesk.Revit.' in data_type.GetType().Namespace
+    if hasattr(data_type, "GetType"):
+        return "Autodesk.Revit." in data_type.GetType().Namespace

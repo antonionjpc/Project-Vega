@@ -1,4 +1,5 @@
 """Misc build functions"""
+
 from typing import Dict
 
 from scripts import configs

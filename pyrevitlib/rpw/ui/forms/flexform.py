@@ -1,4 +1,4 @@
-""" FlexForm """  #
+"""FlexForm"""  #
 
 from itertools import count
 
@@ -26,6 +26,7 @@ class FlexForm(Window):
     {'combobox1': 10.0, 'textbox1': 'Wood', 'checkbox': True}
 
     """
+
     layout = """
             <Window
                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -64,14 +65,14 @@ class FlexForm(Window):
 
         for n, component in enumerate(components):
             self.MainGrid.Children.Add(component)
-            if hasattr(component, 'on_click'):
+            if hasattr(component, "on_click"):
                 component.Click += component.on_click
 
             V_SPACE = 5
             if n > 0:
                 prev_comp = components[n - 1]
                 top = prev_comp.Margin.Top + prev_comp.Height + V_SPACE
-                top += getattr(component, 'top_offset', 0)
+                top += getattr(component, "top_offset", 0)
                 component.Margin = Thickness(0, top, 0, 0)
 
     def show(self):
@@ -97,33 +98,34 @@ class FlexForm(Window):
         window.close()
 
     def close(self):
-        """ Exits Form. Returns ``True`` to ``show()`` method """
+        """Exits Form. Returns ``True`` to ``show()`` method"""
         self.DialogResult = True
         self.Close()
 
 
-class RpwControlMixin():
-    """ Control Mixin """
+class RpwControlMixin:
+    """Control Mixin"""
+
     _index = count(0)
 
     def __init__(self, **kwargs):
         self.set_attrs(**kwargs)
 
     def set_attrs(self, **kwargs):
-        """ Parses kwargs, sets default values where appropriate. """
+        """Parses kwargs, sets default values where appropriate."""
         self.index = next(self._index)  # Counts Instatiation to control Height
 
         # Default Values
         control_type = self.__class__.__name__
         if not self.Name:
-            self.Name = kwargs.get('Name', '{}_{}'.format(control_type, self.index))
+            self.Name = kwargs.get("Name", "{}_{}".format(control_type, self.index))
 
-        self.Width = kwargs.get('Width', 300)
-        self.Height = kwargs.get('Height', 25)
+        self.Width = kwargs.get("Width", 300)
+        self.Height = kwargs.get("Height", 25)
 
-        h_align = Enum.Parse(HorizontalAlignment, kwargs.get('h_align', 'Left'))
+        h_align = Enum.Parse(HorizontalAlignment, kwargs.get("h_align", "Left"))
         self.HorizontalAlignment = h_align
-        v_align = Enum.Parse(VerticalAlignment, kwargs.get('v_align', 'Top'))
+        v_align = Enum.Parse(VerticalAlignment, kwargs.get("v_align", "Top"))
         self.VerticalAlignment = v_align
 
         # Inject Any other Custom Values into Component
@@ -138,6 +140,7 @@ class Label(RpwControlMixin, Controls.Label):
 
     >>> Label('Label Text')
     """
+
     def __init__(self, label_text, **kwargs):
         """
         Args:
@@ -154,7 +157,8 @@ class TextBox(RpwControlMixin, Controls.TextBox):
 
     >>> TextBox()
     """
-    def __init__(self, name, default='', **kwargs):
+
+    def __init__(self, name, default="", **kwargs):
         """
         Args:
             name (``str``): Name of control. Will be used to return value
@@ -164,7 +168,7 @@ class TextBox(RpwControlMixin, Controls.TextBox):
         self.Name = name
         self.Text = default
         self.set_attrs(**kwargs)
-        if 'Height' not in kwargs:
+        if "Height" not in kwargs:
             self.Height = 25
 
     @property
@@ -178,6 +182,7 @@ class Button(RpwControlMixin, Controls.Button):
 
     >>> Button('Select')
     """
+
     def __init__(self, button_text, on_click=None, **kwargs):
         """
         Args:
@@ -196,6 +201,7 @@ class CheckBox(RpwControlMixin, Controls.CheckBox):
 
     >>> CheckBox('Label')
     """
+
     def __init__(self, name, checkbox_text, default=False, **kwargs):
         """
         Args:
@@ -221,6 +227,7 @@ class ComboBox(RpwControlMixin, Controls.ComboBox):
     >>> ComboBox({'Option 1': Element, 'Option 2', 'Elemnet'})
     >>> ComboBox({'Option 1': Element, 'Option 2', 'Elemnet'}, sort=False)
     """
+
     def __init__(self, name, options, default=None, sort=True, **kwargs):
         """
         Args:
@@ -234,7 +241,7 @@ class ComboBox(RpwControlMixin, Controls.ComboBox):
         index = 0
 
         self.options = options
-        if hasattr(options, 'keys'):
+        if hasattr(options, "keys"):
             options = options.keys()
         if sort:
             options.sort()
@@ -254,22 +261,24 @@ class ComboBox(RpwControlMixin, Controls.ComboBox):
             selected = self.options[selected]
         return selected
 
+
 class Separator(RpwControlMixin, Controls.Separator):
-    """ WPF Separator """
+    """WPF Separator"""
 
 
-if __name__ == '__main__':
-    """ TESTS """
+if __name__ == "__main__":
+    """TESTS"""
     components = [
-                  Label('Pick Style:'),
-                  ComboBox('combobox1', {'Opt 1': 10.0, 'Opt 2': 20.0}),
-                  Label('Enter Name:'),
-                  TextBox('textbox1', Text="Default Value"),
-                  CheckBox('checkbox1', 'Check this:'),
-                  Separator(),
-                  Button('Select')]
+        Label("Pick Style:"),
+        ComboBox("combobox1", {"Opt 1": 10.0, "Opt 2": 20.0}),
+        Label("Enter Name:"),
+        TextBox("textbox1", Text="Default Value"),
+        CheckBox("checkbox1", "Check this:"),
+        Separator(),
+        Button("Select"),
+    ]
 
-    form = FlexForm('Title', components)
+    form = FlexForm("Title", components)
     form.show()
 
     print(form.values)

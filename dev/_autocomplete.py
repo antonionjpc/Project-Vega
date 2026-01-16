@@ -1,4 +1,5 @@
 """Generate and build autocompleter for pyRevit CLI"""
+
 # pylint: disable=invalid-name,missing-class-docstring,missing-function-docstring
 import os
 import os.path as op
@@ -191,7 +192,10 @@ def parse_docopts(docopts_filepath):
     # kickstart with pyrevit command
     go_app = GoApplication("pyrevit")
     go_app.flags.update(
-        [GoFlags("verbose"), GoFlags("debug"),]
+        [
+            GoFlags("verbose"),
+            GoFlags("debug"),
+        ]
     )
     go_ast = GoAst(
         [
@@ -213,10 +217,7 @@ def build_autocmp(_: Dict[str, str]):
     """Build CLI shell autocomplete utility"""
     print("Updating autocomplete utility dependencies...")
     go_tool = install.get_tool("go")
-    utils.system(
-        [go_tool, "get", "-u", r"./..."],
-        cwd=op.abspath(configs.AUTOCOMPPATH)
-        )
+    utils.system([go_tool, "get", "-u", r"./..."], cwd=op.abspath(configs.AUTOCOMPPATH))
     print("Autocomplete utility dependencies successfully updated")
 
     # generate go autocomplete source from usage patterns
@@ -231,7 +232,7 @@ def build_autocmp(_: Dict[str, str]):
     utils.system([go_tool, "fmt", configs.AUTOCOMP])
     utils.system(
         [go_tool, "build", "-o", target, op.abspath(configs.AUTOCOMP)],
-        cwd=op.abspath(configs.AUTOCOMPPATH)
-        )
+        cwd=op.abspath(configs.AUTOCOMPPATH),
+    )
     print("Building autocomplete utility completed successfully")
     # os.remove(configs.AUTOCOMP)

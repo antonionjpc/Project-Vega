@@ -1,4 +1,5 @@
 """Manage Host data file tasks"""
+
 # pylint: disable=invalid-name,broad-except
 import sys
 import re
@@ -71,15 +72,9 @@ def add_hostdata(_: Dict[str, str]):
 
     signal.signal(signal.SIGINT, _handle_break)
 
-    release = _input(
-        "release", "Release Name (e.g. 2021.1)", _valid_release, hdata
-    )
-    version = _input(
-        "version", "Version (e.g. 21.1.0.108)", _valid_version, hdata
-    )
-    build = _input(
-        "build", "Build Number (e.g. 20200708_1515)", _valid_build, hdata
-    )
+    release = _input("release", "Release Name (e.g. 2021.1)", _valid_release, hdata)
+    version = _input("version", "Version (e.g. 21.1.0.108)", _valid_version, hdata)
+    build = _input("build", "Build Number (e.g. 20200708_1515)", _valid_build, hdata)
     meta_source = input("Enter Release Notes URL:\n")
     if not meta_source:
         _abort("You must provide a source for this information")
