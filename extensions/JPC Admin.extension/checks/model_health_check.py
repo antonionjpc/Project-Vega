@@ -1,3 +1,84 @@
+def _ensure_ui_imports():
+    """Ensure UI helper functions are available at runtime.
+
+    Tries to import from extension's lib/ui modules; falls back to minimal stubs.
+    """
+    global kpi_row, _variant_for
+    global inline_line_chart_html, inline_doughnut_chart_html
+    global inline_horizontal_bar_chart_html, inline_horizontal_bar_with_target_html
+    global get_palette, segment_colors_for, apply_vega_output_theme
+
+    # Output style theme
+    try:
+        from lib.ui.output_style import apply_vega_output_theme
+    except Exception:
+        def apply_vega_output_theme(*args, **kwargs):
+            return
+
+    # Dashboard helpers
+    try:
+        from lib.ui.omada_dashboard import kpi_row, _variant_for
+    except Exception:
+        def _variant_for(value, threshold):
+            try:
+                v = int(value or 0)
+                t = int(threshold or 0)
+                if v <= t:
+                    return "ok"
+                if v <= t * 2:
+                    return "warn"
+                return "bad"
+            except Exception:
+                return "info"
+
+        def kpi_row(output, cards):
+            try:
+                html = ["<div class='kpi-row'>"]
+                for c in cards:
+                    html.append(
+                        "<div class='kpi'>"
+                        "<div class='title'>{}</div>".format(c.get("title", "")) +
+                        "<div class='val {}'>{}</div>".format(c.get("variant", "info"), c.get("value", "-")) +
+                        "<div class='sub'>{}</div>".format(c.get("subtext", "")) +
+                        "</div>"
+                    )
+                html.append("</div>")
+                output.print_html("".join(html))
+            except Exception:
+                pass
+
+    # Chart builders and palettes
+    try:
+        from lib.ui.chart_theme import (
+            inline_line_chart_html,
+            inline_doughnut_chart_html,
+            inline_horizontal_bar_chart_html,
+            inline_horizontal_bar_with_target_html,
+            get_palette,
+            segment_colors_for,
+        )
+    except Exception:
+        def inline_line_chart_html(canvas_id, labels, title, series, color="#6A4FB2", aspect_ratio=3.0, show_legend=False):
+            return "<div class='chart line' data-title='{}'></div>".format(title or "")
+
+        def inline_doughnut_chart_html(title, labels, series, colors, show_legend=False):
+            return "<div class='chart doughnut' data-title='{}'></div>".format(title or "")
+
+        def inline_horizontal_bar_chart_html(title, labels, y_label, values, color="#6A4FB2", show_legend=True):
+            return "<div class='chart hbar' data-title='{}'></div>".format(title or "")
+
+        def inline_horizontal_bar_with_target_html(title, labels, y_label, values, target, color="#6A4FB2", target_color="#F0ABFF", show_legend=True):
+            return "<div class='chart hbar-target' data-title='{}'></div>".format(title or "")
+
+        def get_palette(name):
+            base = ["#6A4FB2", "#F0ABFF", "#D0FBFF", "#6F8690", "#FF4BBF", "#FFE6FF"]
+            return base
+
+        def segment_colors_for(n):
+            palette = get_palette("default")
+            count = max(1, int(n or 1))
+            return [palette[i % len(palette)] for i in range(count)]
+
 # -*- coding: UTF-8 -*-
 import datetime
 
@@ -66,9 +147,13 @@ def path2fileName(file_path, divider):
 
 
 def checkModel(doc, output):
-    """Check given model"""
+    """Check given model."""
     # Ensure UI modules are available at runtime
     _ensure_ui_imports()
+    try:
+        apply_vega_output_theme(output)
+    except Exception:
+        pass
 
     # printing file name and heading
     name = doc.PathName
@@ -535,6 +620,111 @@ def checkModel(doc, output):
 
 
     ### Dashboard starts here: Omada sample layout ###
+    
+    # UI helpers: numeric dash and chart "No Data" overlays
+    def dash_if_none(val):
+        try:
+            return "-" if val is None else str(val)
+        except Exception:
+            return "-"
+
+    def _is_no_data(series):
+        try:
+            if series is None:
+                return True
+            if hasattr(series, "__len__") and len(series) == 0:
+                return True
+            return all((x is None or (isinstance(x, (int, float)) and x == 0)) for x in series)
+        except Exception:
+            return True
+
+    def _overlay_chart(html):
+        return ("<div style='position:relative'>"
+                "<div style='position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#9AA7AE;font-size:14px;'>No Data</div>"
+                + (html or "") + "</div>")
+
+    def maybe_overlay(chart_html, series):
+        return _overlay_chart(chart_html) if _is_no_data(series) else chart_html
+
+    # Runtime sparkline cache helpers (replace demo series)
+    try:
+        import os, json, time
+    except Exception:
+        os = None
+        json = None
+        time = None
+
+    def _runtime_cache_path():
+        try:
+            base = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "..", "deploy", "logs"))
+            return os.path.join(base, "sparkline_metrics.json")
+        except Exception:
+            return None
+
+    def _load_cache(path):
+        try:
+            if not path or not os.path.exists(path):
+                return {}
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f) or {}
+        except Exception:
+            return {}
+
+    def _save_cache(path, data):
+        try:
+            if not path:
+                return False
+            d = os.path.dirname(path)
+            if d and not os.path.exists(d):
+                os.makedirs(d)
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+            return True
+        except Exception:
+            return False
+
+    def _model_key(doc):
+        try:
+            # Prefer central path; fallback to file path; final fallback to project name/number
+            key = None
+            try:
+                key = revit.query.get_central_path(doc)
+            except Exception:
+                key = None
+            if not key:
+                key = getattr(doc, "PathName", None) or None
+            if not key:
+                pi = getattr(doc, "ProjectInformation", None)
+                if pi:
+                    key = "{}::{}".format(getattr(pi, "Number", ""), getattr(pi, "Name", ""))
+            return key or "unknown-model"
+        except Exception:
+            return "unknown-model"
+
+    def _collect_metrics(doc):
+        try:
+            # Warnings and elements are already computed above
+            warn = int(allWarningsCount or 0)
+            elems = int(elementCount or 0)
+            # Approximate size in MB if the file exists
+            size_mb = None
+            try:
+                fpath = getattr(doc, "PathName", None)
+                if os and fpath and os.path.exists(fpath):
+                    size_mb = round(os.path.getsize(fpath) / 1e6, 2)
+            except Exception:
+                size_mb = None
+            # Syncs and purge actions aren't directly available at runtime; leave None
+            return {
+                "ts": int(time.time()) if time else 0,
+                "warnings": warn,
+                "size_mb": size_mb,
+                "element_count": elems,
+                "syncs": None,
+                "purges": None,
+            }
+        except Exception:
+            return {"ts": int(time.time()) if time else 0}
 
     ## Summary section (top of page with anchors)
     try:
@@ -575,11 +765,12 @@ def checkModel(doc, output):
         health_disp = str(int(round(health)))
 
         # Summary cards (match sample labels/subtext)
+        readiness_disp = ("-" if readiness_total == 0 else str(readiness_pct) + "%")
         kpi_row(output, [
             {"title": "Model Health", "value": health_disp, "subtext": "Overall score", "variant": _variant_for(100 - int(health), 1)},
-            {"title": "Open Warnings", "value": str(allWarningsCount), "subtext": "Latest snapshot", "variant": _variant_for(allWarningsCount, warningsTres)},
-            {"title": "Out-of-date Links", "value": str(links_old), "subtext": ">30 days since sync", "variant": _variant_for(links_old, 1)},
-            {"title": "Views Ready", "value": str(readiness_pct) + "%", "subtext": "On-sheet ratio", "variant": _variant_for(off_sheet, viewNotOnSheetTres if 'viewNotOnSheetTres' in locals() else 1)},
+            {"title": "Open Warnings", "value": dash_if_none(allWarningsCount), "subtext": "Latest snapshot", "variant": _variant_for(allWarningsCount, warningsTres)},
+            {"title": "Out-of-date Links", "value": dash_if_none(links_old), "subtext": ">30 days since sync", "variant": _variant_for(links_old, 1)},
+            {"title": "Views Ready", "value": readiness_disp, "subtext": "On-sheet ratio", "variant": _variant_for(off_sheet, viewNotOnSheetTres if 'viewNotOnSheetTres' in locals() else 1)},
         ])
         
         # Next Actions
@@ -603,20 +794,35 @@ def checkModel(doc, output):
         except Exception:
             pass
         
-        # Sparkline trends strip
+        # Sparkline trends strip (runtime cache-backed)
         try:
-            series_warnings = [118,120,119,122,121,120,119,118,117,118,119,120,121,120]
-            series_size = [820,823,825,828,830,832,835,836,838,839,840,842,843,844]
-            series_elems = [120,121,121,122,123,123,124,124,125,125,126,126,127,127]
-            series_syncs = [3,2,3,4,3,5,4,3,2,4,3,3,5,4]
-            series_purge = [0,1,0,0,2,0,0,1,0,0,0,1,0,0]
-            labels_seq = list(range(1, len(series_warnings)+1))
+            cache_path = _runtime_cache_path()
+            cache = _load_cache(cache_path)
+            key = _model_key(doc)
+            hist = cache.get(key, [])
+            # Append current snapshot and cap history length
+            snapshot = _collect_metrics(doc)
+            hist.append(snapshot)
+            if len(hist) > 30:
+                hist = hist[-30:]
+            cache[key] = hist
+            _save_cache(cache_path, cache)
+
+            # Build series from history
+            labels_seq = list(range(1, len(hist) + 1))
+            series_warnings = [h.get("warnings") for h in hist]
+            series_size = [h.get("size_mb") for h in hist]
+            # present element count in thousands for readability
+            series_elems = [round((h.get("element_count") or 0) / 1000.0, 3) if h.get("element_count") is not None else None for h in hist]
+            series_syncs = [h.get("syncs") for h in hist]
+            series_purge = [h.get("purges") for h in hist]
+
             html = ["<div class='spark-strip'>"]
-            html.append(inline_line_chart_html(None, labels_seq, 'Warnings Trend', series_warnings, color="#FFE6FF", aspect_ratio=3.0, show_legend=False))
-            html.append(inline_line_chart_html(None, labels_seq, 'Model Size (MB)', series_size, color="#6A4FB2", aspect_ratio=3.0, show_legend=False))
-            html.append(inline_line_chart_html(None, labels_seq, 'Element Count (k)', series_elems, color="#D0FBFF", aspect_ratio=3.0, show_legend=False))
-            html.append(inline_line_chart_html(None, labels_seq, 'Daily Syncs', series_syncs, color="#6F8690", aspect_ratio=3.0, show_legend=False))
-            html.append(inline_line_chart_html(None, labels_seq, 'Purge Actions', series_purge, color="#FF4BBF", aspect_ratio=3.0, show_legend=False))
+            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Warnings Trend', series_warnings, color="#FFE6FF", aspect_ratio=3.0, show_legend=False), series_warnings))
+            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Model Size (MB)', series_size, color="#6A4FB2", aspect_ratio=3.0, show_legend=False), series_size))
+            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Element Count (k)', series_elems, color="#D0FBFF", aspect_ratio=3.0, show_legend=False), series_elems))
+            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Daily Syncs', series_syncs, color="#6F8690", aspect_ratio=3.0, show_legend=False), series_syncs))
+            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Purge Actions', series_purge, color="#FF4BBF", aspect_ratio=3.0, show_legend=False), series_purge))
             html.append("</div>")
             output.print_html("".join(html))
         except Exception:
@@ -632,8 +838,8 @@ def checkModel(doc, output):
         
         # KPI cards
         kpi_row(output, [
-            {"title": "Warnings", "value": str(allWarningsCount), "subtext": "", "variant": _variant_for(allWarningsCount, warningsTres)},
-            {"title": "Critical", "value": str(criticalWarningCount), "subtext": "", "variant": _variant_for(criticalWarningCount, 1)},
+            {"title": "Warnings", "value": dash_if_none(allWarningsCount), "subtext": "", "variant": _variant_for(allWarningsCount, warningsTres)},
+            {"title": "Critical", "value": dash_if_none(criticalWarningCount), "subtext": "", "variant": _variant_for(criticalWarningCount, 1)},
             {"title": "Types", "value": str(len(warnDescriptionHeadings)), "subtext": "", "variant": "info"},
         ])
         
@@ -664,11 +870,11 @@ def checkModel(doc, output):
         grid.append("<li><span class='swatch' style='background:transparent;border:2px dashed #F0ABFF'></span><span class='lbl'>Target ({})</span></li>".format(int(warningsTres) if isinstance(warningsTres, (int, float)) else warningsTres))
         grid.append("</ul></div>")
         
-        grid.append(inline_doughnut_chart_html("Warning Count by Type", labels_enc, warnSet, colors, show_legend=False))
+        grid.append(maybe_overlay(inline_doughnut_chart_html("Warning Count by Type", labels_enc, warnSet, colors, show_legend=False), warnSet))
         if callable(inline_horizontal_bar_with_target_html):
-            grid.append(inline_horizontal_bar_with_target_html("Warnings by Type (Ranked)", labels_enc, "Count", warnSet, warningsTres, color="#6A4FB2", target_color="#F0ABFF", show_legend=True))
+            grid.append(maybe_overlay(inline_horizontal_bar_with_target_html("Warnings by Type (Ranked)", labels_enc, "Count", warnSet, warningsTres, color="#6A4FB2", target_color="#F0ABFF", show_legend=True), warnSet))
         else:
-            grid.append(inline_horizontal_bar_chart_html("Warnings by Type (Ranked)", labels_enc, "Count", warnSet, color="#6A4FB2", show_legend=True))
+            grid.append(maybe_overlay(inline_horizontal_bar_chart_html("Warnings by Type (Ranked)", labels_enc, "Count", warnSet, color="#6A4FB2", show_legend=True), warnSet))
         
         grid.append("</div>")
         output.print_html("".join(grid))
@@ -971,7 +1177,7 @@ def checkModel(doc, output):
             # Fallback simple placement bar
             grid.append(inline_bar_chart_html("By Placement", ["On Sheet","Not On Sheet"], "Views", [on_sheet, off_sheet], color="#6A4FB2", show_legend=True))
         # Readiness gauge
-        grid.append(inline_doughnut_chart_html("Readiness ({}%)".format(readiness_pct), ["On","Off"], [on_sheet, off_sheet], colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790"], show_legend=False))
+        grid.append(maybe_overlay(inline_doughnut_chart_html("Readiness ({}%)".format(readiness_pct), ["On","Off"], [on_sheet, off_sheet], colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790"], show_legend=False), [on_sheet, off_sheet]))
         
         grid.append("</div>")
         output.print_html("".join(grid))
@@ -1233,6 +1439,14 @@ class ModelChecker(PreflightTestCase):
 
 
     def startTest(self, doc, output):
+        """Entry point for pyRevit Preflight runner."""
+        try:
+            checkModel(doc, output)
+        except Exception as exc:
+            try:
+                output.print_md("**Model Health Check failed:** {}".format(exc))
+            except Exception:
+                pass
         """Run the model health check and print execution time.
 
         Parameters:
