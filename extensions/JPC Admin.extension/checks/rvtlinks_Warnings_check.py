@@ -11,170 +11,14 @@ from ui.chart_theme import apply_omada_defaults, segment_colors_for, style_dough
 
 WIKI_ARTICLE = ""
 
-COLORS = 10 * [
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#000000",
-    "#fff0f2",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#fff0e6",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#fff0e6",
-    "#e97800",
-    "#a6c844",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-]
-# citical warnings Guids
-CRITICAL_WARNINGS = [
-    "6e1efefe-c8e0-483d-8482-150b9f1da21a",
-    # 'Elements have duplicate "Number" values.',
-    "6e1efefe-c8e0-483d-8482-150b9f1da21a",
-    # 'Elements have duplicate "Type Mark" values.',
-    "6e1efefe-c8e0-483d-8482-150b9f1da21a",
-    # 'Elements have duplicate "Mark" values.',
-    "b4176cef-6086-45a8-a066-c3fd424c9412",
-    # 'There are identical instances in the same place',
-    "4f0bba25-e17f-480a-a763-d97d184be18a",
-    # 'Room Tag is outside of its Room',
-    "505d84a1-67e4-4987-8287-21ad1792ffe9",
-    # 'One element is completely inside another.',
-    "8695a52f-2a88-4ca2-bedc-3676d5857af6",
-    # 'Highlighted floors overlap.',
-    "ce3275c6-1c51-402e-8de3-df3a3d566f5c",
-    # 'Room is not in a properly enclosed region',
-    "83d4a67c-818c-4291-adaf-f2d33064fea8",
-    # 'Multiple Rooms are in the same enclosed region',
-    "ce3275c6-1c51-402e-8de3-df3a3d566f5c",
-    # 'Area is not in a properly enclosed region',
-    "e4d98f16-24ac-4cbe-9d83-80245cf41f0a",
-    # 'Multiple Areas are in the same enclosed region',
-    "f657364a-e0b7-46aa-8c17-edd8e59683b9",
-    # 'Room separation line is slightly off axis and may cause inaccuracies.''
-]
+"""Critical warnings GUIDs are centrally configured via pyRevit config.
+
+Avoid duplicating GUID lists here; fall back to an empty list if unavailable.
+"""
+try:
+    CRITICAL_WARNINGS = script.get_config().get_option("critical_warnings") or []
+except Exception:
+    CRITICAL_WARNINGS = []
 
 
 def flatten(l):
@@ -283,18 +127,7 @@ def checkModel(doc, output):
     output.print_md("# **RVTV Links - Warning checker**")
     output.print_md("---")
 
-    # first JS to avoid error in IE output window when at first run
-    # this is most likely not proper way
-    try:
-        chartOuputError = output.make_doughnut_chart()
-        chartOuputError.data.labels = []
-        set_E = chartOuputError.data.new_dataset("Not Standard")
-        set_E.data = []
-        set_E.backgroundColor = ["#fff"]
-        chartOuputError.set_height(1)
-        chartOuputError.draw()
-    except:
-        pass
+    # Legacy IE/WebBrowser stub removed; charts render directly with Omada defaults.
 
     ### Collectors ###
 

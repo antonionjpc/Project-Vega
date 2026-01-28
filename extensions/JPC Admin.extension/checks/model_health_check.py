@@ -20,115 +20,7 @@ make_sparkline = None
 inline_line_chart_html = None
 inline_doughnut_chart_html = None
 inline_bar_chart_html = None
-inline_horizontal_bar_chart_html = None
-inline_horizontal_bar_with_target_html = None
-inline_bubble_chart_html = None
-warnings_summary = None
-kpi_row = None
-optimization_section = None
-
-def _ensure_ui_imports():
-    """Load UI helper modules at runtime to avoid discovery import errors."""
-    global apply_omada_defaults, segment_colors_for, style_doughnut_dataset
-    global make_bar_chart, make_line_chart, make_waterfall_chart, make_bubble_groups_chart, make_sparkline
-    global inline_line_chart_html, inline_doughnut_chart_html, inline_bar_chart_html, inline_horizontal_bar_chart_html, inline_horizontal_bar_with_target_html, inline_bubble_chart_html, inline_stacked_bar_chart_html
-    global warnings_summary, kpi_row, optimization_section
-    global get_palette
-    if inline_line_chart_html and kpi_row:
-        return
-    import sys, os, importlib
-    # Ensure local lib/ui path is importable
-    ui_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir, 'lib', 'ui'))
-    if ui_dir not in sys.path:
-        sys.path.append(ui_dir)
-    try:
-        chart_theme = importlib.import_module('chart_theme')
-        apply_omada_defaults = chart_theme.apply_omada_defaults
-        segment_colors_for = chart_theme.segment_colors_for
-        style_doughnut_dataset = chart_theme.style_doughnut_dataset
-        make_bar_chart = chart_theme.make_bar_chart
-        make_line_chart = chart_theme.make_line_chart
-        make_waterfall_chart = chart_theme.make_waterfall_chart
-        make_bubble_groups_chart = chart_theme.make_bubble_groups_chart
-        make_sparkline = chart_theme.make_sparkline
-        inline_line_chart_html = chart_theme.inline_line_chart_html
-        inline_doughnut_chart_html = chart_theme.inline_doughnut_chart_html
-        inline_bar_chart_html = chart_theme.inline_bar_chart_html
-        inline_horizontal_bar_chart_html = chart_theme.inline_horizontal_bar_chart_html
-        inline_horizontal_bar_with_target_html = getattr(chart_theme, 'inline_horizontal_bar_with_target_html', None)
-        # Optional bubble inline helper
-        inline_bubble_chart_html = getattr(chart_theme, 'inline_bubble_chart_html', None)
-        inline_stacked_bar_chart_html = getattr(chart_theme, 'inline_stacked_bar_chart_html', None)
-        # Palettes
-        get_palette = getattr(chart_theme, 'get_palette', None)
-    except Exception:
-        # Fall back to no-op helpers to keep output running
-        def _seg(n):
-            return ["#26C6DA"] * int(n or 0)
-        segment_colors_for = segment_colors_for or _seg
-        def _inline_stub(*args, **kwargs):
-            return ""
-        inline_line_chart_html = inline_line_chart_html or _inline_stub
-        inline_doughnut_chart_html = inline_doughnut_chart_html or _inline_stub
-        inline_bar_chart_html = inline_bar_chart_html or _inline_stub
-        inline_horizontal_bar_chart_html = inline_horizontal_bar_chart_html or _inline_stub
-        inline_bubble_chart_html = inline_bubble_chart_html or _inline_stub
-        inline_horizontal_bar_with_target_html = inline_horizontal_bar_with_target_html or _inline_stub
-        get_palette = get_palette or (lambda name: segment_colors_for)
-    try:
-        # Optional dashboard helpers module; if missing, use fallbacks below
-        omada = importlib.import_module('omada_dashboard')
-        warnings_summary = getattr(omada, 'warnings_summary', None)
-        kpi_row = getattr(omada, 'kpi_row', None)
-        optimization_section = getattr(omada, 'optimization_section', None)
-    except Exception:
-        warnings_summary = warnings_summary if warnings_summary else None
-        kpi_row = kpi_row if kpi_row else None
-        optimization_section = optimization_section if optimization_section else None
-    # Ensure global Vega stylesheet is applied to pyRevit output
-    try:
-        output_style = importlib.import_module('output_style')
-        apply_theme = getattr(output_style, 'apply_vega_output_theme', None)
-        if callable(apply_theme):
-            apply_theme()
-    except Exception:
-        pass
-    # Provide minimal fallbacks
-    if not warnings_summary:
-        def _warnings_summary(output, total, critical, top_label, top_count, print_actions=True):
-            output.print_md("## Warnings Summary")
-            output.print_md("- Total: {} | Critical: {}".format(total, critical))
-            if top_label:
-                output.print_md("- Dominant: {} ({})".format(top_label, top_count))
-        warnings_summary = _warnings_summary
-    if not kpi_row:
-        def _kpi_row(output, cards):
-            """Fallback KPI row renderer with Omada variants and card-wrap."""
-            try:
-                html = ["<div class='card-wrap'><div class='omada-grid'>"]
-                for c in cards or []:
-                    title = c.get("title", "")
-                    value = c.get("value", "")
-                    sub = c.get("subtext", "")
-                    variant = c.get("variant", "info")
-                    html.append(
-                        "<div class='omada-card {var}'><h4>{t}</h4><div class='value'>{v}</div><div class='sub'>{s}</div></div>".format(
-                            var=variant, t=title, v=value, s=sub
-                        )
-                    )
-                html.append("</div></div>")
-                output.print_html("".join(html))
-            except Exception:
-                pass
-        kpi_row = _kpi_row
-
-# webpage with explanations of bad practices in revit maybe it could be configurable in the future?
-WIKI_ARTICLE = "https://www.modelical.com/en/gdocs/revit-arc-best-practices/"
-
-# LISTS
-# COLORS for chart.js graphs - chartCategories.randomize_colors() sometimes
-# creates COLORS which are not distunguishable or visible
-
+# (Removed) Legacy COLORS constant; palettes now come from chart theme helpers.
 def _variant_for(count, threshold):
     """Map a metric value and threshold to an Omada card variant.
 
@@ -147,235 +39,26 @@ def _variant_for(count, threshold):
         return "warn" if count < threshold else "fail"
     except Exception:
         return "info"
-COLORS = 10 * [
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#000000",
-    "#fff0f2",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#fff0e6",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#fff0e6",
-    "#e97800",
-    "#a6c844",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-    "#4d4d4d",
-    "#fff0d9",
-    "#ffc299",
-    "#ff751a",
-    "#cc5200",
-    "#ff6666",
-    "#ffd480",
-    "#b33c00",
-    "#ff884d",
-    "#d9d9d9",
-    "#9988bb",
-    "#4d4d4d",
-    "#e97800",
-    "#a6c844",
-]
+# Legacy COLORS constant removed; charts use theme palettes via chart_theme helpers.
 
-# citical warnings Guids
+# Critical warnings GUIDs (deduplicated).
 CRITICAL_WARNINGS = [
     "6e1efefe-c8e0-483d-8482-150b9f1da21a",
-    # 'Elements have duplicate "Number" values.',
-    "6e1efefe-c8e0-483d-8482-150b9f1da21a",
-    # 'Elements have duplicate "Type Mark" values.',
-    "6e1efefe-c8e0-483d-8482-150b9f1da21a",
-    # 'Elements have duplicate "Mark" values.',
     "b4176cef-6086-45a8-a066-c3fd424c9412",
-    # 'There are identical instances in the same place',
     "4f0bba25-e17f-480a-a763-d97d184be18a",
-    # 'Room Tag is outside of its Room',
     "505d84a1-67e4-4987-8287-21ad1792ffe9",
-    # 'One element is completely inside another.',
     "8695a52f-2a88-4ca2-bedc-3676d5857af6",
-    # 'Highlighted floors overlap.',
     "ce3275c6-1c51-402e-8de3-df3a3d566f5c",
-    # 'Room is not in a properly enclosed region',
     "83d4a67c-818c-4291-adaf-f2d33064fea8",
-    # 'Multiple Rooms are in the same enclosed region',
-    "ce3275c6-1c51-402e-8de3-df3a3d566f5c",
-    # 'Area is not in a properly enclosed region',
     "e4d98f16-24ac-4cbe-9d83-80245cf41f0a",
-    # 'Multiple Areas are in the same enclosed region',
     "f657364a-e0b7-46aa-8c17-edd8e59683b9",
-    # 'Room separation line is slightly off axis and may cause inaccuracies.''
 ]
 
 
-def dashboardRectMaker(value, description, treshold):
-    """dashboard HTMl maker - rectangle with large number"""
-    content = str(value)
-    # normal button
-    if value <= treshold:
-        html_code = (
-            "<a class='dashboardLink' title='OK - maximum value "
-            + str(int(treshold))
-            + "'><p class='dashboardRectNormal'>"
-            + content
-            + "<br><span class='dashboardSmall'>"
-            + description
-            + "</span>"
-            "</p></a>"
-        )
-        return coreutils.prepare_html_str(html_code)
-    # mediocre button
-    elif value < treshold * 2:
-        html_code = (
-            "<a class='dashboardLink' href='"
-            + WIKI_ARTICLE
-            + "' title='Mediocre - goal value "
-            + str(int(treshold))
-            + "'><p class='dashboardRectMediocre'>"
-            + content
-            + "<br><span class='dashboardSmall'>"
-            + description
-            + "</span>"
-            "</p></a>"
-        )
-        return coreutils.prepare_html_str(html_code)
-    # critical button
-    else:
-        html_code = (
-            "<a class='dashboardLink' href='"
-            + WIKI_ARTICLE
-            + "' title='Critical - goal value "
-            + str(int(treshold))
-            + "'><p class='dashboardRectCritical'>"
-            + content
-            + "<br><span class='dashboardSmall'>"
-            + description
-            + "</span>"
-            "</p></a>"
-        )
-        return coreutils.prepare_html_str(html_code)
-
-
-def dashboardCenterMaker(value):
-    """dashboard HTMl maker - div for center aligning"""
-    content = str(value)
-    html_code = "<div class='dashboardCenter'>" + content + "</div>"
-    print(coreutils.prepare_html_str(html_code))
-
-def dashboardLeftMaker(value):
-    """dashboard HTMl maker - div for left aligning"""
-    content = str(value)
-    html_code = "<div class='dashboardLeft'>" + content + "</div>"
-    print(coreutils.prepare_html_str(html_code))
+# (Removed) Legacy dashboard rectangle/align helpers; Omada cards are used instead.
 
 def path2fileName(file_path, divider):
-    """returns file name - everything in path from "\\" or "/" to the end"""
+    r"""Returns file name: substring after the last '\\' or '/' character."""
     lastDivider = file_path.rindex(divider) + 1
     file_name = file_path[lastDivider:]
     # print file_name
@@ -414,46 +97,7 @@ def checkModel(doc, output):
             except:
                 # detached file
                 printedName = file_path
-    # Inject critical CSS inline to ensure styles load in pyRevit output window
-    try:
-        base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
-        css_path = os.path.join(base_dir, 'lib', 'ui', 'vega-outputstyles.css')
-        if os.path.exists(css_path):
-            with open(css_path, 'r', encoding='utf-8') as f:
-                css_text = f.read()
-            output.print_html("<style>" + css_text + "</style>")
-    except Exception:
-        pass
-
-    # Omada nav + high-contrast toggle + Object.assign polyfill for IE
-    try:
-        nav_html = (
-            "<div class='omada-nav'>"
-            "<a href='#summary'>Summary</a>"
-            "<a href='#warnings'>Warnings</a>"
-            "<a href='#links'>Links</a>"
-            "<a href='#views'>Views</a>"
-            "<a href='#elements'>Elements</a>"
-            "<a href='#worksets'>Worksets</a>"
-            "<a href='#optimization'>Optimization</a>"
-            "<a href='#' onclick=\"(function(e){e.preventDefault();var b=document.body;b.style.filter=b.style.filter==='invert(1)'?'':'invert(1)';})(event)\">Toggle High Contrast</a>"
-            "</div>"
-            "<script>if (typeof Object.assign !== 'function'){Object.assign=function(t){if(t==null)throw new TypeError('Cannot convert undefined or null to object');var to=Object(t);for(var i=1;i<arguments.length;i++){var s=arguments[i];if(s!=null){for(var k in s){if(Object.prototype.hasOwnProperty.call(s,k)){to[k]=s[k];}}}}return to;};}</script>"
-        )
-        output.print_html(nav_html)
-    except Exception:
-        pass
-    # first JS to avoid error in IE output window when at first run
-    try:
-        chartOuputError = output.make_doughnut_chart()
-        chartOuputError.data.labels = []
-        set_E = chartOuputError.data.new_dataset("Not Standard")
-        set_E.data = []
-        set_E.backgroundColor = ["#fff"]
-        chartOuputError.set_height(1)
-        chartOuputError.draw()
-    except:
-        pass
+    # Styles and nav are applied later using the Omada sample layout; remove legacy CSS injection and IE polyfills.
 
     ### Collectors ###
 
@@ -737,9 +381,9 @@ def checkModel(doc, output):
     provider = DB.ParameterValueProvider( DB.ElementId( param ) )
     evaluator = DB.FilterNumericEquals()
     rule = DB.FilterIntegerRule( provider, evaluator, 1 )
-    filter = DB.ElementParameterFilter( rule )
+    param_filter = DB.ElementParameterFilter( rule )
 
-    analyticalCollector = DB.FilteredElementCollector( doc ).WherePasses( filter ).ToElements()
+    analyticalCollector = DB.FilteredElementCollector( doc ).WherePasses( param_filter ).ToElements()
 
     activated_analytical_model_elements_count = str(len(analyticalCollector))
 
@@ -803,7 +447,8 @@ def checkModel(doc, output):
     #Get current document
     linkdocPhasesName = []
 
-    def DocPhases(doc, links = []):
+    def DocPhases(doc, links=None):
+        links = links or []
         #Get document phases
         docPhases = doc.Phases
         #Get document phases names
@@ -1027,6 +672,57 @@ def checkModel(doc, output):
         
         grid.append("</div>")
         output.print_html("".join(grid))
+        # Secondary row: integrate hygiene submetrics with thresholds
+        try:
+            hygiene = ["<div class='row-grid'>"]
+            hygiene.append("<div class='grid-cell'><div class='omada-actions'><h4>Element Hygiene</h4><ul>")
+            # Action hints based on thresholds
+            if (importedDwg or 0) > (importedDwgTres or 0):
+                hygiene.append("<li>Reduce imported DWGs; prefer links or remove.</li>")
+            if (linkedDwg or 0) > (linkedDwgTres or 0):
+                hygiene.append("<li>Review linked DWGs; keep under control.</li>")
+            if (dwgNotCurrentView or 0) > (dwgNotCurrentViewTres or 0):
+                hygiene.append("<li>Scope DWGs to views; avoid global placement.</li>")
+            if (textnoteWFcount or 0) > (textnoteWFtres or 0):
+                hygiene.append("<li>Normalize text width factor to 1.</li>")
+            if (capsCount or 0) > (textnoteCaps or 0):
+                hygiene.append("<li>Avoid all-caps formatting in Revit text.</li>")
+            if int(activated_analytical_model_elements_count or 0) > (activated_analytical_model_elements_count_tres or 0):
+                hygiene.append("<li>Disable analytical model on non-structural elements.</li>")
+            if (noNameRefPCount or 0) > (noNameRefPTres or 0):
+                hygiene.append("<li>Name reference planes; remove unused ones.</li>")
+            hygiene.append("</ul></div></div>")
+
+            # Compact horizontal bars with target lines where possible
+            charts = []
+            def add_bar_with_target(title, labels, values, target):
+                try:
+                    if callable(inline_horizontal_bar_with_target_html):
+                        charts.append(inline_horizontal_bar_with_target_html(title, labels, "Count", values, target, color="#6A4FB2", target_color="#F0ABFF", show_legend=True))
+                    else:
+                        charts.append(inline_horizontal_bar_chart_html(title, labels, "Count", values, color="#6A4FB2", show_legend=True))
+                except Exception:
+                    pass
+
+            # Materials and Line Patterns
+            add_bar_with_target("Materials & Line Patterns", ["Materials","Line Patterns"], [int(materialCount or 0), int(linePatternCount or 0)], int(materialsTres or 0))
+            # DWGs
+            add_bar_with_target("DWGs (Imported/Linked/Global)", ["Imported","Linked","Global"], [int(importedDwg or 0), int(linkedDwg or 0), int(dwgNotCurrentView or 0)], int(importedDwgTres or 0))
+            # Text Notes
+            add_bar_with_target("Text Notes Issues", ["Width Factor≠1","All Caps"], [int(textnoteWFcount or 0), int(capsCount or 0)], int(textnoteWFtres or 0))
+            # Analytical model elements
+            add_bar_with_target("Analytical Model Enabled", ["Elements"], [int(activated_analytical_model_elements_count or 0)], int(activated_analytical_model_elements_count_tres or 0))
+            # Reference planes
+            add_bar_with_target("Reference Planes", ["Unnamed","Total"], [int(noNameRefPCount or 0), int(RefPCount or 0)], int(noNameRefPTres or 0))
+
+            # Place charts into grid cells (two columns)
+            hygiene.append("<div class='grid-cell'>" + (charts[0] if len(charts) > 0 else "") + (charts[1] if len(charts) > 1 else "") + "</div>")
+            hygiene.append("<div class='grid-cell'>" + (charts[2] if len(charts) > 2 else "") + (charts[3] if len(charts) > 3 else "") + (charts[4] if len(charts) > 4 else "") + "</div>")
+            hygiene.append("</div>")
+            output.print_html("".join(hygiene))
+        except Exception:
+            pass
+
         output.print_html("</div>")
     except Exception:
         pass
@@ -1516,93 +1212,20 @@ def checkModel(doc, output):
     except Exception:
         pass
 
-    # Data for categories and families (used in Elements section)
-    graphCatHeadings = []
-    graphCatData = []
-    elements = (
-        DB.FilteredElementCollector(doc)
-        .WhereElementIsNotElementType()
-        .ToElements()
-    )
-
-    catBanlist = [
-        -2000110,
-        -2003101,
-        -2005210,
-        -2009609,
-        -2000552,
-        -2008107,
-        -2008121,
-        -2008120,
-        -2008119,
-        -2001272,
-        -2001271,
-        -2008142,
-        -2008143,
-        -2008145,
-        -2008147,
-        -2008146,
-        -2008148,
-        -2000261,
-    ]
-    generic_model_elements = []
-    generic_model_elements_count = 0
-    for element in elements:
-        try:
-            category = element.Category.Name
-            categoryId = get_elementid_value(element.Category.Id)
-            # filtering out DWGs and DXFs, categories from banlist
-            # filtering out categories in catBanlist
-            # DB.BuiltInCategory Ids are negative integers
-            if categoryId < 0 and categoryId not in catBanlist:
-                if category not in graphCatHeadings:
-                    graphCatHeadings.append(category)
-                graphCatData.append(category)
-            if categoryId == -2000151:
-                generic_model_elements.append(category)
-        except:
-            pass
-    # Generic model count
-    generic_model_elements_count = len(generic_model_elements)
-    catSet = []
-    # sorting results in chart legend
-    graphCatHeadings.sort()
-    for i in graphCatHeadings:
-        count = graphCatData.count(i)
-        catSet.append(count)
-    
-
-    # Omada KPI row
-    kpi_row(output, [
-        {"title": "Families", "value": str(familyCount), "subtext": "", "variant": _variant_for(familyCount, familiesTres)},
-        {"title": "In Place <br>Families", "value": str(inPlaceFamilyCount), "subtext": "", "variant": _variant_for(inPlaceFamilyCount, inPlaceFamilyTres)},
-        {"title": "Families <br>not parametric", "value": str(NotParamFamiliesCount), "subtext": "", "variant": _variant_for(NotParamFamiliesCount, notParamFamiliesTres)},
-        {"title": "Generic models", "value": str(generic_model_elements_count), "subtext": "", "variant": _variant_for(generic_model_elements_count, genericModelTres)},
-    ])
+    # (Removed) Legacy duplicate category/family KPI block to align with Omada sample UI.
 
 class ModelChecker(PreflightTestCase):
-    """
-    Revit model quality check
-    The QC tools returns you with the following data:
+    """Revit model quality check.
+
+    Outputs (aligned with current UI):
         Revit file: Name and Project Information
-        Revit links: list, count and pinned status
-        Views: number, number of copied views, number of views not on sheet
-        Schedules: number and not on sheet number
-        Sheets: number
-        Warnings: Total number, Critical warnings list based on predefined list of critical warnings
-        Materials count
-        Line patterns count
-        DWGs: Imported count, linked count, dwgs in 3D count
-        Loadable families: count, in place family count, non parametric families count
-        Text notes: with factor changed count, all caps text notes count
-        System families: ramps count, architectural columns count, elements with analytical model option enabled
-        Groups: detail group types count, detail group instances count, model group types count, model groups instances count
-        Reference planes: not named count, ref planes count
-        Elements count
-        Phases: list of phases for current document and linked files
-        Element count per category donut chart
-        Element count per workset donut chart
-        In place family count per category donut chart
+        RVT Links: list, count, pinned status, host vs overlay, sync age buckets
+        Views: totals, copied, not on sheet; placement bars; readiness gauge; (discipline vs placement when available)
+        Warnings: total and critical warnings list (from configured GUIDs)
+        Elements: category distribution (doughnut + bubble + ranked bar)
+                 Hygiene bars: materials, line patterns, DWGs (imported/linked/global), text notes (width factor/all caps), analytical model enabled, reference planes (unnamed/total)
+        Worksets: element counts (doughnut), transparency ratio/bubble, activity proxy
+        Phases: listed when available
     """
 
     name = "Model Health Check"
@@ -1610,6 +1233,12 @@ class ModelChecker(PreflightTestCase):
 
 
     def startTest(self, doc, output):
+        """Run the model health check and print execution time.
+
+        Parameters:
+            doc: The active Revit document to inspect.
+            output: The pyRevit output helper used for rendering UI.
+        """
         timer = coreutils.Timer()
         checkModel(doc, output)
         endtime = timer.get_time()
