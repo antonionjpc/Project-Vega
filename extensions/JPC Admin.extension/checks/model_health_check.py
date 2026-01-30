@@ -1,3 +1,8 @@
+"""Model Health Check preflight for pyRevit.
+
+Collects Revit document metrics and renders an Omada-aligned dashboard.
+Includes runtime cache for sparkline trends and safe UI fallbacks.
+"""
 def _ensure_ui_imports():
     """Ensure UI helper functions are available at runtime.
 
@@ -1447,15 +1452,9 @@ class ModelChecker(PreflightTestCase):
                 output.print_md("**Model Health Check failed:** {}".format(exc))
             except Exception:
                 pass
-        """Run the model health check and print execution time.
 
-        Parameters:
-            doc: The active Revit document to inspect.
-            output: The pyRevit output helper used for rendering UI.
-        """
-        timer = coreutils.Timer()
-        checkModel(doc, output)
-        endtime = timer.get_time()
-        endtime_hms = str(datetime.timedelta(seconds=endtime))
-        endtime_hms_claim = "Transaction took " + endtime_hms
-        print(endtime_hms_claim)
+# Explicit registration for pyRevit Preflight discovery
+try:
+    TESTS = [ModelChecker]
+except Exception:
+    TESTS = []

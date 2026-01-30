@@ -23,6 +23,9 @@ file_sizes.txt
 !version
 !mkdocs.yml
 
+# Keep the .github folder and its contents
+!.github/
+
 # Make sure local backup and restore folders are tracked (do not ignore)
 !restore-backups/
 !restore-backups/**

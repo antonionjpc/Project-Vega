@@ -133,6 +133,14 @@ Themes/
 - **Family Fixes Panel**: Family repair and maintenance tools
 - **Links**: External link management and utilities
 
+## 📊 Demo Samples
+
+Explore Omada-style dashboard demos under the tests folder:
+
+- [tests/demos/model-health/samples-index.html](tests/demos/model-health/samples-index.html)
+
+These HTML demos use the runtime stylesheet at [extensions/JPC Admin.extension/lib/ui/vega-outputstyles.css](extensions/JPC%20Admin.extension/lib/ui/vega-outputstyles.css) and are for preview/testing only. Runtime UI is provided by the modules in `extensions/JPC Admin.extension/lib/ui/`.
+
 ## 🚢 Deployment
 
 ### Deployment Logic
@@ -185,7 +193,7 @@ also see [installation instructions](deploy/readme/INSTALLING.md) and [developme
 
 ### Test Infrastructure
 
-#Located in `JPCVega/tests/` and `00_Test Deployments/`:
+Located in `JPCVega/tests/` and `00_Test Deployments/`:
 
 ### Testing Methods
 

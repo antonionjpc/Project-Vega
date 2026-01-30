@@ -23,7 +23,7 @@ _LABEL_COLOR = "#cfd8dc"
 _BORDER_COLOR = "#141414"
 _HOVER_BORDER_COLOR = "#e0e0e0"
 
-# Palettes matching Omada sample (docs/Omada-ModelChecker-Sample.html)
+# Palettes matching Omada sample (tests/demos/model-health/Omada-ModelChecker-Sample.html)
 MBLUES   = ['#F0ABFF','#F5C2FF','#FAD6FF','#FFE6FF','#FFF0FF']
 MTEALS   = ['#AEEBFF','#B7F5FF','#C2F8FF','#D0FBFF','#E6FDFF']
 MAMBERS  = ['#3B2A5A','#4A3873','#5A4790','#6A4FB2','#7B62C8']
