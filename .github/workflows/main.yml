@@ -110,8 +110,9 @@ jobs:
       - name: Ensure signtool is available
         run: |
           if (-not (Get-Command signtool.exe -ErrorAction SilentlyContinue)) {
-            choco install windows-sdk-10-version-1903-all -y
+            choco install visualstudio2022buildtools --package-parameters "--add Microsoft.VisualStudio.Component.Windows10SDK.19041" -y
           }
+      
       - name: Prepare msbuild
         uses: microsoft/setup-msbuild@v2
 
