@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ACC + Revit 2025 Transition</title>
+  <!-- Reveal core + theme -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/theme/black.min.css" />
+  <!-- Icon library -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <!-- Custom presentation styles (loaded after theme to ensure override) -->
+  <link rel="stylesheet" href="../presentation.css" />
+</head>
+<body>
+<div class="reveal">
+  <div class="slides">
+
+    <section>
+      <img class="title-logo" src="images/acc-logo.png" alt="ACC logo" />
+      <h1>ACC + Revit 2025 Transition</h1>
+      <p>Duration: ~45 minutes (+ Q&A)</p>
+      <aside class="notes">
+        Objectives: clarify changes from BIM 360 + Revit 2022 to ACC + Revit 2025, establish folder/permission standards, demonstrate daily workflows, and provide upgrade playbook + support.
+      </aside>
+    </section>
+
+    <!-- Agenda slide for navigation -->
+    <section class="content-pad" data-id="agenda">
+      <h2>Agenda</h2>
+      <ul class="ideas">
+        <li><a href="#/welcome">Welcome & Context (5)</a></li>
+        <li><a href="#/differences">ACC vs BIM 360: What’s Different</a></li>
+        <li><a href="#/upgrade">Revit 2025 Upgrade Approach (8)</a></li>
+        <li><a href="#/workflows">Daily Workflows in ACC (12)</a></li>
+        <li><a href="#/governance">Governance & Quality (5)</a></li>
+        <li><a href="#/next-steps">Next Steps & Support</a></li>
+      </ul>
+      <ul class="meta-notes">
+        <li><em>Internal note:</em> Keep timeboxes tight. Demo inserts are short and optional; prioritize clarity over depth.</li>
+      </ul>
+      <aside class="notes">
+        Keep timeboxes tight. Demo inserts are short and optional; prioritize clarity over depth.
+      </aside>
+    </section>
+    <section class="section-break">
+      <h2>Section 01</h2>
+    </section>
+
+    <section class="content-pad" data-id="welcome">
+      <h2>Welcome & Context</h2>
+      <ul class="ideas">
+        <li>ACC unifies Docs, Design Collaboration, Issues, Model Coordination</li>
+        <li>Better permissioning, sharing (Bridge), and coordination workflows</li>
+        <li>Revit 2025 = performance + long-term support</li>
+      </ul>
+      <ul class="meta-notes">
+        <li><em>Internal note:</em> Reinforce cloud worksharing (no Desktop Connector for workshared models).</li>
+        <li><em>Internal note:</em> Stress package/consume discipline.</li>
+      </ul>
+      <aside class="notes">
+        ACC is our single source of truth (Docs + Design Collaboration). We do not workshare via Desktop Connector.
+      </aside>
+    </section>
+    <section class="section-break">
+      <h2>Section 02</h2>
+    </section>
+    <section class="content-pad" data-id="differences">
+      <h2>ACC vs BIM 360: What’s Different</h2>
+      <div class="two-col">
+        <div>
+          <h3>Core Modules</h3>
+          <ul>
+            <li><i class="fa-solid fa-folder-open fa-fw"></i> Docs: files, versions, reviews, transmittals</li>
+            <li><i class="fa-solid fa-diagram-project fa-fw"></i> Design Collaboration: teams, packages, consume</li>
+            <li><i class="fa-solid fa-share-nodes fa-fw"></i> Bridge: inter-project/account sharing</li>
+            <li><i class="fa-solid fa-sitemap fa-fw"></i> Model Coordination (awareness on DB/CM)</li>
+            <li><i class="fa-solid fa-circle-exclamation fa-fw"></i> Issues (awareness; contractor-managed)</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Workflow Changes</h3>
+          <ul>
+            <li><i class="fa-solid fa-eye fa-fw"></i> Use change visualization before consuming</li>
+            <li><i class="fa-solid fa-list-check fa-fw"></i> Maintain watch groups for key views/models</li>
+            <li>Never link to WIP; link via <strong>Consumed</strong></li>
+          </ul>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="img-box">
+          <img class="img-stretch" src="images/acc-ecosystem-diagram.png" alt="ACC ecosystem diagram" />
+          <div class="caption">ACC Modules ecosystem</div>
+        </div>
+        <div class="img-box">
+          <img class="img-stretch" src="images/select-watch-groups.png" alt="Select watch groups in Design Collaboration" />
+          <div class="caption">Watch Groups selection (Design Collaboration)</div>
+        </div>
+      </div>
+      <ul class="meta-notes">
+        <li><em>Internal note:</em> Emphasize Consumed links and watch groups.</li>
+        <li><em>Internal note:</em> Coordination/Issues are awareness-only for internal workflows.</li>
+      </ul>
+      <aside class="notes">
+        Focus on Bridge and change visualization. Keep package cadence and consume discipline; avoid WIP linking and Desktop Connector for workshared models.
+      </aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 03</h2>
+    </section>
+
+    <section class="content-pad" data-id="folders-permissions">
+      <h2>Folder Structure & Permissions</h2>
+      <div class="two-col">
+        <div>
+          <h3>Standard Folders (by team)</h3>
+          <ul>
+            <li><strong>Architectural</strong>: WIP (cloud worksharing), Links (JPC-owned), Consumed (others)</li>
+            <li><strong>MEP</strong>, <strong>Structural</strong>, <strong>Construction</strong>: use Consumed for links</li>
+            <li><strong>Shared</strong>: inherited by Managed Sharing — DO NOT USE</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Permissions</h3>
+          <ul>
+            <li>Role-based: authors, reviewers, external partners</li>
+            <li>Publish sets control visibility; use reviews/transmittals</li>
+            <li>Bridge for cross-project/account sharing</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes">Use templates for folders/permissions. Keep WIP private to authoring team; share via packages.</aside>
+    </section>
+
+    <section class="content-pad" data-id="cloud-vs-dc">
+      <h2>Cloud Worksharing vs Desktop Connector</h2>
+      <ul>
+        <li><strong>Revit Cloud Worksharing</strong>: Create cloud models; team syncs to central as usual</li>
+        <li><strong>Desktop Connector</strong>: Do not use for workshared models</li>
+        <li>Store materials/images in Docs; avoid local-only paths</li>
+        <li>Share via packages and Consumed links; never link to WIP across teams</li>
+      </ul>
+      <aside class="notes">Reinforce that DC is for file exchange, not for Revit worksharing.</aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 04</h2>
+    </section>
+
+    <section class="content-pad" data-id="upgrade">
+      <h2><img class="icon-inline" src="images/autodesk-revit-product-icon.png" alt="Revit icon" />Revit 2025 Upgrade Approach</h2>
+      <ul>
+        <li>Plan: freeze 2022, archive, schedule upgrade windows</li>
+        <li>Upgrade model: detach, audit, purge, fix warnings</li>
+        <li>Save new 2025 central in ACC Docs (approved folder)</li>
+        <li>Validate links to cloud and shared coordinates</li>
+        <li>Publish sets for downstream consumption</li>
+      </ul>
+      <aside class="notes">
+        No backsave. Treat upgrade as a controlled change with checklists; confirm templates and material/image paths.
+      </aside>
+    </section>
+
+    <section class="content-pad" data-id="links-coordinates">
+      <h2>Links & Coordinates (Best Practices)</h2>
+      <ul>
+        <li>Convert file links to cloud links where appropriate</li>
+        <li>Validate shared coordinates; lock and publish correct origins</li>
+        <li>Publish curated sets for downstream consumption</li>
+        <li>Never link to WIP across teams; link to <strong>Consumed</strong></li>
+      </ul>
+      <aside class="notes">Assign a coordinate steward. Validate before packaging; avoid drift.</aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 05</h2>
+    </section>
+
+    <section class="content-pad" data-id="workflows">
+      <h2>Daily Workflows: Authoring</h2>
+      <ul>
+        <li>Create cloud model via Manage Cloud Models</li>
+        <li>Enable worksharing; store in <strong>Architectural/WIP</strong></li>
+        <li>Team sync to central as usual</li>
+      </ul>
+      <aside class="notes">
+        Reinforce cloud worksharing and storage in the Architectural space.
+      </aside>
+    </section>
+
+    <section class="content-pad" data-id="design-collab">
+      <h2>Daily Workflows: Design Collaboration</h2>
+      <ul>
+        <li>Publish views/sheets to create a package</li>
+        <li>Other teams <em>review</em> and <em>consume</em> packages</li>
+        <li>Never link directly to WIP; use <strong>Consumed</strong></li>
+        <li><i class="fa-solid fa-eye fa-fw"></i> <strong>Use change visualization</strong> to understand deltas before consume</li>
+        <li><i class="fa-solid fa-list-check fa-fw"></i> Set up and maintain <strong>watch groups</strong> for key models/views</li>
+      </ul>
+      <ul class="meta-notes">
+        <li><em>Internal note:</em> Review changes via change visualization before consuming.</li>
+        <li><em>Internal note:</em> Maintain watch groups for key views/models.</li>
+      </ul>
+      <aside class="notes">
+        Package cadence: milestones/sprints. Consumed links reduce rework. Call out watch groups setup and routine review.
+      </aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 06</h2>
+    </section>
+
+    <section class="content-pad" data-id="awareness">
+      <h2>Awareness: Coordination & Issues (External)</h2>
+      <ul>
+        <li>Not part of our typical internal workflow</li>
+        <li>On DB/CM projects, contractor may run preliminary clash detection</li>
+        <li>Respond to coordination requests; keep package/consume discipline</li>
+        <li>If Issues are posted, address via agreed process and document resolutions</li>
+      </ul>
+      <ul class="meta-notes">
+        <li><em>Internal note:</em> Position this as an external integration point.</li>
+        <li><em>Internal note:</em> Maintain internal standards while engaging constructively.</li>
+      </ul>
+      <aside class="notes">
+        Position this as an external integration point. Maintain internal standards while engaging constructively.
+      </aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 07</h2>
+    </section>
+
+    <section class="content-pad" data-id="bridge">
+      <h2>Bridge: Inter-Project/Account Sharing</h2>
+      <div class="two-col">
+        <div>
+          <h3>What Bridge Enables</h3>
+          <ul>
+            <li><i class="fa-solid fa-share-nodes fa-fw"></i> Share packages/files across accounts or separate ACC projects</li>
+            <li>Controlled visibility without changing native project membership</li>
+            <li>Streamlined collaboration with external partners</li>
+          </ul>
+        </div>
+        <div>
+          <h3>When to Use Bridge</h3>
+          <ul>
+            <li>Owner/GC maintains separate ACC project; need selective share</li>
+            <li>Consultants operating in different accounts/projects</li>
+            <li>Multi-phase programs where teams are split across projects</li>
+          </ul>
+        </div>
+      </div>
+      <aside class="notes">
+        Success criteria: teams recognize Bridge opportunities and can identify scenarios where bridging improves collaboration outcomes.
+      </aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 08</h2>
+    </section>
+
+    <section class="content-pad" data-id="success-criteria">
+      <h2>Success Criteria</h2>
+      <ul>
+        <li>Create/open cloud models and publish correctly in ACC</li>
+        <li>Use change visualization effectively; set up watch groups</li>
+        <li>Recognize opportunities for Bridge and appropriate scenarios</li>
+        <li>Awareness-only: engage with contractor-led Coordination/Issues when encountered</li>
+      </ul>
+      <ul class="meta-notes">
+        <li><em>Internal note:</em> Reinforce Bridge and change visualization as core competencies.</li>
+        <li><em>Internal note:</em> Coordination/Issues are awareness for external workflows.</li>
+      </ul>
+      <aside class="notes">
+        Reinforce the emphasis: Bridge and change visualization are core competencies; Coordination/Issues are awareness for external workflows.
+      </aside>
+    </section>
+
+    <section class="content-pad" data-id="interiors">
+      <h2>Interiors Practices</h2>
+      <ul>
+        <li>Materials/images stored in Docs; avoid local-only paths</li>
+        <li>Finish schedules included in publish sets</li>
+        <li>Consultant interiors models linked via <strong>Consumed</strong>, not WIP</li>
+      </ul>
+      <aside class="notes">
+        Call out texture libraries and boards in ACC Docs.
+      </aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 09</h2>
+    </section>
+
+    <section class="content-pad" data-id="governance">
+      <h2>Governance & Quality</h2>
+      <ul>
+        <li>Folder structure, naming conventions, permissions templates</li>
+        <li>Approved publish sets; milestone snapshots</li>
+        <li>Model health checks: warnings, sync performance, view/element hygiene</li>
+        <li>Common pitfalls: WIP linking, Desktop Connector misuse, broken materials</li>
+      </ul>
+      <aside class="notes">
+        Prevention over cure. Use audits prior to packages.
+      </aside>
+    </section>
+
+    <section class="content-pad" data-id="pitfalls">
+      <h2>Top 5 Pitfalls and Fixes</h2>
+      <ul>
+        <li><strong>Linking to WIP</strong>: enforce consume-only policy; reviews catch leaks</li>
+        <li><strong>Desktop Connector misuse</strong>: never for worksharing; use cloud models</li>
+        <li><strong>Broken materials/paths</strong>: store textures in Docs; pre-flight checks</li>
+        <li><strong>Coordinate drift</strong>: lock origins; assign steward; validate before packages</li>
+        <li><strong>Uncurated publish sets</strong>: maintain approved sets; snapshot milestones</li>
+      </ul>
+      <aside class="notes">Use checklists and audits pre-package to prevent rework.</aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 10</h2>
+    </section>
+
+    <section class="content-pad" data-id="demo">
+      <h2>Live Demo Flow (8–12 min)</h2>
+      <ol>
+        <li>ACC Project Tour: folders, roles, permissions (2–3)</li>
+        <li><i class="fa-solid fa-diagram-project fa-fw"></i> Design Collaboration: Publish → Package → Consume (+ Change Visualization & Watch Groups) (4–6)</li>
+        <li>Optional: Bridge scenario overview and sharing setup (2–4)</li>
+      </ol>
+      <p class="small">Tip: Keep models lightweight; pre-stage packages for speed.</p>
+      <aside class="notes">
+        Prep a demo: TI architectural model + consultant link in Consumed. Show package creation, change visualization review, watch group setup, and another team consuming. Optionally, show a Bridge scenario. Coordination/Issues: awareness-only.
+      </aside>
+    </section>
+
+    <!-- Screenshot slide template: replace src with real screenshot (e.g., slides/images/acc-folders.png) -->
+    <section class="content-pad">
+      <h2>Screenshot: ACC Folders Example</h2>
+      <p class="small">Insert your project screenshot here</p>
+      <div class="img-box">
+        <div>Image placeholder</div>
+      </div>
+      <p class="caption">ACC Docs folder template: Architectural/WIP, Shared, Consumed</p>
+      <aside class="notes">
+        Add screenshots under slides/images and update the src path accordingly (e.g., images/acc-folders.png). Use the img-stretch class for responsive scaling.
+      </aside>
+    </section>
+
+    <!-- Background image slide template -->
+    <section data-background-image="images/select-watch-groups.png" data-background-size="contain" data-background-position="center">
+      <h2 class="bg-title">Watch Groups Overview</h2>
+      <aside class="notes">
+        Background images are great for full-bleed visuals. Place a PNG/JPG under slides/images and set data-background-image to its path.
+      </aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 11</h2>
+    </section>
+
+    <section class="content-pad" data-id="next-steps">
+      <h2>Next Steps & Support</h2>
+      <h3>Immediate Actions</h3>
+      <ul>
+        <li><strong>Confirm</strong> folder templates and permissions for active projects</li>
+        <li><strong>Identify</strong> models due for upgrade; schedule windows</li>
+        <li><strong>Adopt</strong> package cadence and coordination spaces</li>
+      </ul>
+      <h3>Support Channels</h3>
+      <ul>
+        <li><strong>ACC admins</strong>, <strong>BIM support</strong>, office hours; quick guides in <strong>Docs</strong></li>
+      </ul>
+      <aside class="notes">
+        Suggest a pilot project for full ACC workflows; circulate lessons learned.
+      </aside>
+    </section>
+
+    <section class="content-pad" data-id="handouts">
+      <h2>Handouts & Aids</h2>
+      <ul>
+        <li>One-page Upgrade Checklist</li>
+        <li>Package/Consume Quick Guide (with screenshots)</li>
+        <li>Interiors Reference Paths Guide</li>
+        <li>Governance Cheat Sheet</li>
+      </ul>
+      <aside class="notes">Host handouts in Docs; link from project homepage.</aside>
+    </section>
+
+    <section class="content-pad" data-id="helpful-links">
+      <h2>Helpful Links</h2>
+      <h3>Autodesk Docs</h3>
+      <ul class="no-bullets">
+        <li>
+          <a href="https://help.autodesk.com/view/DOCS/ENU/" target="_blank" rel="noopener"><strong>ACC Docs</strong></a>
+          <div class="summary">ACC Docs Help Pages</div>
+        </li>
+        <li>
+            <a href="https://help.autodesk.com/view/COLLAB/ENU/" target="_blank" rel="noopener"><strong>ACC Design Collaboration</strong></a>
+            <div class="summary">ACC Design Collaboration Help Pages</div>
+        </li>
+        <li>
+            <a href="https://help.autodesk.com/view/CONNECT/ENU/" target="_blank" rel="noopener"><strong>ACC Desktop Connector</strong></a>
+            <div class="summary">Desktop Connector Help Pages</div>
+        </li>
+        <li>
+          <a href="https://learnacc.autodesk.com/page/courses" target="_blank" rel="noopener"><strong>ACC Learning Center</strong></a>
+          <div class="summary">Self-paced Training Courses</div>
+        </li>
+        <li>
+            <a href="https://help.autodesk.com/view/COLLAB/ENU/?guid=Design_Collab_Bridge_FAQ" target="_blank" rel="noopener"><strong>FAQ</strong></a>
+            <div class="summary">Bridge for Design Collaboration</div>
+        </li>
+        <li>
+            <a href="https://help.autodesk.com/view/DOCS/ENU/?guid=Bridge_FAQ#bridge-tool-faq-a-id-bridge-tool-faq-a" target="_blank" rel="noopener"><strong>FAQ</strong></a>
+            <div class="summary">Bridge for Docs and Build</div>
+        </li>
+      </ul>
+      <aside class="notes">Official ACC Docs help. Add internal quick guides as they’re published.</aside>
+    </section>
+
+    <section class="content-pad" data-id="risks">
+      <h2>Risks & Mitigations</h2>
+      <ul>
+        <li>Teams keep linking to WIP → enforce consume-only; monitor via reviews</li>
+        <li>Broken textures/materials → ACC-based texture library; pre-flight path checks</li>
+        <li>Coordinates drift → coordinate steward; lock and validate before packages</li>
+      </ul>
+      <aside class="notes">Keep this for presenter reference or as appendix.</aside>
+    </section>
+
+    <section class="section-break">
+      <h2>Section 12</h2>
+    </section>
+
+    <section class="content-pad" data-id="qa">
+      <h2>Q&A</h2>
+      <p>Questions, clarifications, edge cases</p>
+      <aside class="notes">
+        Common questions: Desktop Connector usage, link hygiene, handling contractor issues, interiors textures. Have policy answers ready.
+      </aside>
+    </section>
+
+    <section class="content-pad" data-id="glossary">
+      <h2>Appendix: Glossary</h2>
+      <ul>
+        <li><strong>ACC Docs</strong>: Document management in Autodesk Construction Cloud</li>
+        <li><strong>Design Collaboration</strong>: Team packages for controlled sharing</li>
+        <li><strong>Model Coordination</strong>: Automated clash detection on published sets</li>
+        <li><strong>Package</strong>: Snapshot of a team’s shared deliverables for others to consume</li>
+        <li><strong>Consume</strong>: Accepting another team’s package into your shared set</li>
+        <li><strong>Bridge</strong>: Controlled sharing across projects/accounts</li>
+      </ul>
+      <aside class="notes">Keep glossary handy; helps new team members onboard quickly.</aside>
+    </section>
+
+  </div>
+</div>
+
+<!-- Static Reveal includes handled below -->
+
+<!-- Reveal core JS + Notes plugin (static includes) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/reveal.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.5.0/plugin/notes/notes.min.js"></script>
+<script>
+  // Initialize Reveal
+  if (window.Reveal) {
+    Reveal.initialize({
+      hash: true,
+      plugins: [ RevealNotes ],
+      slideNumber: true,
+      transition: 'slide'
+    });
+  }
+
+  // Bind Agenda navigation to data-id sections
+  (function bindAgendaNavigation() {
+    var agendaSection = document.querySelector('.reveal .slides > section[data-id="agenda"]');
+    if (!agendaSection || typeof Reveal === 'undefined') return;
+    var slides = Array.from(document.querySelectorAll('.reveal .slides > section'));
+    agendaSection.querySelectorAll('a[href^="#/"]').forEach(function(a) {
+      var target = a.getAttribute('href').replace('#/', '').trim();
+      a.addEventListener('click', function(e) {
+        e.preventDefault();
+        var idx = slides.findIndex(function(sec) { return sec.getAttribute('data-id') === target; });
+        if (idx >= 0) Reveal.slide(idx);
+      });
+    });
+  })();
+</script>
+</body>
+</html>

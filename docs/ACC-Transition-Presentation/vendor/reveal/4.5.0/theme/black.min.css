@@ -1,0 +1,4 @@
+/* reveal.js 4.5.0 theme: black - vendored minimal stub */
+:root{--r-background-color:#191919;--r-main-font:Arial,Helvetica,sans-serif;--r-main-font-size:42px;--r-main-color:#fff;--r-link-color:#42affa}
+.reveal{font-family:var(--r-main-font);font-size:var(--r-main-font-size);color:var(--r-main-color)}
+.reveal-viewport{background:var(--r-background-color)}

@@ -1,0 +1,100 @@
+/* Custom styles for ACC + Revit 2025 presentation */
+
+/* Ensure our rules override the theme */
+.reveal { font-family: "Avenir LT Std", "Avenir LT Standard", "Avenir", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif; }
+.reveal h1, .reveal h2, .reveal h3 { letter-spacing: 0.3px !important; }
+.reveal section { font-size: 0.95em !important; }
+/* Global padding for content sections */
+.content-pad { padding: 24px; }
+
+/* Layout helpers */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.small { font-size: 0.85em; opacity: 0.9; }
+.note-cta { color: #8be9fd; }
+
+/* Icon alignment */
+.reveal li i.fa-fw { width: 1.25em; text-align: center; color: #9adcfb; }
+
+/* Image helpers */
+.img-stretch { width: 100%; height: auto; object-fit: contain; border-radius: 6px; box-shadow: 0 4px 24px rgba(0,0,0,0.35); }
+.bg-title { background: rgba(0,0,0,0.6); display: inline-block; padding: 0.25em 0.5em; border-radius: 4px; }
+
+/* Accent badges */
+.badge { display: inline-block; padding: 0.15em 0.5em; border: 1px solid #5bc0de; border-radius: 4px; color: #5bc0de; font-size: 0.8em; }
+
+/* Links in slides */
+.reveal a { color: #66d9ef; }
+
+/* Section break slide: simple bottom-right label */
+.section-break { position: relative; display: block; min-height: 60vh; }
+.section-break h2 {
+	position: absolute;
+	right: 16px;
+	bottom: 12px;
+	margin: 0;
+	font-weight: 700;
+	font-size: 16pt;
+	color: gray;
+	letter-spacing: 0.3px;
+}
+.section-break .subtitle { display: none; }
+
+/* Slide number styling: simple gray, bold, bottom-right */
+.reveal .slide-number {
+	right: 16px;
+	bottom: 12px;
+	background: transparent;
+	padding: 0;
+	border-radius: 0;
+	font-weight: 700;
+	font-size: 16pt;
+	color: gray;
+}
+
+/* Image placeholder boxes and grids */
+.img-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+.img-box { border: 2px solid #000; border-radius: 8px; min-height: 180px; display: grid; place-items: center; color: rgba(255,255,255,0.75); }
+.img-box .caption {
+	font-size: 8pt;
+	font-weight: 700;
+	color: #000;
+	text-align: center;
+	margin-top: 0.35em;
+}
+
+/* Meta notes (internal) stacked on right */
+.meta-notes {
+	position: absolute;
+	right: 24px;
+	top: 64px;
+	width: 26%;
+	font-size: 8pt;
+	font-style: italic;
+	color: #c00000;
+	list-style: none;
+	padding-left: 0;
+}
+.meta-notes li { margin-bottom: 6px; }
+
+/* Typographic hierarchy helpers */
+.ideas { font-size: 1.05em; }
+.summary { font-size: 0.95em; opacity: 0.9; }
+.caption { font-size: 0.85em; opacity: 0.85; font-style: italic; }
+/* Bulletless list helper */
+.no-bullets { list-style: none; padding-left: 0; }
+.no-bullets li { margin-bottom: 0.5em; }
+
+/* Visual hierarchy: emphasize subheads and keywords */
+/* PAGE Title */
+.reveal h1 { font-size: 2.4em; font-weight: 600; text-transform: uppercase; }
+/* Title */
+.reveal h2 { font-size: 1.6em; font-weight: 700; }
+/* Subtitle */
+.reveal h3 { font-size: 1.2em; font-weight: 700; color: #c0c0c0; margin-top: 0.6em; text-transform: uppercase; letter-spacing: 0.5px; }
+/* Body copy */
+.reveal section p, .reveal section li { color: #707070; }
+.reveal strong { font-weight: 700; color: #4a4a4a; }
+
+/* Brand and inline icons */
+.title-logo { width: 140px; height: auto; display: block; margin: 0 auto 0.75em; }
+.icon-inline { width: 28px; height: auto; vertical-align: middle; margin-right: 8px; }

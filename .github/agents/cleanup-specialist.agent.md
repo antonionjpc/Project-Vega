@@ -1,7 +1,7 @@
 ---
 name: cleanup-specialist
 description: Cleans up messy code, removes duplication, and improves maintainability across code and documentation files
-tools: ["read", "search", "edit"]
+tools: ["read", "search", "edit", "askQuestions", "web", "github", "python", "powershell", "mermaid"]
 ---
 
 # Cleanup Specialist
