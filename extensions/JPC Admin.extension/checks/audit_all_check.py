@@ -919,10 +919,10 @@ def audit_document(doc, output):
         "N/A",
         "N/A",
     ]
-    output.print_md("# Main File Infos")
+    output.print_md("# Main File Information")
     output.print_table([project_info], columns=FILE_INFO_HEADERS)
 
-    # Linked files infos (guarded enumeration only)
+    # Linked files information (guarded enumeration only)
     links_cards = ""
     link_data = []
     links_documents_data = []
@@ -952,7 +952,7 @@ def audit_document(doc, output):
         logger.warning("Linked file enumeration failed: %s", ex)
         logger.debug(format_exc())
     if link_data:
-        output.print_md("# Linked Files Infos")
+        output.print_md("# Linked Files Information")
         output.print_table(link_data, columns=FILE_INFO_HEADERS)
         links_cards = card_builder(
             50, data.links_info.rvtlinks_count, " Links"

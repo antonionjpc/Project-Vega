@@ -1,0 +1,27 @@
+{
+  "version": 2,
+  "dgSpecHash": "zHIcrN+MEwY=",
+  "success": true,
+  "projectFilePath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLabs\\pyRevitLabs.TargetApps.Revit\\pyRevitLabs.TargetApps.Revit.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\antonion\\.nuget\\packages\\dotnetversionfinder\\1.1.3\\dotnetversionfinder.1.1.3.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\libgit2sharp\\0.29.0\\libgit2sharp.0.29.0.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\libgit2sharp.nativebinaries\\2.0.321\\libgit2sharp.nativebinaries.2.0.321.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\madmilkman.ini\\1.0.6\\madmilkman.ini.1.0.6.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\microsoft.codeanalysis.analyzers\\2.9.6\\microsoft.codeanalysis.analyzers.2.9.6.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\microsoft.codeanalysis.common\\3.4.0\\microsoft.codeanalysis.common.3.4.0.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\microsoft.codeanalysis.csharp\\3.4.0\\microsoft.codeanalysis.csharp.3.4.0.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\microsoft.codeanalysis.visualbasic\\3.4.0\\microsoft.codeanalysis.visualbasic.3.4.0.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\openmcdf\\2.2.1.6\\openmcdf.2.2.1.6.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\system.buffers\\4.4.0\\system.buffers.4.4.0.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\system.collections.immutable\\1.5.0\\system.collections.immutable.1.5.0.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\system.memory\\4.5.3\\system.memory.4.5.3.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\system.numerics.vectors\\4.4.0\\system.numerics.vectors.4.4.0.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\system.reflection.metadata\\1.6.0\\system.reflection.metadata.1.6.0.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\system.runtime.compilerservices.unsafe\\4.5.2\\system.runtime.compilerservices.unsafe.4.5.2.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\system.text.encoding.codepages\\4.5.1\\system.text.encoding.codepages.4.5.1.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\system.threading.tasks.extensions\\4.5.3\\system.threading.tasks.extensions.4.5.3.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\yamldotnet\\8.1.2\\yamldotnet.8.1.2.nupkg.sha512"
+  ],
+  "logs": []
+}

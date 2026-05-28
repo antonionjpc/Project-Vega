@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "5rH0Oat/bko=",
+  "success": true,
+  "projectFilePath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLabs\\pyRevitLabs.CommonWPF\\pyRevitLabs.CommonWPF.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\antonion\\.nuget\\packages\\expression.blend.sdk\\1.0.2\\expression.blend.sdk.1.0.2.nupkg.sha512"
+  ],
+  "logs": []
+}

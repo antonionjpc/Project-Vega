@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "fHYwYhGMKeA=",
+  "success": true,
+  "projectFilePath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLabs.PyRevit.Runtime\\pyRevitLabs.PyRevit.Runtime.2022.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\antonion\\.nuget\\packages\\airspacefixer\\1.0.5\\airspacefixer.1.0.5.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\controlzex\\3.0.2.4\\controlzex.3.0.2.4.nupkg.sha512",
+    "C:\\Users\\antonion\\.nuget\\packages\\docopt.net\\0.6.1.10\\docopt.net.0.6.1.10.nupkg.sha512"
+  ],
+  "logs": []
+}

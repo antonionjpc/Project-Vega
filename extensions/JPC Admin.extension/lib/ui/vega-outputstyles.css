@@ -18,6 +18,24 @@ body {
     scrollbar-track-color: #111;
 }
 
+.vega-page {
+    box-sizing: border-box;
+    margin: 0 auto;
+    max-width: 1480px;
+    padding: 0 18px 24px;
+    width: 100%;
+}
+
+.vega-preflight-report {
+    padding-top: 4px;
+}
+
+.vega-page *,
+.vega-page *:before,
+.vega-page *:after {
+    box-sizing: inherit;
+}
+
 /* Omada navigation bar */
 .omada-nav {
     /* Sticky often fails in IE/WebBrowser; use static block */
@@ -25,14 +43,7 @@ body {
     flex-wrap: wrap;
     gap: 8px;
     background: #0a0a0a;
-    border-bottom: 1px solid #333;
-    .logsuccess {
-         background: rgba(174,235,255,0.15);
-         border-left: 4px solid #AEEBFF;
-         color: #AEEBFF;
-         padding: 8px;
-         margin: 4px 0;
-    }
+    border-bottom: 1px solid rgba(255,255,255,0.24);
     padding: 8px 12px;
     margin: 0 0 12px;
 }
@@ -58,6 +69,7 @@ body {
 
 /* Dashboard sections with anchors */
 .section {
+    box-sizing: border-box;
     padding: 16px 0;
     margin: 8px 0;
 }
@@ -65,17 +77,15 @@ body {
 .section h2 {
     margin: 0 0 12px;
     padding: 0;
-    font-size: 20px;
+    font-size: 26px;
     font-weight: 600;
     color: #e6e6e6;
-    border-bottom: 1px solid #333;
+    border-bottom: 1px solid rgba(255,255,255,0.34);
     padding-bottom: 8px;
 }
 
-.section a {
-    display: block;
-    /* Avoid offset tricks that confuse IE doc modes */
-    visibility: hidden;
+.section[id] {
+    scroll-margin-top: 12px;
 }
 
 table {
@@ -85,7 +95,7 @@ table {
 }
 
 table, th, td {
-    border-bottom: 1px solid #444;
+    border-bottom: 1px solid rgba(255,255,255,0.16);
     padding: 8px;
 }
 
@@ -109,6 +119,27 @@ tr:nth-child(even) {
     padding-left: 8px;
     padding-right: 8px;
     word-wrap: break-word;
+}
+
+.entry > .vega-out,
+.entry > .omada-nav,
+.entry > .section,
+.entry > .omada-grid,
+.entry > .kpi-row,
+.entry > .spark-strip,
+.entry > .row-grid,
+.entry > .omada-actions,
+.entry > .omada-legend,
+.entry > .chart-stack {
+    box-sizing: border-box;
+    margin-left: auto;
+    margin-right: auto;
+    max-width: 1480px;
+    width: 100%;
+}
+
+.entry > .vega-page {
+    display: none;
 }
 
     .dashboardRectNormal {
@@ -510,13 +541,31 @@ tr:nth-child(even) {
     margin: 10px 0 14px; 
 }
 
+.kpi-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0 14px;
+}
+
 .omada-card { 
     background: #121212; 
-    border: 1px solid #2a2a2a; 
+    border: 1px solid rgba(255,255,255,0.12); 
     border-radius: 10px; 
+    flex: 1 1 180px;
     padding: 12px 14px; 
-    min-width: 180px; 
+    min-width: 0;
     box-shadow: 0 2px 6px rgba(0,0,0,0.35); 
+}
+
+.kpi {
+    background: #121212;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    flex: 1 1 180px;
+    padding: 12px 14px;
+    min-width: 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35);
 }
 
 .omada-card:hover {
@@ -531,16 +580,52 @@ tr:nth-child(even) {
     color: #cfd8dc; 
 }
 
+.kpi .title {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cfd8dc;
+}
+
 .omada-card .value { 
-    font-size: 26px; 
+    font-size: 34px; 
     font-weight: 700; 
     color: #e6e6e6; 
+    line-height: 1.05;
+    word-break: break-word;
+}
+
+.kpi .val {
+    font-size: 34px;
+    font-weight: 700;
+    color: #e6e6e6;
+    line-height: 1.05;
+    word-break: break-word;
 }
 
 .omada-card .sub { 
     margin-top: 4px; 
     font-size: 11px; 
     color: #9aa5ad; 
+    word-break: break-word;
+}
+
+.kpi .sub {
+    margin-top: 4px;
+    font-size: 11px;
+    color: #9aa5ad;
+    word-break: break-word;
+}
+
+.omada-card.meta-card .value,
+.kpi.meta-card .val {
+    font-size: 22px;
+    line-height: 1.15;
+}
+
+.omada-card.meta-card .sub,
+.kpi.meta-card .sub {
+    min-height: 28px;
 }
 
 .omada-card.info { border-left: 4px solid #AEEBFF; }
@@ -553,9 +638,15 @@ tr:nth-child(even) {
 .omada-card.fail { background: linear-gradient(180deg, rgba(207,102,207,0.24), rgba(18,18,18,0.02)); }
 .omada-card.ok { background: linear-gradient(180deg, rgba(106,79,178,0.22), rgba(18,18,18,0.02)); }
 
+.kpi .val.info { color: #AEEBFF; }
+.kpi .val.warn { color: #F0ABFF; }
+.kpi .val.fail,
+.kpi .val.bad { color: #FF4BBF; }
+.kpi .val.ok { color: #e6e6e6; }
+
 .omada-actions { 
     background: #0f0f0f; 
-    border: 1px dashed #2a2a2a; 
+    border: 1px dashed rgba(255,255,255,0.18); 
     border-radius: 8px; 
     padding: 10px 12px; 
     margin: 8px 0 16px; 
@@ -572,7 +663,7 @@ tr:nth-child(even) {
 /* Separate HTML legend */
 .omada-legend { 
     background: #0f0f0f; 
-    border: 1px solid #2a2a2a; 
+    border: 1px solid rgba(255,255,255,0.20); 
     border-radius: 8px; 
     padding: 8px 10px; 
     margin: 8px 0 16px; 
@@ -710,12 +801,64 @@ tr:nth-child(even) {
 .chart-item {
     margin: 4px 0;
     display: block;
+    min-width: 0;
     width: 100%;
 }
-.chart-item canvas {
+.chart-item canvas,
+.chart-item svg {
     max-width: 100%;
+    display: block;
 }
-.row-grid canvas {
+
+.chart-inline-title {
+    margin: 0 0 8px;
+    color: #e6e6e6;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.chart-inline-legend {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+}
+
+.chart-inline-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #cfd8dc;
+    font-size: 11px;
+}
+
+.chart-inline-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    display: inline-block;
+    flex: 0 0 auto;
+}
+
+.chart-inline-swatch.line {
+    width: 18px;
+    height: 0;
+    border-top: 2px dashed currentColor;
+    border-radius: 0;
+    background: transparent;
+    border-color: inherit;
+}
+
+.chart-svg-canvas {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.row-grid canvas,
+.row-grid svg {
     display: block;
     width: 100% !important;
     height: auto !important;
@@ -726,7 +869,8 @@ tr:nth-child(even) {
     flex-direction: column;
     gap: 8px;
 }
-.chart-stack canvas {
+.chart-stack canvas,
+.chart-stack svg {
     max-height: 220px;
 }
 .spark-caption {
@@ -738,12 +882,20 @@ tr:nth-child(even) {
 @supports (display: grid) {
     .row-grid {
         display: grid;
-        grid-template-columns: 1.1fr 1fr 1fr 1fr;
+        grid-template-columns: minmax(300px, 0.95fr) minmax(360px, 1.25fr);
         grid-gap: 12px;
         align-items: stretch;
         margin: 8px 0 16px;
     }
     .row-grid > * { margin: 0; }
+    .row-grid > .omada-actions,
+    .row-grid > .omada-legend {
+        grid-column: 1;
+    }
+    .row-grid > .chart-item,
+    .row-grid > .chart-stack {
+        grid-column: 2;
+    }
 }
 
 /* Headings inside actions/legend blocks for consistency */
@@ -752,4 +904,41 @@ tr:nth-child(even) {
     font-size: 12px;
     font-weight: 600;
     color: #cfd8dc;
+}
+
+@media screen and (max-width: 1100px) {
+    .vega-page {
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+
+    .spark-strip > * {
+        width: 48%;
+    }
+}
+
+@media screen and (max-width: 720px) {
+    body {
+        font-size: 11pt;
+    }
+
+    .vega-page {
+        padding-left: 10px;
+        padding-right: 10px;
+    }
+
+    .omada-nav a {
+        width: 100%;
+    }
+
+    .spark-strip > *,
+    .row-grid > * {
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .omada-card .value {
+        font-size: 22px;
+    }
 }

@@ -1,0 +1,755 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>/* Vega Dark Theme Output Styles for pyRevit */
+/* Matches WindowBackground/Accent colors from WPF windows */
+
+body {
+    background-color: #0f0f12;
+    color: #F2F2F2;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 12pt;
+    height: 100%;
+    margin: 0 0 15px 0;
+    padding: 0;
+    padding-top: 8px;
+    scrollbar-arrow-color: #F0ABFF;
+    scrollbar-base-color: #111;
+    scrollbar-face-color: #333;
+    scrollbar-highlight-color: #F0ABFF;
+    scrollbar-shadow-color: #000;
+    scrollbar-track-color: #111;
+}
+
+/* Omada navigation bar */
+.omada-nav {
+    /* Sticky often fails in IE/WebBrowser; use static block */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #0a0a0a;
+    border-bottom: 1px solid #333;
+    .logsuccess {
+         background: rgba(174,235,255,0.15);
+         border-left: 4px solid #AEEBFF;
+         color: #AEEBFF;
+         padding: 8px;
+         margin: 4px 0;
+    }
+    padding: 8px 12px;
+    margin: 0 0 12px;
+}
+
+.omada-nav a {
+    color: #cfd8dc;
+    text-decoration: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.omada-nav a:hover {
+    background: #1a1a1a;
+    color: #e6e6e6;
+}
+
+.omada-nav a:active {
+    color: #F0ABFF;
+}
+
+/* Dashboard sections with anchors */
+.section {
+    padding: 16px 0;
+    margin: 8px 0;
+}
+
+.section h2 {
+    margin: 0 0 12px;
+    padding: 0;
+    font-size: 20px;
+    font-weight: 600;
+    color: #e6e6e6;
+    border-bottom: 1px solid #333;
+    padding-bottom: 8px;
+}
+
+.section a {
+    display: block;
+    /* Avoid offset tricks that confuse IE doc modes */
+    visibility: hidden;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    background: #111;
+}
+
+table, th, td {
+    border-bottom: 1px solid #444;
+    padding: 8px;
+}
+
+th {
+    background-color: #F0ABFF;
+    color: #000;
+    font-weight: 600;
+}
+
+tr:nth-child(odd) {
+    background-color: #0a0a0a;
+}
+
+tr:nth-child(even) {
+    background-color: #1a1a1a;
+}
+
+.entry {
+    margin-bottom: 4px;
+    margin-top: 4px;
+    padding-left: 8px;
+    padding-right: 8px;
+    word-wrap: break-word;
+}
+
+    .dashboardRectNormal {
+         background: linear-gradient(180deg, rgba(106,79,178,0.22), rgba(18,18,18,0.02));
+         border: 2px solid #6A4FB2;
+         font-size: 2.5em;
+         font-variant: all-small-caps;
+         margin: 4px;
+         padding: 12px;
+         color: #6A4FB2;
+         height: 100px;
+         width: 140px;
+         text-align: left;
+         font-weight: bold;
+         display: inline-table;
+         box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+         text-transform: uppercase;
+         border-radius: 6px;
+    }
+.errorentry {
+    background: rgba(255,75,191,0.12);
+    border-radius: 4px;
+    border-left: 4px solid #FF4BBF;
+    color: #FF4BBF;
+    margin-top: 12px;
+    padding: 10px;
+}
+
+.logdefault {
+    border-radius: 0;
+    padding: 6px;
+    background: #111;
+    margin: 2px 0;
+}
+
+.logsuccess {
+    background: rgba(174,235,255,0.15);
+    border-left: 4px solid #AEEBFF;
+    color: #AEEBFF;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+.logerror {
+    background: rgba(255,75,191,0.15);
+    border-left: 4px solid #FF4BBF;
+    color: #FF4BBF;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+.logwarning {
+    background: rgba(240,171,255,0.15);
+    border-left: 4px solid #F0ABFF;
+    color: #F0ABFF;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+.logcritical {
+    background: rgba(255,55,182,0.18);
+    border-left: 4px solid #FF37B6;
+    color: #FF37B6;
+    padding: 8px;
+    margin: 4px 0;
+    font-weight: bold;
+}
+    .unittestfail {
+         background: rgba(255,75,191,0.15);
+         border-left: 4px solid #FF4BBF;
+         color: #FF4BBF;
+         padding: 6px;
+    }
+
+.logdeprecate {
+    background: rgba(136,151,158,0.15);
+    border-left: 4px solid #88979E;
+    color: #88979E;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+.coreupdatewarn {
+    background: rgba(240,171,255,0.10);
+    border: 1px solid #F0ABFF;
+    border-radius: 6px;
+    color: #F0ABFF;
+    padding: 20px;
+    margin: 15px 0;
+}
+
+.inlinewait {
+    background: #222;
+    border-radius: 4px;
+    border: 1px solid #444;
+    color: #F2F2F2;
+    margin: 8px;
+    padding: 10px;
+    word-wrap: break-word;
+}
+
+.emoji {
+    height: 14pt;
+    margin: -4px 0 0 0;
+    vertical-align: middle;
+}
+
+.progressindicator {
+    background: #F0ABFF;
+    border: 0;
+    top: 0;
+    font-size: 4pt;
+    height: 8px;
+    position: fixed;
+    width: 100%;
+}
+
+.progressbar {
+    background: #AEEBFF;
+    border: 0;
+    font-size: 4pt;
+    height: 100%;
+    width: 1%;
+}
+
+.elementlink {
+    background-color: #F0ABFF;
+    border-radius: 4px;
+    color: #000;
+    display: inline-block;
+    height: 20px;
+    font-size: 11pt;
+    font-weight: 600;
+    margin: 3px;
+    padding: 4px 8px;
+    text-align: center;
+    text-decoration: none;
+    vertical-align: middle;
+}
+
+.elementlink:hover {
+    background-color: #AEEBFF;
+    color: #000;
+}
+
+.elementlink:visited {
+    background-color: #6A4FB2;
+    color: #000;
+}
+
+.code {
+    background: #1a1a1a;
+    border: 1px solid #444;
+    border-radius: 4px;
+    color: #F2F2F2;
+    font-family: 'Cascadia Code', 'Fira Code', Monaco, Consolas, 'Courier New', monospace;
+    line-height: 140%;
+    padding: 12px;
+    margin: 8px 0;
+}
+
+.nextpage {
+    page-break-after: always;
+}
+
+/* Test/unit styles */
+.unittest {
+    padding: 6px;
+    background: #111;
+    margin: 2px 0;
+}
+
+.unitteststart {
+    background: #2a2a2a;
+    border-left: 4px solid #F0ABFF;
+    padding: 8px;
+}
+
+.unittestokay {
+    background: rgba(174,235,255,0.15);
+    border-left: 4px solid #AEEBFF;
+    color: #AEEBFF;
+    padding: 6px;
+}
+
+.unittestfail {
+    background: rgba(255,75,191,0.15);
+    border-left: 4px solid #FF4BBF;
+    color: #FF4BBF;
+    padding: 6px;
+}
+
+.unittesterror {
+    background: rgba(255,55,182,0.18);
+    border-left: 4px solid #FF37B6;
+    color: #FF37B6;
+    padding: 6px;
+}
+
+/* Dashboard elements with dark theme */
+.dashboardRectNormal {
+    background: linear-gradient(180deg, rgba(106,79,178,0.22), rgba(18,18,18,0.02));
+    border: 2px solid #6A4FB2;
+    font-size: 2.5em;
+    font-variant: all-small-caps;
+    margin: 4px;
+    padding: 12px;
+    color: #6A4FB2;
+    height: 100px;
+    width: 140px;
+    text-align: left;
+    font-weight: bold;
+    display: inline-table;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    text-transform: uppercase;
+    border-radius: 6px;
+}
+
+.dashboardRectMediocre {
+    background: linear-gradient(180deg, rgba(174,235,255,0.20), rgba(18,18,18,0.02));
+    border: 2px solid #AEEBFF;
+    font-size: 2em;
+    font-variant: all-small-caps;
+    margin: 4px;
+    padding: 12px;
+    color: #AEEBFF;
+    height: 100px;
+    width: 140px;
+    text-align: left;
+    font-weight: bold;
+    display: inline-table;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    text-transform: uppercase;
+    border-radius: 6px;
+}
+
+.dashboardRectMediocre:hover {
+    background-color: #2a3a3f;
+}
+
+.dashboardRectCritical {
+    background: linear-gradient(180deg, rgba(255,75,191,0.24), rgba(18,18,18,0.02));
+    border: 2px solid #FF4BBF;
+    font-size: 2.5em;
+    margin: 4px;
+    padding: 12px;
+    color: #FF4BBF;
+    height: 100px;
+    width: 140px;
+    text-align: left;
+    font-weight: bold;
+    display: inline-table;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    text-transform: uppercase;
+    border-radius: 6px;
+}
+
+.dashboardRectCritical:hover {
+    background-color: #3f2a2a;
+}
+
+.dashboardSmall {
+    font-size: 0.4em;
+    font-weight: 600;
+}
+
+.dashboardCenter {
+    text-align: center;
+}
+
+.dashboardLink {
+    color: #F2F2F2;
+    text-decoration: none;
+    font-weight: normal;
+    padding: 0px;
+}
+
+.dashboardLink:hover {
+    color: #F0ABFF;
+    text-decoration: underline;
+    font-weight: normal;
+}
+
+.dashboardNoLink {
+    color: #F2F2F2;
+    text-decoration: none;
+    font-weight: normal;
+    padding: 0px;
+}
+
+.dashboardNoLink:hover {
+    color: #F0ABFF;
+    text-decoration: none;
+    font-weight: normal;
+}
+
+/* Vega custom output styles integration */
+.vega-out { 
+    font-family: 'Segoe UI', Arial, sans-serif; 
+    font-size: 12px; 
+    line-height: 1.4; 
+    color: #F2F2F2; 
+}
+
+.vega-out h3 { 
+    margin: 12px 0 6px; 
+    font-size: 14px; 
+    font-weight: 600; 
+    color: #F0ABFF; 
+}
+
+.vega-banner { 
+    padding: 10px 14px; 
+    border-radius: 6px; 
+    margin: 16px 0; 
+    font-weight: 600; 
+}
+
+.vega-banner.success { 
+    background: rgba(106,79,178,0.20); 
+    border: 1px solid #6A4FB2; 
+    color: #6A4FB2; 
+}
+
+.vega-banner.fail { 
+    background: rgba(255,75,191,0.20); 
+    border: 1px solid #FF4BBF; 
+    color: #FF4BBF; 
+}
+
+.vega-banner.info { 
+    background: rgba(174,235,255,0.20); 
+    border: 1px solid #AEEBFF; 
+    color: #AEEBFF; 
+}
+
+.vega-status-line { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    padding: 4px 8px; 
+    border-left: 4px solid #9E9E9E; 
+    background: #111; 
+    margin: 2px 0; 
+}
+
+.vega-status-line.pending { border-color: #9E9E9E; }
+.vega-status-line.active { border-color: #AEEBFF; }
+.vega-status-line.done { border-color: #6A4FB2; }
+.vega-status-line.fail { border-color: #FF4BBF; }
+
+.vega-status-label { 
+    min-width: 120px; 
+    font-weight: 600; 
+}
+
+.vega-table { 
+    border-collapse: collapse; 
+    margin: 10px 0; 
+}
+
+.vega-table th { 
+    text-align: left; 
+    padding: 4px 8px; 
+    background: #111; 
+    color: #F0ABFF; 
+    font-weight: 600; 
+    border-bottom: 1px solid #444; 
+}
+
+.vega-table td { 
+    padding: 4px 8px; 
+    border-bottom: 1px solid #444; 
+}
+
+.vega-badge { 
+    display: inline-block; 
+    padding: 2px 6px; 
+    border-radius: 4px; 
+    font-size: 11px; 
+    font-weight: 600; 
+}
+
+.vega-badge.pending { background: #9E9E9E; color: #000; }
+.vega-badge.active { background: #AEEBFF; color: #000; }
+.vega-badge.done { background: #6A4FB2; color: #000; }
+.vega-badge.fail { background: #FF4BBF; color: #000; }
+
+/* Card wrap container (for KPI rows) */
+.card-wrap {
+    margin: 10px 0 14px;
+}
+
+/* Omada-inspired dashboard cards */
+.omada-grid { 
+    display: flex; 
+    flex-wrap: wrap; 
+    gap: 10px; 
+    margin: 10px 0 14px; 
+}
+
+.omada-card { 
+    background: #121212; 
+    border: 1px solid #2a2a2a; 
+    border-radius: 10px; 
+    padding: 12px 14px; 
+    min-width: 180px; 
+    box-shadow: 0 2px 6px rgba(0,0,0,0.35); 
+}
+
+.omada-card:hover {
+    border-color: #AEEBFF;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.45);
+}
+
+.omada-card h4 { 
+    margin: 0 0 6px; 
+    font-size: 12px; 
+    font-weight: 600; 
+    color: #cfd8dc; 
+}
+
+.omada-card .value { 
+    font-size: 26px; 
+    font-weight: 700; 
+    color: #e6e6e6; 
+}
+
+.omada-card .sub { 
+    margin-top: 4px; 
+    font-size: 11px; 
+    color: #9aa5ad; 
+}
+
+.omada-card.info { border-left: 4px solid #AEEBFF; }
+.omada-card.warn { border-left: 4px solid #F0ABFF; }
+.omada-card.fail { border-left: 4px solid #CF66CF; }
+.omada-card.ok { border-left: 4px solid #6a4fb2; }
+
+.omada-card.info { background: linear-gradient(180deg, rgba(174,235,255,0.20), rgba(18,18,18,0.02)); }
+.omada-card.warn { background: linear-gradient(180deg, rgba(240,171,255,0.22), rgba(18,18,18,0.02)); }
+.omada-card.fail { background: linear-gradient(180deg, rgba(207,102,207,0.24), rgba(18,18,18,0.02)); }
+.omada-card.ok { background: linear-gradient(180deg, rgba(106,79,178,0.22), rgba(18,18,18,0.02)); }
+
+.omada-actions { 
+    background: #0f0f0f; 
+    border: 1px dashed #2a2a2a; 
+    border-radius: 8px; 
+    padding: 10px 12px; 
+    margin: 8px 0 16px; 
+}
+
+.omada-actions ul { 
+    margin: 6px 0 0; 
+}
+
+.omada-actions li { 
+    margin: 4px 0; 
+}
+
+/* Separate HTML legend */
+.omada-legend { 
+    background: #0f0f0f; 
+    border: 1px solid #2a2a2a; 
+    border-radius: 8px; 
+    padding: 8px 10px; 
+    margin: 8px 0 16px; 
+}
+.omada-legend h4 { 
+    margin: 0 0 6px; 
+    font-size: 14px; 
+    font-weight: 600; 
+    color: #cfd8dc; 
+}
+.omada-legend ul { 
+    list-style: none; 
+    padding: 0; 
+    margin: 0; 
+    /* Fallback layout for IE/WebBrowser: inline-block items */
+    font-size: 0; /* remove inline-block gaps */
+}
+.omada-legend li { 
+    /* Fallback: inline-block columns */
+    display: inline-block; 
+    vertical-align: top; 
+    width: 48%; 
+    margin: 3px 1%; 
+    font-size: 12px; 
+}
+.omada-legend li { 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+    width: auto; /* override fallback width when flex is supported */
+}
+.omada-legend .swatch { 
+    width: 12px; 
+    height: 12px; 
+    border-radius: 2px; 
+    display: inline-block; 
+}
+.omada-legend .lbl { 
+    color: #cfd8dc; 
+    font-size: 12px; 
+}
+
+/* Small multiples grid for charts */
+.omada-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-gap: 12px;
+    margin: 8px 0 16px;
+}
+.omada-charts canvas {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100%;
+    max-height: 160px;
+}
+
+/* Sparkline strip: responsive grid grouping compact line charts */
+/* Flexbox fallback for IE/WebBrowser */
+.spark-strip {
+    /* Inline-block fallback for older IE document modes */
+    font-size: 0; /* collapse inline-block gaps */
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-wrap: wrap;
+    flex-wrap: wrap;
+    margin: 8px 0 12px;
+}
+.spark-strip > * {
+    /* Fallback: inline-block columns */
+    display: inline-block;
+    vertical-align: top;
+    width: 24%;
+    margin: 4px 0.5%;
+    box-sizing: border-box;
+    /* Flex sizing when supported */
+    -ms-flex: 1 1 180px;
+    flex: 1 1 180px;
+}
+.spark-strip canvas {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 70px; /* keep sparklines compact */
+}
+/* Prefer CSS Grid where supported */
+@supports (display: grid) {
+    .spark-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        grid-gap: 8px;
+        align-items: start;
+        margin: 8px 0 12px;
+    }
+    .spark-strip > * { margin: 0; }
+}
+
+/* Four-column row grid (Actions, Legend, Chart, Chart) */
+/* Flexbox fallback for IE/WebBrowser */
+.row-grid {
+    /* Inline-block fallback for older IE document modes */
+    font-size: 0; /* collapse inline-block gaps */
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-wrap: wrap;
+    flex-wrap: wrap;
+    align-items: stretch;
+    margin: 8px 0 16px;
+}
+.row-grid > * {
+    /* Fallback: inline-block columns */
+    display: inline-block;
+    vertical-align: top;
+    /* Safer fallback in IE: two columns to prevent overlap */
+    width: 48%;
+    margin: 6px 1%;
+    box-sizing: border-box;
+    /* Reset font-size from parent (row-grid sets 0 to collapse gaps) */
+    font-size: 12px;
+    /* Flex sizing when supported */
+    -ms-flex: 1 1 240px;
+    flex: 1 1 240px;
+    /* Make inner layout stack vertically */
+    display: -ms-flexbox;
+    display: flex;
+    -ms-flex-direction: column;
+    flex-direction: column;
+}
+.row-grid .omada-actions {
+    /* Make Actions column slightly wider */
+    width: 28%;
+    -ms-flex: 1.1 1 260px;
+    flex: 1.1 1 260px;
+}
+.chart-item {
+    margin: 4px 0;
+    display: block;
+    width: 100%;
+}
+.chart-item canvas {
+    max-width: 100%;
+}
+.row-grid canvas {
+    display: block;
+    width: 100% !important;
+    height: auto !important;
+    max-height: 220px;
+}
+.chart-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.chart-stack canvas {
+    max-height: 220px;
+}
+.spark-caption {
+    margin-top: 2px;
+    font-size: 10px;
+    color: #9aa5ad;
+}
+/* Prefer CSS Grid where supported */
+@supports (display: grid) {
+    .row-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr 1fr 1fr;
+        grid-gap: 12px;
+        align-items: stretch;
+        margin: 8px 0 16px;
+    }
+    .row-grid > * { margin: 0; }
+}
+
+/* Headings inside actions/legend blocks for consistency */
+.omada-actions h4, .omada-legend h4 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cfd8dc;
+}</style><script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script></head><body><div class="section"><a id="summary"></a><h2>Summary</h2><div class="card-wrap"><div class="omada-grid"><div class="omada-card warn"><h4>Warnings</h4><div class="value">134</div><div class="sub"></div></div><div class="omada-card info"><h4>Links</h4><div class="value">14</div><div class="sub"></div></div><div class="omada-card info"><h4>Views</h4><div class="value">225</div><div class="sub"></div></div></div></div><div class="spark-strip"><div class='chart-item'><canvas id='chart17685995219841'></canvas><script>var ctx=document.getElementById('chart17685995219841').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "line", "data": {"labels": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "datasets": [{"label": "Model Size", "data": [50, 55, 60, 58, 62, 65, 63, 66, 68, 70], "backgroundColor": "#AEEBFF", "borderColor": "#AEEBFF", "fill": false, "pointRadius": 0}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 3.0, "layout": {"padding": {"left": 0, "right": 0, "top": 0, "bottom": 0}}, "title": {"display": false, "text": "", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"display": false}], "yAxes": [{"display": false}]}}});</script><div class='spark-caption'>Model Size</div></div><div class='chart-item'><canvas id='chart17685995219842'></canvas><script>var ctx=document.getElementById('chart17685995219842').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "line", "data": {"labels": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "datasets": [{"label": "Warnings", "data": [40, 42, 45, 44, 48, 50, 49, 52, 53, 55], "backgroundColor": "#AEEBFF", "borderColor": "#AEEBFF", "fill": false, "pointRadius": 0}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 3.0, "layout": {"padding": {"left": 0, "right": 0, "top": 0, "bottom": 0}}, "title": {"display": false, "text": "", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"display": false}], "yAxes": [{"display": false}]}}});</script><div class='spark-caption'>Warnings</div></div><div class='chart-item'><canvas id='chart17685995219853'></canvas><script>var ctx=document.getElementById('chart17685995219853').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "line", "data": {"labels": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "datasets": [{"label": "Views", "data": [120, 130, 140, 135, 145, 150, 155, 160, 165, 170], "backgroundColor": "#AEEBFF", "borderColor": "#AEEBFF", "fill": false, "pointRadius": 0}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 3.0, "layout": {"padding": {"left": 0, "right": 0, "top": 0, "bottom": 0}}, "title": {"display": false, "text": "", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"display": false}], "yAxes": [{"display": false}]}}});</script><div class='spark-caption'>Views</div></div><div class='chart-item'><canvas id='chart17685995219854'></canvas><script>var ctx=document.getElementById('chart17685995219854').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "line", "data": {"labels": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "datasets": [{"label": "Links", "data": [4, 5, 6, 6, 7, 7, 8, 8, 9, 10], "backgroundColor": "#AEEBFF", "borderColor": "#AEEBFF", "fill": false, "pointRadius": 0}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 3.0, "layout": {"padding": {"left": 0, "right": 0, "top": 0, "bottom": 0}}, "title": {"display": false, "text": "", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"display": false}], "yAxes": [{"display": false}]}}});</script><div class='spark-caption'>Links</div></div></div></div><div class="section"><a id="warnings"></a><h2>Warnings</h2><div class="row-grid"><div class="omada-actions"><h4>Actions</h4><ul><li>Resolve critical categories first.</li><li>Filter by type and fix highest frequency.</li></ul></div><div class="omada-legend"><h4>Legend</h4><ul><li><span class="swatch" style="background:#AEEBFF"></span><span class="lbl">Overlaps</span></li><li><span class="swatch" style="background:#6A4FB2"></span><span class="lbl">Duplicates</span></li><li><span class="swatch" style="background:#F0ABFF"></span><span class="lbl">Off-Axis</span></li><li><span class="swatch" style="background:#FF4BBF"></span><span class="lbl">Unconstrained</span></li><li><span class="swatch" style="background:#88979E"></span><span class="lbl">Ambiguous</span></li><li><span class="swatch" style="background:transparent;border:2px dashed #F0ABFF"></span><span class="lbl">Target (50)</span></li></ul></div><div class='chart-item'><canvas id='chart17685995219855'></canvas><script>var ctx=document.getElementById('chart17685995219855').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "doughnut", "data": {"labels": ["Overlaps", "Duplicates", "Off-Axis", "Unconstrained", "Ambiguous"], "datasets": [{"label": "Series", "data": [42, 35, 27, 18, 12], "backgroundColor": ["#AEEBFF", "#6A4FB2", "#F0ABFF", "#FF4BBF", "#88979E"], "borderColor": "#141414", "borderWidth": 1, "hoverBorderColor": "#e0e0e0"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Warning Count by Type", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"ticks": {"autoSkip": true, "maxRotation": 0, "minRotation": 0, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}], "yAxes": [{"ticks": {"autoSkip": true, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}]}}});</script></div><div class='chart-item'><canvas id='chart17685995219856'></canvas><script>var ctx=document.getElementById('chart17685995219856').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "horizontalBar", "data": {"labels": ["Overlaps", "Duplicates", "Off-Axis", "Unconstrained", "Ambiguous"], "datasets": [{"label": "Count", "data": [42, 35, 27, 18, 12], "backgroundColor": "#6A4FB2"}, {"type": "line", "label": "Target", "data": [50.0, 50.0, 50.0, 50.0, 50.0], "fill": false, "borderColor": "#F0ABFF", "backgroundColor": "rgba(0,0,0,0)", "borderWidth": 2, "pointRadius": 0, "borderDash": [6, 4], "showLine": true, "spanGaps": true, "order": 99, "yAxisID": "y-axis-0", "xAxisID": "x-axis-0"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.2, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Warnings by Type (Ranked)", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": true, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "fontSize": 10, "maxTicksLimit": 5}}], "yAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "fontSize": 10, "maxTicksLimit": 5}}]}, "elements": {"rectangle": {"borderSkipped": "left"}, "line": {"tension": 0}}, "barPercentage": 0.7, "categoryPercentage": 0.7}});</script></div></div></div><div class="section"><a id="optimization"></a><h2>Optimization</h2><div class="card-wrap"><div class="omada-grid"><div class="omada-card info"><h4>Total Size (MB)</h4><div class="value">1510</div><div class="sub">Components sum</div></div><div class="omada-card fail"><h4>Largest Component</h4><div class="value">520</div><div class="sub">Links</div></div><div class="omada-card fail"><h4>Heavy Components</h4><div class="value">5</div><div class="sub">&gt;=100MB</div></div><div class="omada-card fail"><h4>Hidden Views (MB)</h4><div class="value">70</div><div class="sub">Reduce where possible</div></div></div></div><div class="row-grid"><div class="omada-actions"><h4>Actions</h4><ul><li>Audit and unload stale links</li><li>Purge unused families</li><li>Consolidate Enscape assets and proxies</li></ul></div><div class="omada-legend"><h4>Components</h4><ul><li><span class="swatch" style="background:#AEEBFF"></span><span class="lbl">Links</span></li><li><span class="swatch" style="background:#6A4FB2"></span><span class="lbl">Families</span></li><li><span class="swatch" style="background:#F0ABFF"></span><span class="lbl">Groups</span></li><li><span class="swatch" style="background:#FF4BBF"></span><span class="lbl">3D Views</span></li><li><span class="swatch" style="background:#88979E"></span><span class="lbl">Views (Hidden)</span></li><li><span class="swatch" style="background:#AEEBFF"></span><span class="lbl">Analytical Model</span></li><li><span class="swatch" style="background:#6A4FB2"></span><span class="lbl">Materials</span></li><li><span class="swatch" style="background:#F0ABFF"></span><span class="lbl">Enscape Assets</span></li></ul></div><div class='chart-item'><canvas id='chart17685995219857'></canvas><script>var ctx=document.getElementById('chart17685995219857').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "bar", "data": {"labels": ["Links", "Families", "Groups", "3D Views", "Views (Hidden)", "Analytical Model", "Materials", "Enscape Assets"], "datasets": [{"label": "Size", "data": [520, 360, 130, 95, 70, 55, 100, 180], "backgroundColor": ["#AEEBFF", "#6A4FB2", "#F0ABFF", "#FF4BBF", "#88979E", "#AEEBFF", "#6A4FB2", "#F0ABFF"]}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Component File Sizes (MB)", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": true, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "maxRotation": 0, "fontSize": 11, "maxTicksLimit": 6}}], "yAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "fontSize": 11, "maxTicksLimit": 6}}]}, "elements": {"rectangle": {"borderSkipped": "left"}}, "barPercentage": 0.7, "categoryPercentage": 0.7}});</script></div><div class='chart-item'><canvas id='chart17685995219858'></canvas><script>var ctx=document.getElementById('chart17685995219858').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "doughnut", "data": {"labels": ["Links", "Families", "Groups", "3D Views", "Views (Hidden)", "Analytical Model", "Materials", "Enscape Assets"], "datasets": [{"label": "Series", "data": [520, 360, 130, 95, 70, 55, 100, 180], "backgroundColor": ["#AEEBFF", "#6A4FB2", "#F0ABFF", "#FF4BBF", "#88979E", "#AEEBFF", "#6A4FB2", "#F0ABFF"], "borderColor": "#141414", "borderWidth": 1, "hoverBorderColor": "#e0e0e0"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Size Share", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"ticks": {"autoSkip": true, "maxRotation": 0, "minRotation": 0, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}], "yAxes": [{"ticks": {"autoSkip": true, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}]}}});</script></div></div></div><div class="section"><a id="links"></a><h2>Links</h2><div class="row-grid"><div class="omada-actions"><h4>Actions</h4><ul><li>Pin host links; minimize overlays.</li><li>Unload unused links.</li></ul></div><div class="omada-legend"><h4>Legend</h4><ul><li><span class="swatch" style="background:#AEEBFF"></span><span class="lbl">Host</span></li><li><span class="swatch" style="background:#6A4FB2"></span><span class="lbl">Overlay</span></li></ul></div><div class='chart-item'><canvas id='chart17685995219859'></canvas><script>var ctx=document.getElementById('chart17685995219859').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "doughnut", "data": {"labels": ["Host", "Overlay"], "datasets": [{"label": "Series", "data": [8, 6], "backgroundColor": ["#AEEBFF", "#6A4FB2"], "borderColor": "#141414", "borderWidth": 1, "hoverBorderColor": "#e0e0e0"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Link Modes", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"ticks": {"autoSkip": true, "maxRotation": 0, "minRotation": 0, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}], "yAxes": [{"ticks": {"autoSkip": true, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}]}}});</script></div><div class='chart-item'><canvas id='chart176859952198510'></canvas><script>var ctx=document.getElementById('chart176859952198510').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "horizontalBar", "data": {"labels": ["<7d", "7-30d", "30-90d", ">90d"], "datasets": [{"label": "Count", "data": [2, 4, 5, 3], "backgroundColor": "#6A4FB2"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Link Ages (Buckets)", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": true, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "fontSize": 10, "maxTicksLimit": 5}}], "yAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "fontSize": 10, "maxTicksLimit": 5}}]}, "barPercentage": 0.7, "categoryPercentage": 0.7}});</script></div></div></div><div class="section"><a id="views"></a><h2>Views</h2><div class="row-grid"><div class="omada-actions"><h4>Actions</h4><ul><li>Place key views on sheets.</li><li>Reduce not-on-sheet views.</li></ul></div><div class="omada-legend"><h4>Legend</h4><ul><li><span class="swatch" style="background:#6A4FB2"></span><span class="lbl">On Sheets</span></li><li><span class="swatch" style="background:#F0ABFF"></span><span class="lbl">Not on Sheets</span></li></ul></div><div class='chart-item'><canvas id='chart176859952198511'></canvas><script>var ctx=document.getElementById('chart176859952198511').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "bar", "data": {"labels": ["Arch", "Str", "MEP"], "datasets": [{"label": "On Sheets", "data": [60, 50, 40], "backgroundColor": "#6A4FB2"}, {"label": "Not on Sheets", "data": [20, 25, 30], "backgroundColor": "#F0ABFF"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Views by Discipline & Placement", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": true, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"stacked": true, "gridLines": {"color": "#333", "borderDash": [4, 2]}}], "yAxes": [{"stacked": true, "gridLines": {"color": "#333", "borderDash": [4, 2]}}]}}});</script></div><div class='chart-item'><canvas id='chart176859952198512'></canvas><script>var ctx=document.getElementById('chart176859952198512').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "doughnut", "data": {"labels": ["Ready", "Needs Work"], "datasets": [{"label": "Series", "data": [140, 75], "backgroundColor": ["#AEEBFF", "#FF4BBF"], "borderColor": "#141414", "borderWidth": 1, "hoverBorderColor": "#e0e0e0"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Readiness", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"ticks": {"autoSkip": true, "maxRotation": 0, "minRotation": 0, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}], "yAxes": [{"ticks": {"autoSkip": true, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}]}}});</script></div></div></div><div class="section"><a id="elements"></a><h2>Elements</h2><div class="row-grid"><div class="omada-actions"><h4>Actions</h4><ul><li>Reduce heavy materials and families.</li><li>Consolidate groups and assets.</li></ul></div><div class="omada-legend"><h4>Legend</h4><ul><li><span class="swatch" style="background:#6A4FB2"></span><span class="lbl">Primary</span></li><li><span class="swatch" style="background:#AEEBFF"></span><span class="lbl">Secondary</span></li></ul></div><div class='chart-item'><canvas id='chart176859952198513'></canvas><script>var ctx=document.getElementById('chart176859952198513').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "doughnut", "data": {"labels": ["Materials", "Families", "Groups"], "datasets": [{"label": "Series", "data": [100, 360, 85], "backgroundColor": ["#AEEBFF", "#6A4FB2", "#F0ABFF"], "borderColor": "#141414", "borderWidth": 1, "hoverBorderColor": "#e0e0e0"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Elements Breakdown", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"ticks": {"autoSkip": true, "maxRotation": 0, "minRotation": 0, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}], "yAxes": [{"ticks": {"autoSkip": true, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}]}}});</script></div><div class='chart-item'><canvas id='chart176859952198514'></canvas><script>var ctx=document.getElementById('chart176859952198514').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "horizontalBar", "data": {"labels": ["Materials", "Families", "Groups", "3D Views", "Schedules"], "datasets": [{"label": "Count", "data": [100, 360, 85, 95, 70], "backgroundColor": "#6A4FB2"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Top Categories (Ranked)", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": true, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "fontSize": 10, "maxTicksLimit": 5}}], "yAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "fontSize": 10, "maxTicksLimit": 5}}]}, "barPercentage": 0.7, "categoryPercentage": 0.7}});</script></div></div></div><div class="section"><a id="worksets"></a><h2>Worksets</h2><div class="row-grid"><div class="omada-actions"><h4>Actions</h4><ul><li>Deactivate inactive worksets.</li><li>Review view-only access.</li></ul></div><div class="omada-legend"><h4>Legend</h4><ul><li><span class="swatch" style="background:#6A4FB2"></span><span class="lbl">Active</span></li><li><span class="swatch" style="background:#AEEBFF"></span><span class="lbl">Inactive</span></li></ul></div><div class='chart-item'><canvas id='chart176859952198515'></canvas><script>var ctx=document.getElementById('chart176859952198515').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "doughnut", "data": {"labels": ["Active", "Inactive"], "datasets": [{"label": "Series", "data": [12, 7], "backgroundColor": ["#6A4FB2", "#AEEBFF"], "borderColor": "#141414", "borderWidth": 1, "hoverBorderColor": "#e0e0e0"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Workset Activity", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": false, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"ticks": {"autoSkip": true, "maxRotation": 0, "minRotation": 0, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}], "yAxes": [{"ticks": {"autoSkip": true, "fontSize": 10, "padding": 2, "maxTicksLimit": 5}}]}}});</script></div><div class='chart-item'><canvas id='chart176859952198516'></canvas><script>var ctx=document.getElementById('chart176859952198516').getContext('2d');try{if(window.Chart&&Chart.defaults&&Chart.defaults.global){var d=Chart.defaults.global;d.defaultFontFamily='Segoe UI, Arial, sans-serif';d.defaultFontColor='#cfd8dc';d.defaultFontSize=10;}}catch(e){}var chart=new Chart(ctx, {"type": "horizontalBar", "data": {"labels": ["Active", "Inactive", "View-Only", "Read-Only"], "datasets": [{"label": "Count", "data": [12, 4, 3, 6], "backgroundColor": "#6A4FB2"}]}, "options": {"responsive": true, "tooltips": {"enabled": true, "intersect": true, "backgroundColor": "rgba(0,0,0,0.85)", "displayColors": true, "caretSize": 6, "titleFontSize": 11, "bodyFontSize": 10, "footerFontSize": 9}, "maintainAspectRatio": false, "aspectRatio": 2.1, "layout": {"padding": {"left": 6, "right": 12, "top": 2, "bottom": 2}}, "title": {"display": true, "text": "Top Worksets (Ranked)", "fontSize": 14, "fontColor": "#e6e6e6", "fontStyle": "bold", "position": "top", "fullWidth": true, "padding": 8}, "legend": {"display": true, "position": "right", "fullWidth": false, "labels": {"fontColor": "#cfd8dc", "boxWidth": 10, "padding": 8, "fontSize": 10, "usePointStyle": true}}, "scales": {"xAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "fontSize": 10, "maxTicksLimit": 5}}], "yAxes": [{"gridLines": {"color": "#333", "borderDash": [4, 2]}, "ticks": {"autoSkip": true, "fontSize": 10, "maxTicksLimit": 5}}]}, "barPercentage": 0.7, "categoryPercentage": 0.7}});</script></div></div></div></body></html>

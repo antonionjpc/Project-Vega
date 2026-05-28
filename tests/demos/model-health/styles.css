@@ -1,0 +1,4 @@
+/* Demo-only typography overrides; prefer runtime stylesheet for output */
+h2 { color: #F0ABFF; }
+.vega-table table { width: 100%; }
+.vega-table th, .vega-table td { padding: 6px 8px; }

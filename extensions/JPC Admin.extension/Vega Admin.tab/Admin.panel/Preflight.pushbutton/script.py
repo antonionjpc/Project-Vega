@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 
 """Run preflight checks on current model (refactored with styled WPF window)."""
-# pylint: disable=import-error,invalid-name,broad-except,superfluous-parens,unused-argument
+# pylint: disable=invalid-name,broad-except,superfluous-parens,unused-argument
 import os
 from pyrevit import preflight
 from pyrevit import forms
@@ -13,10 +13,15 @@ try:
     from ui.output_style import ensure_css, banner, status  # type: ignore
 except Exception:  # pragma: no cover - fallback paths
     def ensure_css(_=None):
+        """Fallback no-op when shared output styling is unavailable."""
         return
+
     def banner(_output, text, kind='info'):
+        """Fallback banner renderer using markdown only."""
         _output.print_md('**[%s]** %s' % (kind.upper(), text))
+
     def status(_output, label, value, kind='pending'):
+        """Fallback status renderer using markdown only."""
         _output.print_md('*%s:* %s (%s)' % (label, value, kind.upper()))
 
 # Attempt to import shared VegaWpfBase utilities (drag, close, etc.)
@@ -44,6 +49,74 @@ except Exception:
 
 logger = script.get_logger()
 output = script.get_output()
+
+
+def _check_label(check):
+    return getattr(check, 'name', None) or str(check)
+
+
+def _extension_root_dir():
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+
+
+def _checks_dir():
+    return os.path.join(_extension_root_dir(), 'checks')
+
+
+def _extension_label():
+    return os.path.splitext(os.path.basename(_extension_root_dir()))[0]
+
+
+def _expected_check_scripts():
+    checks_dir = _checks_dir()
+    try:
+        return sorted(
+            os.path.join(checks_dir, item)
+            for item in os.listdir(checks_dir)
+            if item.lower().endswith('_check.py')
+        )
+    except Exception:
+        return []
+
+
+def _normalize_path(path):
+    return os.path.normcase(os.path.normpath(path or ''))
+
+
+def _load_extension_checks():
+    checks_dir = _normalize_path(_checks_dir())
+    expected_scripts = _expected_check_scripts()
+    expected_set = set(_normalize_path(path) for path in expected_scripts)
+    local_checks = []
+
+    for check in preflight.get_all_preflight_checks():
+        script_path = _normalize_path(getattr(check, 'script_path', None))
+        if script_path and os.path.dirname(script_path) == checks_dir:
+            local_checks.append(check)
+
+    local_checks.sort(key=lambda check: _check_label(check).lower())
+    loaded_set = set(_normalize_path(getattr(check, 'script_path', None)) for check in local_checks)
+    missing_scripts = [path for path in expected_scripts if _normalize_path(path) in expected_set - loaded_set]
+    return local_checks, missing_scripts
+
+
+def _run_preflight(check):
+    """Run a selected preflight check inside the shared styled report shell."""
+    check_name = _check_label(check)
+    ensure_css(output)
+
+    banner(output, 'Running Preflight: {}'.format(check_name), kind='info')
+    try:
+        logger.debug('Running preflight: {}'.format(check))
+        preflight.run_preflight_check(check, doc=HOST_APP.doc, output=output)
+        status(output, 'Result', check_name, kind='done')
+        banner(output, 'Preflight Complete: {}'.format(check_name), kind='success')
+        return True
+    except Exception as ex:
+        logger.error('Error running preflight check | {}'.format(ex))
+        status(output, 'Result', 'Failed: {}'.format(ex), kind='fail')
+        banner(output, 'Preflight Failed: {}'.format(check_name), kind='fail')
+        raise
 
 
 class PreflightWindow(forms.WPFWindow, VegaWpfBase):
@@ -89,6 +162,7 @@ class PreflightWindow(forms.WPFWindow, VegaWpfBase):
 
     def _apply_accent_styles(self):
         """Apply accent background to Run button with safe fallback.
+
         If AccentActive resource exists, use it; otherwise apply #F0ABFF.
         """
         try:
@@ -173,12 +247,10 @@ class PreflightWindow(forms.WPFWindow, VegaWpfBase):
             forms.alert('Select a preflight check first.')
             return
         try:
-            logger.debug('Running preflight: {}'.format(sel))
-            preflight.run_preflight_check(sel, doc=HOST_APP.doc, output=output)
+            _run_preflight(sel)
             if hasattr(self, 'StatusText'):
-                self.StatusText.Text = 'Completed: {}'.format(getattr(sel, 'name', str(sel)))
+                self.StatusText.Text = 'Completed: {}'.format(_check_label(sel))
         except Exception as ex:
-            logger.error('Error running preflight check | {}'.format(ex))
             if hasattr(self, 'StatusText'):
                 self.StatusText.Text = 'Failed: {}'.format(ex)
             forms.alert('Check failed. See log for details.')
@@ -191,7 +263,7 @@ def launch_preflight_window():
     (name only) to give quick visibility into available items.
     """
     try:
-        checks = preflight.get_all_preflight_checks()
+        checks, missing_scripts = _load_extension_checks()
         if not checks:
             forms.alert('No valid preflight checks found.', exitscript=True)
             return
@@ -201,11 +273,19 @@ def launch_preflight_window():
         return
     # Styled intro output
     ensure_css(output)
-    banner(output, 'Preflight Checks Loaded: {}'.format(len(checks)), kind='info')
+    banner(
+        output,
+        '{} Preflight Checks Loaded: {}'.format(_extension_label(), len(checks)),
+        kind='info'
+    )
     for c in checks:
         # Use name attribute if present; fallback to string
-        cname = getattr(c, 'name', None) or str(c)
+        cname = _check_label(c)
         status(output, 'Check', cname, kind='pending')
+    for missing_script in missing_scripts:
+        missing_name = os.path.splitext(os.path.basename(missing_script))[0]
+        logger.error('Skipped preflight check during discovery | {}'.format(missing_script))
+        status(output, 'Skipped', missing_name, kind='fail')
     # Attempt new styled window
     xaml = script.get_bundle_file('PreflightWindow.xaml')
     if not os.path.exists(xaml):
@@ -236,12 +316,8 @@ def _legacy_picker(checks):
     )
     if selected:
         try:
-            logger.debug('Running: {}'.format(selected))
-            preflight.run_preflight_check(selected, doc=HOST_APP.doc, output=output)
-            status(output, 'Result', getattr(selected, 'name', str(selected)), kind='done')
-        except Exception as ex:
-            logger.error('Error running preflight check | {}'.format(ex))
-            status(output, 'Result', 'Failed: {}'.format(ex), kind='fail')
+            _run_preflight(selected)
+        except Exception:
             forms.alert('Check failed to run. See log for details.')
 
 
