@@ -658,7 +658,7 @@ def inline_horizontal_bar_with_target_html(title, labels, series_label, data, ta
             legend.insert(0, {"label": series_label, "color": palette[0] if palette else "#6A4FB2"})
     return _svg_chart_html(title, "".join(svg), legend_items=legend)
 
-def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,255,0.35)", show_legend=True, x_axis_label="Rank", y_axis_label="Count"):
+def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,255,0.35)", show_legend=True, x_axis_label="Rank", y_axis_label="Count", point_labels=None):
     """Render a bubble chart inline using provided points [{x, y, r}]."""
     normalized = []
     for point in list(points or []):
@@ -683,6 +683,8 @@ def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,25
     x_values = [point["x"] for point in normalized]
     y_values = [point["y"] for point in normalized]
     r_values = [point["r"] for point in normalized]
+    bubble_colors = _repeat_colors(color, len(normalized))
+    bubble_labels = list(point_labels or [])
     x_min = min([0.0] + x_values)
     x_max = max([1.0] + x_values)
     y_min = min([0.0] + y_values)
@@ -706,17 +708,26 @@ def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,25
         svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='10'>{3}</text>".format(x_grid, plot_top + plot_height + 18.0, _TICK_LABEL_COLOR, _format_number(x_value)))
     svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='1.4'/>".format(plot_left, plot_top + plot_height, plot_left + plot_width, _AXIS_LINE_COLOR))
     svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='1.4'/>".format(plot_left, plot_top, plot_top + plot_height, _AXIS_LINE_COLOR))
-    for point in normalized:
+    for index, point in enumerate(normalized):
         x_pos = plot_left + ((point["x"] - x_min) / float(x_max - x_min)) * plot_width
         y_pos = plot_top + ((y_max - point["y"]) / float(y_max - y_min)) * plot_height
         radius = 6.0 + ((point["r"] / float(max_radius)) * 22.0 if max_radius else 0.0)
-        svg.append("<circle cx='{0}' cy='{1}' r='{2}' fill='{3}' stroke='{4}' stroke-width='1.5'/>".format(x_pos, y_pos, radius, _rgba_fill(color, 0.35), color or "#AEEBFF"))
+        point_color = bubble_colors[index] if index < len(bubble_colors) else (color or "#AEEBFF")
+        svg.append("<circle cx='{0}' cy='{1}' r='{2}' fill='{3}' stroke='{4}' stroke-width='1.5'/>".format(x_pos, y_pos, radius, _rgba_fill(point_color, 0.35), point_color or "#AEEBFF"))
     svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='11' font-weight='600'>{3}</text>".format(plot_left + (plot_width / 2.0), height - 6.0, _AXIS_LABEL_COLOR, _escape_html_text(x_axis_label)))
     svg.append("<text x='18' y='{0}' text-anchor='middle' fill='{1}' font-size='11' font-weight='600' transform='rotate(-90 18 {0})'>{2}</text>".format(plot_top + (plot_height / 2.0), _AXIS_LABEL_COLOR, _escape_html_text(y_axis_label)))
     svg.append("</svg>")
     legend = None
     if show_legend:
-        legend = [{"label": series_label or "Series", "color": color or "#AEEBFF"}]
+        if bubble_labels:
+            legend = []
+            for index, label in enumerate(bubble_labels):
+                legend.append({
+                    "label": label,
+                    "color": bubble_colors[index] if index < len(bubble_colors) else (color or "#AEEBFF"),
+                })
+        else:
+            legend = [{"label": series_label or "Series", "color": bubble_colors[0] if bubble_colors else (color or "#AEEBFF")}]
     return _svg_chart_html(title, "".join(svg), legend_items=legend)
 
 

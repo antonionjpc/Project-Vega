@@ -103,7 +103,7 @@ def _ensure_ui_imports():
         def inline_horizontal_bar_with_target_html(title, labels, y_label, values, target, color="#6A4FB2", target_color="#F0ABFF", show_legend=True):
             return "<div class='chart hbar-target' data-title='{}'></div>".format(title or "")
 
-        def inline_bubble_chart_html(title, series_label, points, color="#6A4FB2", show_legend=True):
+        def inline_bubble_chart_html(title, series_label, points, color="#6A4FB2", show_legend=True, x_axis_label="Rank", y_axis_label="Count", point_labels=None):
             return "<div class='chart bubble' data-title='{}'></div>".format(title or "")
 
         def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True):
@@ -1570,19 +1570,17 @@ def checkModel(doc, output):
         top_pairs = top_pairs[:10]
         top_labels = [p[0] for p in top_pairs]
         top_values = [p[1] for p in top_pairs]
-        topCategoryTres = _practical_target(
-            40,
-            1.5,
-            0.0,
-            0.35,
-            0.45,
-            minimum=75,
-        )
+        topCategoryTres = 75
         if top_labels:
             try:
-                topCategoryTres = max(topCategoryTres, int(round((elementCount / float(max(6.0, len(graphCatHeadings) * 1.4))) * 0.55)))
+                category_count = max(1, len(graphCatHeadings))
+                total_categorized_elements = float(sum(catSet) or 0)
+                average_category_load = (total_categorized_elements / float(category_count)) if total_categorized_elements else 0.0
+                dominance_multiplier = 1.25 + min(0.65, category_count / 25.0)
+                structural_buffer = (practical_file_size_mb * 0.18) + (viewCount * 0.12) + (sheetCount * 0.16)
+                topCategoryTres = int(round(max(60.0, (average_category_load * dominance_multiplier) + structural_buffer)))
             except Exception:
-                pass
+                topCategoryTres = 75
         output.print_html("<div class='section' id='elements'><h2>Elements</h2></div>")
         
         # KPI cards (expand to include top share and generic models)
@@ -1627,9 +1625,9 @@ def checkModel(doc, output):
             col3.append(inline_doughnut_chart_html("By Category", top_labels, top_values, colors=elem_colors, show_legend=False))
             try:
                 maxv = max(top_values) if top_values else 1
-                points = [{"x": i+1, "y": v, "r": int(((v/float(maxv)) ** 0.5) * 24 + 6)} for i, v in enumerate(top_values)]
+                points = [{"x": i+1, "y": v, "r": int((v / float(maxv)) * 24 + 6)} for i, v in enumerate(top_values)]
                 if 'inline_bubble_chart_html' in globals() and inline_bubble_chart_html:
-                    col3.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color="#6A4FB2", show_legend=True, x_axis_label="Category Rank", y_axis_label="Element Count"))
+                    col3.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color=elem_colors, show_legend=True, x_axis_label="Category Rank", y_axis_label="Element Count", point_labels=top_labels))
             except Exception:
                 pass
             grid.append("<div class='chart-stack'>" + "".join(col3) + "</div>")
