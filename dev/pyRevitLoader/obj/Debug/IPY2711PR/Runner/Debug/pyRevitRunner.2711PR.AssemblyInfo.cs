@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyCopyrightAttribute("Copyright © 2014-2024")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("2022.2.7.11")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("2022.2.7.11+c32ebe87165acf4b5907f8dda758274fdef372b0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("2022.2.7.11+da211e40ef9ce7f26783a0edb524a5168b521a01")]
 [assembly: System.Reflection.AssemblyProductAttribute("pyRevitRunner")]
 [assembly: System.Reflection.AssemblyTitleAttribute("pyRevitRunner")]
 [assembly: System.Reflection.AssemblyVersionAttribute("2022.2.7.11")]
