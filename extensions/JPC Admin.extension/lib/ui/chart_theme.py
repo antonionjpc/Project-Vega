@@ -29,6 +29,7 @@ _BORDER_COLOR = "#141414"
 _HOVER_BORDER_COLOR = "#e0e0e0"
 _CHARTJS_VERSION = "2.8.0"
 _GRID_LINE_COLOR = "rgba(255,255,255,0.18)"
+_MINOR_GRID_LINE_COLOR = "rgba(255,255,255,0.09)"
 _AXIS_LINE_COLOR = "rgba(255,255,255,0.32)"
 _TICK_LABEL_COLOR = "#dce5ea"
 _AXIS_LABEL_COLOR = "#f2f6f8"
@@ -370,6 +371,65 @@ def _format_number(value):
     return ("{:.2f}".format(number)).rstrip("0").rstrip(".")
 
 
+def _nice_step(value, round_result=False):
+    value = abs(_coerce_float(value, 0.0) or 0.0)
+    if value <= 0:
+        return 1.0
+    exponent = math.floor(math.log10(value))
+    fraction = value / (10 ** exponent)
+    if round_result:
+        if fraction < 1.5:
+            nice_fraction = 1.0
+        elif fraction < 2.25:
+            nice_fraction = 2.0
+        elif fraction < 3.5:
+            nice_fraction = 2.5
+        elif fraction < 7.5:
+            nice_fraction = 5.0
+        else:
+            nice_fraction = 10.0
+    else:
+        if fraction <= 1.0:
+            nice_fraction = 1.0
+        elif fraction <= 2.0:
+            nice_fraction = 2.0
+        elif fraction <= 2.5:
+            nice_fraction = 2.5
+        elif fraction <= 5.0:
+            nice_fraction = 5.0
+        else:
+            nice_fraction = 10.0
+    return nice_fraction * (10 ** exponent)
+
+
+def _positive_axis_ticks(max_value, target_major_steps=4, minor_divisions=5):
+    upper_bound = max(1.0, _coerce_float(max_value, 0.0) or 0.0)
+    major_step = _nice_step(upper_bound / float(max(1, target_major_steps)), round_result=False)
+    axis_max = major_step * max(1, int(math.ceil(upper_bound / float(major_step))))
+    minor_step = _nice_step(major_step / float(max(2, minor_divisions)), round_result=True)
+    if minor_step <= 0 or minor_step >= major_step:
+        minor_step = max(major_step / 5.0, 1.0)
+
+    major_count = int(round(axis_max / float(major_step)))
+    major_ticks = [major_step * index for index in range(major_count + 1)]
+
+    minor_ticks = []
+    if minor_step > 0 and minor_step < major_step:
+        minor_count = int(round(axis_max / float(minor_step)))
+        for index in range(1, minor_count):
+            tick_value = minor_step * index
+            if abs((tick_value / float(major_step)) - round(tick_value / float(major_step))) > 0.0001:
+                minor_ticks.append(tick_value)
+
+    return {
+        "max": axis_max,
+        "major_step": major_step,
+        "major_ticks": major_ticks,
+        "minor_step": minor_step,
+        "minor_ticks": minor_ticks,
+    }
+
+
 def _repeat_colors(colors, count):
     if count <= 0:
         return []
@@ -658,7 +718,7 @@ def inline_horizontal_bar_with_target_html(title, labels, series_label, data, ta
             legend.insert(0, {"label": series_label, "color": palette[0] if palette else "#6A4FB2"})
     return _svg_chart_html(title, "".join(svg), legend_items=legend)
 
-def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,255,0.35)", show_legend=True, x_axis_label="Rank", y_axis_label="Count", point_labels=None):
+def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,255,0.35)", show_legend=True, x_axis_label="Rank", y_axis_label="Count", point_labels=None, base_radius=6.0, radius_span=22.0):
     """Render a bubble chart inline using provided points [{x, y, r}]."""
     normalized = []
     for point in list(points or []):
@@ -693,25 +753,38 @@ def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,25
         x_max += 1.0
     if abs(y_max - y_min) < 0.0001:
         y_max += 1.0
+    y_axis = _positive_axis_ticks(y_max) if y_min >= 0 else None
+    y_scale_min = 0.0 if y_axis else y_min
+    y_scale_max = y_axis["max"] if y_axis else y_max
     max_radius = max(r_values) if r_values else 1.0
     if max_radius <= 0:
         max_radius = 1.0
     svg = ["<svg class='chart-svg-canvas' viewBox='0 0 {0} {1}' preserveAspectRatio='xMidYMid meet'>".format(width, height)]
+    if y_axis:
+        for tick_value in y_axis["minor_ticks"]:
+            y_grid = plot_top + ((y_scale_max - tick_value) / float(y_scale_max - y_scale_min)) * plot_height
+            svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='0.7' stroke-dasharray='3 5'/>".format(plot_left, y_grid, plot_left + plot_width, _MINOR_GRID_LINE_COLOR))
+        for tick_value in y_axis["major_ticks"]:
+            y_grid = plot_top + ((y_scale_max - tick_value) / float(y_scale_max - y_scale_min)) * plot_height
+            svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='1'/>".format(plot_left, y_grid, plot_left + plot_width, _GRID_LINE_COLOR))
+            svg.append("<text x='{0}' y='{1}' text-anchor='end' fill='{2}' font-size='10'>{3}</text>".format(plot_left - 8.0, y_grid + 4.0, _TICK_LABEL_COLOR, _format_number(tick_value)))
+    else:
+        for step in range(5):
+            y_grid = plot_top + (plot_height * step / 4.0)
+            y_value = y_max - ((y_max - y_min) * step / 4.0)
+            svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='1'/>".format(plot_left, y_grid, plot_left + plot_width, _GRID_LINE_COLOR))
+            svg.append("<text x='{0}' y='{1}' text-anchor='end' fill='{2}' font-size='10'>{3}</text>".format(plot_left - 8.0, y_grid + 4.0, _TICK_LABEL_COLOR, _format_number(y_value)))
     for step in range(5):
-        y_grid = plot_top + (plot_height * step / 4.0)
         x_grid = plot_left + (plot_width * step / 4.0)
-        y_value = y_max - ((y_max - y_min) * step / 4.0)
         x_value = x_min + ((x_max - x_min) * step / 4.0)
-        svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='1'/>".format(plot_left, y_grid, plot_left + plot_width, _GRID_LINE_COLOR))
         svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='1'/>".format(x_grid, plot_top, plot_top + plot_height, _GRID_LINE_COLOR))
-        svg.append("<text x='{0}' y='{1}' text-anchor='end' fill='{2}' font-size='10'>{3}</text>".format(plot_left - 8.0, y_grid + 4.0, _TICK_LABEL_COLOR, _format_number(y_value)))
         svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='10'>{3}</text>".format(x_grid, plot_top + plot_height + 18.0, _TICK_LABEL_COLOR, _format_number(x_value)))
     svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='1.4'/>".format(plot_left, plot_top + plot_height, plot_left + plot_width, _AXIS_LINE_COLOR))
     svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='1.4'/>".format(plot_left, plot_top, plot_top + plot_height, _AXIS_LINE_COLOR))
     for index, point in enumerate(normalized):
         x_pos = plot_left + ((point["x"] - x_min) / float(x_max - x_min)) * plot_width
-        y_pos = plot_top + ((y_max - point["y"]) / float(y_max - y_min)) * plot_height
-        radius = 6.0 + ((point["r"] / float(max_radius)) * 22.0 if max_radius else 0.0)
+        y_pos = plot_top + ((y_scale_max - point["y"]) / float(y_scale_max - y_scale_min)) * plot_height
+        radius = max(0.0, base_radius) + ((point["r"] / float(max_radius)) * max(0.0, radius_span) if max_radius else 0.0)
         point_color = bubble_colors[index] if index < len(bubble_colors) else (color or "#AEEBFF")
         svg.append("<circle cx='{0}' cy='{1}' r='{2}' fill='{3}' stroke='{4}' stroke-width='1.5'/>".format(x_pos, y_pos, radius, _rgba_fill(point_color, 0.35), point_color or "#AEEBFF"))
     svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='11' font-weight='600'>{3}</text>".format(plot_left + (plot_width / 2.0), height - 6.0, _AXIS_LABEL_COLOR, _escape_html_text(x_axis_label)))

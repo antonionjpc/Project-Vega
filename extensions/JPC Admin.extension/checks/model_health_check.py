@@ -103,7 +103,7 @@ def _ensure_ui_imports():
         def inline_horizontal_bar_with_target_html(title, labels, y_label, values, target, color="#6A4FB2", target_color="#F0ABFF", show_legend=True):
             return "<div class='chart hbar-target' data-title='{}'></div>".format(title or "")
 
-        def inline_bubble_chart_html(title, series_label, points, color="#6A4FB2", show_legend=True, x_axis_label="Rank", y_axis_label="Count", point_labels=None):
+        def inline_bubble_chart_html(title, series_label, points, color="#6A4FB2", show_legend=True, x_axis_label="Rank", y_axis_label="Count", point_labels=None, base_radius=6.0, radius_span=22.0):
             return "<div class='chart bubble' data-title='{}'></div>".format(title or "")
 
         def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True):
@@ -1624,10 +1624,9 @@ def checkModel(doc, output):
             col3 = []
             col3.append(inline_doughnut_chart_html("By Category", top_labels, top_values, colors=elem_colors, show_legend=False))
             try:
-                maxv = max(top_values) if top_values else 1
-                points = [{"x": i+1, "y": v, "r": int((v / float(maxv)) * 24 + 6)} for i, v in enumerate(top_values)]
+                points = [{"x": i+1, "y": v, "r": v} for i, v in enumerate(top_values)]
                 if 'inline_bubble_chart_html' in globals() and inline_bubble_chart_html:
-                    col3.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color=elem_colors, show_legend=True, x_axis_label="Category Rank", y_axis_label="Element Count", point_labels=top_labels))
+                    col3.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color=elem_colors, show_legend=True, x_axis_label="Category Rank", y_axis_label="Element Count", point_labels=top_labels, base_radius=0.0, radius_span=28.0))
             except Exception:
                 pass
             grid.append("<div class='chart-stack'>" + "".join(col3) + "</div>")
