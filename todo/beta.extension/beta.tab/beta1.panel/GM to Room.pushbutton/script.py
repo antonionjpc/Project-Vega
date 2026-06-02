@@ -14,7 +14,8 @@ coll_gm = DB.FilteredElementCollector(revit.doc) \
     .WhereElementIsNotElementType() \
     .ToElements()
 
-# TODO: filter housing units only
+# TODO: filter for specific generic model family and types 
+# to avoid placing rooms on all generic model elements
 
 # Pick which parameters to copy
 parameters_names_list = []
@@ -48,7 +49,7 @@ with revit.Transaction('Place Room', log_errors=False):
         # place room on level and UV
         room = revit.doc.Create.NewRoom(level, uv)
 
-        # set room names to GM type name
+# TODO set room occupancy type parameter from GM type name
         try:
             room_name = room.get_Parameter(DB.BuiltInParameter.ROOM_NAME).Set(gm.Name)
         finally:

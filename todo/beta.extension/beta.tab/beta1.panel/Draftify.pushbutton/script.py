@@ -1,4 +1,5 @@
 """Converts current view to a drafting view."""
+
 import os
 import clr
 import shutil
@@ -9,6 +10,7 @@ from System import EventHandler
 from System.Collections.Generic import List
 
 from pyrevit import revit, DB, UI, HOST_APP, forms, script
+from pyrevitlib.rpw.db import view
 
 ALLOWED_VIEW_TYPES = (
     DB.ViewType.FloorPlan,
@@ -21,7 +23,7 @@ ALLOWED_VIEW_TYPES = (
     DB.ViewType.AreaPlan,
     DB.ViewType.Section,
     DB.ViewType.Detail,
-    DB.ViewType.Walkthrough
+    DB.ViewType.Walkthrough,
 )
 
 doc = HOST_APP.doc
@@ -35,17 +37,20 @@ drafting_view = None
 
 
 class InvalidOperationException(Exception):
-    """Invalid Operation Exception"""
+    """Invalid Operation Exception."""
+
     pass
 
 
 class ValidationError(Exception):
-    """Base class for Validation Errors"""
+    """Base class for Validation Errors."""
+
     pass
 
 
 class TypeValidationError(ValidationError):
-    """Type Validation Error"""
+    """Type Validation Error."""
+
     pass
 
 
@@ -72,10 +77,13 @@ class GeometryPacks(object):
 
     def validate_type(self, obj, expected_type):
         # type: (object, type) -> None
+        """Validates the type of an object."""
         if not isinstance(obj, expected_type):
             raise TypeValidationError(
-                'Expected <{}>, got <{}>'.format(expected_type.__name__,
-                                                 type(obj).__name__))
+                "Expected <{}>, got <{}>".format(
+                    expected_type.__name__, type(obj).__name__
+                )
+            )
 
     def _pack_geometry_objects(self, geom_objects):
         # type: (list[DB.GeometryObject]) -> None
@@ -102,14 +110,17 @@ class GeometryPacks(object):
     @property
     def all_geometry(self):
         # type: () -> dict[str: DB.GeometryObject]
-        return {'curves': self._curves,
-                'edges': self._edges,
-                'faces': self._faces,
-                'meshes': self._meshes,
-                'points': self._points,
-                'polylines': self._polylines,
-                'profiles': self._profiles,
-                'solids': self._solids}
+        """Returns all geometry objects packed in a dictionary."""
+        return {
+            "curves": self._curves,
+            "edges": self._edges,
+            "faces": self._faces,
+            "meshes": self._meshes,
+            "points": self._points,
+            "polylines": self._polylines,
+            "profiles": self._profiles,
+            "solids": self._solids,
+        }
 
     @property
     def curves(self):
@@ -154,47 +165,57 @@ class GeometryPacks(object):
     @property
     def other(self):
         # type: () -> list[DB.Solid]
+        """Returns other geometry objects."""
         return self._other
 
     @property
     def geometry_element(self):
         # type: () -> DB.GeometryElement
+        """Returns the geometry element."""
         return self._geometry_elem
 
 
 def subscribe_dialog_temp_view_mode():
-    uiapp.DialogBoxShowing += \
-        EventHandler[UI.Events.DialogBoxShowingEventArgs](
-            on_dialog_temp_view_mode)
+    # type: () -> None
+    """Subscribes to dialog event for Export with Temporary Hide/Isolate."""
+    uiapp.DialogBoxShowing += EventHandler[UI.Events.DialogBoxShowingEventArgs](
+        on_dialog_temp_view_mode
+    )
 
 
 def unsubscribe_dialog_temp_view_mode():
-    uiapp.DialogBoxShowing -= \
-        EventHandler[UI.Events.DialogBoxShowingEventArgs](
-            on_dialog_temp_view_mode)
+    # type: () -> None
+    """Unsubscribes dialog event."""
+    uiapp.DialogBoxShowing -= EventHandler[UI.Events.DialogBoxShowingEventArgs](
+        on_dialog_temp_view_mode
+    )
 
 
 def on_dialog_temp_view_mode(sender, args):
     # type: (DB.UIApplication, UI.Events.DialogBoxShowingEventArgs) -> None
-    """On dialog: Export with Temporary Hide/Isolate
-    Choose: Leave the Temporary Hide/Isolate mode on and export"""
+    """On dialog: Export with Temporary Hide/Isolate.
+
+    Choose: Leave the Temporary Hide/Isolate mode on and export
+    or Cancel the export and leave the Temporary Hide/Isolate mode off.
+    """
     try:
-        really_print = 'TaskDialog_Really_Print_Or_Export_Temp_View_Modes'
+        really_print = "TaskDialog_Really_Print_Or_Export_Temp_View_Modes"
         if args.DialogId == really_print:
-            logger.info('Canceling Export with Temporary Hide/Isolate dialog')
+            logger.info("Canceling Export with Temporary Hide/Isolate dialog")
             args.OverrideResult(1002)
             # 1001 call TaskDialogResult.CommandLink1
             # 1002 call TaskDialogResult.CommandLink2
     except Exception as err:
-        return InvalidOperationException('Failed canceling dialog.'
-                                         '\nerror: {}'.format(err))
+        raise InvalidOperationException(
+            "Failed canceling dialog." "\nerror: {}".format(err)
+        ) from err
 
 
 def export_to_dwg(dir_path, file_name, view, options=DB.DWGExportOptions()):
     # type: (os.path, str, DB.View, DB.DWGExportOptions) -> bool
+
     """Exports view to AutoCAD DWG file."""
-    logger.info(
-        'Exporting DWG to {}'.format(os.path.join(dir_path, file_name)))
+    logger.info("Exporting DWG to {}".format(os.path.join(dir_path, file_name)))
     view_id = List[DB.ElementId]()
     view_id.Add(view.Id)
     export_result = doc.Export(dir_path, file_name, view_id, options)
@@ -202,13 +223,14 @@ def export_to_dwg(dir_path, file_name, view, options=DB.DWGExportOptions()):
         return export_result
     else:
         raise InvalidOperationException(
-            "Could not convert the view due to DWG export failure")
+            "Could not convert the view due to DWG export failure"
+        )
 
 
 def import_dwg(file_path, view):
     # type: (str, DB.View) -> DB.ElementId
     """Imports DWG to a view."""
-    logger.info('Importing DWG from {}'.format(file_path))
+    logger.info("Importing DWG from {}".format(file_path))
     imported_id = clr.Reference[DB.ElementId]()
     options = DB.DWGImportOptions()
     options.ThisViewOnly = True
@@ -218,11 +240,13 @@ def import_dwg(file_path, view):
     else:
         raise InvalidOperationException(
             "Could not convert the view due to DWG import failure"
-            "\nImport file path: {}".format(file_path))
+            "\nImport file path: {}".format(file_path)
+        )
 
 
 def get_first_drafting_view_type():
     # type: () -> DB.ViewFamilyType
+    """Gets first drafting view type."""
     view_types = DB.FilteredElementCollector(doc).OfClass(DB.ViewFamilyType)
     for view_type in view_types:
         if view_type.ViewFamily == DB.ViewFamily.Drafting:
@@ -231,8 +255,9 @@ def get_first_drafting_view_type():
 
 def polyline_to_curve_array(polyline):
     # type: (DB.PolyLine) -> DB.CurveArray
-    """Converts a poly line to a curve array
-    skipping excessively short curves.
+    """Converts a poly line to a curve array.
+
+    Skipping excessively short curves.
     """
     points = polyline.GetCoordinates()
     curve_array = DB.CurveArray()
@@ -245,18 +270,18 @@ def polyline_to_curve_array(polyline):
 
 def is_too_short(length):
     # type: (float) -> bool
+    """Checks if curve length is shorter than Revit's short curve tolerance."""
     return length <= app.ShortCurveTolerance
 
 
 def get_first_filled_region_type():
     # type: () -> DB.Element
-    return DB.FilteredElementCollector(doc)\
-        .OfClass(DB.FilledRegionType)\
-        .FirstElement()
+    """Gets first filled region type."""
+    return DB.FilteredElementCollector(doc).OfClass(DB.FilledRegionType).FirstElement()
 
 
 if active_view.ViewType not in ALLOWED_VIEW_TYPES:
-    forms.alert('View must be graphical', exitscript=True)
+    forms.alert("View must be graphical", exitscript=True)
 
 subscribe_dialog_temp_view_mode()
 
@@ -267,20 +292,17 @@ temp_file_path = os.path.join(temp_dir, temp_file_name)
 
 try:
 
-    with revit.TransactionGroup('Convert view to drafting'):
-        with revit.DryTransaction('Export DWG'):
+    with revit.TransactionGroup("Convert view to drafting"):
+        with revit.DryTransaction("Export DWG"):
             active_view.HideCategoryTemporary(
-                DB.ElementId(DB.BuiltInCategory.OST_Dimensions))
+                DB.ElementId(DB.BuiltInCategory.OST_Dimensions)
+            )
 
             # 3D views need to be exported as 2D
-            if active_view.ViewType in (
-                    DB.ViewType.ThreeD, DB.ViewType.Walkthrough):
-                view_to_export = DB.ViewSheet.Create(
-                    doc, DB.ElementId.InvalidElementId)
-                view_copy = active_view.Duplicate(
-                    DB.ViewDuplicateOption.WithDetailing)
-                DB.Viewport.Create(
-                    doc, view_to_export.Id, view_copy, DB.XYZ.Zero)
+            if active_view.ViewType in (DB.ViewType.ThreeD, DB.ViewType.Walkthrough):
+                view_to_export = DB.ViewSheet.Create(doc, DB.ElementId.InvalidElementId)
+                view_copy = active_view.Duplicate(DB.ViewDuplicateOption.WithDetailing)
+                DB.Viewport.Create(doc, view_to_export.Id, view_copy, DB.XYZ.Zero)
             else:
                 view_to_export = active_view
 
@@ -290,10 +312,9 @@ try:
             dwg_export_options.Colors = DB.ExportColorMode.TrueColorPerView
             dwg_export_options.PreserveCoincidentLines = False
 
-            export_to_dwg(
-                temp_dir, temp_file_name, view_to_export, dwg_export_options)
+            export_to_dwg(temp_dir, temp_file_name, view_to_export, dwg_export_options)
 
-        with revit.Transaction('Import DWG'):
+        with revit.Transaction("Import DWG"):
             # import DWG
             drafting_view_type = get_first_drafting_view_type()
             drafting_view = DB.ViewDrafting.Create(doc, drafting_view_type.Id)
@@ -317,8 +338,7 @@ try:
                 for polyline in geom_objects.polylines:
                     curve_array = polyline_to_curve_array(polyline)
                     if not curve_array.IsEmpty:
-                        doc.Create.NewDetailCurveArray(drafting_view,
-                                                       curve_array)
+                        doc.Create.NewDetailCurveArray(drafting_view, curve_array)
 
                 # draw filled regions
                 filled_region_type = get_first_filled_region_type()
@@ -329,10 +349,12 @@ try:
                                 doc,
                                 filled_region_type.Id,
                                 drafting_view.Id,
-                                face.GetEdgesAsCurveLoops())
+                                face.GetEdgesAsCurveLoops(),
+                            )
                         except Exception as err:
                             logger.exception(
-                                'failed draw filled region: {}'.format(err))
+                                "failed draw filled region: {}".format(err)
+                            )
             drafting_view.Scale = active_view.Scale
             doc.Delete(imported_dwg_id)
 
@@ -345,4 +367,7 @@ try:
 except Exception as err:
     shutil.rmtree(temp_dir, True)
     unsubscribe_dialog_temp_view_mode()
-    raise Exception(err)
+    raise InvalidOperationException(
+        "Failed converting view to drafting view."
+        "\n error: {}" .format(err)
+    ) from err

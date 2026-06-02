@@ -1,0 +1,20 @@
+title: |-
+  Room from
+  Generic Model
+tooltip: >-
+  Simplifies the process of creating
+  a new room from a generic model instance.
+  Prompts for project info and
+  creates the model with a default template.
+    Input:
+        template: Path to local Revit template file
+        project_info: Path to JSON file with project info
+        central_path: Path to save the new cloud model
+    Requirements:
+        Revit 2021 or newer
+        Existing BIM 360 Project
+        Autodesk Desktop Connector installed and running
+        User signed in to Autodesk account in Revit
+        User has added the desired BIM 360 project in Desktop Connector
+        Valid Revit template file (JPC Standard Template or SP Template)
+        Valid project info JSON file (generated from PIF form fields)
