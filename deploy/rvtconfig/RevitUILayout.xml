@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<LayoutRoot xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Version>2</Version>
+  <RootPanel Orientation="Horizontal">
+    <LayoutAnchorablePaneGroup Orientation="Vertical" DockWidth="456">
+      <LayoutAnchorablePane Id="36a20dc0-160d-41b1-b4d0-1a68be43bbfd">
+        <LayoutAnchorable CanAutoHide="False" AutoHideMinWidth="100" AutoHideMinHeight="100" Title="Properties" IsSelected="True" ContentId="26ADC649-BAC2-4DF6-845B-8A0EFCF49670" DockMinWidth="220" LastActivationTimeStamp="04/25/2023 15:55:30" />
+      </LayoutAnchorablePane>
+      <LayoutAnchorablePane Id="d9f8c7ca-aa19-478e-bf82-d5e405822aec">
+        <LayoutAnchorable CanAutoHide="False" AutoHideMinWidth="100" AutoHideMinHeight="100" Title="Project Browser - JPC-2022 TEMPLATE.rte" IsSelected="True" ContentId="A0E2C059-00D2-4C76-91B0-3BC7C6D340B2" DockMinWidth="100" LastActivationTimeStamp="04/25/2023 08:58:51" />
+      </LayoutAnchorablePane>
+    </LayoutAnchorablePaneGroup>
+    <LayoutDocumentPaneGroup Orientation="Vertical">
+      <LayoutDocumentPane Id="9684b3c3-e701-48b2-8a9c-059a46ab95b8" />
+    </LayoutDocumentPaneGroup>
+    <LayoutAnchorablePaneGroup Orientation="Horizontal" DockWidth="300">
+      <LayoutAnchorablePane Id="19559eca-ae19-4421-8888-41bce28e638b" DockWidth="200" />
+      <LayoutAnchorablePane Id="8209a09a-4589-488e-adc2-cd640651b36a" DockWidth="200" />
+      <LayoutAnchorablePane Id="276b211a-5765-4257-a87c-45bf68df15b5" DockWidth="200" />
+      <LayoutAnchorablePane Id="5c4ee1c0-2745-475c-a630-47aefa91512e" DockWidth="200" />
+      <LayoutAnchorablePane Id="de22ba6b-6c43-4329-b6f4-68db67e0ee42" />
+      <LayoutAnchorablePane Id="c82ed311-5212-4ac7-a5e2-7dc0bfa7442f" />
+    </LayoutAnchorablePaneGroup>
+  </RootPanel>
+  <TopSide />
+  <RightSide />
+  <LeftSide />
+  <BottomSide />
+  <FloatingWindows>
+    <LayoutFloatingWindow xsi:type="LayoutAnchorableFloatingWindow">
+      <RootPanel Orientation="Horizontal" FloatingWidth="200" FloatingHeight="421" FloatingLeft="398" FloatingTop="285">
+        <LayoutAnchorablePane Id="a0e8a4fd-2d1b-42ce-af69-13af9b61d919" FloatingWidth="200" FloatingHeight="421" FloatingLeft="398" FloatingTop="285" />
+      </RootPanel>
+    </LayoutFloatingWindow>
+  </FloatingWindows>
+  <Hidden>
+    <LayoutAnchorable CanAutoHide="False" AutoHideMinWidth="100" AutoHideMinHeight="100" Title="System Browser" IsSelected="True" ContentId="9EBC3585-452C-4E36-8CDC-CD61A80E6AF7" LastActivationTimeStamp="04/27/2023 08:47:51" PreviousContainerId="19559eca-ae19-4421-8888-41bce28e638b" PreviousContainerIndex="0" />
+    <LayoutAnchorable CanAutoHide="False" AutoHideMinWidth="100" AutoHideMinHeight="100" Title="Host By Link" IsSelected="True" ContentId="1E9103F5-0011-48B2-8711-311AEA43B49E" LastActivationTimeStamp="04/27/2023 08:47:51" PreviousContainerId="8209a09a-4589-488e-adc2-cd640651b36a" PreviousContainerIndex="0" />
+    <LayoutAnchorable CanAutoHide="False" AutoHideMinWidth="100" AutoHideMinHeight="100" Title="Rebar" IsSelected="True" ContentId="FDA69A57-1E3F-4E59-B194-0139FCBBF453" LastActivationTimeStamp="04/27/2023 08:47:51" PreviousContainerId="276b211a-5765-4257-a87c-45bf68df15b5" PreviousContainerIndex="0" />
+    <LayoutAnchorable CanAutoHide="False" AutoHideMinWidth="100" AutoHideMinHeight="100" Title="MEP Fabrication Parts" IsSelected="True" ContentId="D93B70B5-D3E5-400D-998E-012777D9325A" LastActivationTimeStamp="04/27/2023 08:47:51" PreviousContainerId="5c4ee1c0-2745-475c-a630-47aefa91512e" PreviousContainerIndex="0" />
+    <LayoutAnchorable CanAutoHide="False" AutoHideMinWidth="100" AutoHideMinHeight="100" Title="Workplane Viewer" IsSelected="True" ContentId="5F66A42B-C1D2-492F-B33D-1817F05B6D6D" LastActivationTimeStamp="04/27/2023 08:47:51" PreviousContainerId="a0e8a4fd-2d1b-42ce-af69-13af9b61d919" PreviousContainerIndex="0" />
+    <LayoutAnchorable CanAutoHide="False" AutoHideMinWidth="100" AutoHideMinHeight="100" Title="P&amp;ID Modeler" IsSelected="True" ContentId="88F34112-FF0A-4F8F-812F-FDA9AACC70D7" LastActivationTimeStamp="04/27/2023 08:47:51" PreviousContainerId="de22ba6b-6c43-4329-b6f4-68db67e0ee42" PreviousContainerIndex="0" />
+    <LayoutAnchorable CanAutoHide="False" AutoHideMinWidth="100" AutoHideMinHeight="100" Title="Shared Views" IsSelected="True" ContentId="534B6DBB-1FFE-426E-AF85-9D738593D1F4" DockMinWidth="300" LastActivationTimeStamp="04/27/2023 08:47:51" PreviousContainerId="c82ed311-5212-4ac7-a5e2-7dc0bfa7442f" PreviousContainerIndex="0" />
+  </Hidden>
+</LayoutRoot>

@@ -1,0 +1,56 @@
+<Root>
+    <MaterialUI>
+        <MaterialBrowser navigationPaneWidth="426" mergedBrowserWidth="1330" inSceneMaterialViewHeight="825" isLibraryPaneVisible="1" isNavigationPaneVisible="1" isInSceneMaterialPreviewEnabled="1" mergedEditorWidth="780">
+            <InSceneMaterialViews sortOrder="0" swatchSizes="64,64,64" currentView="2" sortColumn="0">
+                <View viewType="1"/>
+                <View columnWidths="-1,1965,-1,0,0,0,-1" viewType="2"/>
+                <View columnWidths="-1,640,-1,0,0,0,-1" viewType="3"/>
+            </InSceneMaterialViews>
+            <LibraryMaterialViews sortOrder="0" swatchSizes="64,32,64" currentView="2" sortColumn="1">
+                <View viewType="1"/>
+                <View columnWidths="-1,1598,-1,0,0,0,-1" viewType="2"/>
+                <View columnWidths="-1,640,-1,0,0,0,-1" viewType="3"/>
+            </LibraryMaterialViews>
+            <Libraries>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Paint Materials.adsklib" name="PBR Paint Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Concrete Materials.adsklib" name="PBR Concrete Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Glass Materials.adsklib" name="PBR Glass Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Plastic Materials.adsklib" name="PBR Plastic Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Glazing Materials.adsklib" name="PBR Glazing Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Metal Materials.adsklib" name="PBR Metal Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Wood Materials.adsklib" name="PBR Wood Materials"/>
+            </Libraries>
+        </MaterialBrowser>
+        <MaterialEditor PreviewRenderType="4" SplitterPosition="220" ActiveAspect="materialappearance" PreviewRenderQuality="1" OGSRenderQuality="0"/>
+        <AspectBrowser navigationPaneWidth="662" isNavigationPaneVisible="1">
+            <MaterialAspectViews sortOrder="0" swatchSizes="64,32,64" currentView="2" sortColumn="5">
+                <View viewType="1"/>
+                <View columnWidths="-1,664,-1,302,102,406,-1" viewType="2"/>
+                <View columnWidths="-1,249,-1,100,102,189,-1" viewType="3"/>
+            </MaterialAspectViews>
+            <Libraries>
+                <Library file="H:/Rendering Library/Material Library/Revit Enscape Material Library/Revit Enscape Mat Library.adsklib" name="Revit Enscape Mat Library"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Concrete Materials.adsklib" name="PBR Concrete Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Glass Materials.adsklib" name="PBR Glass Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Glazing Materials.adsklib" name="PBR Glazing Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Metal Materials.adsklib" name="PBR Metal Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Paint Materials.adsklib" name="PBR Paint Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Plastic Materials.adsklib" name="PBR Plastic Materials"/>
+                <Library file="H:/Rendering Library/Material Library/Revit PBR Materials-Basic Library/PBR Wood Materials.adsklib" name="PBR Wood Materials"/>
+            </Libraries>
+        </AspectBrowser>
+        <MiniBrowser navigationPaneWidth="180" mergedBrowserWidth="564" inSceneMaterialViewHeight="460" isLibraryPaneVisible="0" isNavigationPaneVisible="0" isInSceneMaterialPreviewEnabled="1" mergedEditorWidth="-1">
+            <InSceneMaterialViews sortOrder="0" swatchSizes="64,16,64" currentView="1" sortColumn="1">
+                <View viewType="1"/>
+                <View columnWidths="-1,586,-1,0,0,0,-1" viewType="2"/>
+                <View columnWidths="-1,640,-1,0,0,0,-1" viewType="3"/>
+            </InSceneMaterialViews>
+            <LibraryMaterialViews sortOrder="0" swatchSizes="64,16,64" currentView="2" sortColumn="1">
+                <View viewType="1"/>
+                <View columnWidths="-1,586,100,0,0,0,-1" viewType="2"/>
+                <View columnWidths="-1,640,-1,0,0,0,-1" viewType="3"/>
+            </LibraryMaterialViews>
+            <Libraries/>
+        </MiniBrowser>
+    </MaterialUI>
+</Root>

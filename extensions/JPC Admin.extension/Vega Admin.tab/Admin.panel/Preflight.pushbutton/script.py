@@ -67,6 +67,13 @@ def _extension_label():
     return os.path.splitext(os.path.basename(_extension_root_dir()))[0]
 
 
+def _extension_source_label():
+    try:
+        return _extension_root_dir()
+    except Exception:
+        return 'Unknown extension source'
+
+
 def _expected_check_scripts():
     checks_dir = _checks_dir()
     try:
@@ -106,6 +113,7 @@ def _run_preflight(check):
     ensure_css(output)
 
     banner(output, 'Running Preflight: {}'.format(check_name), kind='info')
+    status(output, 'Source', _extension_source_label(), kind='active')
     try:
         logger.debug('Running preflight: {}'.format(check))
         preflight.run_preflight_check(check, doc=HOST_APP.doc, output=output)
@@ -278,6 +286,7 @@ def launch_preflight_window():
         '{} Preflight Checks Loaded: {}'.format(_extension_label(), len(checks)),
         kind='info'
     )
+    status(output, 'Source', _extension_source_label(), kind='active')
     for c in checks:
         # Use name attribute if present; fallback to string
         cname = _check_label(c)

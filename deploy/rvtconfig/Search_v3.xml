@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<AnalyseDoc xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="./AnalyseDoc.xsd">
+	<SearchText select="text" color="purple" comment="https://help.autodesk.com/view/solutions/?caas=caas%2Fguidedtroubleshooting%2Fcsp%2F3vSfSy5L1MIx0OFMyR71fS.html" group="Guide">Fatal error</SearchText>
+    <SearchText color="beige" comment="Revit Version">Release:</SearchText>
+    <SearchText color="brown" comment="Worksharing Log: indicates that the central model was busy">RW busy</SearchText>
+    <SearchText color="pink" comment="Worksharing Log: indicates that the operation was abandoned">RW gaveUp</SearchText>
+    <SearchText color="blueGreen" comment="Worksharing Log: shows the username that has started a session with the model">user=</SearchText>
+    <SearchText comment="Worksharing Log: shows when a session has started (i.e. when a user starts a new session with the central model)">&gt;Session</SearchText>
+    <SearchText comment="Worksharing Log: shows the Revit journal being used during the session"> journal=</SearchText>
+    <SearchText color="brown" comment="Worksharing Log: shows when a local model is being opened">&gt;Open:Local  &quot;</SearchText>
+    <SearchText color="brown" comment="Worksharing Log: shows when a Synchronize operation starts" group="Sync">&gt;STC</SearchText>
+    <SearchText color="brown" comment="Worksharing Log: shows when a linked model is being opened">&gt;OpenLink  \&quot;</SearchText>
+    <SearchText searchType="escaped" color="brown" comment="Worksharing Log: shows when a open local model operation is completed">&lt;Open:Local\r\n</SearchText>
+    <SearchText color="brown" comment="Worksharing Log: shows when a open link operation is completed">&lt;OpenLink</SearchText>
+    <SearchText color="brown" comment="Worksharing Log: shows when a Synchronize operation is completed" group="Sync">&lt;STC</SearchText>
+    <SearchText color="deepPurple">The Central Model is busy</SearchText>
+    <SearchText select="text" color="pink" comment="https://knowledge.autodesk.com/article/Error-Data-in-Revit-file-is-corrupt-and-needs-to-be-manually-recovered" group="Corruption">TaskDialog_Corrupt_Model_Detected_On_Synchronize_With_Central</SearchText>
+    <SearchText select="text" color="pink" comment="Indication of Non-repairable corruption" group="Corruption">Load exception &quot;COleException&quot;,</SearchText>
+    <SearchText select="text" color="pink" comment="Indication of Non-repairable corruption" group="Corruption">COleServerDoc::ReportSaveLoadException</SearchText>
+    <SearchText select="text" color="pink" comment="Indication of Non-repairable corruption" group="Corruption">Error-correcting codes detect bad bits, but only in a checksum</SearchText>
+    <SearchText select="text" color="pink" comment="Indication of Non-repairable corruption" group="Corruption">Ambiguous error correction, distance = x</SearchText>
+    <SearchText select="text" color="pink" comment="Indication of Non-repairable corruption" group="Corruption">Error-correcting codes rescued x bit(s)!</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Error-Data-in-Revit-file-is-corrupt-and-needs-to-be-manually-recovered" group="Corruption">A new edge points to an old face: input geometry for Geometry::copy was probably corrupt</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Error-Data-in-Revit-file-is-corrupt-and-needs-to-be-manually-recovered" group="Corruption">Invalid input for Face::computeSilhouetteEdges; function needs error return</SearchText>
+    <SearchText color="litePink" comment="https://knowledge.autodesk.com/article/Error-Data-in-Revit-file-is-corrupt-and-needs-to-be-manually-recovered" group="Corruption">Project Backup Versions</SearchText>
+    <SearchText select="text" color="pink" comment="File in use">FileAccessSleep</SearchText>
+    <SearchText select="text" color="pink" comment="https://help.autodesk.com/view/solutions/?caas=caas%2Fguidedtroubleshooting%2Fcsp%2F3vSfSy5L1MIx0OFMyR71fS.html" group="Guide">Fatal error</SearchText>
+    <SearchText select="text" color="pink" comment="https://knowledge.autodesk.com/article/When-opening-Revit-model-the-following-error-is-received-Can-t-edit-element-until-user-resaves-the-element-to-central-and-relinquishes-it-and-you-Reload-Latest" group="Article">Error: Can&apos;t edit the element until</SearchText>
+    <SearchText select="text" color="pink" comment="https://autodesk.lightning.force.com/articles/en_US/Knowledge/Revit-Corruption-crash-opening-file-and-journal-shows-Missing-ESSchema-GUID" group="Article">Missing ESSchema: GUID</SearchText>
+    <SearchText select="text" color="pink" comment="https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize" group="Article">cannot create content doc accessor from null ContentRec</SearchText>
+    <SearchText select="text" color="pink" comment="https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize" group="Article">Failed to obtain Content ADoc</SearchText>
+    <SearchText select="text" color="pink" comment="https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize" group="Article">No pContentRec in clear-Collected-Atoms</SearchText>
+    <SearchText select="text" color="pink" comment="https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize" group="Article">The Content Doc Tree is corrupt and could not be repaired</SearchText>
+    <SearchText select="text" color="pink" comment="https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize" group="Article">No content document for loaded family in replaceFamContentDocWithACopy</SearchText>
+    <SearchText select="text" color="pink" comment="https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize" group="Article">The LayoutNode element refers to the connectors from different design options</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize" group="Article">The view id is not valid to use as a preview view</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize" group="Article">DBG_WARN: A linked MasterImportSymbol in a non inplace family</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-Failed-to-open-document-error" group="Article">code=0x80030109: The docfile has been corrupted</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Unable-to-save-specific-project-to-Revit-Server" group="Article">DBG_WARN: Central permission origId</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Material-browser-is-very-slow-to-open-in-Revit" group="Article">DBG_INFO:&#x00A0;RevitPathResolver can&apos;t find proper path</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Freezing-Not-Responding-when-using-any-part-in-Revit" group="Article">ApplicationException is being thrown on behalf of the function &lt;bool __cdecl MergeCentralVersion::hasAllChangesFromCentral(bool)&gt;</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Initiate-Collaboration-failed-Check-the-appears-when-attempting-to-collaborate-in-Revit" group="Article">&lt; Collaborate: bindingCollaborate360Cmd_Executed: an exception occurred</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Crash-occurs-when-switching-phase-of-Element-in-Revit" group="Article">DBG_INFO: An active transaction phase on the stack while UndoMgr has no transaction currently open!</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Crash-occurs-when-switching-phase-of-Element-in-Revit" group="Article">DBG_WARN: rollBackSubTransaction_() called while undoing!</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Crash-occurs-when-switching-phase-of-Element-in-Revit" group="Article">DBG_INFO: UndoMgr stacking is out of synch in SubTransaction::rollBack()</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Crash-occurs-when-switching-phase-of-Element-in-Revit" group="Article">DBG_INFO: Exception thrown from requestFinishTransaction. Acquiring the proxy back and re-throwing the exception to the upper caller</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Blank-views-when-creating-new-views-in-Revit" group="Article">Invalid value of localToPageScale in GCurve::evaluateTessPnts</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Multiple-users-unable-to-access-Revit-Cloud-Workshared-model-The-model-could-not-be-opened-The-parameter-is-incorrect-in-the-Revit-Journal" group="Article">openDocumentFileForUI: The model could not be opened: The parameter is incorrect.</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Multiple-users-unable-to-access-Revit-Cloud-Workshared-model-The-model-could-not-be-opened-The-parameter-is-incorrect-in-the-Revit-Journal" group="Article">(COleException 0x80070057)</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Multiple-users-unable-to-access-Revit-Cloud-Workshared-model-The-model-could-not-be-opened-The-parameter-is-incorrect-in-the-Revit-Journal" group="Article">DBG_INFO: Couldn&apos;t obtain time/date stamp for</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Crash-with-CER-occurs-when-trying-to-open-any-cloud-model-in-Revit" group="Article">System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Crash-with-CER-occurs-when-trying-to-open-any-cloud-model-in-Revit" group="Article">ExceptionCode=0xe0434352</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Failed-to-open-document-error-when-trying-to-open-a-cloud-worksharing-model-in-Revit" group="Article">Collaborate.dll is not signed and cannot be an internal addin</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/support/revit/troubleshooting/caas/sfdcarticles/sfdcarticles/Advance-Steel-is-not-able-to-start-Failed-to-connect-to-all-AS-databases.html" group="Article">SqlException</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-crashes-when-syncing-model-to-BIM-360-and-displays-Customer-Error-Report-CER" group="Article">DBG_INFO: m_storedSchemas should be empty</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-crashes-when-syncing-model-to-BIM-360-and-displays-Customer-Error-Report-CER" group="Article">unhandledExceptionFilter is executed in a non-main thread</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Out-of-disk-space-message-displayed-when-using-Revit" group="Article">Insufficient disk space to create the temporary files that Revit needs</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Out-of-disk-space-message-displayed-when-using-Revit" group="Article">There is not enough space on the disk.</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-Freezing-or-locks-up-when-starting-or-when-opening-a-second-project-in-the-same-session" group="Article">DBG_WARN: This Document is cloud model, cannot be saved as cloud model</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/You-are-trying-to-checkout-a-large-number-of-elements-Instead-checkout-the-following-worksets-when-reloading-a-Database-in-Revit" group="Article">Error: You are trying to checkout a large number of elements</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Macro-manager-sharp-develop-does-not-launch-in-Revit" group="Article">DBG_WARN: Failed to create DTE object</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Random-crashes-occur-when-working-with-cloud-workshared-model-in-Revit" group="Article">ApplicationException is being thrown on behalf of the function &lt;enum TransactionStatus::Enum __cdecl</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/This-operation-could-not-be-completed-for-all-users-when-opening-specific-Revit-model" group="Article">Model server state = &quot;Model Corrupted&quot;</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/A-serious-error-has-occurred-The-current-action-has-been-cancelled-when-deleting-or-editing-walls-in-Revit" group="Article">DBG_WARN: PartMaker duplicate DPartKey</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-hangs-up-when-opening-a-particular-Revit-model" group="Article">Attempt to get outline of a dirty view</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/SendActivity-Could-not-send-activity-notification-to-PAC-entry-in-the-journal-file-of-a-Revit-session" group="Article">SendActivity: Could not send activity notification to PAC</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Crash-occurs-when-accessing-fill-patterns-in-a-particular-file-in-Revit" group="Article">DBG_WARN: getLinePatternIds: LinePatternTracking is corrupt!</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit" group="Article">DBG_INFO: Nurbs curve is not formally C2-continuous.</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit" group="Article">DBG_INFO: This shell contains no faces - skipped</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit" group="Article">DBG_INFO: InternalException: An internal error has occurred. in ATFRevitBRepConverter</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit" group="Article">DBG_INFO: Informational message: inaccurate edge-curve, but edge refinement may eliminate the inaccuracy later.</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit" group="Article">DBG_INFO: refineSpan is using the alternative affine span</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit" group="Article">DBG_INFO: Very short curve in simplifySplineCurve</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit" group="Article">DBG_INFO: Invalid output geometry for BRepBuilder. The following EdgeLoops in face</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit" group="Article">DBG_INFO: Found a null pIBodyData, ignoring</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit" group="Article">DBG_WARN: An end point does not match between the source and target curves in SurfCoordinateTrfEvalThenInvert</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-Model-crashes-with-varying-error-messages" group="Article">ApplicationException is being thrown on behalf of the function &lt;bool __cdecl FilterCategoryRule::setCategories</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-cloud-model-crashes-when-exporting-sheets-to-PDF-format" group="Article">Not enough quota is available to process this command</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-2022-crashes-often-in-various-models-and-on-different-computers" group="Article">DBG_WARN: Clockwise EdgeLoop is not contained in any counter-clockwise loop</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-2022-crashes-often-in-various-models-and-on-different-computers" group="Article">DBG_WARN: GIncrementalDrawTask::executeInMainThread() called from unexpected thread</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-2022-Fabrication-Add-in-cannot-save-MAJ-to-a-network-location" group="Article">ApplicationException is being thrown on behalf of the function &lt;int {}cdecl FabricationUtils</SearchText>
+    <SearchText color="pink" comment="https://knowledge.autodesk.com/article/Revit-Error-The-duct-pipe-has-been-modified-to-be-in-the-opposite-direction-causing-the-connections-to-be-invalid-on-sync-to-central" group="Article">Can&apos;t edit the element. It was deleted in the Central Model</SearchText>
+    <SearchText select="text" color="pink" comment="Revit Server: Check to see if Revit has been configured to use an accelerator, but is not using it due to a fault with the accelerator instance." group="Revit Server">Failover</SearchText>
+    <SearchText select="text" color="pink" comment="Revit Server: Locate the point of failure for the user to see what they were doing." group="Revit Server">More data was expected, but EOF was reached.</SearchText>
+    <SearchText searchType="escaped" select="text" color="litePink" comment="Possible Permissions issue" group="Revit Server">IOException, Access to the path</SearchText>
+    <SearchText searchType="regex" select="text" color="litePink" comment="Excessive delay (over 16 minutes)" group="Performance">&apos;.[0-9]*[0-9][0-9][0-9]\.[0-9][0-9][0-9][0-9][0-9][0-9]</SearchText>
+    <SearchText searchType="regex" select="text" color="litePink" comment="Excessive delay (over 5 minutes)" group="Performance">&apos;[3-9][0-9][0-9]\.[0-9][0-9][0-9][0-9][0-9][0-9]</SearchText>
+    <SearchText searchType="regex" select="text" color="litePink" comment="Delay?" group="Performance">BIG_GAP</SearchText>
+    <SearchText color="red" comment="Publishing: failed status" group="Cloud">&quot;status&quot;: &quot;failed&quot;,</SearchText>
+    <SearchText color="brown" comment="Finish Opening cloud file" group="Cloud">[Cloud]standardOpenDocumentFile</SearchText>
+    <SearchText searchType="escaped" select="text" color="brown" comment="This is used to find when a file is being opened (sometimes the encoding changes)">Jrn.Data &quot;File Name&quot;  _\r\n </SearchText>
+    <SearchText searchType="escaped" select="text" color="brown" comment="This is used to find when a file is being opened (sometimes the encoding changes)">Jrn.PushButton &quot;Modal , New Project , Dialog_Revit_NewProject&quot; _\r\n </SearchText>
+    <SearchText select="text" color="brown" comment="File Open">ID_REVIT_FILE_OPEN</SearchText>
+    <SearchText searchType="escaped" color="brown" comment="Open file">Jrn.Data &quot;MRUFileName&quot;  _\r\n </SearchText>
+    <SearchText select="text" color="brown" comment="Cloue model open from Revit Home" group="Cloud">ModelBrowserOpenDocumentEvent</SearchText>
+    <SearchText select="text" color="brown" comment="Revit Server: Helpful for implicating problems in the network (or host server) particularly if the complaint is about performance" group="Revit Server">Reading entire permission file from server</SearchText>
+    <SearchText select="text" color="brown" comment="Save As">ID_REVIT_FILE_SAVE_AS</SearchText>
+    <SearchText select="text" color="brown" comment="Are they creating Local file?">&quot;OpenAsLocalCheckBox&quot;</SearchText>
+    <SearchText searchType="escaped" select="text" color="brown" comment="This is used to find when a file is being opened">Jrn.Data &quot;File Name&quot;  _\n </SearchText>
+    <SearchText searchType="escaped" select="text" color="brown" comment="This is used to find when a file is being opened (sometimes the encoding changes)">Error posted: \r\n </SearchText>
+    <SearchText searchType="escaped" color="brown" comment="This finds dialogs presented to the user">&quot;TaskDialogResult&quot;  _\n </SearchText>
+    <SearchText searchType="escaped" color="brown" comment="This finds dialogs presented to the user">&quot;TaskDialogResult&quot;  _\r\n </SearchText>
+    <SearchText color="brown" comment="This finds dialogs presented to the user">TaskDialog &quot;</SearchText>
+    <SearchText searchType="escaped" color="brown" comment="Synch To Central : Save The Local" group="Sync">&lt;STC:STL</SearchText>
+    <SearchText searchType="escaped" color="brown" comment="End Synch To Central " group="Sync">&lt;STC </SearchText>
+    <SearchText searchType="escaped" color="brown" comment="Begin Synch To Central " group="Sync">&gt;STC </SearchText>
+    <SearchText searchType="escaped" color="brown" comment="Begin Synch To Central " group="Sync">&gt;STC:Save</SearchText>
+    <SearchText searchType="escaped" color="brown" comment="Begin Reload Latest" group="Sync">&gt;STC:RL</SearchText>
+    <SearchText searchType="escaped" color="brown" comment="End Reload Latest" group="Sync">&lt;STC:RL</SearchText>
+    <SearchText color="brown" comment="Detach from Central">TaskDialog_Detach_Model_From_C</SearchText>
+    <SearchText color="brown" comment="Process for detecting corruption">FCDetecting</SearchText>
+    <SearchText color="brown" comment="This finds dialogs presented to the user">ID_FILE_SAVE_TO_MASTER</SearchText>
+    <SearchText color="brown" comment="Look for families marked as needing to be reloaded between these lines">Dump Content Doc Tree</SearchText>
+    <SearchText select="text" color="darkRed" comment="Shows Linked files loaded into project">Load linked file: </SearchText>
+    <SearchText select="text" color="darkRed" comment="Shows Linked files loaded into project">OpenLink</SearchText>
+    <SearchText select="text" color="darkRed" comment="Finds FileSizeOnOpen lines telling how large the project is.">FileSize</SearchText>
+    <SearchText select="text" color="liteGreen">Transfer Project Standards From a</SearchText>
+    <SearchText searchType="escaped" color="darkGreen" group="Sync">Jrn.CheckBox &quot;Modal , Synchronize with Central , Dialog_Revit_PartitionsSaveToMaster&quot; _\r\n </SearchText>
+    <SearchText searchType="escaped" color="darkGreen">Jrn.Command &quot;Internal&quot; , &quot;Load Document into open Projects , ID_LOAD_INTO_PROJECTS&quot;\r\n </SearchText>
+    <SearchText color="darkGreen">Jrn.Command &quot;Internal&quot; , &quot;Save the active project back to the Central Model , ID_FILE_SAVE_TO_MASTER&quot;</SearchText>
+    <SearchText color="darkGreen">updateToLatestFromCentral</SearchText>
+    <SearchText color="darkGreen">Jrn.PushButton &quot;Modal , DWG Export</SearchText>
+    <SearchText searchType="regex" color="liteRed">&apos;*.*external application*.*Vendor :.[^A]</SearchText>
+    <SearchText searchType="regex" color="liteRed">&apos;*.*external application*.*VendorId:.[^A]</SearchText>
+    <SearchText doSearch="false" searchType="regex" select="text" color="liteGrey" comment="Shows Add-ins loaded into Revit">&apos;*.*external application*.*Vendor...ADSK</SearchText>
+    <SearchText searchType="escaped" comment="This finds the username">Jrn.Directive &quot;Username&quot;  _\r\n </SearchText>
+    <SearchText searchType="escaped" comment="This finds the username">Jrn.Directive &quot;Username&quot;  _\n </SearchText>
+    <SearchText searchType="escaped" select="text">Error Posted: \r\n</SearchText>
+    <SearchText select="text">Jrn.Command &quot;Internal&quot; , &quot;Close all windows that are hidden , ID_WINDOW_CLOSE_HIDDEN&quot;</SearchText>
+    <SearchText select="text">Jrn.Command &quot;SystemMenu&quot; , &quot;Quit the application; prompts to save projects , ID_APP_EXIT&quot;</SearchText>
+    <SearchText select="text">Jrn.Close</SearchText>
+    <SearchText select="text">Close the local file</SearchText>
+    <SearchText>load point =</SearchText>
+    <SearchText comment="This finds if the journal ended without a crash">finished recording journal file</SearchText>
+    <SearchText select="text" comment="This finds the Graphics Information portion of journal">Revit Graphics Information</SearchText>
+    <SearchText select="text">Exception</SearchText>
+    <SearchText select="text" comment="This finds the Graphics Information portion of journal">Current Mode :</SearchText>
+    <SearchText select="text" comment="Finds if Hardware Accel is on">Use Hardware:</SearchText>
+    <SearchText select="text" comment="Finds Graphics Driver date">DriverDate :</SearchText>
+    <SearchText select="text" comment="Finds Graphics Driver version">DriverVersion :</SearchText>
+    <SearchText select="text" comment="Finds Debug Errors">DBG_Error</SearchText>
+    <SearchText select="text" comment="Shows the amount of RAM installed on system">TotalVisibleMemorySize</SearchText>
+    <SearchText select="text" comment="Shows the amount of RAM available on system">FreePhysicalMemory</SearchText>
+    <SearchText select="text" comment="Finds Printer and graphics driver names">&apos; 0:&lt;    Caption : </SearchText>
+    <SearchText select="text" comment="Finds graphics driver version">Current driver version</SearchText>
+    <SearchText select="text">VIDEO CARD ENVIRONMENT</SearchText>
+    <SearchText searchType="regex" select="text" comment="Shows Build of Revit">&apos; ?Build:</SearchText>
+    <SearchText select="text" comment="Shows what version and Build of Revit last saved project">File was saved in</SearchText>
+</AnalyseDoc>

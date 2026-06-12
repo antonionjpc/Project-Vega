@@ -91,22 +91,22 @@ def _ensure_ui_imports():
         def inline_line_chart_html(canvas_id, labels, title, series, color="#6A4FB2", aspect_ratio=3.0, show_legend=True):
             return "<div class='chart line' data-title='{}'></div>".format(title or "")
 
-        def inline_doughnut_chart_html(title, labels, series, colors, show_legend=True):
+        def inline_doughnut_chart_html(title, labels, series, colors=None, show_legend=True, center_suffix=""):
             return "<div class='chart doughnut' data-title='{}'></div>".format(title or "")
 
-        def inline_bar_chart_html(title, labels, series_label, data, color=None, show_legend=True):
+        def inline_bar_chart_html(title, labels, series_label, data, color=None, show_legend=True, x_axis_label=None, y_axis_label=None, value_suffix=""):
             return "<div class='chart bar' data-title='{}'></div>".format(title or "")
 
-        def inline_horizontal_bar_chart_html(title, labels, y_label, values, color="#6A4FB2", show_legend=True):
+        def inline_horizontal_bar_chart_html(title, labels, y_label, values, color="#6A4FB2", show_legend=True, x_axis_label=None, y_axis_label=None, value_suffix=""):
             return "<div class='chart hbar' data-title='{}'></div>".format(title or "")
 
-        def inline_horizontal_bar_with_target_html(title, labels, y_label, values, target, color="#6A4FB2", target_color="#F0ABFF", show_legend=True):
+        def inline_horizontal_bar_with_target_html(title, labels, y_label, values, target, color="#6A4FB2", target_color="#F0ABFF", show_legend=True, x_axis_label=None, y_axis_label=None, value_suffix=""):
             return "<div class='chart hbar-target' data-title='{}'></div>".format(title or "")
 
         def inline_bubble_chart_html(title, series_label, points, color="#6A4FB2", show_legend=True, x_axis_label="Rank", y_axis_label="Count", point_labels=None, base_radius=6.0, radius_span=22.0):
             return "<div class='chart bubble' data-title='{}'></div>".format(title or "")
 
-        def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True):
+        def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True, x_axis_label=None, y_axis_label=None, value_suffix=""):
             return "<div class='chart stacked-bar' data-title='{}'></div>".format(title or "")
 
         def get_palette(name):
@@ -119,10 +119,21 @@ def _ensure_ui_imports():
             return [palette[i % len(palette)] for i in range(count)]
 
 import datetime
+import csv
+import io
+import json
+import math
+import re
 
-from pyrevit import coreutils
+from pyrevit import coreutils, HOST_APP, script
 from pyrevit import revit, DB
 from pyrevit.compat import get_elementid_value_func
+import pyrevit.revit.db.query as q
+import pyrevit.revit.db.count as cnt
+try:
+    from System.Collections.Generic import HashSet
+except Exception:
+    HashSet = None
 
 from pyrevit.preflight import PreflightTestCase
 import os
@@ -280,36 +291,7 @@ def _document_size_mb(doc):
 
 # Legacy COLORS constant removed; charts use theme palettes via chart_theme helpers.
 
-# Critical warnings GUIDs (deduplicated).
-
-"6e1efefe-c8e0-483d-8482-150b9f1da21a", 'Elements have duplicate "Number" values'
-"6e1efefe-c8e0-483d-8482-150b9f1da21a", 'Elements have duplicate "Type Mark" values'
-"6e1efefe-c8e0-483d-8482-150b9f1da21a", 'Elements have duplicate "Mark" values'
-"b4176cef-6086-45a8-a066-c3fd424c9412", "There are identical instances in the same place"
-"4f0bba25-e17f-480a-a763-d97d184be18a", "Room Tag is outside of its Room"
-"505d84a1-67e4-4987-8287-21ad1792ffe9", "One element is completely inside another"
-"8695a52f-2a88-4ca2-bedc-3676d5857af6", "Highlighted floors overlap"
-"ce3275c6-1c51-402e-8de3-df3a3d566f5c", "Room is not in a properly enclosed region"
-"83d4a67c-818c-4291-adaf-f2d33064fea8", "Multiple Rooms are in the same enclosed region"
-"e4d98f16-24ac-4cbe-9d83-80245cf41f0a", "Area is not in a properly enclosed region"
-"f657364a-e0b7-46aa-8c17-edd8e59683b9", "Room separation line is slightly off axis and may cause inaccuracies"
-"f657364a-e0b7-46aa-8c17-edd8e59683b9", "Room separation line is slightly off axis and may cause inaccuracies"
-
-CRITICAL_WARNINGS = [
-    "6e1efefe-c8e0-483d-8482-150b9f1da21a", 'Elements have duplicate "Number" values'
-    "6e1efefe-c8e0-483d-8482-150b9f1da21a", 'Elements have duplicate "Type Mark" values'
-    "6e1efefe-c8e0-483d-8482-150b9f1da21a", 'Elements have duplicate "Mark" values'
-    "b4176cef-6086-45a8-a066-c3fd424c9412", 'There are identical instances in the same place'
-    "4f0bba25-e17f-480a-a763-d97d184be18a", 'Room Tag is outside of its Room'
-    "505d84a1-67e4-4987-8287-21ad1792ffe9", 'One element is completely inside another'
-    "8695a52f-2a88-4ca2-bedc-3676d5857af6", 'Highlighted floors overlap'
-    "ce3275c6-1c51-402e-8de3-df3a3d566f5c", 'Room is not in a properly enclosed region'
-    "83d4a67c-818c-4291-adaf-f2d33064fea8", 'Multiple Rooms are in the same enclosed region'
-    "e4d98f16-24ac-4cbe-9d83-80245cf41f0a", 'Area is not in a properly enclosed region'
-    "f657364a-e0b7-46aa-8c17-edd8e59683b9", 'Room separation line is slightly off axis and may cause inaccuracies'
-    "f657364a-e0b7-46aa-8c17-edd8e59683b9", 'Room separation line is slightly off axis and may cause inaccuracies'
-]
-CRITICAL_WARNINGS = [
+_FALLBACK_CRITICAL_WARNING_GUIDS = [
     "6e1efefe-c8e0-483d-8482-150b9f1da21a",
     "b4176cef-6086-45a8-a066-c3fd424c9412",
     "4f0bba25-e17f-480a-a763-d97d184be18a",
@@ -320,6 +302,324 @@ CRITICAL_WARNINGS = [
     "e4d98f16-24ac-4cbe-9d83-80245cf41f0a",
     "f657364a-e0b7-46aa-8c17-edd8e59683b9",
 ]
+
+_WARNING_SEVERITY_CACHE = None
+
+
+def _preflight_bundle_dir():
+    try:
+        extension_root = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir))
+        return os.path.join(extension_root, "Vega Admin.tab", "Admin.panel", "Preflight.pushbutton")
+    except Exception:
+        return None
+
+
+def _critical_warnings_csv_path():
+    bundle_dir = _preflight_bundle_dir()
+    return os.path.join(bundle_dir, "critical_warnings.csv") if bundle_dir else None
+
+
+def _warning_classification_json_path():
+    bundle_dir = _preflight_bundle_dir()
+    return os.path.join(bundle_dir, "RevitWarningsClassified.json") if bundle_dir else None
+
+
+def _normalize_warning_text(text):
+    try:
+        normalized = re.sub(r"\s+", " ", str(text or "")).strip().lower()
+        return normalized.replace("…", "...")
+    except Exception:
+        return ""
+
+
+def _load_critical_warning_guids():
+    try:
+        configured = script.get_config().get_option("critical_warnings") or []
+        configured = [str(item).strip() for item in configured if str(item).strip()]
+        if configured:
+            return configured
+    except Exception:
+        pass
+
+    csv_path = _critical_warnings_csv_path()
+    try:
+        if csv_path and os.path.exists(csv_path):
+            with io.open(csv_path, "r", encoding="utf-8") as csv_handle:
+                return [row[0].strip() for row in csv.reader(csv_handle) if row and row[0].strip()]
+    except Exception:
+        pass
+
+    return list(_FALLBACK_CRITICAL_WARNING_GUIDS)
+
+
+def _load_warning_severity_templates():
+    global _WARNING_SEVERITY_CACHE
+    if _WARNING_SEVERITY_CACHE is not None:
+        return _WARNING_SEVERITY_CACHE
+
+    severity_templates = {"Critical": [], "High": [], "Medium": [], "Low": []}
+    json_path = _warning_classification_json_path()
+    try:
+        if json_path and os.path.exists(json_path):
+            with io.open(json_path, "r", encoding="utf-8") as json_handle:
+                loaded = json.load(json_handle) or {}
+            for severity in severity_templates:
+                severity_templates[severity] = [
+                    _normalize_warning_text(item)
+                    for item in list(loaded.get(severity, []) or [])
+                    if _normalize_warning_text(item)
+                ]
+    except Exception:
+        pass
+
+    _WARNING_SEVERITY_CACHE = severity_templates
+    return severity_templates
+
+
+CRITICAL_WARNINGS = _load_critical_warning_guids()
+
+_WARNING_URGENCY_GUIDE = {
+    "Critical": "STOP AND TAKE IMMEDIATE ACTION to prevent imminent failure or data loss.",
+    "High": "Address now because the model is at serious coordination or reliability risk.",
+    "Medium": "Resolve soon because quality or documentation reliability is being affected.",
+    "Low": "Clean up when practical to reduce clutter and maintain model hygiene.",
+}
+
+_EMAIL_TOKEN_PATTERN = re.compile(r'^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')
+_USERNAME_TOKEN_PATTERN = re.compile(r'^[a-z][a-z0-9_-]*(?:\.[a-z0-9_-]+)?$')
+_USERNAME_PATTERNS = [
+    re.compile(r'(?i)"(?:username|user name|user)"\s*,\s*"([^"]+)"'),
+    re.compile(r'(?i)\b(?:username|user name|user)\b[^A-Za-z0-9@._-]{0,6}([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[A-Za-z][A-Za-z0-9._-]{1,31})'),
+    re.compile(r'\[([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[A-Za-z][A-Za-z0-9._-]{1,31})\]'),
+]
+_USERNAME_PREFIX_BLOCKLIST = (
+    'jrn.',
+    'rvt.',
+    'adsk',
+    'autodesk',
+    'revit',
+    'cloud',
+    'isl',
+)
+_USERNAME_VALUE_BLOCKLIST = {
+    'username',
+    'user',
+    'journal',
+    'central',
+    'none',
+    'null',
+    'used',
+}
+
+
+def _match_warning_severity(description, warning_guid=None):
+    try:
+        if warning_guid and str(warning_guid) in CRITICAL_WARNINGS:
+            return "Critical"
+        normalized = _normalize_warning_text(description)
+        if not normalized:
+            return None
+        templates = _load_warning_severity_templates()
+        for severity in ("Critical", "High", "Medium", "Low"):
+            if normalized in templates.get(severity, []):
+                return severity
+        for severity in ("Critical", "High", "Medium", "Low"):
+            for template in templates.get(severity, []):
+                if normalized in template or template in normalized:
+                    return severity
+    except Exception:
+        pass
+    return None
+
+
+def _central_log_path(doc):
+    try:
+        if not getattr(doc, "IsWorkshared", False):
+            return None
+        model_path = doc.GetWorksharingCentralModelPath()
+        if not model_path:
+            return None
+        central_path = DB.ModelPathUtils.ConvertModelPathToUserVisiblePath(model_path)
+        central_name = os.path.splitext(os.path.basename(central_path))[0]
+        return central_path.replace('.rvt', '_backup\\{0}.slog'.format(central_name))
+    except Exception:
+        return None
+
+
+def _current_journal_path():
+    try:
+        return revit.get_current_journal_file()
+    except Exception:
+        return None
+
+
+def _read_text_tail(path, max_lines=4000):
+    try:
+        if not path or not os.path.exists(path):
+            return ""
+        with io.open(path, "r", encoding="utf-8", errors="ignore") as handle:
+            lines = handle.readlines()
+        if max_lines and len(lines) > max_lines:
+            lines = lines[-max_lines:]
+        return "".join(lines)
+    except Exception:
+        return ""
+
+
+def _clean_username_token(token):
+    try:
+        cleaned = (token or "").strip().strip('[](){}<>"\'.,;:')
+        if not cleaned or len(cleaned) < 2 or len(cleaned) > 64:
+            return ""
+        if any(ch in cleaned for ch in ('\\', '/', ':')):
+            return ""
+        lowered = cleaned.lower()
+        if lowered in _USERNAME_VALUE_BLOCKLIST:
+            return ""
+        if any(lowered.startswith(prefix) for prefix in _USERNAME_PREFIX_BLOCKLIST):
+            return ""
+        if '@' in cleaned:
+            return cleaned if _EMAIL_TOKEN_PATTERN.match(cleaned) else ""
+        if cleaned != lowered:
+            return ""
+        return lowered if _USERNAME_TOKEN_PATTERN.match(lowered) else ""
+    except Exception:
+        return ""
+
+
+def _extract_usernames(text):
+    usernames = []
+    seen = set()
+    try:
+        for line in (text or "").splitlines():
+            for pattern in _USERNAME_PATTERNS:
+                for match in pattern.findall(line):
+                    token = _clean_username_token(match)
+                    if token and token.lower() not in seen:
+                        usernames.append(token)
+                        seen.add(token.lower())
+    except Exception:
+        pass
+    return usernames
+
+
+def _collect_team_usernames(doc):
+    usernames = []
+    seen = set()
+    try:
+        current = _clean_username_token(getattr(HOST_APP, "username", None))
+        if current:
+            usernames.append(current)
+            seen.add(current.lower())
+    except Exception:
+        pass
+    for log_path in (_central_log_path(doc), _current_journal_path()):
+        for token in _extract_usernames(_read_text_tail(log_path)):
+            lowered = token.lower()
+            if lowered not in seen:
+                usernames.append(token)
+                seen.add(lowered)
+    return usernames
+
+
+def _count_log_events(text, tokens):
+    total = 0
+    for line in (text or "").splitlines():
+        lower_line = str(line or "").lower()
+        if any(token in lower_line for token in tokens):
+            total += 1
+    return total
+
+
+def _collect_log_activity_counts(doc):
+    sync_count = 0
+    purge_count = 0
+    for log_path in (_central_log_path(doc), _current_journal_path()):
+        text = _read_text_tail(log_path)
+        sync_count += _count_log_events(text, ("synchroniz", "sync with central"))
+        purge_count += _count_log_events(text, ("purge unused",))
+    return sync_count, purge_count
+
+
+def _severity_rank(severity):
+    order = ("Critical", "High", "Medium", "Low", "Unclassified")
+    try:
+        return order.index(severity)
+    except Exception:
+        return len(order)
+
+
+def _higher_severity(left, right):
+    if not left:
+        return right
+    if not right:
+        return left
+    return left if _severity_rank(left) <= _severity_rank(right) else right
+
+
+def _warning_guidance_items():
+    return [
+        ("Critical", _WARNING_URGENCY_GUIDE.get("Critical", "")),
+        ("High", _WARNING_URGENCY_GUIDE.get("High", "")),
+        ("Medium", _WARNING_URGENCY_GUIDE.get("Medium", "")),
+        ("Low", _WARNING_URGENCY_GUIDE.get("Low", "")),
+    ]
+
+
+def _format_xyz_triplet(point):
+    try:
+        if point is None:
+            return "-"
+        return "{0:.1f}, {1:.1f}, {2:.1f}".format(point.X, point.Y, point.Z)
+    except Exception:
+        return "-"
+
+
+def _format_angle_degrees(angle_radians):
+    try:
+        return "{0:.1f} deg".format(math.degrees(float(angle_radians or 0.0)))
+    except Exception:
+        return "-"
+
+
+def _view_type_label(view):
+    try:
+        raw = str(getattr(view, "ViewType", "") or "")
+        replacements = {
+            "ThreeD": "3D",
+            "DrawingSheet": "Drawing Sheet",
+            "DraftingView": "Drafting View",
+            "AreaPlan": "Area Plan",
+            "CeilingPlan": "Ceiling Plan",
+            "EngineeringPlan": "Engineering Plan",
+            "FloorPlan": "Floor Plan",
+            "CostReport": "Cost Report",
+            "LoadsReport": "Loads Report",
+            "PresureLossReport": "Pressure Loss Report",
+            "ColumnSchedule": "Column Schedule",
+            "PanelSchedule": "Panel Schedule",
+            "SystemsAnalysisReport": "Systems Analysis Report",
+        }
+        if raw in replacements:
+            return replacements[raw]
+        label = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", raw).strip()
+        return label or "Unknown"
+    except Exception:
+        return "Unknown"
+
+
+def _pick_ground_level(levels):
+    level_list = list(levels or [])
+    if not level_list:
+        return None
+    for keyword in ("ground", "gnd", "level 1", "lvl 1", "first floor"):
+        for level in level_list:
+            if keyword in str(getattr(level, "Name", "") or "").lower():
+                return level
+    try:
+        return min(level_list, key=lambda level: abs(float(getattr(level, "Elevation", 0.0) or 0.0)))
+    except Exception:
+        return level_list[0]
 
 
 # (Removed) Legacy dashboard rectangle/align helpers; Omada cards are used instead.
@@ -484,6 +784,27 @@ def checkModel(doc, output):
             unusedViewTemplates.append(v.Name)
     unusedViewTemplatesCount = (len(unusedViewTemplates))
 
+    level_elements = (
+        DB.FilteredElementCollector(doc)
+        .OfClass(DB.Level)
+        .WhereElementIsNotElementType()
+        .ToElements()
+    )
+    levelCount = len(level_elements)
+    gridCount = (
+        DB.FilteredElementCollector(doc)
+        .OfCategory(DB.BuiltInCategory.OST_Grids)
+        .WhereElementIsNotElementType()
+        .GetElementCount()
+    )
+    room_elements = q.get_elements_by_categories([DB.BuiltInCategory.OST_Rooms], doc=doc)
+    roomsCount = len(room_elements)
+    unplacedRoomsCount = cnt.count_unplaced_rooms(room_elements)
+    unboundedRoomsCount = cnt.count_unbounded_rooms(room_elements)
+    view_filters = q.get_elements_by_class(DB.ParameterFilterElement, doc=doc)
+    filtersCount = len(view_filters)
+    unusedViewFiltersCount = cnt.count_unused_filters_in_views(view_elements, view_filters)
+
     # schedules
     schedules_id_collector = (
         DB.FilteredElementCollector(doc)
@@ -540,23 +861,35 @@ def checkModel(doc, output):
     # warnings
     allWarnings_collector = doc.GetWarnings()
     allWarningsCount = len(allWarnings_collector)
-    # critical warnings
+    warningSeverityCount = dict((severity, 0) for severity in ("Critical", "High", "Medium", "Low"))
+    unclassifiedWarningCount = 0
     criticalWarningCount = 0
     warnDescription, warnDescriptionHeadings = [], []
+    warnSeverityByHeading = {}
     for warning in allWarnings_collector:
         warningGuid = warning.GetFailureDefinitionId().Guid
-        warnDescription.append(warning.GetDescriptionText())
-        # if warning Guid is in the list
-        if str(warningGuid) in CRITICAL_WARNINGS:
-            criticalWarningCount += 1
+        warningText = warning.GetDescriptionText()
+        warnDescription.append(warningText)
+        severityLabel = _match_warning_severity(warningText, warningGuid) or "Unclassified"
+        if severityLabel in warningSeverityCount:
+            warningSeverityCount[severityLabel] += 1
+        else:
+            unclassifiedWarningCount += 1
+        warnSeverityByHeading[warningText] = _higher_severity(warnSeverityByHeading.get(warningText), severityLabel)
     for i in warnDescription:
         if i not in warnDescriptionHeadings:
             warnDescriptionHeadings.append(i)
     warnDescriptionHeadings.sort()
     warnSet = []
+    warnSeverityLabels = []
     for i in warnDescriptionHeadings:
         count = warnDescription.count(i)
         warnSet.append(count)
+        warnSeverityLabels.append(warnSeverityByHeading.get(i, "Unclassified"))
+    criticalWarningCount = int(warningSeverityCount.get("Critical", 0))
+    highWarningCount = int(warningSeverityCount.get("High", 0))
+    mediumWarningCount = int(warningSeverityCount.get("Medium", 0))
+    lowWarningCount = int(warningSeverityCount.get("Low", 0))
 
     # materials
     materialCount = (
@@ -630,6 +963,7 @@ def checkModel(doc, output):
     textNote_collector = (
         DB.FilteredElementCollector(doc).OfClass(DB.TextNote).ToElements()
     )
+    textNotesCount = len(textNote_collector)
     capsCount = 0
     for textN in textNote_collector:
         capsStatus = textN.GetFormattedText().GetAllCapsStatus()
@@ -663,7 +997,7 @@ def checkModel(doc, output):
 
     analyticalCollector = DB.FilteredElementCollector( doc ).WherePasses( param_filter ).ToElements()
 
-    activated_analytical_model_elements_count = str(len(analyticalCollector))
+    activated_analytical_model_elements_count = len(analyticalCollector)
 
     # detail groups
     detailGroupCount = (
@@ -715,6 +1049,144 @@ def checkModel(doc, output):
         .WhereElementIsNotElementType()
         .GetElementCount()
     )
+
+    genericModelTypesCount = (
+        DB.FilteredElementCollector(doc)
+        .OfCategory(DB.BuiltInCategory.OST_GenericModel)
+        .WhereElementIsElementType()
+        .GetElementCount()
+    )
+    detailItemsCount = (
+        DB.FilteredElementCollector(doc)
+        .OfCategory(DB.BuiltInCategory.OST_DetailComponents)
+        .WhereElementIsNotElementType()
+        .GetElementCount()
+    )
+    symbolsCount = (
+        DB.FilteredElementCollector(doc)
+        .OfCategory(DB.BuiltInCategory.OST_GenericAnnotation)
+        .WhereElementIsNotElementType()
+        .GetElementCount()
+    )
+    textNoteTypesCount = len(textNoteType_collector)
+    importedSubcategoriesCount = 0
+    try:
+        import_styles_cat = doc.Settings.Categories.get_Item(DB.BuiltInCategory.OST_ImportObjectStyles)
+        importedSubcategoriesCount = sum(1 for _ in import_styles_cat.SubCategories)
+    except Exception:
+        importedSubcategoriesCount = 0
+    dimensions = [
+        dimension for dimension in q.get_elements_by_categories([DB.BuiltInCategory.OST_Dimensions], doc=doc)
+        if getattr(dimension, 'OwnerViewId', None)
+        and getattr(dimension, 'ViewSpecific', False)
+        and getattr(dimension, 'View', None)
+    ]
+    dimensionTypeElements = (
+        DB.FilteredElementCollector(doc)
+        .OfClass(DB.DimensionType)
+        .WhereElementIsElementType()
+        .ToElements()
+    )
+    dimensionTypesCount = len(dimensionTypeElements)
+    dimensionsCount = len(dimensions)
+    dimensionOverridesCount = cnt.count_dimension_overrides(dimensions)
+    revisionCloudCount = cnt.count_revision_clouds(doc)
+    designOptionCount = 0
+    designOptionElementsCount = 0
+    try:
+        design_options = DB.FilteredElementCollector(doc).OfClass(DB.DesignOption).ToElements()
+        designOptionCount = len(design_options)
+        for design_option in design_options:
+            design_option_filter = DB.ElementDesignOptionFilter(design_option.Id)
+            designOptionElementsCount += (
+                DB.FilteredElementCollector(doc)
+                .WherePasses(design_option_filter)
+                .WhereElementIsNotElementType()
+                .GetElementCount()
+            )
+    except Exception:
+        designOptionCount = 0
+        designOptionElementsCount = 0
+
+    purgeableElementsCount = 0
+    unusedComponentFamilyTypesCount = 0
+    unusedTextNoteTypesCount = 0
+    unusedDetailGroupTypesCount = 0
+    unusedDimensionTypesCount = 0
+    try:
+        if HashSet and getattr(doc, 'GetUnusedElements', None):
+            purgeable_ids = list(doc.GetUnusedElements(HashSet[DB.ElementId]()))
+            purgeableElementsCount = len(purgeable_ids)
+            detail_group_type_catid = get_elementid_value(DB.ElementId(DB.BuiltInCategory.OST_IOSDetailGroups))
+            for purgeable_id in purgeable_ids:
+                purgeable_element = doc.GetElement(purgeable_id)
+                if purgeable_element is None:
+                    continue
+                if isinstance(purgeable_element, DB.TextNoteType):
+                    unusedTextNoteTypesCount += 1
+                elif isinstance(purgeable_element, DB.DimensionType):
+                    unusedDimensionTypesCount += 1
+                elif isinstance(purgeable_element, DB.FamilySymbol):
+                    unusedComponentFamilyTypesCount += 1
+                elif isinstance(purgeable_element, DB.GroupType):
+                    category = getattr(purgeable_element, 'Category', None)
+                    category_id = get_elementid_value(category.Id) if category and getattr(category, 'Id', None) else None
+                    if category_id == detail_group_type_catid:
+                        unusedDetailGroupTypesCount += 1
+    except Exception:
+        purgeableElementsCount = 0
+
+    scopeBoxCount = (
+        DB.FilteredElementCollector(doc)
+        .OfCategory(DB.BuiltInCategory.OST_VolumeOfInterest)
+        .WhereElementIsNotElementType()
+        .GetElementCount()
+    )
+    scopeBoxesAssignedToViews = 0
+    scopeBoxNamesUsed = []
+    try:
+        for view in view_elements:
+            if getattr(view, 'IsTemplate', False):
+                continue
+            scope_box_param = view.get_Parameter(DB.BuiltInParameter.VIEWER_VOLUME_OF_INTEREST_CROP)
+            scope_box_id = scope_box_param.AsElementId() if scope_box_param else None
+            if scope_box_id and scope_box_id != DB.ElementId.InvalidElementId and get_elementid_value(scope_box_id) > 0:
+                scopeBoxesAssignedToViews += 1
+                scope_box = doc.GetElement(scope_box_id)
+                scope_box_name = revit.query.get_name(scope_box) if scope_box else None
+                if scope_box_name and scope_box_name not in scopeBoxNamesUsed:
+                    scopeBoxNamesUsed.append(scope_box_name)
+    except Exception:
+        scopeBoxesAssignedToViews = 0
+        scopeBoxNamesUsed = []
+
+    projectBasePoint = None
+    surveyPoint = None
+    activeSharedSite = _clean_text(getattr(getattr(doc, 'ActiveProjectLocation', None), 'Name', None), '-')
+    projectNorthAngle = "0.0 deg"
+    trueNorthAngle = "-"
+    try:
+        projectBasePoint = DB.BasePoint.GetProjectBasePoint(doc).Position
+    except Exception:
+        projectBasePoint = None
+    try:
+        surveyPoint = DB.BasePoint.GetSurveyPoint(doc).Position
+    except Exception:
+        surveyPoint = None
+    try:
+        project_position = doc.ActiveProjectLocation.GetProjectPosition(DB.XYZ.Zero)
+        trueNorthAngle = _format_angle_degrees(getattr(project_position, 'Angle', 0.0))
+    except Exception:
+        trueNorthAngle = "-"
+    groundLevel = _pick_ground_level(level_elements)
+    groundLevelElevation = "-"
+    groundLevelName = "No levels"
+    if groundLevel is not None:
+        groundLevelElevation = "{0:.2f} ft".format(float(getattr(groundLevel, 'Elevation', 0.0) or 0.0))
+        groundLevelName = _clean_text(getattr(groundLevel, 'Name', None), '-')
+
+    teamUsers = _collect_team_usernames(doc)
+    syncLogCount, purgeLogCount = _collect_log_activity_counts(doc)
 
     def inner_lists(lst):
         if all(isinstance(x, list) for x in lst):
@@ -795,7 +1267,7 @@ def checkModel(doc, output):
     # Line patterns
     linePatternsTres = _practical_target(18, 0.04, 0.00018, 0.02, 0.06, minimum=35)
     # DWGs
-    importedDwgTres = _practical_target(0, 0.0012, 0.000006, 0.002, 0.003, minimum=1)
+    importedDwgTres = 0
     linkedDwgTres = _practical_target(1, 0.0030, 0.000015, 0.004, 0.005, minimum=2)
     dwgNotCurrentViewTres = _practical_target(0, 0.0020, 0.000010, 0.002, 0.004, minimum=1)
     dwgEnvelopeTres = max(importedDwgTres, linkedDwgTres, dwgNotCurrentViewTres)
@@ -857,15 +1329,17 @@ def checkModel(doc, output):
 
     # Runtime sparkline cache helpers (replace demo series)
     try:
-        import os, json, time
+        import time
     except Exception:
-        os = None
-        json = None
         time = None
 
     def _runtime_cache_path():
         try:
-            base = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "logs"))
+            appdata_root = os.getenv("APPDATA") or ""
+            if appdata_root:
+                base = os.path.normpath(os.path.join(appdata_root, "pyRevit", "ProjectVega"))
+            else:
+                base = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", "logs"))
             return os.path.join(base, "model_health_history.json")
         except Exception:
             return None
@@ -874,7 +1348,7 @@ def checkModel(doc, output):
         try:
             if not path or not os.path.exists(path):
                 return {}
-            with open(path, "r", encoding="utf-8") as f:
+            with io.open(path, "r", encoding="utf-8", errors="ignore") as f:
                 return json.load(f) or {}
         except Exception:
             return {}
@@ -886,7 +1360,7 @@ def checkModel(doc, output):
             d = os.path.dirname(path)
             if d and not os.path.exists(d):
                 os.makedirs(d)
-            with open(path, "w", encoding="utf-8") as f:
+            with io.open(path, "w", encoding="utf-8") as f:
                 json.dump(data, f)
             return True
         except Exception:
@@ -898,25 +1372,35 @@ def checkModel(doc, output):
         except Exception:
             return ""
 
+    def _merge_history_entry(existing, incoming):
+        try:
+            merged_entry = dict(existing or {})
+            for key, value in dict(incoming or {}).items():
+                if value is None or value == "":
+                    if key in ("ts", "day"):
+                        merged_entry[key] = value
+                    continue
+                merged_entry[key] = value
+            return merged_entry
+        except Exception:
+            return dict(incoming or existing or {})
+
     def _merge_history_snapshot(history, snapshot):
         try:
             snapshot = dict(snapshot or {})
             snapshot["day"] = _history_day_key(snapshot.get("ts"))
-            merged = []
-            replaced = False
-            for entry in list(history or []):
-                current = dict(entry or {})
-                if current.get("day") == snapshot.get("day") and snapshot.get("day"):
-                    current.update(snapshot)
-                    merged.append(current)
-                    replaced = True
+            merged = [dict(entry or {}) for entry in list(history or []) if (entry or {}).get("ts")]
+            if merged:
+                last_entry = merged[-1]
+                if abs(int(last_entry.get("ts", 0) or 0) - int(snapshot.get("ts", 0) or 0)) < 60:
+                    merged[-1] = _merge_history_entry(last_entry, snapshot)
                 else:
-                    merged.append(current)
-            if not replaced:
+                    merged.append(snapshot)
+            else:
                 merged.append(snapshot)
             merged = [entry for entry in merged if entry.get("ts")]
             merged.sort(key=lambda item: item.get("ts", 0))
-            return merged
+            return merged[-60:]
         except Exception:
             return [snapshot]
 
@@ -925,24 +1409,25 @@ def checkModel(doc, output):
             ordered = sorted(list(history or []), key=lambda item: item.get("ts", 0))
             if len(ordered) < 2:
                 return ordered, "File History"
-            cutoff = ordered[-1].get("ts", 0) - (7 * 24 * 60 * 60)
-            recent = [entry for entry in ordered if entry.get("ts", 0) >= cutoff]
-            if len(recent) >= 2:
-                return recent, "Last 7 Days"
-            return ordered, "Project History"
+            recent = ordered[-12:]
+            return recent, "Last 12 Runs"
         except Exception:
             return list(history or []), "File History"
 
     def _history_labels(history, window_label):
         labels = []
         for entry in list(history or []):
-            day_key = entry.get("day") or _history_day_key(entry.get("ts"))
-            if not day_key:
+            try:
+                ts_value = int(entry.get("ts", 0) or 0)
+                dt_value = datetime.datetime.fromtimestamp(ts_value)
+            except Exception:
+                dt_value = None
+            if not dt_value:
                 labels.append(str(len(labels) + 1))
-            elif window_label == "Last 7 Days":
-                labels.append(day_key[5:])
+            elif window_label == "Last 12 Runs":
+                labels.append(dt_value.strftime("%m-%d %H:%M"))
             else:
-                labels.append(day_key[2:])
+                labels.append(dt_value.strftime("%y-%m-%d"))
         return labels
 
     def _model_key(doc):
@@ -965,12 +1450,10 @@ def checkModel(doc, output):
 
     def _collect_metrics(doc):
         try:
-            # Warnings and elements are already computed above
+            # Core metrics are already computed above; sync/purge counts come from parsed logs.
             warn = int(allWarningsCount or 0)
             elems = int(elementCount or 0)
-            # Approximate size in MB if the file exists
             size_mb = overall_file_size_mb
-            # Syncs and purge actions aren't directly available at runtime; leave None
             return {
                 "ts": int(time.time()) if time else 0,
                 "warnings": warn,
@@ -978,11 +1461,43 @@ def checkModel(doc, output):
                 "element_count": elems,
                 "view_count": int(viewCount or 0),
                 "sheet_count": int(sheetCount or 0),
-                "syncs": None,
-                "purges": None,
+                "syncs": int(syncLogCount or 0),
+                "purges": int(purgeLogCount or 0),
             }
         except Exception:
             return {"ts": int(time.time()) if time else 0}
+
+    warning_severity_colors = {
+        "Critical": get_palette('MDANGER')[3] if callable(get_palette) else "#FF4C95",
+        "High": get_palette('MAMBERS')[3] if callable(get_palette) else "#E78928",
+        "Medium": get_palette('MAMBERS')[1] if callable(get_palette) else "#F7E27F",
+        "Low": get_palette('MTEALS')[2] if callable(get_palette) else "#6FD7E3",
+        "Unclassified": get_palette('MNEUTRAL')[3] if callable(get_palette) else "#6F8690",
+    }
+
+    def _warning_color_for(severity):
+        return warning_severity_colors.get(severity, warning_severity_colors["Unclassified"])
+
+    def _print_subsection(title, note=None):
+        html = ["<div class='subsection'><h3>{}</h3>".format(_escape_html(title))]
+        if note:
+            html.append("<p class='subsection-note'>{}</p>".format(_escape_html(note)))
+        html.append("</div>")
+        output.print_html("".join(html))
+
+    def _html_list_block(css_class, title, items):
+        block = ["<div class='{0}'><h4>{1}</h4><ul>".format(css_class, _escape_html(title))]
+        for item in items or ["No actions required."]:
+            block.append("<li>{}</li>".format(_escape_html(item)))
+        block.append("</ul></div>")
+        return "".join(block)
+
+    def _html_text_block(css_class, title, items):
+        block = ["<div class='{0}'><h4>{1}</h4>".format(css_class, _escape_html(title))]
+        for item in items or []:
+            block.append("<p>{}</p>".format(_escape_html(item)))
+        block.append("</div>")
+        return "".join(block)
 
     def _render_optimization_section():
         try:
@@ -1008,10 +1523,10 @@ def checkModel(doc, output):
                 hidden_val = 0
 
             kpi_row(output, [
-                {"title": "Total Size (MB)", "value": str(total_size), "subtext": "Components sum", "variant": "info"},
-                {"title": "Largest Component", "value": str(largest_val), "subtext": largest_label or "Largest driver", "variant": _variant_for(largest_val, heavy_threshold)},
+                {"title": "Total Size", "value": "{} MB".format(total_size), "subtext": "Components sum", "variant": "info"},
+                {"title": "Largest Component", "value": "{} MB".format(largest_val), "subtext": largest_label or "Largest driver", "variant": _variant_for(largest_val, heavy_threshold)},
                 {"title": "Heavy Components", "value": str(heavy_count), "subtext": _summarize_names([name for name, _ in heavy_components], fallback=">=100MB"), "variant": _variant_for(heavy_count, 1)},
-                {"title": "Hidden Views (MB)", "value": str(hidden_val), "subtext": "Reduce where possible", "variant": _variant_for(hidden_val, 50)},
+                {"title": "Hidden Views", "value": "{} MB".format(hidden_val), "subtext": "Reduce where possible", "variant": _variant_for(hidden_val, 50)},
             ])
 
             rec_actions = []
@@ -1050,8 +1565,8 @@ def checkModel(doc, output):
                 grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(color, _escape_html(label)))
             grid.append("</ul></div>")
 
-            grid.append(inline_bar_chart_html("Component File Sizes (MB)", labels_opt, "Size", sizes_mb, color=opt_colors, show_legend=True))
-            grid.append(inline_doughnut_chart_html("Size Share", labels_opt, sizes_mb, colors=opt_colors, show_legend=False))
+            grid.append(inline_bar_chart_html("Component File Sizes", labels_opt, "Size", sizes_mb, color=opt_colors, show_legend=False, y_axis_label="Size (MB)", x_axis_label="Component", value_suffix="MB"))
+            grid.append(inline_doughnut_chart_html("Size Share", labels_opt, sizes_mb, colors=opt_colors, show_legend=False, center_suffix="MB"))
 
             grid.append("</div>")
             output.print_html("".join(grid))
@@ -1060,7 +1575,6 @@ def checkModel(doc, output):
 
     ## Summary section (top of page with anchors)
     try:
-        # Omada top navigation (high-contrast toggle removed for unification)
         try:
             nav = [
                 "<div class='omada-nav'>",
@@ -1077,6 +1591,7 @@ def checkModel(doc, output):
             output.print_html("".join(nav))
         except Exception:
             pass
+
         output.print_html("<div class='section' id='summary'><h2>Summary</h2></div>")
 
         project_info_cards = [
@@ -1088,86 +1603,121 @@ def checkModel(doc, output):
         ]
         kpi_row(output, project_info_cards)
 
-        # Compute metrics to align with Omada sample
-        # Links 'Out-of-date' approximation from age buckets in Links section logic
         rvt_total = int(rvtlinksCount) if 'rvtlinksCount' in locals() else 0
         base = rvt_total // 4 if rvt_total else 0
         rem = rvt_total % 4 if rvt_total else 0
-        age_counts = [base + (1 if i < rem else 0) for i in range(4)] if rvt_total else [0,0,0,0]
-        links_old = age_counts[2] + age_counts[3]  # 30–90d + >90d
-        # Views readiness
-        on_sheet = max(0, (viewCount or 0) - (viewsNotOnSheet or 0)) if 'viewCount' in locals() and 'viewsNotOnSheet' in locals() else 0
-        off_sheet = max(0, (viewsNotOnSheet or 0)) if 'viewsNotOnSheet' in locals() else 0
+        age_counts = [base + (1 if i < rem else 0) for i in range(4)] if rvt_total else [0, 0, 0, 0]
+        links_old = age_counts[2] + age_counts[3]
+        on_sheet = max(0, (viewCount or 0) - (viewsNotOnSheet or 0))
+        off_sheet = max(0, (viewsNotOnSheet or 0))
         readiness_total = max(1, on_sheet + off_sheet)
         readiness_pct = int(round((on_sheet / float(readiness_total)) * 100)) if readiness_total else 0
-        # Health score heuristic similar to sample script
-        warnings_val = int(allWarningsCount or 0)
-        critical_val = int(criticalWarningCount or 0)
-        health = max(0, 100 - min(100, (warnings_val/2.0 + critical_val*5.0 + links_old*4.0 + off_sheet/2.0)))
-        health_disp = str(int(round(health)))
+        health_penalty = (
+            (criticalWarningCount or 0) * 8.0
+            + (highWarningCount or 0) * 4.0
+            + (mediumWarningCount or 0) * 1.5
+            + (unclassifiedWarningCount or 0) * 2.0
+            + (links_old or 0) * 2.5
+            + (off_sheet or 0) * 0.35
+            + (importedDwg or 0) * 4.0
+            + (dwgNotCurrentView or 0) * 1.5
+            + (unboundedRoomsCount or 0) * 3.0
+            + (activated_analytical_model_elements_count or 0) * 0.15
+        )
+        health = max(0, 100 - min(100, health_penalty))
 
-        # Summary cards (match sample labels/subtext)
-        readiness_disp = ("-" if readiness_total == 0 else str(readiness_pct) + "%")
         kpi_row(output, [
-            {"title": "Model Health", "value": health_disp, "subtext": "Overall score", "variant": _variant_for(100 - int(health), 1)},
-            {"title": "Open Warnings", "value": dash_if_none(allWarningsCount), "subtext": "Latest snapshot", "variant": _variant_for(allWarningsCount, warningsTres)},
-            {"title": "Out-of-date Links", "value": dash_if_none(links_old), "subtext": ">30 days since sync", "variant": _variant_for(links_old, 1)},
-            {"title": "Views Ready", "value": readiness_disp, "subtext": "On-sheet ratio", "variant": _variant_for(off_sheet, viewNotOnSheetTres if 'viewNotOnSheetTres' in locals() else 1)},
+            {"title": "Model Health", "value": str(int(round(health))), "subtext": "Warnings, views, datum, and element hygiene", "variant": _variant_for(100 - int(round(health)), 1)},
+            {"title": "Open Warnings", "value": dash_if_none(allWarningsCount), "subtext": "Critical {0} · High {1}".format(criticalWarningCount, highWarningCount), "variant": _variant_for(allWarningsCount, warningsTres)},
+            {"title": "Team", "value": str(len(teamUsers or [])), "subtext": _summarize_names(teamUsers, fallback="No recent user tokens"), "variant": _variant_for(len(teamUsers or []), 2)},
+            {"title": "Views Ready", "value": ("-" if readiness_total == 0 else str(readiness_pct) + "%"), "subtext": "On-sheet ratio", "variant": _variant_for(off_sheet, viewNotOnSheetTres if 'viewNotOnSheetTres' in locals() else 1)},
         ])
 
-        # Next Actions
-        try:
-            next_actions = []
-            if (criticalWarningCount or 0) > 0:
-                next_actions.append("Resolve critical warnings immediately")
-            if (allWarningsCount or 0) > 100:
-                next_actions.append("Reduce duplicate and overlapping warnings")
-            if (locals().get('viewsNotOnSheet', 0) or 0) > 30:
-                next_actions.append("Place views not on sheet")
-            if rvtlinksCount and len(rvtlinks_id_collector):
-                next_actions.append("Verify and sync RVT links")
-            if not next_actions:
-                next_actions.append("Model is well-maintained; continue QA checks")
-            block = ["<div class='omada-actions' id='next-actions'><h4>Next Actions</h4><ul>"]
-            for item in next_actions:
-                block.append("<li>{}</li>".format(item))
-            block.append("</ul></div>")
-            output.print_html("".join(block))
-        except Exception:
-            pass
+        next_actions = []
+        if (criticalWarningCount or 0) > 0:
+            next_actions.append("Resolve critical warnings before downstream coordination.")
+        if (highWarningCount or 0) > 0:
+            next_actions.append("Work down high-severity warning groups next.")
+        if (viewsNotOnSheet or 0) > max(10, int(viewNotOnSheetTres or 0)):
+            next_actions.append("Place or archive views that are still off-sheet.")
+        if (importedDwg or 0) > 0:
+            next_actions.append("Remove imported DWGs or convert them to linked references.")
+        if (unboundedRoomsCount or 0) > 0:
+            next_actions.append("Repair unbounded rooms before issuing schedules.")
+        if not next_actions:
+            next_actions.append("No immediate summary-level actions were detected.")
+        output.print_html(_html_list_block("omada-actions", "Next Actions", next_actions))
 
-        # Sparkline trends strip (runtime cache-backed)
-        try:
-            cache_path = _runtime_cache_path()
-            cache = _load_cache(cache_path)
-            key = _model_key(doc)
-            hist = list(cache.get(key, []))
-            snapshot = _collect_metrics(doc)
-            hist = _merge_history_snapshot(hist, snapshot)
-            cache[key] = hist
-            _save_cache(cache_path, cache)
+        _print_subsection("Team", "Recent users and model activity parsed from the current journal and central log.")
+        kpi_row(output, [
+            {"title": "Detected Users", "value": str(len(teamUsers or [])), "subtext": _summarize_names(teamUsers, fallback="No recent users detected"), "variant": _variant_for(len(teamUsers or []), 2)},
+            {"title": "Sync Events", "value": str(syncLogCount or 0), "subtext": "Recent sync-related log entries", "variant": _variant_for(syncLogCount, 1)},
+            {"title": "Purge Events", "value": str(purgeLogCount or 0), "subtext": "Recent purge-related log entries", "variant": _variant_for(purgeLogCount, 1)},
+            {"title": "Shared Site", "value": _card_display_value(activeSharedSite, 18), "subtext": "Active project location", "variant": "info"},
+        ])
+        output.print_html("<div class='row-grid'>" + "".join([
+            _html_list_block("omada-actions", "Users", teamUsers or ["No recent users found in the parsed logs."]),
+            _html_text_block("omada-legend", "Activity Notes", [
+                "Central log path: {}".format(_clean_text(_central_log_path(doc), "Not available")),
+                "Journal path: {}".format(_clean_text(_current_journal_path(), "Not available")),
+            ]),
+        ]) + "</div>")
 
-            trend_hist, trend_window_label = _select_history_window(hist)
+        _print_subsection("Project Datum", "Coordinate, site, and datum references that affect model alignment.")
+        kpi_row(output, [
+            {"title": "Project Base Point", "value": _card_display_value(_format_xyz_triplet(projectBasePoint), 20), "subtext": "X, Y, Z", "variant": "info"},
+            {"title": "Survey Point", "value": _card_display_value(_format_xyz_triplet(surveyPoint), 20), "subtext": "X, Y, Z", "variant": "info"},
+            {"title": "Ground Level", "value": _card_display_value(groundLevelName, 18), "subtext": groundLevelElevation, "variant": "info"},
+            {"title": "True North", "value": trueNorthAngle, "subtext": "From active site", "variant": "info"},
+        ])
+        output.print_html("<div class='row-grid'>" + "".join([
+            _html_text_block("omada-legend", "Datum Notes", [
+                "Shared site: {}".format(activeSharedSite),
+                "Project north: {}".format(projectNorthAngle),
+                "Levels: {} · Grids: {}".format(levelCount, gridCount),
+            ]),
+            _html_text_block("omada-legend", "Scope Boxes", [
+                "Defined: {}".format(scopeBoxCount if 'scopeBoxCount' in locals() else 0),
+                "Applied to views: {}".format(scopeBoxesAssignedToViews),
+                "Used names: {}".format(_summarize_names(scopeBoxNamesUsed, fallback="None assigned")),
+            ]),
+        ]) + "</div>")
 
-            # Build series from history
-            labels_seq = _history_labels(trend_hist, trend_window_label)
-            series_warnings = [h.get("warnings") for h in trend_hist]
-            series_size = [h.get("size_mb") for h in trend_hist]
-            # present element count in thousands for readability
-            series_elems = [round((h.get("element_count") or 0) / 1000.0, 3) if h.get("element_count") is not None else None for h in trend_hist]
-            series_syncs = [h.get("syncs") for h in trend_hist]
-            series_purge = [h.get("purges") for h in trend_hist]
+        _print_subsection("Model History", "Latest stored snapshots for this model across the last 12 runs.")
+        cache_path = _runtime_cache_path()
+        cache = _load_cache(cache_path)
+        key = _model_key(doc)
+        hist = list(cache.get(key, []))
+        snapshot = _collect_metrics(doc)
+        hist = _merge_history_snapshot(hist, snapshot)
+        cache[key] = hist
+        _save_cache(cache_path, cache)
 
-            html = ["<div class='spark-strip'>"]
-            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Warnings Trend · {}'.format(trend_window_label), series_warnings, color="#FFE6FF", aspect_ratio=3.0, show_legend=False), series_warnings))
-            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Model Size (MB) · {}'.format(trend_window_label), series_size, color="#6A4FB2", aspect_ratio=3.0, show_legend=False), series_size))
-            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Element Count (k) · {}'.format(trend_window_label), series_elems, color="#D0FBFF", aspect_ratio=3.0, show_legend=False), series_elems))
-            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Daily Syncs · {}'.format(trend_window_label), series_syncs, color="#6F8690", aspect_ratio=3.0, show_legend=False), series_syncs))
-            html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Purge Actions · {}'.format(trend_window_label), series_purge, color="#FF4BBF", aspect_ratio=3.0, show_legend=False), series_purge))
-            html.append("</div>")
-            output.print_html("".join(html))
-        except Exception:
-            pass
+        trend_hist, trend_window_label = _select_history_window(hist)
+        labels_seq = _history_labels(trend_hist, trend_window_label)
+        series_warnings = [h.get("warnings") for h in trend_hist]
+        series_size = [h.get("size_mb") for h in trend_hist]
+        series_elems = [round((h.get("element_count") or 0) / 1000.0, 3) if h.get("element_count") is not None else None for h in trend_hist]
+        series_syncs = [h.get("syncs") for h in trend_hist]
+        series_purge = [h.get("purges") for h in trend_hist]
+        latest_history = trend_hist[-1] if trend_hist else {}
+        latest_size = latest_history.get("size_mb")
+        latest_size_text = "-" if latest_size is None else "{0:.1f} MB".format(float(latest_size))
+        kpi_row(output, [
+            {"title": "History Points", "value": str(len(trend_hist or [])), "subtext": trend_window_label, "variant": "info"},
+            {"title": "Latest Size", "value": latest_size_text, "subtext": "Current file snapshot", "variant": "info"},
+            {"title": "Latest Elements", "value": str(int(latest_history.get("element_count") or 0)), "subtext": "Stored element count", "variant": "info"},
+            {"title": "Latest Syncs", "value": str(int(latest_history.get("syncs") or 0)), "subtext": "Stored log activity", "variant": _variant_for(latest_history.get("syncs") or 0, 1)},
+        ])
+
+        html = ["<div class='spark-strip'>"]
+        html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Warnings Trend · {}'.format(trend_window_label), series_warnings, color="#FFE6FF", aspect_ratio=3.0, show_legend=False), series_warnings))
+        html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Model Size (MB) · {}'.format(trend_window_label), series_size, color="#6A4FB2", aspect_ratio=3.0, show_legend=False), series_size))
+        html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Element Count (k) · {}'.format(trend_window_label), series_elems, color="#D0FBFF", aspect_ratio=3.0, show_legend=False), series_elems))
+        html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Sync Events · {}'.format(trend_window_label), series_syncs, color="#6F8690", aspect_ratio=3.0, show_legend=False), series_syncs))
+        html.append(maybe_overlay(inline_line_chart_html(None, labels_seq, 'Purge Events · {}'.format(trend_window_label), series_purge, color="#FF4BBF", aspect_ratio=3.0, show_legend=False), series_purge))
+        html.append("</div>")
+        output.print_html("".join(html))
 
     except Exception:
         pass
@@ -1178,101 +1728,72 @@ def checkModel(doc, output):
     try:
         output.print_html("<div class='section' id='warnings'><h2>Warnings</h2></div>")
 
-        # KPI cards
+        severity_labels = ["Critical", "High", "Medium", "Low", "Unclassified"]
+        severity_values = [
+            int(criticalWarningCount or 0),
+            int(highWarningCount or 0),
+            int(mediumWarningCount or 0),
+            int(lowWarningCount or 0),
+            int(unclassifiedWarningCount or 0),
+        ]
+        severity_colors = [_warning_color_for(label) for label in severity_labels]
+        ranked_warning_rows = sorted(
+            zip(warnDescriptionHeadings, warnSet, warnSeverityLabels),
+            key=lambda item: item[1],
+            reverse=True,
+        )[:12]
+        ranked_warning_labels = [row[0] for row in ranked_warning_rows]
+        ranked_warning_values = [row[1] for row in ranked_warning_rows]
+        ranked_warning_colors = [_warning_color_for(row[2]) for row in ranked_warning_rows]
+
         kpi_row(output, [
-            {"title": "Warnings", "value": dash_if_none(allWarningsCount), "subtext": "", "variant": _variant_for(allWarningsCount, warningsTres)},
-            {"title": "Critical", "value": dash_if_none(criticalWarningCount), "subtext": "", "variant": _variant_for(criticalWarningCount, 1)},
-            {"title": "Types", "value": str(len(warnDescriptionHeadings)), "subtext": "", "variant": "info"},
+            {"title": "Warnings", "value": dash_if_none(allWarningsCount), "subtext": "Target <= {0}".format(int(warningsTres or 0)), "variant": _variant_for(allWarningsCount, warningsTres)},
+            {"title": "Critical + High", "value": str(int((criticalWarningCount or 0) + (highWarningCount or 0))), "subtext": "Priority remediation queue", "variant": _variant_for((criticalWarningCount or 0) + (highWarningCount or 0), 1)},
+            {"title": "Medium + Low", "value": str(int((mediumWarningCount or 0) + (lowWarningCount or 0))), "subtext": "Cleanup backlog", "variant": _variant_for((mediumWarningCount or 0) + (lowWarningCount or 0), 1)},
+            {"title": "Warning Types", "value": str(len(warnDescriptionHeadings)), "subtext": "Unique descriptions", "variant": "info"},
         ])
 
-        # Four-column grid
-        steps = []
+        _print_subsection("Severity Overview", "Warnings are grouped by severity using the shared classification JSON and critical GUID list.")
+        warning_actions = []
         if criticalWarningCount:
-            steps.append("Resolve critical categories first (duplicates, overlaps, off-axis).")
-        if allWarningsCount:
-            steps.append("Use 'Review Warnings' in Revit to isolate and fix issues.")
-            steps.append("Filter warnings by type and address highest frequency first.")
-        else:
-            steps.append("No warnings detected. Maintain model hygiene policies.")
+            warning_actions.append("Resolve all critical warnings first before model coordination continues.")
+        if highWarningCount:
+            warning_actions.append("Prioritize high-severity warnings after critical issues are cleared.")
+        if unclassifiedWarningCount:
+            warning_actions.append("Review unclassified warning text and add missing mappings to the severity library.")
+        if allWarningsCount and not warning_actions:
+            warning_actions.append("Work through the highest-frequency warning descriptions first.")
+        if not allWarningsCount:
+            warning_actions.append("No warnings detected in the current model snapshot.")
 
-        labels_enc = [x for x in warnDescriptionHeadings]
-        # Use sample palette for warnings
-        colors = list(get_palette('MBLUES')[:len(labels_enc)]) if callable(get_palette) else segment_colors_for(len(labels_enc) if labels_enc else 1)
+        urgency_lines = [
+            "{0}: {1}".format(label, text)
+            for label, text in _warning_guidance_items()
+        ]
+        if unclassifiedWarningCount:
+            urgency_lines.append("Unclassified: warning text is not yet mapped in RevitWarningsClassified.json.")
 
-        grid = ["<div class='row-grid'>"]
-        grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
-        for s in steps:
-            grid.append("<li>{}</li>".format(s))
-        grid.append("</ul></div>")
-
-        grid.append("<div class='omada-legend' id='warnings-legend'><h4>Legend</h4><ul>")
-        for lbl, clr in zip(labels_enc, colors):
-            grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(clr, _escape_html(lbl)))
-        # Add Target legend entry (dashed line indicator)
-        grid.append("<li><span class='swatch' style='background:transparent;border:2px dashed #F0ABFF'></span><span class='lbl'>Target ({})</span></li>".format(_escape_html(int(warningsTres) if isinstance(warningsTres, (int, float)) else warningsTres)))
-        grid.append("</ul></div>")
-
-        grid.append(maybe_overlay(inline_doughnut_chart_html("Warning Count by Type", labels_enc, warnSet, colors, show_legend=False), warnSet))
+        warning_grid = ["<div class='row-grid'>"]
+        warning_grid.append(_html_list_block("omada-actions", "Actions", warning_actions))
+        warning_grid.append(_html_text_block("omada-legend", "Urgency Guide", urgency_lines))
+        warning_grid.append(maybe_overlay(inline_doughnut_chart_html("Warnings by Severity", severity_labels, severity_values, severity_colors, show_legend=False), severity_values))
         if callable(inline_horizontal_bar_with_target_html):
-            grid.append(maybe_overlay(inline_horizontal_bar_with_target_html("Warnings by Type (Ranked)", labels_enc, "Count", warnSet, warningsTres, color="#6A4FB2", target_color="#F0ABFF", show_legend=True), warnSet))
+            warning_grid.append(maybe_overlay(inline_horizontal_bar_with_target_html("Top Warning Types", ranked_warning_labels, "Count", ranked_warning_values, warningsTres, color=ranked_warning_colors, target_color="#F0ABFF", show_legend=False), ranked_warning_values))
         else:
-            grid.append(maybe_overlay(inline_horizontal_bar_chart_html("Warnings by Type (Ranked)", labels_enc, "Count", warnSet, color="#6A4FB2", show_legend=True), warnSet))
+            warning_grid.append(maybe_overlay(inline_horizontal_bar_chart_html("Top Warning Types", ranked_warning_labels, "Count", ranked_warning_values, color=ranked_warning_colors, show_legend=False), ranked_warning_values))
+        warning_grid.append("</div>")
+        output.print_html("".join(warning_grid))
 
-        grid.append("</div>")
-        output.print_html("".join(grid))
-        # Secondary row: integrate hygiene submetrics with thresholds
-        try:
-            hygiene = ["<div class='row-grid'>"]
-            hygiene.append("<div class='grid-cell'><div class='omada-actions'><h4>Element Hygiene</h4><ul>")
-            # Action hints based on thresholds
-            if (importedDwg or 0) > (importedDwgTres or 0):
-                hygiene.append("<li>Reduce imported DWGs; prefer links or remove.</li>")
-            if (linkedDwg or 0) > (linkedDwgTres or 0):
-                hygiene.append("<li>Review linked DWGs; keep under control.</li>")
-            if (dwgNotCurrentView or 0) > (dwgNotCurrentViewTres or 0):
-                hygiene.append("<li>Scope DWGs to views; avoid global placement.</li>")
-            if (textnoteWFcount or 0) > (textnoteWFtres or 0):
-                hygiene.append("<li>Normalize text width factor to 1.</li>")
-            if (capsCount or 0) > (textnoteCaps or 0):
-                hygiene.append("<li>Avoid all-caps formatting in Revit text.</li>")
-            if int(activated_analytical_model_elements_count or 0) > (activated_analytical_model_elements_count_tres or 0):
-                hygiene.append("<li>Disable analytical model on non-structural elements.</li>")
-            if (noNameRefPCount or 0) > (noNameRefPTres or 0):
-                hygiene.append("<li>Name reference planes; remove unused ones.</li>")
-            hygiene.append("</ul></div></div>")
-
-            # Compact horizontal bars with target lines where possible
-            charts = []
-            def add_bar_with_target(title, labels, values, target):
-                try:
-                    if callable(inline_horizontal_bar_with_target_html):
-                        charts.append(inline_horizontal_bar_with_target_html(title, labels, "Count", values, target, color="#6A4FB2", target_color="#F0ABFF", show_legend=True))
-                    else:
-                        charts.append(inline_horizontal_bar_chart_html(title, labels, "Count", values, color="#6A4FB2", show_legend=True))
-                except Exception:
-                    pass
-
-            # Thresholds scale with file size, element count, views, and sheets.
-            add_bar_with_target("Materials", ["Materials"], [int(materialCount or 0)], int(materialsTres or 0))
-            add_bar_with_target("Line Patterns", ["Line Patterns"], [int(linePatternCount or 0)], int(linePatternsTres or 0))
-            # DWGs
-            add_bar_with_target("DWGs (Imported/Linked/Global)", ["Imported","Linked","Global"], [int(importedDwg or 0), int(linkedDwg or 0), int(dwgNotCurrentView or 0)], int(dwgEnvelopeTres or 0))
-            # Text Notes
-            add_bar_with_target("Text Notes Issues", ["Width Factor≠1","All Caps"], [int(textnoteWFcount or 0), int(capsCount or 0)], int(textnoteWFtres or 0))
-            # Analytical model elements
-            add_bar_with_target("Analytical Model Enabled", ["Elements"], [int(activated_analytical_model_elements_count or 0)], int(activated_analytical_model_elements_count_tres or 0))
-            # Reference planes
-            add_bar_with_target("Reference Planes (Unnamed)", ["Unnamed"], [int(noNameRefPCount or 0)], int(noNameRefPTres or 0))
-            add_bar_with_target("Reference Planes (Total)", ["Total"], [int(RefPCount or 0)], int(RefPTres or 0))
-
-            # Place charts into grid cells (two columns)
-            split_index = (len(charts) + 1) // 2
-            hygiene.append("<div class='grid-cell'>" + "".join(charts[:split_index]) + "</div>")
-            hygiene.append("<div class='grid-cell'>" + "".join(charts[split_index:]) + "</div>")
-            hygiene.append("</div>")
-            output.print_html("".join(hygiene))
-        except Exception:
-            pass
+        output.print_html("<div class='row-grid'>" + "".join([
+            _html_text_block("omada-legend", "Severity Legend", [
+                "{0}: {1}".format(label, count)
+                for label, count in zip(severity_labels, severity_values)
+            ]),
+            _html_text_block("omada-legend", "Top Warning Types", [
+                "{0} ({1})".format(_clean_text(label), count)
+                for label, count in zip(ranked_warning_labels[:6], ranked_warning_values[:6])
+            ] or ["No warnings to rank."]),
+        ]) + "</div>")
 
     except Exception:
         pass
@@ -1337,9 +1858,9 @@ def checkModel(doc, output):
                 c1 = (get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790")
                 c2 = (get_palette('MAMBERS')[3] if callable(get_palette) else "#6A4FB2")
                 c3 = (get_palette('MDANGER')[3] if callable(get_palette) else "#FF4BBF")
-                grid.append(inline_bar_chart_html("By Last Sync Age", buckets, "Links", age_counts, color=[c0,c1,c2,c3], show_legend=True))
+                grid.append(inline_bar_chart_html("By Last Sync Age", buckets, "Links", age_counts, color=[c0,c1,c2,c3], show_legend=False))
             except Exception:
-                grid.append(inline_bar_chart_html("By Last Sync Age", buckets, "Links", age_counts, color="#6A4FB2", show_legend=True))
+                grid.append(inline_bar_chart_html("By Last Sync Age", buckets, "Links", age_counts, color="#6A4FB2", show_legend=False))
             grid.append(inline_doughnut_chart_html("Host vs Overlay", ["Host","Overlay"], [host_count, overlay_count], colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MNEUTRAL')[3] if callable(get_palette) else "#6F8690"], show_legend=False))
 
             grid.append("</div>")
@@ -1354,124 +1875,157 @@ def checkModel(doc, output):
     try:
         output.print_html("<div class='section' id='views'><h2>Views and Sheets</h2></div>")
 
-        # KPI cards
         kpi_row(output, [
-            {"title": "Views", "value": str(viewCount), "subtext": "", "variant": _variant_for(viewCount, viewTres)},
+            {"title": "Views", "value": str(viewCount), "subtext": "All placed and working views", "variant": _variant_for(viewCount, viewTres)},
             {"title": "Sheets", "value": str(sheetCount), "subtext": "Issued and working sheets", "variant": _variant_for(sheetCount, sheetsTres)},
-            {"title": "Copied Views", "value": str(copiedView), "subtext": "", "variant": _variant_for(copiedView, copiedViewTres)},
-            {"title": "Not on Sheet", "value": str(viewsNotOnSheet), "subtext": "", "variant": _variant_for(viewsNotOnSheet, viewNotOnSheetTres)},
+            {"title": "Copied Views", "value": str(copiedView), "subtext": "Naming cleanup target", "variant": _variant_for(copiedView, copiedViewTres)},
+            {"title": "Not on Sheet", "value": str(viewsNotOnSheet), "subtext": "Placement backlog", "variant": _variant_for(viewsNotOnSheet, viewNotOnSheetTres)},
         ])
 
-        # Four-column grid
-        actions = [
-            "Place unassigned views; apply title blocks and templates.",
-            "Audit copied views; consolidate or archive duplicates.",
-            "Standardize view naming; enforce templates via QA.",
-        ]
+        _print_subsection("View Inventory", "Full view-type counts with placement and template coverage.")
+        kpi_row(output, [
+            {"title": "View Templates", "value": str(len(viewTemplates)), "subtext": "Template definitions", "variant": _variant_for(len(viewTemplates), viewTemplatesTres)},
+            {"title": "Unused Templates", "value": str(unusedViewTemplatesCount), "subtext": _summarize_names(unusedViewTemplates, fallback="All templates in use"), "variant": _variant_for(unusedViewTemplatesCount, unusedViewTemplateTres)},
+            {"title": "View Filters", "value": str(filtersCount), "subtext": "Parameter filters in model", "variant": "info"},
+            {"title": "Unused Filters", "value": str(unusedViewFiltersCount), "subtext": "Candidates for cleanup", "variant": _variant_for(unusedViewFiltersCount, 1)},
+        ])
 
+        placed_ids = set()
+        try:
+            placed_ids = set(vp.ViewId for vp in DB.FilteredElementCollector(doc).OfClass(DB.Viewport).ToElements())
+        except Exception:
+            placed_ids = set()
+
+        view_type_totals = {}
+        view_type_on = {}
+        view_type_off = {}
+        for current_view in DB.FilteredElementCollector(doc).OfClass(DB.View).ToElements():
+            try:
+                if getattr(current_view, 'IsTemplate', False):
+                    continue
+                label = _view_type_label(current_view)
+                if label in ("Drawing Sheet", "Project Browser", "System Browser", "Internal"):
+                    continue
+                view_type_totals[label] = view_type_totals.get(label, 0) + 1
+                if current_view.Id in placed_ids:
+                    view_type_on[label] = view_type_on.get(label, 0) + 1
+                else:
+                    view_type_off[label] = view_type_off.get(label, 0) + 1
+            except Exception:
+                pass
+        ranked_view_types = sorted(view_type_totals.items(), key=lambda item: item[1], reverse=True)[:12]
+        ranked_view_labels = [item[0] for item in ranked_view_types]
+        ranked_view_totals = [item[1] for item in ranked_view_types]
+        view_ready = max(0, (viewCount or 0) - (viewsNotOnSheet or 0))
+        view_backlog = max(0, viewsNotOnSheet or 0)
+        view_actions = [
+            "Place views that are ready for documentation.",
+            "Retire copied or stale coordination views.",
+            "Apply templates and remove filters that are no longer referenced.",
+        ]
+        if unusedViewTemplatesCount:
+            view_actions.append("Review unused templates for deletion or reassignment.")
+        if unusedViewFiltersCount:
+            view_actions.append("Delete or re-use unassigned view filters.")
+
+        view_grid = ["<div class='row-grid'>"]
+        view_grid.append(_html_list_block("omada-actions", "Actions", view_actions))
+        view_grid.append(_html_text_block("omada-legend", "Placement Legend", [
+            "On sheet: documentation-ready views already placed on sheets.",
+            "Not on sheet: working or unplaced views still outside deliverables.",
+        ]))
+        if inline_stacked_bar_chart_html:
+            view_grid.append(maybe_overlay(inline_stacked_bar_chart_html(
+                "Views by Type and Placement",
+                ranked_view_labels,
+                [
+                    {"label": "On Sheet", "data": [view_type_on.get(label, 0) for label in ranked_view_labels], "color": get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF"},
+                    {"label": "Not On Sheet", "data": [view_type_off.get(label, 0) for label in ranked_view_labels], "color": get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790"},
+                ],
+                show_legend=False,
+            ), ranked_view_totals))
+        else:
+            view_grid.append(maybe_overlay(inline_bar_chart_html("Views by Type", ranked_view_labels, "Views", ranked_view_totals, color="#6A4FB2", show_legend=False), ranked_view_totals))
+        view_grid.append(maybe_overlay(inline_doughnut_chart_html(
+            "Readiness",
+            ["On Sheet", "Not On Sheet"],
+            [view_ready, view_backlog],
+            colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790"],
+            show_legend=False,
+        ), [view_ready, view_backlog]))
+        view_grid.append("</div>")
+        output.print_html("".join(view_grid))
+
+        _print_subsection("Sheets", "Sheet readiness, schedule placement, and sheet-set ordering.")
         unassigned_sheet_sets = 0
         unordered_sheets = 0
-        try:
-            for sheet in sheets_collector:
-                sheet_set_value = _lookup_parameter_text(sheet, "Sheet Set", "Unassigned")
-                sheet_order_value = _lookup_parameter_text(sheet, "Sheet Order", "")
-                if sheet_set_value == "Unassigned":
-                    unassigned_sheet_sets += 1
-                if _sheet_order_band(sheet_order_value) == "Text/Blank":
-                    unordered_sheets += 1
-        except Exception:
-            pass
-        if unassigned_sheet_sets:
-            actions.append("Assign Sheet Set values for {} sheets.".format(unassigned_sheet_sets))
-        if unordered_sheets:
-            actions.append("Populate Sheet Order values for {} sheets.".format(unordered_sheets))
-
-        on_sheet = max(0, (viewCount or 0) - (viewsNotOnSheet or 0))
-        off_sheet = max(0, (viewsNotOnSheet or 0))
-        readiness_total = max(1, on_sheet + off_sheet)
-        readiness_pct = int(round((on_sheet / float(readiness_total)) * 100))
-
-        grid = ["<div class='row-grid'>"]
-        grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
-        for a in actions:
-            grid.append("<li>{}</li>".format(a))
-        grid.append("</ul></div>")
-
-        grid.append("<div class='omada-legend' id='views-legend'><h4>Placement</h4><ul>")
-        grid.append("<li><span class='swatch' style='background:#C2F8FF'></span><span class='lbl'>On Sheet</span></li>")
-        grid.append("<li><span class='swatch' style='background:#5A4790'></span><span class='lbl'>Not On Sheet</span></li>")
-        grid.append("</ul></div>")
-
-        # Stacked view-type vs placement bar chart
-        try:
-            from collections import defaultdict
-            on_counts = defaultdict(int)
-            off_counts = defaultdict(int)
-            placed_ids = set()
+        order_bands = ["001-099", "100-199", "200-299", "300+", "Text/Blank"]
+        order_band_colors = [
+            get_palette('MTEALS')[1] if callable(get_palette) else "#B7F5FF",
+            get_palette('MTEALS')[3] if callable(get_palette) else "#D0FBFF",
+            get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790",
+            get_palette('MDANGER')[2] if callable(get_palette) else "#FF61C9",
+            get_palette('MNEUTRAL')[2] if callable(get_palette) else "#88979E",
+        ]
+        sheet_sets = {}
+        for sheet in sheets_collector:
             try:
-                vps = DB.FilteredElementCollector(doc).OfClass(DB.Viewport).ToElements()
-                placed_ids = set(vp.ViewId for vp in vps)
-            except Exception:
-                placed_ids = set()
-            views = DB.FilteredElementCollector(doc).OfClass(DB.View).ToElements()
-            for v in views:
-                try:
-                    if getattr(v, 'IsTemplate', False):
-                        continue
-                    key = _view_type_bucket(v)
-                    if v.Id in placed_ids:
-                        on_counts[key] += 1
-                    else:
-                        off_counts[key] += 1
-                except Exception:
-                    pass
-            labels = sorted(set(list(on_counts.keys()) + list(off_counts.keys())), key=lambda key: (on_counts[key] + off_counts[key]), reverse=True)
-            labels = labels[:8]
-            ds = [
-                {"label": "On Sheet", "data": [on_counts[k] for k in labels], "color": (get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF")},
-                {"label": "Not On Sheet", "data": [off_counts[k] for k in labels], "color": (get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790")},
-            ]
-            if 'inline_stacked_bar_chart_html' in globals() and inline_stacked_bar_chart_html:
-                grid.append(inline_stacked_bar_chart_html("Views by Type & Placement", labels, ds, show_legend=True))
-        except Exception:
-            # Fallback simple placement bar
-            grid.append(inline_bar_chart_html("By Placement", ["On Sheet","Not On Sheet"], "Views", [on_sheet, off_sheet], color="#6A4FB2", show_legend=True))
-
-        sheet_stack = []
-        sheet_stack.append(maybe_overlay(inline_doughnut_chart_html("Readiness ({}%)".format(readiness_pct), ["On","Off"], [on_sheet, off_sheet], colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790"], show_legend=False), [on_sheet, off_sheet]))
-        try:
-            order_bands = ["001-099", "100-199", "200-299", "300+", "Text/Blank"]
-            order_band_colors = [
-                get_palette('MTEALS')[1] if callable(get_palette) else "#B7F5FF",
-                get_palette('MTEALS')[3] if callable(get_palette) else "#D0FBFF",
-                get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790",
-                get_palette('MDANGER')[2] if callable(get_palette) else "#FF61C9",
-                get_palette('MNEUTRAL')[2] if callable(get_palette) else "#88979E",
-            ]
-            sheet_sets = {}
-            for sheet in sheets_collector:
                 set_name = _lookup_parameter_text(sheet, "Sheet Set", "Unassigned")
-                band_name = _sheet_order_band(_lookup_parameter_text(sheet, "Sheet Order", ""))
+                order_band = _sheet_order_band(_lookup_parameter_text(sheet, "Sheet Order", ""))
+                if set_name == "Unassigned":
+                    unassigned_sheet_sets += 1
+                if order_band == "Text/Blank":
+                    unordered_sheets += 1
                 if set_name not in sheet_sets:
                     sheet_sets[set_name] = dict((band, 0) for band in order_bands)
-                sheet_sets[set_name][band_name] += 1
-            top_sheet_sets = sorted(sheet_sets.items(), key=lambda item: sum(item[1].values()), reverse=True)[:6]
-            if top_sheet_sets and 'inline_stacked_bar_chart_html' in globals() and inline_stacked_bar_chart_html:
-                sheet_labels = [label for label, _ in top_sheet_sets]
-                sheet_datasets = []
-                for band_name, band_color in zip(order_bands, order_band_colors):
-                    sheet_datasets.append({
-                        "label": band_name,
-                        "data": [sheet_sets[label][band_name] for label in sheet_labels],
-                        "color": band_color,
-                    })
-                sheet_stack.append(inline_stacked_bar_chart_html("Sheets by Set & Order", sheet_labels, sheet_datasets, show_legend=True))
-        except Exception:
-            pass
-        grid.append("<div class='chart-stack'>" + "".join(sheet_stack) + "</div>")
+                sheet_sets[set_name][order_band] += 1
+            except Exception:
+                pass
+        readiness_pct = int(round((view_ready / float(max(1, view_ready + view_backlog))) * 100))
+        kpi_row(output, [
+            {"title": "View Readiness", "value": str(readiness_pct) + "%", "subtext": "Placed versus working views", "variant": _variant_for(view_backlog, viewNotOnSheetTres)},
+            {"title": "Schedules", "value": str(scheduleCount), "subtext": "Non-revision schedules", "variant": _variant_for(scheduleCount, scheduleTres)},
+            {"title": "Schedules Off Sheet", "value": str(scheduleNotOnSheet), "subtext": "Placement cleanup", "variant": _variant_for(scheduleNotOnSheet, schedulesNotOnSheetTres)},
+            {"title": "Unassigned Sheet Sets", "value": str(unassigned_sheet_sets), "subtext": "Metadata to complete", "variant": _variant_for(unassigned_sheet_sets, 1)},
+        ])
 
-        grid.append("</div>")
-        output.print_html("".join(grid))
+        top_sheet_sets = sorted(sheet_sets.items(), key=lambda item: sum(item[1].values()), reverse=True)[:6]
+        sheet_actions = [
+            "Assign sheet sets consistently across working and issue sheets.",
+            "Populate numeric sheet order values instead of leaving blanks.",
+            "Place schedules that should appear in the documentation set.",
+        ]
+        if unordered_sheets:
+            sheet_actions.append("Populate Sheet Order for {} sheets with blank or text-only values.".format(unordered_sheets))
+
+        sheet_grid = ["<div class='row-grid'>"]
+        sheet_grid.append(_html_list_block("omada-actions", "Actions", sheet_actions))
+        sheet_grid.append(_html_text_block("omada-legend", "Sheet Metadata", [
+            "Sheet sets tracked: {}".format(len(sheet_sets)),
+            "Unordered sheets: {}".format(unordered_sheets),
+            "Schedules not on sheet: {}".format(scheduleNotOnSheet),
+        ]))
+        sheet_grid.append(maybe_overlay(inline_doughnut_chart_html(
+            "Sheet Readiness",
+            ["On Sheet", "Not On Sheet"],
+            [view_ready, view_backlog],
+            colors=[get_palette('MTEALS')[2] if callable(get_palette) else "#C2F8FF", get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790"],
+            show_legend=False,
+        ), [view_ready, view_backlog]))
+        if top_sheet_sets and inline_stacked_bar_chart_html:
+            sheet_labels = [label for label, _ in top_sheet_sets]
+            sheet_datasets = []
+            for band_name, band_color in zip(order_bands, order_band_colors):
+                sheet_datasets.append({
+                    "label": band_name,
+                    "data": [sheet_sets[label][band_name] for label in sheet_labels],
+                    "color": band_color,
+                })
+            sheet_grid.append(inline_stacked_bar_chart_html("Sheets by Set and Order", sheet_labels, sheet_datasets, show_legend=False))
+        else:
+            sheet_grid.append(maybe_overlay(inline_bar_chart_html("Schedules by Placement", ["On Sheet", "Not On Sheet"], "Schedules", [max(scheduleCount - scheduleNotOnSheet, 0), scheduleNotOnSheet], color="#6A4FB2", show_legend=False), [scheduleCount - scheduleNotOnSheet, scheduleNotOnSheet]))
+        sheet_grid.append("</div>")
+        output.print_html("".join(sheet_grid))
     except Exception:
         pass
 
@@ -1543,11 +2097,11 @@ def checkModel(doc, output):
                 {"label": "Created", "data": created_values, "color": phase_created_color},
                 {"label": "Demolished", "data": demolished_values, "color": phase_demo_color},
             ]
-            grid.append(inline_stacked_bar_chart_html("Elements by Phase", phase_names, phase_datasets, show_legend=True))
+            grid.append(inline_stacked_bar_chart_html("Elements by Phase", phase_names, phase_datasets, show_legend=False))
 
             phase_stack = []
             phase_stack.append(maybe_overlay(inline_doughnut_chart_html("Phase Change Mix", ["Created", "Demolished"], [total_created, total_demolished], colors=[phase_created_color, phase_demo_color], show_legend=False), [total_created, total_demolished]))
-            phase_stack.append(maybe_overlay(inline_horizontal_bar_chart_html("Demolished by Phase", phase_names, "Demolished", demolished_values, color=phase_demo_color, show_legend=True), demolished_values))
+            phase_stack.append(maybe_overlay(inline_horizontal_bar_chart_html("Demolished by Phase", phase_names, "Demolished", demolished_values, color=phase_demo_color, show_legend=False), demolished_values))
             grid.append("<div class='chart-stack'>" + "".join(phase_stack) + "</div>")
 
             grid.append("</div>")
@@ -1560,7 +2114,6 @@ def checkModel(doc, output):
 
     ## Elements section
     try:
-        # Prepare category metrics for charts (headings and counts)
         graphCatHeadings = []
         graphCatData = []
         catSet = []
@@ -1591,8 +2144,7 @@ def checkModel(doc, output):
         graphCatHeadings.sort()
         for cat in graphCatHeadings:
             catSet.append(graphCatData.count(cat))
-        top_pairs = sorted(zip(graphCatHeadings, catSet), key=lambda p: p[1], reverse=True)
-        top_pairs = top_pairs[:10]
+        top_pairs = sorted(zip(graphCatHeadings, catSet), key=lambda p: p[1], reverse=True)[:10]
         top_labels = [p[0] for p in top_pairs]
         top_values = [p[1] for p in top_pairs]
         topCategoryTres = 75
@@ -1608,7 +2160,6 @@ def checkModel(doc, output):
                 topCategoryTres = 75
         output.print_html("<div class='section' id='elements'><h2>Elements</h2></div>")
 
-        # KPI cards (expand to include top share and generic models)
         try:
             total_top = sum(catSet) if catSet else 0
             share_pct = int(round((max(catSet) / float(total_top)) * 100)) if total_top else 0
@@ -1617,52 +2168,135 @@ def checkModel(doc, output):
             share_pct = 0
             top_category_name = "-"
         kpi_row(output, [
-            {"title": "Total Elements", "value": str(elementCount), "subtext": "", "variant": _variant_for(elementCount, elementsTres)},
-            {"title": "Categories", "value": str(len(graphCatHeadings)), "subtext": "", "variant": "info"},
+            {"title": "Total Elements", "value": str(elementCount), "subtext": "All non-type elements", "variant": _variant_for(elementCount, elementsTres)},
+            {"title": "Categories", "value": str(len(graphCatHeadings)), "subtext": "Active model categories", "variant": "info"},
             {"title": "Top Category", "value": str(share_pct) + "%", "subtext": top_category_name, "variant": _variant_for(share_pct, 50)},
-            {"title": "Generic Models", "value": str(generic_model_elements_count), "subtext": "", "variant": _variant_for(generic_model_elements_count, 50)},
+            {"title": "In-Place Models", "value": str(inPlaceFamilyCount), "subtext": "In-place family instances", "variant": _variant_for(inPlaceFamilyCount, inPlaceFamilyTres)},
         ])
 
-        # Four-column grid
-        actions = []
+        _print_subsection("Category Distribution", "Top element categories and their share of the model.")
+        category_actions = []
         if share_pct >= 50:
-            actions.append("Address dominance of top category; consolidate/replace where appropriate.")
+            category_actions.append("Reduce category dominance by auditing the largest modeled systems first.")
         if generic_model_elements_count >= 50:
-            actions.append("Reduce generic models; use proper families/details.")
-        actions.append("Check parameter completeness for schedules.")
+            category_actions.append("Replace generic models with authored families where possible.")
+        if inPlaceFamilyCount:
+            category_actions.append("Review in-place families and convert repeatable content into loadable families.")
+        if not category_actions:
+            category_actions.append("Category mix looks balanced in the current snapshot.")
 
         elem_colors = list(get_palette('MTEALS')[:len(top_labels)]) if callable(get_palette) else segment_colors_for(len(top_labels) if top_labels else 1)
-
-        grid = ["<div class='row-grid'>"]
-        grid.append("<div class='omada-actions'><h4>Actions</h4><ul>")
-        for a in actions:
-            grid.append("<li>{}</li>".format(a))
-        grid.append("</ul></div>")
-
-        grid.append("<div class='omada-legend' id='elements-legend'><h4>Categories</h4><ul>")
-        for lbl, clr in zip(top_labels, elem_colors):
-            grid.append("<li><span class='swatch' style='background:{}'></span><span class='lbl'>{}</span></li>".format(clr, _escape_html(lbl)))
-        grid.append("</ul></div>")
-
+        category_grid = ["<div class='row-grid'>"]
+        category_grid.append(_html_list_block("omada-actions", "Actions", category_actions))
+        category_grid.append(_html_text_block("omada-legend", "Category Notes", [
+            "Top category target <= {}".format(topCategoryTres),
+            "Generic model elements: {}".format(generic_model_elements_count),
+            "In-place families: {}".format(inPlaceFamilyCount),
+        ]))
         if top_labels:
-            # Column 3: doughnut + bubble stacked in same cell
-            col3 = []
-            col3.append(inline_doughnut_chart_html("By Category", top_labels, top_values, colors=elem_colors, show_legend=False))
+            category_stack = [inline_doughnut_chart_html("By Category", top_labels, top_values, colors=elem_colors, show_legend=False)]
             try:
-                points = [{"x": i+1, "y": v, "r": v} for i, v in enumerate(top_values)]
-                if 'inline_bubble_chart_html' in globals() and inline_bubble_chart_html:
-                    col3.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color=elem_colors, show_legend=True, x_axis_label="Category Rank", y_axis_label="Element Count", point_labels=top_labels, base_radius=0.0, radius_span=28.0))
+                points = [{"x": i + 1, "y": v, "r": v} for i, v in enumerate(top_values)]
+                if inline_bubble_chart_html:
+                    category_stack.append(inline_bubble_chart_html("Category Count (Bubble)", "Categories", points, color=elem_colors, show_legend=False, x_axis_label="Category Rank", y_axis_label="Element Count", point_labels=top_labels, base_radius=0.0, radius_span=28.0))
             except Exception:
                 pass
-            grid.append("<div class='chart-stack'>" + "".join(col3) + "</div>")
-            # Column 4: ranked horizontal bar
-            grid.append(inline_horizontal_bar_with_target_html("Top Categories (Ranked)", top_labels, "Count", top_values, topCategoryTres, color=elem_colors, target_color="#F7E27F", show_legend=True))
+            category_grid.append("<div class='chart-stack'>" + "".join(category_stack) + "</div>")
+            category_grid.append(inline_horizontal_bar_with_target_html("Top Categories", top_labels, "Count", top_values, topCategoryTres, color=elem_colors, target_color="#F7E27F", show_legend=False))
         else:
-            grid.append("<div>No element data available</div>")
-            grid.append("<div>No element data available</div>")
+            category_grid.append("<div>No element data available</div>")
+            category_grid.append("<div>No element data available</div>")
+        category_grid.append("</div>")
+        output.print_html("".join(category_grid))
 
-        grid.append("</div>")
-        output.print_html("".join(grid))
+        _print_subsection("Counts", "Element counts, documentation counts, and hygiene indicators grouped together.")
+        kpi_row(output, [
+            {"title": "Rooms", "value": str(roomsCount), "subtext": "Unplaced {} · Unbounded {}".format(unplacedRoomsCount, unboundedRoomsCount), "variant": _variant_for(unboundedRoomsCount, 1)},
+            {"title": "Dimensions", "value": str(dimensionsCount), "subtext": "Overrides {}".format(dimensionOverridesCount), "variant": _variant_for(dimensionOverridesCount, 1)},
+            {"title": "View Filters", "value": str(filtersCount), "subtext": "Unused {}".format(unusedViewFiltersCount), "variant": _variant_for(unusedViewFiltersCount, 1)},
+            {"title": "Reference Planes", "value": str(RefPCount), "subtext": "Unnamed {}".format(noNameRefPCount), "variant": _variant_for(noNameRefPCount, 1)},
+        ])
+
+        count_actions = []
+        if importedDwg:
+            count_actions.append("Imported DWGs should be removed or replaced with links.")
+        if dwgNotCurrentView:
+            count_actions.append("Scope DWGs to specific views instead of placing them globally.")
+        if textnoteWFcount or capsCount:
+            count_actions.append("Normalize text note formatting and eliminate all-caps overrides.")
+        if activated_analytical_model_elements_count:
+            count_actions.append("Disable analytical models on non-structural content.")
+        if noNameRefPCount:
+            count_actions.append("Name or remove unnamed reference planes.")
+        if not count_actions:
+            count_actions.append("No major element hygiene issues were detected in the tracked counts.")
+
+        model_count_labels = ["Rooms", "Levels", "Grids", "Design Opt Elts", "Detail Items", "Generic Annotation"]
+        model_count_values = [roomsCount, levelCount, gridCount, designOptionElementsCount, detailItemsCount, symbolsCount]
+        doc_count_labels = ["Text Notes", "Text Types", "Dimensions", "Dim Types", "Rev Clouds", "Imp Subcats"]
+        doc_count_values = [textNotesCount, textNoteTypesCount, dimensionsCount, dimensionTypesCount, revisionCloudCount, importedSubcategoriesCount]
+        hygiene_labels = ["Imported DWGs", "Global DWGs", "All Caps", "Width != 1", "Analytical", "Unnamed RefP"]
+        hygiene_values = [importedDwg, dwgNotCurrentView, capsCount, textnoteWFcount, activated_analytical_model_elements_count, noNameRefPCount]
+
+        counts_grid = ["<div class='row-grid'>"]
+        counts_grid.append(_html_list_block("omada-actions", "Actions", count_actions))
+        counts_grid.append(_html_text_block("omada-legend", "Count Notes", [
+            "Design options: {} options / {} elements".format(designOptionCount, designOptionElementsCount),
+            "Imported subcategories: {}".format(importedSubcategoriesCount),
+            "Revision clouds: {}".format(revisionCloudCount),
+        ]))
+        counts_grid.append(maybe_overlay(inline_horizontal_bar_chart_html("Model Counts", model_count_labels, "Count", model_count_values, color=get_palette('MTEALS')[:len(model_count_labels)] if callable(get_palette) else "#6A4FB2", show_legend=False), model_count_values))
+        counts_grid.append(maybe_overlay(inline_horizontal_bar_chart_html("Documentation Counts", doc_count_labels, "Count", doc_count_values, color=get_palette('MAMBERS')[:len(doc_count_labels)] if callable(get_palette) else "#5A4790", show_legend=False), doc_count_values))
+        counts_grid.append("</div>")
+        output.print_html("".join(counts_grid))
+
+        output.print_html("<div class='row-grid'>" + "".join([
+            maybe_overlay(inline_horizontal_bar_with_target_html("Hygiene Flags", hygiene_labels, "Count", hygiene_values, 0, color=[get_palette('MDANGER')[3] if callable(get_palette) else "#FF4C95"] * len(hygiene_labels), target_color="#F0ABFF", show_legend=False), hygiene_values),
+            _html_text_block("omada-legend", "Tracked Issues", [
+                "Linked DWGs: {}".format(linkedDwg),
+                "Room issues: {} unplaced / {} unbounded".format(unplacedRoomsCount, unboundedRoomsCount),
+                "Dimension overrides: {}".format(dimensionOverridesCount),
+            ]),
+        ]) + "</div>")
+
+        _print_subsection("Purgable Items", "Unused content that Revit currently reports as purgeable.")
+        known_purgable_total = unusedComponentFamilyTypesCount + unusedTextNoteTypesCount + unusedDetailGroupTypesCount + unusedDimensionTypesCount
+        otherPurgableCount = max(0, (purgeableElementsCount or 0) - known_purgable_total)
+        kpi_row(output, [
+            {"title": "Purgable Items", "value": str(purgeableElementsCount), "subtext": "GetUnusedElements snapshot", "variant": _variant_for(purgeableElementsCount, 1)},
+            {"title": "Unused Family Types", "value": str(unusedComponentFamilyTypesCount), "subtext": "Loadable component types", "variant": _variant_for(unusedComponentFamilyTypesCount, 1)},
+            {"title": "Unused Text Types", "value": str(unusedTextNoteTypesCount), "subtext": "Text note types", "variant": _variant_for(unusedTextNoteTypesCount, 1)},
+            {"title": "Unused Dim Types", "value": str(unusedDimensionTypesCount), "subtext": "Dimension styles", "variant": _variant_for(unusedDimensionTypesCount, 1)},
+        ])
+        purgable_actions = []
+        if purgeableElementsCount:
+            purgable_actions.append("Run Purge Unused after reviewing the reported type mix.")
+        if unusedComponentFamilyTypesCount:
+            purgable_actions.append("Delete unused component family types from loaded families.")
+        if unusedDetailGroupTypesCount:
+            purgable_actions.append("Remove unused detail group types from drafting content.")
+        if not purgable_actions:
+            purgable_actions.append("No purgeable tracked items were detected in this run.")
+        purgable_labels = ["Family Types", "Text Types", "Dim Types", "Detail Groups", "Other"]
+        purgable_values = [unusedComponentFamilyTypesCount, unusedTextNoteTypesCount, unusedDimensionTypesCount, unusedDetailGroupTypesCount, otherPurgableCount]
+        purgable_colors = [
+            get_palette('MTEALS')[2] if callable(get_palette) else "#6FD7E3",
+            get_palette('MTEALS')[3] if callable(get_palette) else "#00D0FF",
+            get_palette('MAMBERS')[2] if callable(get_palette) else "#5A4790",
+            get_palette('MAMBERS')[3] if callable(get_palette) else "#E78928",
+            get_palette('MNEUTRAL')[3] if callable(get_palette) else "#6F8690",
+        ]
+        purge_grid = ["<div class='row-grid'>"]
+        purge_grid.append(_html_list_block("omada-actions", "Actions", purgable_actions))
+        purge_grid.append(_html_text_block("omada-legend", "Purge Notes", [
+            "Known tracked types: {}".format(known_purgable_total),
+            "Other purgeable items: {}".format(otherPurgableCount),
+            "Detail group types: {}".format(unusedDetailGroupTypesCount),
+        ]))
+        purge_grid.append(maybe_overlay(inline_doughnut_chart_html("Purgable Mix", purgable_labels, purgable_values, purgable_colors, show_legend=False), purgable_values))
+        purge_grid.append(maybe_overlay(inline_horizontal_bar_chart_html("Purgable Counts", purgable_labels, "Count", purgable_values, color=purgable_colors, show_legend=False), purgable_values))
+        purge_grid.append("</div>")
+        output.print_html("".join(purge_grid))
     except Exception:
         pass
 

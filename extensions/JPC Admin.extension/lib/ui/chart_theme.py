@@ -1,3 +1,5 @@
+# -*- coding: utf-8 -*-
+
 """Omada-style chart theme helpers for pyRevit output charts.
 
 Provides a modern dark dashboard palette and sensible Chart.js v2 defaults
@@ -371,6 +373,11 @@ def _format_number(value):
     return ("{:.2f}".format(number)).rstrip("0").rstrip(".")
 
 
+def _format_value_with_suffix(value, suffix=""):
+    text = _format_number(value)
+    return "{}{}".format(text, suffix or "")
+
+
 def _nice_step(value, round_result=False):
     value = abs(_coerce_float(value, 0.0) or 0.0)
     if value <= 0:
@@ -512,7 +519,7 @@ def _empty_svg(width, height, message):
     return "".join(svg)
 
 
-def inline_doughnut_chart_html(title, labels, data, colors=None, show_legend=False):
+def inline_doughnut_chart_html(title, labels, data, colors=None, show_legend=False, center_suffix=""):
     values = [max(0.0, _coerce_float(item, 0.0)) for item in list(data or [])]
     palette = _repeat_colors(colors, len(values))
     total = sum(values)
@@ -540,7 +547,7 @@ def inline_doughnut_chart_html(title, labels, data, colors=None, show_legend=Fal
                 )
             )
             offset += dash
-    svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#e6e6e6' font-size='30' font-weight='700'>{2}</text>".format(center_x, center_y - 2, _format_number(total)))
+    svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#e6e6e6' font-size='30' font-weight='700'>{2}</text>".format(center_x, center_y - 2, _format_value_with_suffix(total, center_suffix)))
     svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#9aa5ad' font-size='12'>total</text>".format(center_x, center_y + 20))
     svg.append("</svg>")
     legend = None
@@ -602,7 +609,7 @@ def inline_line_chart_html(title, labels, series_label, series, color="#26C6DA",
     return _svg_chart_html(title, "".join(svg), legend_items=legend, caption=caption)
 
 
-def inline_bar_chart_html(title, labels, series_label, data, color=None, show_legend=True):
+def inline_bar_chart_html(title, labels, series_label, data, color=None, show_legend=True, x_axis_label=None, y_axis_label=None, value_suffix=""):
     labels = list(labels or [])
     values = [max(0.0, _coerce_float(item, 0.0)) for item in list(data or [])]
     palette = _repeat_colors(color, len(values))
@@ -610,10 +617,10 @@ def inline_bar_chart_html(title, labels, series_label, data, color=None, show_le
     height = 320
     if not values:
         return _svg_chart_html(title, _empty_svg(width, height, "No bar data"))
-    plot_left = 34.0
+    plot_left = 52.0 if y_axis_label else 34.0
     plot_right = 18.0
     plot_top = 18.0
-    plot_bottom = 58.0
+    plot_bottom = 74.0 if x_axis_label else 58.0
     plot_width = width - plot_left - plot_right
     plot_height = height - plot_top - plot_bottom
     max_value = max(values) if values else 1.0
@@ -624,7 +631,9 @@ def inline_bar_chart_html(title, labels, series_label, data, color=None, show_le
     svg = ["<svg class='chart-svg-canvas' viewBox='0 0 {0} {1}' preserveAspectRatio='xMidYMid meet'>".format(width, height)]
     for step in range(5):
         y_grid = plot_top + (plot_height * step / 4.0)
+        y_value = max_value - ((max_value * step) / 4.0)
         svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='1'/>".format(plot_left, y_grid, plot_left + plot_width, _GRID_LINE_COLOR))
+        svg.append("<text x='{0}' y='{1}' text-anchor='end' fill='{2}' font-size='10'>{3}</text>".format(plot_left - 8.0, y_grid + 4.0, _TICK_LABEL_COLOR, _format_number(y_value)))
     svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='1.3'/>".format(plot_left, plot_top + plot_height, plot_left + plot_width, _AXIS_LINE_COLOR))
     svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='1.3'/>".format(plot_left, plot_top, plot_top + plot_height, _AXIS_LINE_COLOR))
     for index, value in enumerate(values):
@@ -632,9 +641,13 @@ def inline_bar_chart_html(title, labels, series_label, data, color=None, show_le
         bar_height = (value / float(max_value)) * plot_height
         y_pos = plot_top + plot_height - bar_height
         svg.append("<rect x='{0}' y='{1}' width='{2}' height='{3}' rx='6' ry='6' fill='{4}'/>".format(x_pos, y_pos, bar_width, max(bar_height, 2.0 if value > 0 else 0.0), palette[index]))
-        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#e6e6e6' font-size='11'>{2}</text>".format(x_pos + (bar_width / 2.0), max(plot_top + 12.0, y_pos - 6.0), _format_number(value)))
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#e6e6e6' font-size='11'>{2}</text>".format(x_pos + (bar_width / 2.0), max(plot_top + 12.0, y_pos - 6.0), _format_value_with_suffix(value, value_suffix)))
         label = _escape_html_text(_truncate_label(labels[index] if index < len(labels) else "", 11))
-        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#cfd8dc' font-size='11'>{2}</text>".format(x_pos + (bar_width / 2.0), height - 18.0, label))
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#cfd8dc' font-size='11'>{2}</text>".format(x_pos + (bar_width / 2.0), height - (30.0 if x_axis_label else 18.0), label))
+    if x_axis_label:
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='11' font-weight='600'>{3}</text>".format(plot_left + (plot_width / 2.0), height - 6.0, _AXIS_LABEL_COLOR, _escape_html_text(x_axis_label)))
+    if y_axis_label:
+        svg.append("<text x='18' y='{0}' text-anchor='middle' fill='{1}' font-size='11' font-weight='600' transform='rotate(-90 18 {0})'>{2}</text>".format(plot_top + (plot_height / 2.0), _AXIS_LABEL_COLOR, _escape_html_text(y_axis_label)))
     svg.append("</svg>")
     legend = None
     if show_legend and series_label:
@@ -642,7 +655,7 @@ def inline_bar_chart_html(title, labels, series_label, data, color=None, show_le
     return _svg_chart_html(title, "".join(svg), legend_items=legend)
 
 
-def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=None, show_legend=True):
+def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=None, show_legend=True, x_axis_label=None, y_axis_label=None, value_suffix=""):
     labels = list(labels or [])
     values = [max(0.0, _coerce_float(item, 0.0)) for item in list(data or [])]
     palette = _repeat_colors(color, len(values))
@@ -650,10 +663,10 @@ def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=No
     height = max(210, 72 + (len(values) * 34))
     if not values:
         return _svg_chart_html(title, _empty_svg(width, height, "No ranked data"))
-    plot_left = 180.0
+    plot_left = 190.0 if y_axis_label else 180.0
     plot_right = 48.0
     plot_top = 18.0
-    plot_bottom = 18.0
+    plot_bottom = 40.0 if x_axis_label else 18.0
     plot_width = width - plot_left - plot_right
     plot_height = height - plot_top - plot_bottom
     row_height = plot_height / float(max(1, len(values)))
@@ -663,7 +676,9 @@ def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=No
     svg = ["<svg class='chart-svg-canvas' viewBox='0 0 {0} {1}' preserveAspectRatio='xMidYMid meet'>".format(width, height)]
     for step in range(5):
         x_grid = plot_left + (plot_width * step / 4.0)
+        x_value = (max_value * step) / 4.0
         svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='1'/>".format(x_grid, plot_top, plot_top + plot_height, _GRID_LINE_COLOR))
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='10'>{3}</text>".format(x_grid, height - (18.0 if x_axis_label else 6.0), _TICK_LABEL_COLOR, _format_number(x_value)))
     svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='1.3'/>".format(plot_left, plot_top, plot_top + plot_height, _AXIS_LINE_COLOR))
     for index, value in enumerate(values):
         y_pos = plot_top + (index * row_height) + 6.0
@@ -671,7 +686,11 @@ def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=No
         width_value = (value / float(max_value)) * plot_width
         svg.append("<text x='{0}' y='{1}' text-anchor='end' fill='#cfd8dc' font-size='11'>{2}</text>".format(plot_left - 10.0, y_pos + (bar_height / 2.0) + 4.0, _escape_html_text(_truncate_label(labels[index] if index < len(labels) else "", 22))))
         svg.append("<rect x='{0}' y='{1}' width='{2}' height='{3}' rx='6' ry='6' fill='{4}'/>".format(plot_left, y_pos, max(width_value, 2.0 if value > 0 else 0.0), bar_height, palette[index]))
-        svg.append("<text x='{0}' y='{1}' fill='#e6e6e6' font-size='11'>{2}</text>".format(min(width - 28.0, plot_left + width_value + 6.0), y_pos + (bar_height / 2.0) + 4.0, _format_number(value)))
+        svg.append("<text x='{0}' y='{1}' fill='#e6e6e6' font-size='11'>{2}</text>".format(min(width - 28.0, plot_left + width_value + 6.0), y_pos + (bar_height / 2.0) + 4.0, _format_value_with_suffix(value, value_suffix)))
+    if x_axis_label:
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='11' font-weight='600'>{3}</text>".format(plot_left + (plot_width / 2.0), height - 4.0, _AXIS_LABEL_COLOR, _escape_html_text(x_axis_label)))
+    if y_axis_label:
+        svg.append("<text x='18' y='{0}' text-anchor='middle' fill='{1}' font-size='11' font-weight='600' transform='rotate(-90 18 {0})'>{2}</text>".format(plot_top + (plot_height / 2.0), _AXIS_LABEL_COLOR, _escape_html_text(y_axis_label)))
     svg.append("</svg>")
     legend = None
     if show_legend and series_label:
@@ -679,7 +698,7 @@ def inline_horizontal_bar_chart_html(title, labels, series_label, data, color=No
     return _svg_chart_html(title, "".join(svg), legend_items=legend)
 
 
-def inline_horizontal_bar_with_target_html(title, labels, series_label, data, target, color=None, target_color="#F0ABFF", show_legend=True):
+def inline_horizontal_bar_with_target_html(title, labels, series_label, data, target, color=None, target_color="#F0ABFF", show_legend=True, x_axis_label=None, y_axis_label=None, value_suffix=""):
     labels = list(labels or [])
     values = [max(0.0, _coerce_float(item, 0.0)) for item in list(data or [])]
     palette = _repeat_colors(color, len(values))
@@ -688,10 +707,10 @@ def inline_horizontal_bar_with_target_html(title, labels, series_label, data, ta
     height = max(220, 78 + (len(values) * 34))
     if not values:
         return _svg_chart_html(title, _empty_svg(width, height, "No ranked data"))
-    plot_left = 180.0
+    plot_left = 190.0 if y_axis_label else 180.0
     plot_right = 48.0
     plot_top = 18.0
-    plot_bottom = 18.0
+    plot_bottom = 40.0 if x_axis_label else 18.0
     plot_width = width - plot_left - plot_right
     plot_height = height - plot_top - plot_bottom
     row_height = plot_height / float(max(1, len(values)))
@@ -700,7 +719,9 @@ def inline_horizontal_bar_with_target_html(title, labels, series_label, data, ta
     svg = ["<svg class='chart-svg-canvas' viewBox='0 0 {0} {1}' preserveAspectRatio='xMidYMid meet'>".format(width, height)]
     for step in range(5):
         x_grid = plot_left + (plot_width * step / 4.0)
+        x_value = (max_value * step) / 4.0
         svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='1'/>".format(x_grid, plot_top, plot_top + plot_height, _GRID_LINE_COLOR))
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='10'>{3}</text>".format(x_grid, height - (18.0 if x_axis_label else 6.0), _TICK_LABEL_COLOR, _format_number(x_value)))
     svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='1.3'/>".format(plot_left, plot_top, plot_top + plot_height, _AXIS_LINE_COLOR))
     svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='2' stroke-dasharray='7 5'/>".format(target_x, plot_top, plot_top + plot_height, target_color or "#F0ABFF"))
     for index, value in enumerate(values):
@@ -709,11 +730,15 @@ def inline_horizontal_bar_with_target_html(title, labels, series_label, data, ta
         width_value = (value / float(max_value)) * plot_width
         svg.append("<text x='{0}' y='{1}' text-anchor='end' fill='#cfd8dc' font-size='11'>{2}</text>".format(plot_left - 10.0, y_pos + (bar_height / 2.0) + 4.0, _escape_html_text(_truncate_label(labels[index] if index < len(labels) else "", 22))))
         svg.append("<rect x='{0}' y='{1}' width='{2}' height='{3}' rx='6' ry='6' fill='{4}'/>".format(plot_left, y_pos, max(width_value, 2.0 if value > 0 else 0.0), bar_height, palette[index]))
-        svg.append("<text x='{0}' y='{1}' fill='#e6e6e6' font-size='11'>{2}</text>".format(min(width - 28.0, plot_left + width_value + 6.0), y_pos + (bar_height / 2.0) + 4.0, _format_number(value)))
+        svg.append("<text x='{0}' y='{1}' fill='#e6e6e6' font-size='11'>{2}</text>".format(min(width - 28.0, plot_left + width_value + 6.0), y_pos + (bar_height / 2.0) + 4.0, _format_value_with_suffix(value, value_suffix)))
+    if x_axis_label:
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='11' font-weight='600'>{3}</text>".format(plot_left + (plot_width / 2.0), height - 4.0, _AXIS_LABEL_COLOR, _escape_html_text(x_axis_label)))
+    if y_axis_label:
+        svg.append("<text x='18' y='{0}' text-anchor='middle' fill='{1}' font-size='11' font-weight='600' transform='rotate(-90 18 {0})'>{2}</text>".format(plot_top + (plot_height / 2.0), _AXIS_LABEL_COLOR, _escape_html_text(y_axis_label)))
     svg.append("</svg>")
     legend = None
     if show_legend:
-        legend = [{"label": "Target ({})".format(_format_number(target_value)), "color": target_color or "#F0ABFF", "kind": "line"}]
+        legend = [{"label": "Target ≤ {}".format(_format_number(target_value)), "color": target_color or "#F0ABFF", "kind": "line"}]
         if series_label:
             legend.insert(0, {"label": series_label, "color": palette[0] if palette else "#6A4FB2"})
     return _svg_chart_html(title, "".join(svg), legend_items=legend)
@@ -804,7 +829,7 @@ def inline_bubble_chart_html(title, series_label, points, color="rgba(174,235,25
     return _svg_chart_html(title, "".join(svg), legend_items=legend)
 
 
-def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True):
+def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True, x_axis_label=None, y_axis_label=None, value_suffix=""):
     """Render a stacked bar chart inline.
 
     datasets: list of dicts [{label, data, color}]
@@ -825,10 +850,10 @@ def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True):
     max_total = max(values_per_label) if values_per_label else 1.0
     if max_total <= 0:
         max_total = 1.0
-    plot_left = 34.0
+    plot_left = 52.0 if y_axis_label else 34.0
     plot_right = 18.0
     plot_top = 18.0
-    plot_bottom = 58.0
+    plot_bottom = 74.0 if x_axis_label else 58.0
     plot_width = width - plot_left - plot_right
     plot_height = height - plot_top - plot_bottom
     slot_width = plot_width / float(max(1, len(labels)))
@@ -836,7 +861,9 @@ def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True):
     svg = ["<svg class='chart-svg-canvas' viewBox='0 0 {0} {1}' preserveAspectRatio='xMidYMid meet'>".format(width, height)]
     for step in range(5):
         y_grid = plot_top + (plot_height * step / 4.0)
+        y_value = max_total - ((max_total * step) / 4.0)
         svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='1'/>".format(plot_left, y_grid, plot_left + plot_width, _GRID_LINE_COLOR))
+        svg.append("<text x='{0}' y='{1}' text-anchor='end' fill='{2}' font-size='10'>{3}</text>".format(plot_left - 8.0, y_grid + 4.0, _TICK_LABEL_COLOR, _format_number(y_value)))
     svg.append("<line x1='{0}' y1='{1}' x2='{2}' y2='{1}' stroke='{3}' stroke-width='1.3'/>".format(plot_left, plot_top + plot_height, plot_left + plot_width, _AXIS_LINE_COLOR))
     svg.append("<line x1='{0}' y1='{1}' x2='{0}' y2='{2}' stroke='{3}' stroke-width='1.3'/>".format(plot_left, plot_top, plot_top + plot_height, _AXIS_LINE_COLOR))
     legend = []
@@ -856,7 +883,11 @@ def inline_stacked_bar_chart_html(title, labels, datasets, show_legend=True):
             dataset_color = dataset.get("color") or legend[dataset_index]["color"]
             svg.append("<rect x='{0}' y='{1}' width='{2}' height='{3}' fill='{4}'/>".format(x_pos, y_pos, bar_width, max(segment_height, 2.0), dataset_color))
             current_height += segment_height
-        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#e6e6e6' font-size='11'>{2}</text>".format(x_pos + (bar_width / 2.0), max(plot_top + 12.0, plot_top + plot_height - current_height - 6.0), _format_number(total)))
-        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#cfd8dc' font-size='11'>{2}</text>".format(x_pos + (bar_width / 2.0), height - 18.0, _escape_html_text(_truncate_label(labels[label_index], 11))))
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#e6e6e6' font-size='11'>{2}</text>".format(x_pos + (bar_width / 2.0), max(plot_top + 12.0, plot_top + plot_height - current_height - 6.0), _format_value_with_suffix(total, value_suffix)))
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='#cfd8dc' font-size='11'>{2}</text>".format(x_pos + (bar_width / 2.0), height - (30.0 if x_axis_label else 18.0), _escape_html_text(_truncate_label(labels[label_index], 11))))
+    if x_axis_label:
+        svg.append("<text x='{0}' y='{1}' text-anchor='middle' fill='{2}' font-size='11' font-weight='600'>{3}</text>".format(plot_left + (plot_width / 2.0), height - 6.0, _AXIS_LABEL_COLOR, _escape_html_text(x_axis_label)))
+    if y_axis_label:
+        svg.append("<text x='18' y='{0}' text-anchor='middle' fill='{1}' font-size='11' font-weight='600' transform='rotate(-90 18 {0})'>{2}</text>".format(plot_top + (plot_height / 2.0), _AXIS_LABEL_COLOR, _escape_html_text(y_axis_label)))
     svg.append("</svg>")
     return _svg_chart_html(title, "".join(svg), legend_items=legend if show_legend else None)

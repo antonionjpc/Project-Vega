@@ -1,6 +1,8 @@
 title: Beta
-layout:
+layout: |-
   - New Cloud Workshared Model
+  - GM to Room
+  - Draftify
 tooltip: >-
   Beta tools for testing
   new features and workflows  

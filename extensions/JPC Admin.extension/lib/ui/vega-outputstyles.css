@@ -70,18 +70,38 @@ body {
 /* Dashboard sections with anchors */
 .section {
     box-sizing: border-box;
-    padding: 16px 0;
-    margin: 8px 0;
+    padding: 18px 0 12px;
+    margin: 10px 0;
 }
 
 .section h2 {
-    margin: 0 0 12px;
+    margin: 0 0 14px;
     padding: 0;
-    font-size: 26px;
+    font-size: 30px;
     font-weight: 600;
     color: #e6e6e6;
     border-bottom: 1px solid rgba(255,255,255,0.34);
-    padding-bottom: 8px;
+    padding-bottom: 10px;
+}
+
+.subsection {
+    box-sizing: border-box;
+    margin: 18px 0 10px;
+    padding: 0;
+}
+
+.subsection h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #f1f4f6;
+    letter-spacing: 0.01em;
+}
+
+.subsection-note {
+    margin: 5px 0 0;
+    color: #9aa5ad;
+    font-size: 12px;
 }
 
 .section[id] {
@@ -127,6 +147,7 @@ tr:nth-child(even) {
 .entry > .omada-grid,
 .entry > .kpi-row,
 .entry > .spark-strip,
+.entry > .subsection,
 .entry > .row-grid,
 .entry > .omada-actions,
 .entry > .omada-legend,
@@ -142,23 +163,24 @@ tr:nth-child(even) {
     display: none;
 }
 
-    .dashboardRectNormal {
-         background: linear-gradient(180deg, rgba(106,79,178,0.22), rgba(18,18,18,0.02));
-         border: 2px solid #6A4FB2;
-         font-size: 2.5em;
-         font-variant: all-small-caps;
-         margin: 4px;
-         padding: 12px;
-         color: #6A4FB2;
-         height: 100px;
-         width: 140px;
-         text-align: left;
-         font-weight: bold;
-         display: inline-table;
-         box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-         text-transform: uppercase;
-         border-radius: 6px;
-    }
+.dashboardRectNormal {
+    background: linear-gradient(180deg, rgba(106,79,178,0.22), rgba(18,18,18,0.02));
+    border: 2px solid #6A4FB2;
+    font-size: 2.5em;
+    font-variant: all-small-caps;
+    margin: 4px;
+    padding: 12px;
+    color: #6A4FB2;
+    height: 100px;
+    width: 140px;
+    text-align: left;
+    font-weight: bold;
+    display: inline-table;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+    text-transform: uppercase;
+    border-radius: 6px;
+}
+
 .errorentry {
     background: rgba(255,75,191,0.12);
     border-radius: 4px;
@@ -179,14 +201,6 @@ tr:nth-child(even) {
     background: rgba(174,235,255,0.15);
     border-left: 4px solid #AEEBFF;
     color: #AEEBFF;
-    padding: 8px;
-    margin: 4px 0;
-}
-
-.logerror {
-    background: rgba(255,75,191,0.15);
-    border-left: 4px solid #FF4BBF;
-    color: #FF4BBF;
     padding: 8px;
     margin: 4px 0;
 }
@@ -544,8 +558,8 @@ tr:nth-child(even) {
 .kpi-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin: 10px 0 14px;
+    gap: 12px;
+    margin: 10px 0 16px;
 }
 
 .omada-card { 
@@ -648,16 +662,23 @@ tr:nth-child(even) {
     background: #0f0f0f; 
     border: 1px dashed rgba(255,255,255,0.18); 
     border-radius: 8px; 
-    padding: 10px 12px; 
+    color: #f2f2f2;
+    padding: 12px 14px; 
     margin: 8px 0 16px; 
 }
 
 .omada-actions ul { 
     margin: 6px 0 0; 
+    padding-left: 18px;
+    list-style-position: outside;
 }
 
 .omada-actions li { 
-    margin: 4px 0; 
+    color: #cfd8dc;
+    line-height: 1.45;
+    margin: 6px 0;
+    overflow-wrap: normal;
+    word-break: normal;
 }
 
 /* Separate HTML legend */
@@ -665,8 +686,14 @@ tr:nth-child(even) {
     background: #0f0f0f; 
     border: 1px solid rgba(255,255,255,0.20); 
     border-radius: 8px; 
-    padding: 8px 10px; 
+    padding: 12px 14px; 
     margin: 8px 0 16px; 
+}
+.omada-legend p,
+.omada-actions p {
+    margin: 6px 0 0;
+    color: #cfd8dc;
+    font-size: 12px;
 }
 .omada-legend h4 { 
     margin: 0 0 6px; 
@@ -739,6 +766,10 @@ tr:nth-child(even) {
     width: 24%;
     margin: 4px 0.5%;
     box-sizing: border-box;
+    background: #101114;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 10px;
     /* Flex sizing when supported */
     -ms-flex: 1 1 180px;
     flex: 1 1 180px;
@@ -771,7 +802,7 @@ tr:nth-child(even) {
     -ms-flex-wrap: wrap;
     flex-wrap: wrap;
     align-items: stretch;
-    margin: 8px 0 16px;
+    margin: 8px 0 18px;
 }
 .row-grid > * {
     /* Fallback: inline-block columns */
@@ -784,25 +815,43 @@ tr:nth-child(even) {
     /* Reset font-size from parent (row-grid sets 0 to collapse gaps) */
     font-size: 12px;
     /* Flex sizing when supported */
-    -ms-flex: 1 1 240px;
-    flex: 1 1 240px;
+    -ms-flex: 1 1 280px;
+    flex: 1 1 280px;
     /* Make inner layout stack vertically */
     display: -ms-flexbox;
     display: flex;
     -ms-flex-direction: column;
     flex-direction: column;
+    min-width: 0;
 }
-.row-grid .omada-actions {
-    /* Make Actions column slightly wider */
-    width: 28%;
-    -ms-flex: 1.1 1 260px;
-    flex: 1.1 1 260px;
+.row-grid > .omada-actions,
+.row-grid > .omada-legend {
+    -ms-flex: 1 1 320px;
+    flex: 1 1 320px;
+}
+
+.row-grid > .chart-item,
+.row-grid > .chart-stack {
+    -ms-flex: 1.1 1 320px;
+    flex: 1.1 1 320px;
 }
 .chart-item {
     margin: 4px 0;
     display: block;
     min-width: 0;
     width: 100%;
+    background: #101114;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+}
+.chart-stack > .chart-item {
+    background: #101114;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.28);
 }
 .chart-item canvas,
 .chart-item svg {
@@ -882,19 +931,17 @@ tr:nth-child(even) {
 @supports (display: grid) {
     .row-grid {
         display: grid;
-        grid-template-columns: minmax(300px, 0.95fr) minmax(360px, 1.25fr);
-        grid-gap: 12px;
-        align-items: stretch;
-        margin: 8px 0 16px;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        grid-gap: 14px;
+        align-items: start;
+        margin: 8px 0 18px;
     }
     .row-grid > * { margin: 0; }
+    .row-grid > .chart-item,
+    .row-grid > .chart-stack,
     .row-grid > .omada-actions,
     .row-grid > .omada-legend {
-        grid-column: 1;
-    }
-    .row-grid > .chart-item,
-    .row-grid > .chart-stack {
-        grid-column: 2;
+        grid-column: auto;
     }
 }
 
@@ -936,6 +983,12 @@ tr:nth-child(even) {
         width: 100%;
         margin-left: 0;
         margin-right: 0;
+    }
+
+    .chart-item,
+    .chart-stack > .chart-item,
+    .spark-strip > * {
+        padding: 10px 12px;
     }
 
     .omada-card .value {
