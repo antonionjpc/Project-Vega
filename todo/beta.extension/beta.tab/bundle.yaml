@@ -1,6 +1,6 @@
 title: beta
 layout:
-  - beta1
-background: 
-  panel: '#CCFFFF'
-  title: '#CCFFFF'
+ - beta1
+#background: 
+  #panel: '#CCFFFF'
+  #title: '#CCFFFF'
