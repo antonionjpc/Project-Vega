@@ -3,6 +3,7 @@ title: |-
   Window
 tooltip: >-
   Opens a small, styled, borderless WPF window that you can drag by the header.
+authors: "{{author}}"
 engine:
   clean: true
 context: zero-doc

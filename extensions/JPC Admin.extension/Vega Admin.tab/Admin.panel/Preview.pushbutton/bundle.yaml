@@ -1,6 +1,7 @@
 title: Preview
 tooltip: >-
   Previews the current output window stylesheet
+authors: "{{author}}"
 engine:
   clean: true
 context: zero-doc

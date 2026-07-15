@@ -18,3 +18,4 @@ tooltip: >-
         User has added the desired BIM 360 project in Desktop Connector
         Valid Revit template file (JPC Standard Template or SP Template)
         Valid project info JSON file (generated from PIF form fields)  
+authors: "{{author}}"

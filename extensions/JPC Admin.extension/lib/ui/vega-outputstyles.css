@@ -316,6 +316,7 @@ tr:nth-child(even) {
 }
 
 .nextpage {
+    break-after: page;
     page-break-after: always;
 }
 
@@ -993,5 +994,57 @@ tr:nth-child(even) {
 
     .omada-card .value {
         font-size: 22px;
+    }
+}
+
+@media print {
+    /* Hide interactive / navigation chrome */
+    .omada-nav,
+    .progressindicator {
+        display: none !important;
+    }
+
+    /* Force a new page before each logical section.
+       page-break-before is legacy (IE/WebBrowser); break-before is modern. */
+    .section {
+        break-before: page;
+        page-break-before: always;
+    }
+
+    /* Prevent orphaned section headings at the bottom of a page */
+    .section h2,
+    .subsection h3 {
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    /* Keep KPI rows and card grids together where possible */
+    .kpi-row,
+    .omada-grid,
+    .kpi,
+    .omada-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* Keep chart containers intact */
+    .chart-item,
+    .chart-stack,
+    .spark-strip > * {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* Ensure row grids try to stay together */
+    .row-grid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    /* Colour-safe backgrounds for print (force backgrounds on cards) */
+    .omada-card,
+    .kpi {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 }

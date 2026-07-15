@@ -1,10 +1,10 @@
-title:
-  en: |-
+title: |-
     Family to 
     Face Based
-tooltip:
-  en: |-
+tooltip: |-
     Remove all instances of the selected family and try to convert it to face-hosted.
     Only families of CommunicationDevices, DataDevices, DuctTerminal, ElectricalEquipment,
     ElectricalFixtures, FireAlarmDevices, LightingDevices, LightingFixtures, MechanicalEquipment,
     NurseCallDevices, PlumbingFixtures, SecurityDevices, Sprinklers, TelephoneDevices can be converted.
+author: "{{author}}"
+context: doc-family

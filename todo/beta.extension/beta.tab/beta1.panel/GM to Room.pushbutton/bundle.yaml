@@ -4,3 +4,4 @@ title: |-
 tooltip: >-
   Simplifies the process of creating
   a new room from a generic model instance.
+authors: "{{author}}"

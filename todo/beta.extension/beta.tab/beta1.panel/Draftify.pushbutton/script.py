@@ -1,7 +1,6 @@
 """Converts current view to a drafting view."""
 
 import os
-import clr
 import shutil
 import uuid
 import tempfile
@@ -212,8 +211,7 @@ def on_dialog_temp_view_mode(sender, args):
 
 
 def export_to_dwg(dir_path, file_name, view, options=DB.DWGExportOptions()):
-    # type: (os.path, str, DB.View, DB.DWGExportOptions) -> bool
-
+    # type: (str, str, DB.View, DB.DWGExportOptions) -> bool
     """Exports view to AutoCAD DWG file."""
     logger.info("Exporting DWG to {}".format(os.path.join(dir_path, file_name)))
     view_id = List[DB.ElementId]()

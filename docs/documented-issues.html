@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Vega Documented Issues</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="vega-outputstyles.css">
+    <style>
+        .vega-page { box-sizing: border-box; margin: 0 auto; max-width: 1480px; padding: 0 18px 24px; width: 100%; }
+        .vega-page *, .vega-page *:before, .vega-page *:after { box-sizing: inherit; }
+        .header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; padding: 14px 18px; border-bottom: 1px solid rgba(255,255,255,0.24); }
+        .header .title { font-size: 22px; font-weight: 700; color: var(--text-primary); }
+        .header .stats { color: var(--text-secondary); font-size: 12px; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 16px 18px; }
+        .toolbar input[type="search"] {
+            flex: 1 1 260px; background: #121212; border: 1px solid #2a2a2a; border-radius: 8px;
+            color: var(--text-primary); padding: 8px 12px; font-size: 13px;
+        }
+        .toolbar input[type="search"]:focus { outline: none; border-color: var(--accent-pink); }
+        .group-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+        .group-filters button {
+            background: #121212; border: 1px solid #2a2a2a; border-radius: 20px; color: var(--text-secondary);
+            padding: 6px 14px; font-size: 12px; cursor: pointer; transition: all 0.15s ease;
+        }
+        .group-filters button:hover { border-color: var(--accent-cyan); color: var(--text-primary); }
+        .group-filters button.active { background: var(--accent-purple); color: #fff; border-color: var(--accent-purple); }
+        .omada-card { cursor: default; width: 100%; }
+        .omada-card .comment-link { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--accent-cyan); text-decoration: none; }
+        .omada-card .comment-link:hover { text-decoration: underline; }
+        .omada-card .comment-text { margin-top: 6px; font-size: 11px; color: #9aa5ad; }
+        .issues-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin: 10px 18px 14px; }
+        .empty-message { color: #9aa5ad; padding: 24px 18px; text-align: center; }
+        footer { text-align: center; color: #9aa5ad; font-size: 11px; padding: 16px; border-top: 1px solid rgba(255,255,255,0.16); }
+    </style>
+</head>
+<body>
+    <div class="vega-page">
+        <div class="header">
+            <div class="title">Vega Documented Issues</div>
+            <div class="stats" id="stats-line">Loading...</div>
+        </div>
+
+        <div class="toolbar">
+            <input type="search" id="search-input" placeholder="Search issue text or notes..." autocomplete="off">
+            <div class="group-filters" id="group-filters"></div>
+        </div>
+
+        <div class="issues-grid" id="issues-grid">
+            <div class="empty-message">Loading documented issues...</div>
+        </div>
+
+        <footer>
+            <p>Generated: 2026-07-15 16:22:09 | Source: Documented_Issues_v1.xml | 66 entries</p>
+        </footer>
+    </div>
+
+    <script id="issues-data" type="application/json">
+[
+  {
+    "text": "Fatal error",
+    "color": "purple",
+    "variant": "ok",
+    "comment": "https://help.autodesk.com/view/solutions/?caas=caas%2Fguidedtroubleshooting%2Fcsp%2F3vSfSy5L1MIx0OFMyR71fS.html",
+    "group": "Guide"
+  },
+  {
+    "text": "TaskDialog_Corrupt_Model_Detected_On_Synchronize_With_Central",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Error-Data-in-Revit-file-is-corrupt-and-needs-to-be-manually-recovered",
+    "group": "Corruption"
+  },
+  {
+    "text": "Load exception \"COleException\",",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "Indication of Non-repairable corruption",
+    "group": "Corruption"
+  },
+  {
+    "text": "COleServerDoc::ReportSaveLoadException",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "Indication of Non-repairable corruption",
+    "group": "Corruption"
+  },
+  {
+    "text": "Error-correcting codes detect bad bits, but only in a checksum",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "Indication of Non-repairable corruption",
+    "group": "Corruption"
+  },
+  {
+    "text": "Ambiguous error correction, distance = x",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "Indication of Non-repairable corruption",
+    "group": "Corruption"
+  },
+  {
+    "text": "Error-correcting codes rescued x bit(s)!",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "Indication of Non-repairable corruption",
+    "group": "Corruption"
+  },
+  {
+    "text": "A new edge points to an old face: input geometry for Geometry::copy was probably corrupt",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Error-Data-in-Revit-file-is-corrupt-and-needs-to-be-manually-recovered",
+    "group": "Corruption"
+  },
+  {
+    "text": "Invalid input for Face::computeSilhouetteEdges; function needs error return",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Error-Data-in-Revit-file-is-corrupt-and-needs-to-be-manually-recovered",
+    "group": "Corruption"
+  },
+  {
+    "text": "Project Backup Versions",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Error-Data-in-Revit-file-is-corrupt-and-needs-to-be-manually-recovered",
+    "group": "Corruption"
+  },
+  {
+    "text": "Fatal error",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://help.autodesk.com/view/solutions/?caas=caas%2Fguidedtroubleshooting%2Fcsp%2F3vSfSy5L1MIx0OFMyR71fS.html",
+    "group": "Guide"
+  },
+  {
+    "text": "Error: Can't edit the element until",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/When-opening-Revit-model-the-following-error-is-received-Can-t-edit-element-until-user-resaves-the-element-to-central-and-relinquishes-it-and-you-Reload-Latest",
+    "group": "Article"
+  },
+  {
+    "text": "Missing ESSchema: GUID",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://autodesk.lightning.force.com/articles/en_US/Knowledge/Revit-Corruption-crash-opening-file-and-journal-shows-Missing-ESSchema-GUID",
+    "group": "Article"
+  },
+  {
+    "text": "cannot create content doc accessor from null ContentRec",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize",
+    "group": "Article"
+  },
+  {
+    "text": "Failed to obtain Content ADoc",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize",
+    "group": "Article"
+  },
+  {
+    "text": "No pContentRec in clear-Collected-Atoms",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize",
+    "group": "Article"
+  },
+  {
+    "text": "The Content Doc Tree is corrupt and could not be repaired",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize",
+    "group": "Article"
+  },
+  {
+    "text": "No content document for loaded family in replaceFamContentDocWithACopy",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize",
+    "group": "Article"
+  },
+  {
+    "text": "The LayoutNode element refers to the connectors from different design options",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize",
+    "group": "Article"
+  },
+  {
+    "text": "The view id is not valid to use as a preview view",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: A linked MasterImportSymbol in a non inplace family",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2015-File-won-t-synchronize",
+    "group": "Article"
+  },
+  {
+    "text": "code=0x80030109: The docfile has been corrupted",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-Failed-to-open-document-error",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: Central permission origId",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Unable-to-save-specific-project-to-Revit-Server",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: RevitPathResolver can't find proper path",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Material-browser-is-very-slow-to-open-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "ApplicationException is being thrown on behalf of the function <bool __cdecl MergeCentralVersion::hasAllChangesFromCentral(bool)>",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Freezing-Not-Responding-when-using-any-part-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "< Collaborate: bindingCollaborate360Cmd_Executed: an exception occurred",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Initiate-Collaboration-failed-Check-the-appears-when-attempting-to-collaborate-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: An active transaction phase on the stack while UndoMgr has no transaction currently open!",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Crash-occurs-when-switching-phase-of-Element-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: rollBackSubTransaction_() called while undoing!",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Crash-occurs-when-switching-phase-of-Element-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: UndoMgr stacking is out of synch in SubTransaction::rollBack()",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Crash-occurs-when-switching-phase-of-Element-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: Exception thrown from requestFinishTransaction. Acquiring the proxy back and re-throwing the exception to the upper caller",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Crash-occurs-when-switching-phase-of-Element-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "Invalid value of localToPageScale in GCurve::evaluateTessPnts",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Blank-views-when-creating-new-views-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "openDocumentFileForUI: The model could not be opened: The parameter is incorrect.",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Multiple-users-unable-to-access-Revit-Cloud-Workshared-model-The-model-could-not-be-opened-The-parameter-is-incorrect-in-the-Revit-Journal",
+    "group": "Article"
+  },
+  {
+    "text": "(COleException 0x80070057)",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Multiple-users-unable-to-access-Revit-Cloud-Workshared-model-The-model-could-not-be-opened-The-parameter-is-incorrect-in-the-Revit-Journal",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: Couldn't obtain time/date stamp for",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Multiple-users-unable-to-access-Revit-Cloud-Workshared-model-The-model-could-not-be-opened-The-parameter-is-incorrect-in-the-Revit-Journal",
+    "group": "Article"
+  },
+  {
+    "text": "System.Collections.Generic.KeyNotFoundException: The given key was not present in the dictionary",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Crash-with-CER-occurs-when-trying-to-open-any-cloud-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "ExceptionCode=0xe0434352",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Crash-with-CER-occurs-when-trying-to-open-any-cloud-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "Collaborate.dll is not signed and cannot be an internal addin",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Failed-to-open-document-error-when-trying-to-open-a-cloud-worksharing-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "SqlException",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/support/revit/troubleshooting/caas/sfdcarticles/sfdcarticles/Advance-Steel-is-not-able-to-start-Failed-to-connect-to-all-AS-databases.html",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: m_storedSchemas should be empty",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-crashes-when-syncing-model-to-BIM-360-and-displays-Customer-Error-Report-CER",
+    "group": "Article"
+  },
+  {
+    "text": "unhandledExceptionFilter is executed in a non-main thread",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-crashes-when-syncing-model-to-BIM-360-and-displays-Customer-Error-Report-CER",
+    "group": "Article"
+  },
+  {
+    "text": "Insufficient disk space to create the temporary files that Revit needs",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Out-of-disk-space-message-displayed-when-using-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "There is not enough space on the disk.",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Out-of-disk-space-message-displayed-when-using-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: This Document is cloud model, cannot be saved as cloud model",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-Freezing-or-locks-up-when-starting-or-when-opening-a-second-project-in-the-same-session",
+    "group": "Article"
+  },
+  {
+    "text": "Error: You are trying to checkout a large number of elements",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/You-are-trying-to-checkout-a-large-number-of-elements-Instead-checkout-the-following-worksets-when-reloading-a-Database-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: Failed to create DTE object",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Macro-manager-sharp-develop-does-not-launch-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "ApplicationException is being thrown on behalf of the function <enum TransactionStatus::Enum __cdecl",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Random-crashes-occur-when-working-with-cloud-workshared-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "Model server state = \"Model Corrupted\"",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/This-operation-could-not-be-completed-for-all-users-when-opening-specific-Revit-model",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: PartMaker duplicate DPartKey",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/A-serious-error-has-occurred-The-current-action-has-been-cancelled-when-deleting-or-editing-walls-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "Attempt to get outline of a dirty view",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-hangs-up-when-opening-a-particular-Revit-model",
+    "group": "Article"
+  },
+  {
+    "text": "SendActivity: Could not send activity notification to PAC",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/SendActivity-Could-not-send-activity-notification-to-PAC-entry-in-the-journal-file-of-a-Revit-session",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: getLinePatternIds: LinePatternTracking is corrupt!",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Crash-occurs-when-accessing-fill-patterns-in-a-particular-file-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: Nurbs curve is not formally C2-continuous.",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: This shell contains no faces - skipped",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: InternalException: An internal error has occurred. in ATFRevitBRepConverter",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: Informational message: inaccurate edge-curve, but edge refinement may eliminate the inaccuracy later.",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: refineSpan is using the alternative affine span",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: Very short curve in simplifySplineCurve",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: Invalid output geometry for BRepBuilder. The following EdgeLoops in face",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_INFO: Found a null pIBodyData, ignoring",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: An end point does not match between the source and target curves in SurfCoordinateTrfEvalThenInvert",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Cannot-import-Rhino-model-in-Revit",
+    "group": "Article"
+  },
+  {
+    "text": "ApplicationException is being thrown on behalf of the function <bool __cdecl FilterCategoryRule::setCategories",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-Model-crashes-with-varying-error-messages",
+    "group": "Article"
+  },
+  {
+    "text": "Not enough quota is available to process this command",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-cloud-model-crashes-when-exporting-sheets-to-PDF-format",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: Clockwise EdgeLoop is not contained in any counter-clockwise loop",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2022-crashes-often-in-various-models-and-on-different-computers",
+    "group": "Article"
+  },
+  {
+    "text": "DBG_WARN: GIncrementalDrawTask::executeInMainThread() called from unexpected thread",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2022-crashes-often-in-various-models-and-on-different-computers",
+    "group": "Article"
+  },
+  {
+    "text": "ApplicationException is being thrown on behalf of the function <int {}cdecl FabricationUtils",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-2022-Fabrication-Add-in-cannot-save-MAJ-to-a-network-location",
+    "group": "Article"
+  },
+  {
+    "text": "Can't edit the element. It was deleted in the Central Model",
+    "color": "pink",
+    "variant": "warn",
+    "comment": "https://knowledge.autodesk.com/article/Revit-Error-The-duct-pipe-has-been-modified-to-be-in-the-opposite-direction-causing-the-connections-to-be-invalid-on-sync-to-central",
+    "group": "Article"
+  }
+]
+    </script>
+    <script id="groups-data" type="application/json">["Article", "Corruption", "Guide"]</script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var grid = document.getElementById('issues-grid');
+        var statsLine = document.getElementById('stats-line');
+        var searchInput = document.getElementById('search-input');
+        var groupFiltersEl = document.getElementById('group-filters');
+
+        var issues = JSON.parse(document.getElementById('issues-data').textContent);
+        var groups = JSON.parse(document.getElementById('groups-data').textContent);
+        var activeGroup = 'All';
+
+        function buildGroupFilters() {
+            var allGroups = ['All'].concat(groups);
+            groupFiltersEl.innerHTML = '';
+            allGroups.forEach(function (group) {
+                var btn = document.createElement('button');
+                btn.textContent = group;
+                if (group === activeGroup) btn.className = 'active';
+                btn.addEventListener('click', function () {
+                    activeGroup = group;
+                    buildGroupFilters();
+                    render();
+                });
+                groupFiltersEl.appendChild(btn);
+            });
+        }
+
+        function escapeHtml(str) {
+            var div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function isUrl(value) {
+            return /^https?:\/\//i.test(value || '');
+        }
+
+        function render() {
+            var query = searchInput.value.trim().toLowerCase();
+            var filtered = issues.filter(function (issue) {
+                var matchesGroup = activeGroup === 'All' || issue.group === activeGroup;
+                var matchesQuery = !query ||
+                    issue.text.toLowerCase().indexOf(query) !== -1 ||
+                    (issue.comment || '').toLowerCase().indexOf(query) !== -1;
+                return matchesGroup && matchesQuery;
+            });
+
+            statsLine.textContent = filtered.length + ' of ' + issues.length + ' documented issues';
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '<div class="empty-message">No documented issues match your search.</div>';
+                return;
+            }
+
+            grid.innerHTML = filtered.map(function (issue) {
+                var commentHtml = isUrl(issue.comment)
+                    ? '<a class="comment-link" href="' + escapeHtml(issue.comment) + '" target="_blank" rel="noopener noreferrer">View source &#8594;</a>'
+                    : (issue.comment ? '<div class="comment-text">' + escapeHtml(issue.comment) + '</div>' : '');
+                return (
+                    '<div class="omada-card ' + issue.variant + '">' +
+                        '<h4>' + escapeHtml(issue.group || 'Uncategorized') + '</h4>' +
+                        '<div class="value" style="font-size:14px; font-weight:600; line-height:1.4;">' + escapeHtml(issue.text) + '</div>' +
+                        commentHtml +
+                    '</div>'
+                );
+            }).join('');
+        }
+
+        searchInput.addEventListener('input', render);
+        buildGroupFilters();
+        render();
+    });
+    </script>
+</body>
+</html>
