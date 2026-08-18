@@ -1,0 +1,8 @@
+flowchart LR
+    subgraph Host["Host Door Family"]
+        HP["Host parameter<br/>e.g. Frame Finish"]
+    end
+    subgraph Nested["Nested Door Frame instance"]
+        NP["Nested instance parameter<br/>e.g. Finish"]
+    end
+    HP -->|"Associate Family Parameter"| NP

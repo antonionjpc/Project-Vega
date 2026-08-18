@@ -1,0 +1,11 @@
+flowchart TB
+    Host["Host Door Family<br/>e.g. 1FP-1-1.1"]
+    Frame["Door Frame family<br/>08_DR-FR-1.1"]
+    Panel["Door Panel family<br/>08_DR-FP-1 (flush) or 08_DR-FG-1 (glass)"]
+    Hardware["Door Hardware family<br/>08_DR-HW-1.1"]
+    Swing["Door Swing family<br/>08_DR-SW-1.1"]
+
+    Host -->|"Door Frame" parameter| Frame
+    Host -->|"Door Panel" parameter| Panel
+    Host -->|"Door Hardware" parameter| Hardware
+    Host -->|"Door Swing" parameter| Swing

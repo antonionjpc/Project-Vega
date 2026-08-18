@@ -158,27 +158,27 @@ def get_param_config(param_name, param_opts):
     '''
     Extract parameter configurations from given dict
     '''
+    # .get(key, default) only falls back when the key is missing; YAML
+    # entries with a present-but-blank 'type'/'group' value (e.g. "type:")
+    # would otherwise pass an empty string through, so fall back explicitly
+    # when the looked-up value is falsy too.
+    raw_group = param_opts.get(PARAM_SECTION_GROUP) or DEFAULT_PARAM_GROUP
+    raw_type = param_opts.get(PARAM_SECTION_TYPE) or DEFAULT_TYPE
     if HOST_APP.is_newer_than(2022):  # ParameterType deprecated in 2023
-        param_group = DB.ForgeTypeId(param_opts.get(
-            PARAM_SECTION_GROUP, DEFAULT_PARAM_GROUP))
+        param_group = DB.ForgeTypeId(raw_group)
         param_famtype = None
-        param_type = DB.ForgeTypeId(
-            param_opts.get(PARAM_SECTION_TYPE, DEFAULT_TYPE))
-        if DB.Category.IsBuiltInCategory(DB.ForgeTypeId(param_opts.get(
-                        PARAM_SECTION_TYPE, DEFAULT_TYPE
-                        ))):
+        param_type = DB.ForgeTypeId(raw_type)
+        if DB.Category.IsBuiltInCategory(DB.ForgeTypeId(raw_type)):
             param_famtype = param_opts.get(PARAM_SECTION_CAT, None)
             if param_famtype:
                 param_famtype = revit.query.get_category(param_famtype)
     else:
         # Extract parameter configurations from given dict
         param_group = coreutils.get_enum_value(
-            DB.BuiltInParameterGroup,
-            param_opts.get(PARAM_SECTION_GROUP, DEFAULT_PARAM_GROUP)
+            DB.BuiltInParameterGroup, raw_group
         )
         param_type = coreutils.get_enum_value(
-            DB.ParameterType,
-            param_opts.get(PARAM_SECTION_TYPE, DEFAULT_TYPE)
+            DB.ParameterType, raw_type
         )
         param_famtype = None
         if param_type == DB.ParameterType.FamilyType:
@@ -238,7 +238,6 @@ def set_fparam_value(pvcfg, fparam):
     if fparam.StorageType == DB.StorageType.ElementId:
         if HOST_APP.is_newer_than(2022):  # ParameterType deprecated in 2023
             if DB.Category.IsBuiltInCategory(fparam.Definition.GetDataType()):
-                print('TRUE')
                 fsym_id = get_symbol_id(pvcfg.value)
                 fm.Set(fparam, fsym_id)
             elif fparam.Definition.GetDataType() == \
@@ -390,7 +389,7 @@ def ensure_params(fconfig):
         # going through the parameters in the yaml file
         # and ensure all defined parameters exist
         for pname, popts in param_cfgs.items():
-            print(popts)
+            logger.debug('parameter options for %s: %s', pname, popts)
             if pname and popts:
                 # extract param config from dict
                 pcfg = get_param_config(pname, popts)

@@ -1,0 +1,7 @@
+flowchart LR
+    A["Pick new nested family<br/>e.g. full-glass door panel"] --> B["Open old and new family side-by-side"]
+    B --> C["Run List Reference Planes on each"]
+    C --> D{"Reference planes match?"}
+    D -->|Yes| E["Update the parameter value<br/>and import the config"]
+    D -->|No| F["Fix reference planes in the new family first"]
+    F --> C

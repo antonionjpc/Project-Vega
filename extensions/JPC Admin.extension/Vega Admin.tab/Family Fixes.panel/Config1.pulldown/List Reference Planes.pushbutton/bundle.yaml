@@ -1,0 +1,16 @@
+title:
+  en: |-
+    List
+
+    Ref Planes
+tooltip:
+  en: |-
+    Lists reference planes in the active family document (name, id,
+    origin, normal).
+
+    Open a family (.rfa) as the active document, then run this to compare
+    its reference planes against a related variant (e.g. compare a
+    flush-panel door panel family against a full-glass one) before
+    swapping one in for the other.
+context: zero-doc
+author: Antonio Norsworthy | JPC Architects, LLC
