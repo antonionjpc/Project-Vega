@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+  <defs>
+    <style>
+      .bg { fill: #dfe3e5; }
+      .panel { fill: #f4f4f4; stroke: #171717; stroke-width: 5; }
+      .one { fill: #edf5e9; }
+      .two { fill: #f3e3bc; }
+      .three { fill: #dfeaf6; }
+      .alert { fill: #f6d7d1; stroke: #171717; stroke-width: 5; }
+      .title { font: 700 32px 'Segoe UI', Arial, sans-serif; fill: #171717; }
+      .small { font: 700 22px 'Segoe UI', Arial, sans-serif; fill: #2d2d2d; }
+      .label { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #1aa2ec; letter-spacing: 1.2px; }
+      .arrow { stroke: #1aa2ec; stroke-width: 6; fill: none; marker-end: url(#arrowhead); }
+      .shadow { filter: drop-shadow(0 12px 0 rgba(0,0,0,0.12)); }
+      .heavy { stroke: #171717; stroke-width: 5; fill: none; }
+    </style>
+    <marker id="arrowhead" markerWidth="16" markerHeight="16" refX="12" refY="8" orient="auto">
+      <path d="M0,0 L16,8 L0,16 Z" fill="#1aa2ec"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1280" height="760"/>
+
+  <g class="shadow">
+    <rect class="panel" x="60" y="45" width="1160" height="90" rx="22" fill="#e8ecee"/>
+    <text x="95" y="102" class="title">BEFORE SWAPPING A NESTED PANEL</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel one" x="90" y="190" width="260" height="180" rx="22"/>
+    <text x="142" y="246" class="title" style="font-size:28px;">1</text>
+    <rect x="138" y="270" width="86" height="60" rx="10" class="panel"/>
+    <path d="M149 279 L149 322 L214 322 L214 279" class="heavy"/>
+    <path d="M149 279 L214 279 L214 322" class="heavy"/>
+    <text x="126" y="352" class="small">New panel</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel two" x="420" y="190" width="260" height="180" rx="22"/>
+    <text x="472" y="246" class="title" style="font-size:28px;">2</text>
+    <rect x="470" y="270" width="86" height="60" rx="10" class="panel"/>
+    <path d="M481 279 L481 322 L546 322 L546 279" class="heavy"/>
+    <path d="M481 279 L546 279 L546 322" class="heavy"/>
+    <text x="454" y="352" class="small">Open both</text>
+    <text x="454" y="380" class="small">families</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel three" x="750" y="190" width="260" height="180" rx="22"/>
+    <text x="802" y="246" class="title" style="font-size:28px;">3</text>
+    <path d="M800 274 L800 325 L860 325 L860 274" class="heavy"/>
+    <path d="M800 274 L860 274 L860 325" class="heavy"/>
+    <path d="M800 295 L860 295" class="heavy"/>
+    <text x="785" y="352" class="small">Reference</text>
+    <text x="785" y="380" class="small">planes</text>
+  </g>
+
+  <path class="arrow" d="M350 280 H420"/>
+  <path class="arrow" d="M680 280 H750"/>
+
+  <g class="shadow">
+    <rect class="alert" x="205" y="430" width="870" height="190" rx="28"/>
+    <text x="245" y="490" class="small">If the reference planes do not align, fix the new family before changing the type.</text>
+    <text x="245" y="528" class="small">Otherwise Revit will report broken dimensions after the swap.</text>
+    <text x="245" y="570" class="label">THE GEOMETRY MUST LINE UP AT THE SAME HOST REFERENCES OR THE DOOR WILL DRIFT AND CONSTRAIN INCORRECTLY.</text>
+  </g>
+</svg>

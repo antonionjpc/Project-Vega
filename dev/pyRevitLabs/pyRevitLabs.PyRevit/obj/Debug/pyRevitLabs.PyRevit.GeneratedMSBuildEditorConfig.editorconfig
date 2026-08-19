@@ -1,6 +1,6 @@
 is_global = true
 build_property.RootNamespace = pyRevitLabs.PyRevit
-build_property.ProjectDir = C:\Tinker\pyRevit\Project Vega\dev\pyRevitLabs\pyRevitLabs.pyRevit\
+build_property.ProjectDir = C:\Tinker\pyRevit\Project Vega\dev\pyRevitLabs\pyRevitLabs.PyRevit\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.CsWinRTUseWindowsUIXamlProjections = false

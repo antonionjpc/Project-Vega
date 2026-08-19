@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyCopyrightAttribute("Copyright © 2014-2024")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("4.8.15.24089")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("4.8.15.24089+0912.6dbfa4db468e543013cd4675c3a587eebd9a40f8")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("4.8.15.24089+0912.917be1c5fac1c8dc16a0bf4fb41ef207070dd8dc")]
 [assembly: System.Reflection.AssemblyProductAttribute("pyrevit")]
 [assembly: System.Reflection.AssemblyTitleAttribute("pyrevit")]
 [assembly: System.Reflection.AssemblyVersionAttribute("4.8.15.24089")]

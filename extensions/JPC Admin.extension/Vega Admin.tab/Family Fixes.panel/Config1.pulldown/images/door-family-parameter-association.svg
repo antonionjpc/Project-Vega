@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760">
+  <defs>
+    <style>
+      .bg { fill: #dfe3e5; }
+      .panel { fill: #f4f4f4; stroke: #171717; stroke-width: 5; }
+      .host { fill: #e8f1e0; }
+      .nested { fill: #ecdef9; }
+      .note { fill: #f7efdf; stroke: #171717; stroke-width: 5; }
+      .title { font: 700 34px 'Segoe UI', Arial, sans-serif; fill: #171717; }
+      .small { font: 700 22px 'Segoe UI', Arial, sans-serif; fill: #2d2d2d; }
+      .label { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #1aa2ec; letter-spacing: 1.2px; }
+      .arrow { stroke: #1aa2ec; stroke-width: 6; fill: none; marker-end: url(#arrowhead); }
+      .shadow { filter: drop-shadow(0 12px 0 rgba(0,0,0,0.12)); }
+      .heavy { stroke: #171717; stroke-width: 5; fill: none; }
+    </style>
+    <marker id="arrowhead" markerWidth="16" markerHeight="16" refX="12" refY="8" orient="auto">
+      <path d="M0,0 L16,8 L0,16 Z" fill="#1aa2ec"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="1280" height="760"/>
+
+  <g class="shadow">
+    <rect class="panel" x="90" y="70" width="1100" height="90" rx="22" fill="#e8ecee"/>
+    <text x="130" y="127" class="title">PARAMETER ASSOCIATION</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel host" x="120" y="220" width="340" height="230" rx="26"/>
+    <text x="188" y="290" class="label">HOST</text>
+    <path d="M188 330 L188 405 L295 405 L295 330" class="heavy"/>
+    <path d="M295 330 L336 330 L336 405" class="heavy"/>
+    <path d="M195 366 L195 342 L286 342 L286 366" class="heavy"/>
+    <circle cx="323" cy="366" r="14" class="heavy" fill="#edf4e4"/>
+    <text x="188" y="438" class="small">Frame Finish</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel nested" x="820" y="220" width="340" height="230" rx="26"/>
+    <text x="885" y="290" class="label">NESTED</text>
+    <rect x="864" y="314" width="84" height="90" rx="10" class="panel"/>
+    <path d="M874 323 L874 396 L939 396 L939 323" class="heavy"/>
+    <path d="M874 323 L939 323 L939 396" class="heavy"/>
+    <circle cx="925" cy="375" r="12" class="heavy" fill="#efdefb"/>
+    <text x="884" y="438" class="small">Finish</text>
+  </g>
+
+  <path class="arrow" d="M460 335 H820"/>
+  <text x="495" y="292" class="label">ASSOCIATE FAMILY PARAMETER</text>
+
+  <g class="shadow">
+    <rect class="note" x="185" y="500" width="910" height="150" rx="20"/>
+    <text x="220" y="548" class="small">If no association exists, the host value may look correct but it will not change the nested family.</text>
+    <text x="220" y="584" class="small">Open the nested family directly when the geometry or finish needs to be edited.</text>
+  </g>
+</svg>

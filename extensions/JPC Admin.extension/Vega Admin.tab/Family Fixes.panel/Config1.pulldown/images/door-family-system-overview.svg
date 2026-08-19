@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <style>
+      .bg { fill: #dfe3e5; }
+      .panel { fill: #f2f2f2; stroke: #1a1a1a; stroke-width: 5; }
+      .soft { fill: #efeee9; stroke: #1a1a1a; stroke-width: 5; }
+      .light { fill: #f7f7f7; stroke: #1a1a1a; stroke-width: 5; }
+      .accent { fill: #1aa2ec; }
+      .line { stroke: #1aa2ec; stroke-width: 6; fill: none; stroke-dasharray: 12 12; }
+      .title { font: 700 35px 'Segoe UI', Arial, sans-serif; fill: #171717; }
+      .small { font: 700 22px 'Segoe UI', Arial, sans-serif; fill: #2d2d2d; }
+      .label { font: 700 18px 'Segoe UI', Arial, sans-serif; fill: #1aa2ec; letter-spacing: 1.2px; }
+      .shadow { filter: drop-shadow(0 12px 0 rgba(0,0,0,0.12)); }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1600" height="900"/>
+
+  <g class="shadow">
+    <rect class="panel" x="50" y="55" width="1500" height="92" rx="22" fill="#e7ebee"/>
+    <text x="90" y="111" class="title">DOOR FAMILY SYSTEM OVERVIEW</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel" x="100" y="190" width="410" height="250" rx="28"/>
+    <text x="142" y="258" class="label">HOST</text>
+    <text x="142" y="312" class="title" style="font-size:34px;">Door Family</text>
+    <text x="142" y="350" class="small">Placed in wall</text>
+    <text x="142" y="380" class="small">Type driven</text>
+    <path d="M334 315 L431 315" class="line"/>
+    <path d="M299 323 L299 404" class="line"/>
+    <path d="M299 404 L431 404" class="line"/>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel" x="580" y="170" width="144" height="158" rx="20"/>
+    <rect class="soft" x="612" y="216" width="82" height="84" rx="16"/>
+    <path d="M628 240 L645 226 L662 240 L662 277 L645 292 L628 277 Z" fill="#dfe2e6" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M628 240 L645 258 L662 240" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M645 258 L645 292" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <text x="620" y="326" class="small">FRAME</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel" x="760" y="170" width="144" height="158" rx="20"/>
+    <rect class="soft" x="790" y="212" width="84" height="82" rx="18"/>
+    <path d="M817 240 L848 222 L880 240 L880 274 L848 292 L817 274 Z" fill="#dfeaf6" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M817 240 L848 259 L880 240" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M848 259 L848 292" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <text x="789" y="326" class="small">PANEL</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel" x="940" y="170" width="144" height="158" rx="20"/>
+    <rect class="soft" x="972" y="210" width="82" height="90" rx="16"/>
+    <path d="M991 234 L1019 220 L1050 234 L1050 280 L1019 294 L991 280 Z" fill="#e9e1d7" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M991 234 L1019 252 L1050 234" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M1019 252 L1019 294" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <text x="962" y="326" class="small">HARDWARE</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel" x="1120" y="170" width="144" height="158" rx="20"/>
+    <rect class="soft" x="1150" y="204" width="82" height="92" rx="16"/>
+    <path d="M1191 211 L1179 240 L1179 273 L1191 286 L1202 273 L1202 240 Z" fill="#dfe3e8" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M1179 240 L1202 240" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M1202 240 L1216 268" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <text x="1160" y="326" class="small">SWING</text>
+  </g>
+
+  <g class="shadow">
+    <rect class="panel" x="1300" y="170" width="144" height="158" rx="20"/>
+    <rect class="soft" x="1328" y="208" width="88" height="84" rx="18"/>
+    <path d="M1345 236 L1364 220 L1388 236 L1388 278 L1364 292 L1345 278 Z" fill="#dfe6e8" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M1345 236 L1364 250 L1388 236" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <path d="M1364 250 L1364 292" fill="none" stroke="#1a1a1a" stroke-width="4"/>
+    <text x="1312" y="326" class="small">ADA</text>
+  </g>
+
+  <path d="M510 315 H580" class="line"/>
+  <path d="M724 248 H760" class="line"/>
+  <path d="M904 248 H940" class="line"/>
+  <path d="M1084 248 H1120" class="line"/>
+  <path d="M1264 248 H1300" class="line"/>
+
+  <g class="shadow">
+    <rect class="panel" x="150" y="500" width="1320" height="250" rx="28"/>
+    <text x="200" y="560" class="label">CRITICAL CHECKS</text>
+
+    <rect class="light" x="220" y="590" width="220" height="120" rx="20"/>
+    <text x="270" y="648" class="small">Association</text>
+
+    <path d="M440 650 H510" class="line"/>
+
+    <rect class="light" x="510" y="590" width="220" height="120" rx="20"/>
+    <text x="565" y="648" class="small">Detail Level</text>
+
+    <path d="M730 650 H800" class="line"/>
+
+    <rect class="light" x="800" y="590" width="220" height="120" rx="20"/>
+    <text x="860" y="648" class="small">Reference</text>
+    <text x="871" y="674" class="small">Planes</text>
+
+    <path d="M1020 650 H1090" class="line"/>
+
+    <rect class="light" x="1090" y="590" width="220" height="120" rx="20"/>
+    <text x="1160" y="648" class="small">View</text>
+    <text x="1138" y="674" class="small">Template</text>
+  </g>
+</svg>
