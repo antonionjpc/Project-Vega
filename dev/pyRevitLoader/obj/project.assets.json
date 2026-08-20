@@ -12,11 +12,11 @@
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
-    "version": "2022.2.7.11",
+    "version": "2022.3.4",
     "restore": {
-      "projectUniqueName": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\pyRevitLoader.2711PR.csproj",
+      "projectUniqueName": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\pyRevitLoader.340PR.csproj",
       "projectName": "pyRevitLoader",
-      "projectPath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\pyRevitLoader.2711PR.csproj",
+      "projectPath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\pyRevitLoader.340PR.csproj",
       "packagesPath": "C:\\Users\\antonion\\.nuget\\packages\\",
       "outputPath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\obj\\",
       "projectStyle": "PackageReference",

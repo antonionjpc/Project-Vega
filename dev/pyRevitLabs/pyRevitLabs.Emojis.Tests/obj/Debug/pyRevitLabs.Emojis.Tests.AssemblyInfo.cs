@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyCopyrightAttribute("Copyright © 2014-2024")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("4.8.15.24089")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("4.8.15.24089+0912.917be1c5fac1c8dc16a0bf4fb41ef207070dd8dc")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("4.8.15.24089+0912.d1b0ffdeb38a21f4e96b9664eac61c6cdb84c5e3")]
 [assembly: System.Reflection.AssemblyProductAttribute("pyRevitLabs.Emojis.Tests")]
 [assembly: System.Reflection.AssemblyTitleAttribute("pyRevitLabs.Emojis.Tests")]
 [assembly: System.Reflection.AssemblyVersionAttribute("4.8.15.24089")]
