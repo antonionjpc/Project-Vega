@@ -1,21 +1,66 @@
-# Door Family Cutsheet
+# Doors
 
-A single reference for anyone opening, editing, or swapping parts of a corporate Revit door family. No scripting background required.
+User guide for JPC Revit door families, including common use for typical projects and how to edit and adapt for less common situations.
 
 - **Part 1 — Common Use**: what you need to know to read, place, and schedule doors correctly.
-- **Part 2 — Editing & Family Authoring**: what you need to know before opening the Family Editor.
+- **Part 2 — Editing**: what you need to know before opening the Family Editor.
 
 ---
 
 ## Part 1 — Common Use
 
-### The big idea
+### Door Anatomy
 
-A door family is a **host family** (the opening placed in a wall) that loads several **nested families** inside it — one each for the frame, door panel, hardware, swing symbol, and ADA approach-clearance annotation. "Changing the door" almost always means changing which nested family a parameter points to, not editing the host family directly.
+A door family is a **host** family (placed in a wall) comprised of several **nested** sub-component families — one each for the frame, door panel, hardware, swing or slide direction symbol, and ADA approach-clearances. Each nested family resides within the host door, maintained and loaded from H:\\Revit Library\01_Components\08-DR_Doors\<subfolder>. The primary difference between door families and their family **types** is determined by the particular combination of nested parts they contain and the specific **parameter values** associated with a given type.
+
+
+For a door to display properly in views, counted in schedules, and host a tag it must contain all five of the nested sub-components. Additionally, there is a narrow range of nested families (and family types) that can work together for any given door. These factors strictly control the way each door has been assembled and largely determine the manner in which they can be used efficiently.
+
+Under most circumstances changing the nested sub-component a particular type parameter points to is unnecessary and will likely render the family unusable without additional steps. Some notable exceptions:
+
+1. The nested hardware can be changed in the type properties.
+
+2. The swing orientation can be changed in the type properties. 
+
+    ***In both cases the type name should also be updated to reflect the revised hardware and/or swing.***
+
+3. The ADA approach clearance can be changed in the instance properties.
+
+
+
+***instance parameters***
+
+
 
 ![Door family system overview](images/door-family-system-overview.svg)
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Each nested component is driven by a single `Family : Type` parameter on the host. All five must be loaded into the host family before they can be referenced.
+
+"Changing the door" almost always means changing which nested family a parameter points to, not editing the host family directly.
+
+
 
 ### Naming, at a glance
 
@@ -37,7 +82,7 @@ Example: `1FP-1-1.1_Flush Panel Single Opening+Sidelite Lever-36"x96" 20MIN RATE
 
 Each value is written as `'Family Name : Type Name'`. Both halves must exactly match a family and type already loaded into the host — Revit looks them up by name, not by guessing.
 
-### Fixed identity codes (formula-locked — do not hand-edit per type)
+### Type Coding
 
 | Parameter | Locked value |
 | --- | --- |
@@ -47,34 +92,34 @@ Each value is written as `'Family Name : Type Name'`. Both halves must exactly m
 
 ### Common fields on every type
 
-- **Size** — Width, Height, Rough Width, Rough Height, Thickness, Width_Left Side (sidelite width).
+- **Dimensions** — Width, Height, Rough Width, Rough Height, Thickness, Width_Left Side (sidelite width).
 - **Wall fit** — Wall Offset Left, Wall Offset Right, Trim Width.
 - **Swing/clearance** — 3D Swing, Latch/Front/Hinge Approach (DR CLR).
-- **Finishes** — Glazing Finish, Hardware Finish, Panel Finish, Frame Finish.
-- **Schedule/identity** — Description, Fire Rating, Manufacturer, Assembly Code, Keynote, Cost, Model, Type Comments.
+- **Materials and Finishes** — Glazing Finish, Hardware Finish, Panel Finish, Frame Finish.
+- **Identity Data** — Description, Fire Rating, Manufacturer, Assembly Code, Keynote, Cost, Model, Type Comments.
 - **Energy/IFC** — Visual Light Transmittance, Solar Heat Gain Coefficient, Thermal Resistance (R), Heat Transfer Coefficient (U), Operation, Export Type to IFC As.
-- **Read-only (reporting)** — Jamb Depth. Measured from geometry; do not type a value into it.
+- **Read-only (reporting)** — Jamb Depth is measured from a wall's thickness and drives several dimension parameters to remain parametric; do not type a value into it.
 
 ### ADA approach clearances
 
-The ADA clearance family is a nested annotation instance, not visible geometry — it shows the required maneuvering clearance zone in plan view only. It is driven by the **ADA Clearance** parameter the same way the swing symbol is driven by **Door Swing**. Types available correspond to ANSI/ADA clearance configurations (latch approach, hinge approach, front approach — each for push and pull).
+The ADA clearance family is a nested annotation instance, 3D modleled geometry — it shows the required maneuvering clearance zone in plan view only (Exit and Coordination plan view templates by default). It is driven by the **ADA Clearance** parameter the same way the swing symbol is driven by **Door Swing**. Types available correspond to ANSI/ADA clearance configurations (latch approach, hinge approach, front approach — each for push and pull).
 
 Do not delete or override the ADA instance in individual placements. If a door is exempt from ADA requirements, set the parameter to the `None` type rather than removing the nested family.
 
 ---
 
-## Part 2 — Editing & Family Authoring
+## Part 2 — Editing
 
 ### How a nested family's parameters connect to the host
 
-There are two separate mechanisms — easy to mix up:
+There are two separate mechanisms which can be easy to mix up:
 
 1. **Which nested family loads** — the five parameters above each point to a `Family : Type` pair.
-2. **Whether a value on that nested instance surfaces on the host** — this only happens if someone deliberately "associates" a host parameter to the matching parameter on the nested instance, from inside the host family editor (select the nested instance → click the small button next to the parameter value → **Associate Family Parameter**).
+2. **Whether a value on that nested instance is driven by the host** — this only happens if someone deliberately "associates" a nested parameter to the matching parameter of the host, from inside the host family editor (select the nested instance → click the small button next to the parameter value → **Associate Family Parameter**).
 
 ![Door family parameter association](images/door-family-parameter-association.svg)
 
-If a nested family's parameter is **not** associated this way, editing the host parameter of the same name (if one even exists) will not affect the nested instance. Open the nested family directly instead.
+If a nested family's parameter is **not** associated this way, editing the host parameter of the same name (if one even exists) will not affect the nested instance. Open the nested family directly from the host door instead.
 
 ### Type vs. instance parameters
 
@@ -102,7 +147,7 @@ All geometry inside a family must be assigned to a **subcategory** (Family Categ
 - **Glass** — glazing lites (distinct line weight and pattern).
 - **Hardware** — lockset/lever geometry, typically hidden at Coarse detail.
 
-As with Detail Level, line weight and visibility per subcategory come from the View Template's Object Styles / Visibility-Graphics settings. Get the subcategory right in the family; raise display issues with whoever maintains the View Templates rather than overriding view-by-view.
+As with Detail Level, line weight and visibility per subcategory come from the global Object Styles, which are further refined in some View Template Visibility/Graphics Override settings. Assign the correct subcategory in the family; incorrect line weight, line type, or other graphics conventions should be resolved globally for the project, rather than overriding view-by-view.
 
 ### Before you swap one nested family for another
 
@@ -124,7 +169,7 @@ If the reference planes do not align, fix the new family first.
 ### Watch out for
 
 - **Fire Rating on glazed doors** — a full-glass or full-lite door cannot carry the same fire rating as a solid panel door unless it uses specifically listed fire-rated glazing. Verify with the specs before copying a `20 MIN` type to a glass door.
-- **Blank data types** — if Function, Wall Closure, Analytic Construction, or Define Thermal Properties By shows empty when exported, the parameter was never fully set up. Confirm the correct data type before relying on schedule output.
+- **Unused parameterss** — Function, Wall Closure, Analytic Construction, or Define Thermal Properties By are generally unused, however they are built-in and cannot be removed.
 - **ADA clearance type mismatch** — latch-approach and hinge-approach clearances are not interchangeable. Always verify the ADA Clearance parameter type after any swing-side or configuration change.
 
 ---
@@ -137,6 +182,4 @@ If the reference planes do not align, fix the new family first.
 - **Export Family Config** — saves the current family's config for review, audit, or reuse.
 - **List Reference Planes** — compares two families' reference planes before swapping a nested family.
 
-### Adding screenshots
 
-Drop annotated screenshots (Family Types dialog, reference planes, etc.) into the root-level `images/` folder under `Family Fixes.panel` and link them here, e.g. `![Family Types dialog](images/family-types-dialog.png)`.

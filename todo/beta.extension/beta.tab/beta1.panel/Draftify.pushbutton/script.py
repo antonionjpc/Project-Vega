@@ -9,7 +9,7 @@ from System import EventHandler
 from System.Collections.Generic import List
 
 from pyrevit import revit, DB, UI, HOST_APP, forms, script
-from pyrevitlib.rpw.db import view
+
 
 ALLOWED_VIEW_TYPES = (
     DB.ViewType.FloorPlan,
@@ -207,7 +207,7 @@ def on_dialog_temp_view_mode(sender, args):
     except Exception as err:
         raise InvalidOperationException(
             "Failed canceling dialog." "\nerror: {}".format(err)
-        ) from err
+        )
 
 
 def export_to_dwg(dir_path, file_name, view, options=DB.DWGExportOptions()):
@@ -368,4 +368,4 @@ except Exception as err:
     raise InvalidOperationException(
         "Failed converting view to drafting view."
         "\n error: {}" .format(err)
-    ) from err
+    )

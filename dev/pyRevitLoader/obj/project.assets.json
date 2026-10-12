@@ -14,9 +14,9 @@
   "project": {
     "version": "2022.3.4",
     "restore": {
-      "projectUniqueName": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\pyRevitLoader.340PR.csproj",
-      "projectName": "pyRevitLoader",
-      "projectPath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\pyRevitLoader.340PR.csproj",
+      "projectUniqueName": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\pyRevitRunner340PR.csproj",
+      "projectName": "pyRevitRunner",
+      "projectPath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\pyRevitRunner340PR.csproj",
       "packagesPath": "C:\\Users\\antonion\\.nuget\\packages\\",
       "outputPath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLoader\\obj\\",
       "projectStyle": "PackageReference",
