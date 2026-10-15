@@ -18,7 +18,43 @@ __all__ = (
     "ProjectParameter",
     "ProjectInfo",
     "XYZPoint",
+    "get_parameter_data_type",
+    "is_yesno_parameter",
 )
+
+
+def get_parameter_data_type(definition):
+    """Return a parameter definition''s data type for the active Revit version.
+
+    Revit 2022 replaced ``ParameterType`` with ``GetDataType``.
+
+    Args:
+        definition: A Revit parameter definition.
+
+    Returns:
+        The parameter data type returned by the active Revit API.
+    """
+    if HOST_APP.is_newer_than(2022, or_equal=True):
+        return definition.GetDataType()
+    return definition.ParameterType
+
+
+def is_yesno_parameter(definition):
+    """Return whether a parameter definition is a Yes/No parameter.
+
+    Args:
+        definition: A Revit parameter definition, or ``None``.
+
+    Returns:
+        bool: True when the parameter is Yes/No.
+    """
+    if definition is None:
+        return False
+
+    data_type = get_parameter_data_type(definition)
+    if HOST_APP.is_newer_than(2022, or_equal=True):
+        return data_type == DB.SpecTypeId.Boolean.YesNo
+    return data_type == DB.ParameterType.YesNo
 
 
 class BaseWrapper(object):

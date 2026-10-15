@@ -1,9 +1,6 @@
-Vega
+pyRevit 7.0
 
-## [7.x] - 2024-06-12
-### Added - Frontend
- Initial release of Vega for 7.x dependencies.
-
+## Vega 2.0
 
 ## Platform and Runtime
 
@@ -11,7 +8,7 @@ Vega
 - **Bring in shared tool infrastructure** required by the new workflows, including modeless-window/ExternalEvent dispatch, selection and parameter helpers, filter/legend utilities, section-box helpers, and family/graphics helpers where dependencies require them.
 - **Verify compatibility** against the project’s Revit 2022+ targets before release, with a smoke-test matrix for each supported Revit version. Validate existing Vega/Admin commands and deployment before enabling new tools broadly.
 
-## Added
+## New
 
 - **Automatic Dimensions** — Generate interior and exterior dimension strings for tenant layouts. Validate on representative TI plans, including angled wings, rooms with irregular boundaries, and views with templates, before general rollout.
 - **Relink Textures** — Help repair material texture paths when project assets move or are consolidated. Include a preview of affected materials and missing files before applying path changes.

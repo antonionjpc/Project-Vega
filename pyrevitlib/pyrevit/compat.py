@@ -69,13 +69,13 @@ def get_elementid_value_func():
     Follows API changes in Revit 2024.
 
     Returns:
-        function: A function returns the value of an ElementId.
+        function: A function that returns the value of an ElementId.
 
     Examples:
         ```python
         get_elementid_value = get_elementid_value_func()
         sheet_revids = {get_elementid_value(x) for x in self.revit_sheet.GetAllRevisionIds()}
-        add_sheet_revids = {get_elementid_value(x) x in self.revit_sheet.GetAdditionalRevisionIds()}
+        add_sheet_revids = {get_elementid_value(x) for x in self.revit_sheet.GetAdditionalRevisionIds()}
         ```
     """
 
@@ -86,6 +86,24 @@ def get_elementid_value_func():
         return item.IntegerValue
 
     return get_value_post2024 if _get_revit_version() > 2023 else get_value_pre2024
+
+
+def get_elementid_from_value_func():
+    """Return the ElementId constructor function for the current Revit version.
+
+    Revit 2024 changed ElementId's numeric constructor from Int32 to Int64.
+
+    Returns:
+        function: A function that accepts a numeric value and returns an ElementId.
+    """
+    from pyrevit.api import DB
+
+    cast_class = System.Int64 if _get_revit_version() > 2023 else int
+
+    def from_value(value):
+        return DB.ElementId(cast_class(value))
+
+    return from_value
 
 
 def urlopen(url):

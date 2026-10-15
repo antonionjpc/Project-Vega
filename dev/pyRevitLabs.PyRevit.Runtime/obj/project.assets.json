@@ -108,9 +108,9 @@
   "project": {
     "version": "4.8.15.24089+0912",
     "restore": {
-      "projectUniqueName": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLabs.PyRevit.Runtime\\pyRevitLabs.PyRevit.Runtime.2023.csproj",
-      "projectName": "pyRevitLabs.PyRevit.Runtime.2023",
-      "projectPath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLabs.PyRevit.Runtime\\pyRevitLabs.PyRevit.Runtime.2023.csproj",
+      "projectUniqueName": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLabs.PyRevit.Runtime\\pyRevitLabs.PyRevit.Runtime.2021.csproj",
+      "projectName": "pyRevitLabs.PyRevit.Runtime.2021",
+      "projectPath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLabs.PyRevit.Runtime\\pyRevitLabs.PyRevit.Runtime.2021.csproj",
       "packagesPath": "C:\\Users\\antonion\\.nuget\\packages\\",
       "outputPath": "C:\\Tinker\\pyRevit\\Project Vega\\dev\\pyRevitLabs.PyRevit.Runtime\\obj\\",
       "projectStyle": "PackageReference",

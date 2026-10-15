@@ -94,6 +94,22 @@ from System.Linq import Enumerable
 import pyrevit.engine as eng
 
 
+def to_clr_list(item_type, iterable):
+    """Build a CLR generic list from a Python iterable.
+
+    Args:
+        item_type (type): The CLR element type.
+        iterable (iterable): Values to add, in order.
+
+    Returns:
+        System.Collections.Generic.List[item_type]
+    """
+    clr_list = List[item_type]()
+    for item in iterable:
+        clr_list.Add(item)
+    return clr_list
+
+
 ASSEMBLY_FILE_TYPE = "dll"
 ASSEMBLY_FILE_EXT = ".dll"
 

@@ -2,6 +2,7 @@
 
 from pyrevit import DOCS, HOST_APP
 from pyrevit import DB
+from pyrevit import PyRevitException
 
 
 def format_area(area_value, doc=None):
@@ -27,6 +28,59 @@ def format_area(area_value, doc=None):
             units=doc.GetUnits(),
             unitType=DB.UnitType.UT_Area,
             value=area_value,
+            maxAccuracy=False,
+            forEditing=False,
+        )
+
+
+def get_unit_info(spec_type_id, doc=None):
+    """Return unit information for a spec in document units.
+
+    Args:
+        spec_type_id (DB.SpecTypeId): spec type identifier
+        doc (DB.Document, optional): Revit document, defaults to current
+
+    Returns:
+        (tuple): unit, unit label, symbol, symbol label
+    """
+    if HOST_APP.is_older_than(2022):
+        raise PyRevitException("get_unit_info() requires Revit 2022 or newer.")
+
+    doc = doc or DOCS.doc
+    format_options = doc.GetUnits().GetFormatOptions(spec_type_id)
+    unit = format_options.GetUnitTypeId()
+    unit_label = DB.LabelUtils.GetLabelForUnit(unit)
+    symbol = format_options.GetSymbolTypeId()
+    symbol_label = None
+    if not symbol.Empty():
+        symbol_label = DB.LabelUtils.GetLabelForSymbol(symbol)
+
+    return unit, unit_label, symbol, symbol_label
+
+
+def format_length(length_value, doc=None):
+    """Return formatted length value in document units.
+
+    Args:
+        length_value (float): length value
+        doc (DB.Document, optional): Revit document, defaults to current
+
+    Returns:
+        (str): formatted value
+    """
+    doc = doc or DOCS.doc
+    if HOST_APP.is_newer_than(2021):
+        return DB.UnitFormatUtils.Format(
+            units=doc.GetUnits(),
+            specTypeId=DB.SpecTypeId.Length,
+            value=length_value,
+            forEditing=False,
+        )
+    else:
+        return DB.UnitFormatUtils.Format(
+            units=doc.GetUnits(),
+            unitType=DB.UnitType.UT_Length,
+            value=length_value,
             maxAccuracy=False,
             forEditing=False,
         )
