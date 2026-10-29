@@ -100,6 +100,34 @@ class HelpDocsTests(unittest.TestCase):
                 self.assertNotIn("//", icon)
                 self.assertTrue((DOCS / unquote(icon)).is_file(), icon)
 
+    def test_family_commands_and_viewport_lineweight_are_standalone(self):
+        families = ("JPC Vega", "Vega", "Families")
+        expected = {
+            "Cycle Types", "Load More Types", "Load Families",
+            "Save Families", "Easy Swap", "InPlace to Loadable",
+        }
+        children = self.nodes[families]["children"]
+        self.assertEqual({item["title"] for item in children}, expected)
+        self.assertEqual(len(children), 6)
+        self.assertTrue(all(not item.get("children") for item in children))
+        viewport = ("JPC Vega", "Vega", "Drawing set", "Viewport Lineweight")
+        self.assertIn(viewport, self.nodes)
+        panel = (
+            ROOT / "extensions" / "JPC Vega.extension" / "Vega.tab"
+            / "Families.panel"
+        )
+        self.assertFalse((panel / "Family3.pulldown").exists())
+        self.assertEqual(
+            {path.stem for path in panel.glob("*.pushbutton")},
+            {
+                "Cycle Family Types", "Load More Types", "Load Families",
+                "Save Families", "Easy Swap", "InPlace to Loadable",
+            },
+        )
+        self.assertTrue(
+            (panel / "Load Families.pushbutton" / "lib" / "family_utils.py").is_file()
+        )
+
     def test_new_tool_icons_have_matching_light_and_dark_pngs(self):
         names = {
             "Wipe AVF", "Wipe External Services", "Relink Textures", "Family Test",

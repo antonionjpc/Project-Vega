@@ -17,6 +17,18 @@ Help Docs opens the generated tools explainer. Autodesk Troubleshooting opens
 the Autodesk article index; its internal Help Index bundle identity is retained.
 Settings includes Revit 2027 and refreshes attachment discovery before writing.
 
+### Ribbon layout refinement
+
+The six Families commands are individual buttons directly in the Families
+panel, rather than inside the former Families dropdown. Viewport Lineweight
+remains an individual button directly in Drawing Set, not inside a dropdown.
+Revit can still collapse entire panels when ribbon space is limited.
+
+Moving the Families bundles changes their hierarchy-derived command/control
+identifiers. Existing keyboard shortcuts or Quick Access Toolbar entries for
+these six commands may need rebinding. Restart Revit after deploying this
+layout so removed controls are not retained from the previous session.
+
 Issue Set Check is deferred: it is not an upstream tool and its numbering,
 titleblock, revision, and export rules have not been specified. The final
 upstream comparison retains List/Select TitleBlocks on Sheets and Find Used

@@ -13,8 +13,8 @@ The historical proposal and open questions below remain for future work.
 
 | Extension / Tab | Panel | Existing contents |
 |---|---|---|
-| JPC Vega / Vega | Drawing Set | Print Sheets, Viewport Lineweight, Legend Components, Legends, Revision, Sheets, Views (pulldowns) |
-| | Families | Family3.pulldown (Cycle Types, Easy Swap, InPlace to Loadable, Load Families, Load More Types, Save Families) |
+| JPC Vega / Vega | Drawing Set | Stand-alone buttons: Print Sheets, Viewport Lineweight; pulldowns: Legend Components, Legends, Revision, Sheets, Views |
+| | Families | Stand-alone buttons: Cycle Types, Load More Types, Load Families, Save Families, Easy Swap, InPlace to Loadable |
 | | Keynotes | Find Unused, Keynotes, Open Keynotes File |
 | | Modify | Compare Properties, Match Paint, Match Properties, Overkill, Pin Categories, ReNumber, ReValue, Sum, Patterns (split) |
 | | UI | Highlight 2D, MinifyUI, ShowBox, sync, Tabbly |

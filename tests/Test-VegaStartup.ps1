@@ -79,7 +79,7 @@ try {
         }
         $tree = @(Get-ComponentTree $extension)
         foreach ($component in $tree) {
-            if ($component.Directory) {
+            if ($component.Directory -and $component.Type -ne 'Separator') {
                 $relative = $component.Directory.Substring($root.Length + 1)
                 $components[$relative] = $component
             }
@@ -117,8 +117,21 @@ try {
         'extensions\JPC Vega.extension\Vega.tab\UI.panel\Diagnose Invisibility.pushbutton',
         'extensions\JPC Vega.extension\Vega.tab\UI.panel\Section Box Navigator.pushbutton',
         'extensions\JPC Vega.extension\Vega.tab\Drawing Set.panel\Automatic Dimensions.pushbutton',
-        'extensions\JPC Vega.extension\Vega.tab\Drawing Set.panel\3D Measure.pushbutton'
+        'extensions\JPC Vega.extension\Vega.tab\Drawing Set.panel\3D Measure.pushbutton',
+        'extensions\JPC Vega.extension\Vega.tab\Drawing Set.panel\Viewport Lineweight.pushbutton',
+        'extensions\JPC Vega.extension\Vega.tab\Families.panel\Cycle Family Types.pushbutton',
+        'extensions\JPC Vega.extension\Vega.tab\Families.panel\Load More Types.pushbutton',
+        'extensions\JPC Vega.extension\Vega.tab\Families.panel\Load Families.pushbutton',
+        'extensions\JPC Vega.extension\Vega.tab\Families.panel\Save Families.pushbutton',
+        'extensions\JPC Vega.extension\Vega.tab\Families.panel\Easy Swap.pushbutton',
+        'extensions\JPC Vega.extension\Vega.tab\Families.panel\InPlace to Loadable.pushbutton'
     )
+    $families = $components['extensions\JPC Vega.extension\Vega.tab\Families.panel']
+    $familyButtons = @($families.Children | Where-Object { $_.Type -ne 'Separator' })
+    if ($familyButtons.Count -ne 6 -or
+        @($familyButtons | Where-Object { $_.Type -ne 'PushButton' -or -not $_.ScriptPath }).Count -ne 0) {
+        throw 'Families must contain exactly six stand-alone commands, without a dropdown.'
+    }
     foreach ($path in $required) {
         if (-not $components.ContainsKey($path) -or -not $components[$path].ScriptPath) {
             throw "Required command missing from parsed ribbon: $path"
