@@ -106,12 +106,7 @@ with open("dev/worksheets/context_parser/test_contexts.yaml", "r") as tf:
             res = p._parse_context_directives(data)
             print("-" * 60)
             if not expected == res:
-                print(
-                    f'🍄 FAIL "{test}"\n'
-                    f"Expected: {expected}\n"
-                    f"Parsed:   {res}\n"
-                    "Data:"
-                )
+                print(f'🍄 FAIL "{test}"\nExpected: {expected}\nParsed:   {res}\nData:')
                 pprint.pprint(data)
             else:
                 print(f'🍏 PASS "{test}" --> {res}')

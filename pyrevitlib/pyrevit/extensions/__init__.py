@@ -1,7 +1,5 @@
 """Base module for handling extensions parsing."""
 
-from pyrevit import HOST_APP, EXEC_PARAMS
-
 # Extension types
 # ------------------------------------------------------------------------------
 LIB_EXTENSION_POSTFIX = ".lib"
@@ -85,6 +83,8 @@ MDATA_TOOLTIP = "tooltip"
 MDATA_AUTHOR = "author"
 MDATA_AUTHORS = "authors"
 MDATA_LAYOUT = "layout"
+MDATA_CONTENT = "content"
+MDATA_CONTENT_ALT = "content_alt"
 MDATA_COMMAND_HELP_URL = "help_url"
 MDATA_COMMAND_CONTEXT = "context"
 MDATA_COMMAND_CONTEXT_TYPE = "type"
@@ -161,6 +161,7 @@ PANEL_PUSH_BUTTON_POSTFIX = ".panelbutton"
 NOGUI_COMMAND_POSTFIX = ".nobutton"
 CONTENT_BUTTON_POSTFIX = ".content"
 URL_BUTTON_POSTFIX = ".urlbutton"
+COMBOBOX_POSTFIX = ".combobox"
 
 # known bundle sub-directories
 COMP_LIBRARY_DIR_NAME = "lib"
@@ -169,7 +170,7 @@ COMP_HOOKS_DIR_NAME = "hooks"
 COMP_CHECKS_DIR_NAME = "checks"
 
 # unique ids
-UNIQUE_ID_SEPARATOR = "-"
+UNIQUE_ID_SEPARATOR = "_"
 
 # bundle layout elements
 SEPARATOR_IDENTIFIER = "---"

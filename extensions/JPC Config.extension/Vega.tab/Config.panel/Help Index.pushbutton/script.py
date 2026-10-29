@@ -4,17 +4,18 @@ import webbrowser
 import os
 from pyrevit import script
 
-__title__ = "Help Index"
+__title__ = "Autodesk\nTroubleshooting"
 __author__ = "Antonio Norsworthy | JPC Architects, LLC"
-__doc__ = """Opens index of documented issues and solutions.
+__doc__ = """Search advanced Revit diagnostics and troubleshooting articles.
 
-Click to access searchable list of documented issues and solutions from Autodesk forums and other sources:
+Find solutions for crashes, model corruption, synchronization, and other Revit
+issues from Autodesk support, Autodesk forums, and other sources:
 - Use the search bar to filter the list
 - Click an article to open it in your default web browser
 """
 
 def main():
-    """Open the selected solution in the default web browser."""
+    """Open the searchable Autodesk Troubleshooting article index."""
     # Resolve paths relative to the installed clone without assuming C:\pyRevit
     script_dir = os.path.dirname(__file__)  # ...\Help Index.pushbutton
 

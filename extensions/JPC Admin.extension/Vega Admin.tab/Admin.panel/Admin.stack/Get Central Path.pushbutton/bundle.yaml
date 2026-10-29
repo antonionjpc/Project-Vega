@@ -1,8 +1,8 @@
 title:
-  en: |-
+  en_us: |-
     Get Central Path
 tooltip:
-  en: |-
+  en_us: |-
     For workshared projects: display the full 
     path to the central model 
     Shift+Click:

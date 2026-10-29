@@ -1,0 +1,8 @@
+title: Relink Textures
+tooltip: >-
+  Find missing material textures recursively in configured folders.
+  Preview materials and paths, then explicitly confirm one undoable relink.
+  Existing paths are preserved. Duplicate filenames are reported and skipped.
+  Unresolved relative paths are preserved, not guessed.
+author: pyRevitLabs / pyRevit contributors; Vega adaptation
+min_revit_version: 2022

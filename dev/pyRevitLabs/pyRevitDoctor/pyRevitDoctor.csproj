@@ -1,7 +1,14 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AssemblyName>pyrevit-doctor</AssemblyName>
-    <ApplicationIcon>pyrevit-doctor.ico</ApplicationIcon>
+    <ApplicationIcon>..\..\..\release\bin-assets\pyrevit-doctor.ico</ApplicationIcon>
+
+    <UseDefaultBin>true</UseDefaultBin>
+
+    <Platforms>x64</Platforms>
+    <TargetFramework>net8.0-windows</TargetFramework>
+
+    <PermitDeploy>true</PermitDeploy>
   </PropertyGroup>
 </Project>

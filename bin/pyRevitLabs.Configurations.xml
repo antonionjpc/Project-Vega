@@ -1,0 +1,1320 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>pyRevitLabs.Configurations</name>
+    </assembly>
+    <members>
+        <member name="T:pyRevitLabs.Configurations.Abstractions.IConfiguration">
+            <summary>
+            A single configuration file: sections of key/value pairs, with values stored
+            as canonical JSON text and materialized to a requested CLR type on read.
+            Edits are held in memory until <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.SaveConfiguration"/> writes them.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Abstractions.IConfiguration.ConfigurationPath">
+            <summary>
+            Full path to the backing file. The file need not exist yet; it is created
+            on the first successful save.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Abstractions.IConfiguration.ReadOnly">
+            <summary>
+            True when the backing file is not writable, so <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.SaveConfiguration"/>
+            discards any pending change instead of persisting it.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Abstractions.IConfiguration.Revision">
+            <summary>
+            Advances on every mutation, so a holder of derived state can tell whether
+            the store changed under it without comparing values.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.HasSection(System.String)">
+            <summary>Whether a section with this name is present.</summary>
+            <exception cref="T:System.ArgumentException"><paramref name="sectionName"/> is null or whitespace.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.HasSectionKey(System.String,System.String)">
+            <summary>Whether the named key is present in the named section.</summary>
+            <exception cref="T:System.ArgumentException"><paramref name="keyName"/> is null or whitespace.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetSectionNames">
+            <summary>Names of every section in the file, in file order.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetSectionOptionNames(System.String)">
+            <summary>
+            Key names in the named section, or an empty sequence when the section is
+            absent.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetValue``1(System.String,System.String)">
+            <summary>
+            Reads a value and converts it to <typeparamref name="T"/>. Use
+            <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetValueOrDefault``1(System.String,System.String,``0)"/> to tolerate absent or unreadable values.
+            </summary>
+            <exception cref="T:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionNotFoundException">The section is absent.</exception>
+            <exception cref="T:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionKeyNotFoundException">The key is absent.</exception>
+            <exception cref="T:pyRevitLabs.Configurations.Exceptions.ConfigurationException">The stored value cannot be decoded as <typeparamref name="T"/>.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetValueOrDefault``1(System.String,System.String,``0)">
+            <summary>
+            Reads a value, returning <paramref name="defaultValue"/> when the section
+            or key is absent, or when the stored value cannot be decoded. A failed
+            decode is reported through <see cref="T:pyRevitLabs.Configurations.ConfigurationDiagnostics"/> rather
+            than thrown, so one malformed value does not fail a whole section load.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetValue(System.Type,System.String,System.String)">
+            <summary>
+            Reflection-friendly overload of <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetValue``1(System.String,System.String)"/> for a type known
+            only at runtime.
+            </summary>
+            <exception cref="T:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionNotFoundException">The section is absent.</exception>
+            <exception cref="T:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionKeyNotFoundException">The key is absent.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetValueOrDefault(System.Type,System.String,System.String,System.Object)">
+            <summary>
+            Reflection-friendly overload of <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetValueOrDefault``1(System.String,System.String,``0)"/> for a
+            type known only at runtime.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetRawValueOrDefault(System.String,System.String,System.String)">
+            <summary>
+            Reads the stored value text (canonical JSON) without decoding it, or
+            <paramref name="defaultValue"/> when the section or key is absent. Lets a
+            caller that does its own (de)serialization round-trip a value with a
+            single encode.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.SetRawValue(System.String,System.String,System.String)">
+            <summary>
+            Stores value text verbatim, without encoding it. The caller owns the
+            encoding, and a value written here is read back unchanged by
+            <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.GetRawValueOrDefault(System.String,System.String,System.String)"/>. Creates the section and key if absent.
+            </summary>
+            <exception cref="T:System.ArgumentNullException"><paramref name="rawValue"/> is null.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.AddSection(System.String)">
+            <summary>Adds an empty section. Returns false when it already exists.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.RemoveSection(System.String)">
+            <summary>Removes a section and its keys. Returns false when it is absent.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.RemoveOption(System.String,System.String)">
+            <summary>Removes a single key. Returns false when the section or key is absent.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.SetValue``1(System.String,System.String,``0)">
+            <summary>
+            Encodes and stores a value, creating the section and key if absent. Pass a
+            non-null value; use <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.RemoveOption(System.String,System.String)"/> to clear a key.
+            </summary>
+            <exception cref="T:System.ArgumentNullException"><paramref name="value"/> is null.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.SaveConfiguration">
+            <summary>
+            Writes pending changes to <see cref="P:pyRevitLabs.Configurations.Abstractions.IConfiguration.ConfigurationPath"/>, creating the
+            directory if needed. Does nothing when <see cref="P:pyRevitLabs.Configurations.Abstractions.IConfiguration.ReadOnly"/> is true.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.SaveConfiguration(System.String)">
+            <summary>
+            Writes the current state to a different path, leaving
+            <see cref="P:pyRevitLabs.Configurations.Abstractions.IConfiguration.ConfigurationPath"/> untouched. Unlike
+            <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.SaveConfiguration"/> this writes even when
+            <see cref="P:pyRevitLabs.Configurations.Abstractions.IConfiguration.ReadOnly"/> is true, since the destination is not the
+            protected file.
+            </summary>
+            <exception cref="T:System.ArgumentNullException"><paramref name="configurationPath"/> is null.</exception>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Abstractions.IConfigurationService">
+            <summary>
+            Typed access to a configuration: attribute-bound section records over one
+            backing store, cached until a write advances it.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Abstractions.IConfigurationService.ReadOnly">
+            <summary>
+            True when the service was built read-only. A write method throws
+            rather than accepting an edit that could not be persisted.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Abstractions.IConfigurationService.Configuration">
+            <summary>The backing configuration this service reads and writes.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Abstractions.IConfigurationService.Core">
+            <summary>
+            Snapshot of the <c>[core]</c> section. Rebuilt automatically after any
+            write, so a reader never sees state older than the last change.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Abstractions.IConfigurationService.Routes">
+            <summary>Snapshot of the <c>[routes]</c> section.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Abstractions.IConfigurationService.Telemetry">
+            <summary>Snapshot of the <c>[telemetry]</c> section.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Abstractions.IConfigurationService.Environment">
+            <summary>Snapshot of the <c>[environment]</c> section.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfigurationService.GetExtensionSection(System.String)">
+            <summary>
+            Reads the settings for a single extension from its dynamic
+            "{name}.extension" or "{name}.lib" section, or null when neither section is
+            present. Section names are resolved without the type suffix (e.g. pass
+            "pyRevitCore", not "pyRevitCore.extension").
+            </summary>
+            <exception cref="T:System.ArgumentException"><paramref name="extensionName"/> is null or whitespace.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfigurationService.ReloadLoadConfigurations">
+            <summary>
+            Forces the typed section snapshots to be rebuilt on next access. Writes
+            made through this service or its configuration are picked up on their
+            own, so this is only needed when the configuration is replaced wholesale.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfigurationService.GetSection``1">
+            <summary>
+            Materializes a section record of type <typeparamref name="T"/> from the
+            configuration, filling any absent key with the property's declared
+            default.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfigurationService.SaveSection``1(``0)">
+            <summary>
+            Writes a section's non-null properties into the configuration and
+            flushes to disk. Null properties are left untouched, so a sparsely
+            populated record updates only the keys it sets; a property equal to its
+            declared default is skipped unless the key is already stored.
+            </summary>
+            <exception cref="T:System.ArgumentNullException"><paramref name="sectionValue"/> is null.</exception>
+            <exception cref="T:pyRevitLabs.Configurations.Exceptions.ConfigurationReadOnlyException">The configuration is read-only.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfigurationService.ApplySection``1(``0)">
+            <summary>
+            Writes a section's non-null properties into the backing store using the
+            same key-mapping and default-skip rules as <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfigurationService.SaveSection``1(``0)"/>,
+            but does not flush to disk. Lets an in-process caller batch many edits
+            behind a single <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.SaveConfiguration"/>. CLI-style
+            callers that must persist per command should keep using SaveSection.
+            </summary>
+            <exception cref="T:System.ArgumentNullException"><paramref name="sectionValue"/> is null.</exception>
+            <exception cref="T:pyRevitLabs.Configurations.Exceptions.ConfigurationReadOnlyException">The configuration is read-only.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfigurationService.SetSectionKeyValue``1(System.String,System.String,``0)">
+            <summary>
+            Writes a single key into an arbitrary section by name and flushes to disk.
+            Use this for dynamic sections (per-extension, tab coloring) that no typed
+            record covers.
+            </summary>
+            <exception cref="T:System.ArgumentNullException"><paramref name="keyValue"/> is null.</exception>
+            <exception cref="T:System.ArgumentException">A name argument is null or empty.</exception>
+            <exception cref="T:pyRevitLabs.Configurations.Exceptions.ConfigurationReadOnlyException">The configuration is read-only.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Abstractions.IConfigurationService.GetSectionKeyValueOrDefault``1(System.String,System.String,``0)">
+            <summary>
+            Reads a single key, returning <paramref name="defaultValue"/> when it is
+            absent or unreadable.
+            </summary>
+            <exception cref="T:System.ArgumentException">A name argument is null or empty.</exception>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Attributes.LegacyKeyNameAttribute">
+            <summary>
+            An older key name a property was stored under before it was renamed. Read
+            falls back to this key when the current <see cref="T:pyRevitLabs.Configurations.Attributes.KeyNameAttribute"/> key
+            is absent, so every reader (loader, CLI, Python) agrees on the value
+            regardless of which key name a given config file still carries.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Attributes.LegacyKeyNameAttribute.#ctor(System.String)">
+            <summary>
+            An older key name a property was stored under before it was renamed. Read
+            falls back to this key when the current <see cref="T:pyRevitLabs.Configurations.Attributes.KeyNameAttribute"/> key
+            is absent, so every reader (loader, CLI, Python) agrees on the value
+            regardless of which key name a given config file still carries.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.ConfigurationBase">
+            <summary>
+            Format-independent half of <see cref="T:pyRevitLabs.Configurations.Abstractions.IConfiguration"/>: argument validation,
+            read-only enforcement, revision tracking, and the tolerant-read fallback. A
+            backend derives from this and implements the <c>*Impl</c> members against its
+            own file format, and can rely on every <c>*Impl</c> call having been
+            validated first.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.ConfigurationBase._configurationPath">
+            <summary>Path to the backing file, as supplied to the constructor.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.#ctor(System.String,System.Boolean)">
+            <summary>
+            Initializes the shared state for a backend.
+            </summary>
+            <param name="configurationPath">Path to the backing file. It need not exist yet.</param>
+            <param name="readOnly">
+            True to make <see cref="M:pyRevitLabs.Configurations.ConfigurationBase.SaveConfiguration"/> discard changes instead of
+            writing them, used for an admin-locked configuration.
+            </param>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationBase.ReadOnly">
+            <inheritdoc />
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationBase.ConfigurationPath">
+            <inheritdoc />
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationBase.Revision">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.SaveConfiguration">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.SaveConfiguration(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.HasSection(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.HasSectionKey(System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetSectionNames">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetSectionOptionNames(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.AddSection(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.RemoveSection(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.RemoveOption(System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetValue``1(System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetValueOrDefault``1(System.String,System.String,``0)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetValueOrDefault(System.Type,System.String,System.String,System.Object)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetValue(System.Type,System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.SetValue``1(System.String,System.String,``0)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetRawValueOrDefault(System.String,System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.SetRawValue(System.String,System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.SaveConfigurationImpl">
+            <summary>Writes the current state to <see cref="P:pyRevitLabs.Configurations.ConfigurationBase.ConfigurationPath"/>. Called only when writable.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.SaveConfigurationImpl(System.String)">
+            <summary>Writes the current state to an explicit path, creating the directory if needed.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.HasSectionImpl(System.String)">
+            <summary>Whether the section exists in the backing store.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.HasSectionKeyImpl(System.String,System.String)">
+            <summary>Whether the key exists in the section. Called without a prior section-existence check.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetSectionNamesImpl">
+            <summary>Every section name in the backing store.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetSectionOptionNamesImpl(System.String)">
+            <summary>Key names in a section that is known to exist.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.AddSectionImpl(System.String)">
+            <summary>Adds a section that is known not to exist. Returns false when the backend declines.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.RemoveSectionImpl(System.String)">
+            <summary>Removes a section that is known to exist. Returns false when the backend declines.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.RemoveOptionImpl(System.String,System.String)">
+            <summary>Removes a key that is known to exist. Returns false when the backend declines.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.SetValueImpl``1(System.String,System.String,``0)">
+            <summary>
+            Encodes and stores a non-null value, creating the section and key as
+            needed. The encoding must round-trip through <see cref="M:pyRevitLabs.Configurations.ConfigurationBase.GetValueImpl(System.Type,System.String,System.String)"/>.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetValueImpl(System.Type,System.String,System.String)">
+            <summary>
+            Decodes a stored value that is known to be present, to the requested
+            type. Throws when the value cannot be decoded; the caller turns that into
+            either a thrown exception or a default, depending on the entry point.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.GetRawValueImpl(System.String,System.String)">
+            <summary>Returns the stored value text for a key that is known to be present, undecoded.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBase.SetRawValueImpl(System.String,System.String,System.String)">
+            <summary>Stores value text verbatim, creating the section and key as needed.</summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.ConfigurationBuilder">
+            <summary>
+            Assembles an <see cref="T:pyRevitLabs.Configurations.Abstractions.IConfigurationService"/> over a single configuration
+            source.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBuilder.#ctor(System.Boolean)">
+            <summary>
+            Starts a new builder.
+            </summary>
+            <param name="readOnly">
+            True to make the built service refuse every write, regardless of whether
+            the configuration is itself writable.
+            </param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBuilder.AddConfigurationSource(pyRevitLabs.Configurations.Abstractions.IConfiguration)">
+            <summary>
+            Registers the configuration to serve and returns this builder for
+            chaining.
+            </summary>
+            <exception cref="T:System.ArgumentNullException"><paramref name="configuration"/> is null.</exception>
+            <exception cref="T:System.InvalidOperationException">A configuration is already registered.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationBuilder.Build">
+            <summary>
+            Creates the service over the registered configuration.
+            </summary>
+            <exception cref="T:System.InvalidOperationException">No configuration was registered.</exception>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.ConfigurationDiagnostics">
+            <summary>
+            Optional diagnostic sink for the Configurations assemblies, which carry no
+            logging dependency of their own. A host assigns <see cref="P:pyRevitLabs.Configurations.ConfigurationDiagnostics.Warn"/> and
+            <see cref="P:pyRevitLabs.Configurations.ConfigurationDiagnostics.Info"/> to route messages to its logger; when unset, diagnostics
+            are dropped.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationDiagnostics.Warn">
+            <summary>
+            Receives messages about degraded behavior: a value that could not be read
+            and fell back to its default, or a configuration that could not be
+            written. Null discards them.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationDiagnostics.Info">
+            <summary>
+            Receives messages about normal but noteworthy events: config discovery,
+            migration outcomes, and legacy-format reads. Null discards them.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationDiagnostics.ReportWarning(System.String)">
+            <summary>Sends a message to <see cref="P:pyRevitLabs.Configurations.ConfigurationDiagnostics.Warn"/>, if a host has set one.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationDiagnostics.ReportInfo(System.String)">
+            <summary>Sends a message to <see cref="P:pyRevitLabs.Configurations.ConfigurationDiagnostics.Info"/>, if a host has set one.</summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.ConfigurationMigrationResult">
+            <summary>
+            Outcome of a <see cref="M:pyRevitLabs.Configurations.ConfigurationMigrator.Migrate(pyRevitLabs.Configurations.Abstractions.IConfigurationService)"/> call. Carries the
+            reset keys and the backup path so the caller can log the repair (the
+            Configurations assembly has no logging dependency of its own).
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationMigrationResult.Migrated">
+            <summary>True when the configuration was changed and written.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationMigrationResult.BackupFailed">
+            <summary>
+            True when a repair was needed but skipped because the existing file could
+            not be backed up. Nothing was changed; the repair retries on a later load.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationMigrationResult.FromVersion">
+            <summary>
+            Schema version found before the repair. Zero for a configuration that
+            carries no version stamp.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationMigrationResult.BackupPath">
+            <summary>
+            Path of the backup taken before mutating, or null when there was no
+            existing file to back up.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationMigrationResult.ResetKeys">
+            <summary>
+            Keys removed because their stored value could not be read. The affected
+            settings revert to their defaults, so a caller should surface these.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationMigrationResult.ConvertedKeys">
+            <summary>Keys rewritten from a legacy encoding to the canonical form.</summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.ConfigurationMigrator">
+            <summary>
+            Canonicalizes legacy configuration values and stamps the schema version.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.ConfigurationMigrator.CurrentVersion">
+            <summary>
+            Schema version this build writes. A configuration stamped with it is not
+            rescanned for version reasons, though corruption is still repaired.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationMigrator.Migrate(pyRevitLabs.Configurations.Abstractions.IConfigurationService)">
+            <summary>
+            Repairs the service's default configuration and stamps the schema version
+            when needed. A clean, already-stamped config performs no write. Legacy
+            single-quoted containers are rewritten as canonical JSON, which keeps the
+            rewrite idempotent since the canonical form is no longer detected as
+            legacy on a later load.
+            </summary>
+            <exception cref="T:System.ArgumentNullException"><paramref name="service"/> is null.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationMigrator.FindLegacyListKeys(pyRevitLabs.Configurations.Abstractions.IConfiguration)">
+            <summary>
+            Finds List&lt;string&gt; keys stored in the legacy Python single-quoted form,
+            returning the parsed value so migration can rewrite them as canonical JSON.
+            Scans every section the file has, not just the built-in ones, so a
+            custom/extension section carrying the same legacy form is repaired too.
+            Reads raw (never decoded), so this scan alone does not report a legacy read.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationMigrator.FindLegacyDictKeys(pyRevitLabs.Configurations.Abstractions.IConfiguration)">
+            <summary>
+            Finds Dictionary&lt;string,string&gt; keys stored in the legacy Python
+            single-quoted form, returning the parsed value so migration can rewrite
+            them as canonical JSON. Scans every section the file has, not just the
+            built-in ones, so a custom/extension section carrying the same legacy form
+            is repaired too. Reads raw (never decoded), so this scan alone does not
+            report a legacy read.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.ConfigurationService">
+            <summary>
+            Default <see cref="T:pyRevitLabs.Configurations.Abstractions.IConfigurationService"/>: materializes typed section
+            records from the backing configuration by reflecting over the section
+            attributes, and caches those records until a write advances the store.
+            Build one with <see cref="T:pyRevitLabs.Configurations.ConfigurationBuilder"/>.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationService.ReadOnly">
+            <inheritdoc />
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationService.Configuration">
+            <inheritdoc />
+        </member>
+        <member name="F:pyRevitLabs.Configurations.ConfigurationService._syncLock">
+            <summary>
+            Guards every read (snapshot rebuild) and write against the backing
+            <see cref="T:pyRevitLabs.Configurations.Abstractions.IConfiguration"/>, which is not itself thread-safe.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationService.Core">
+            <inheritdoc />
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationService.Routes">
+            <inheritdoc />
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationService.Telemetry">
+            <inheritdoc />
+        </member>
+        <member name="P:pyRevitLabs.Configurations.ConfigurationService.Environment">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.ReloadLoadConfigurations">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.EnsureSnapshots">
+            <summary>
+            Rebuilds the typed snapshots when the backing store has moved on, so a
+            reader never observes state older than the last write. The revision only
+            ever increases, so any write changes it.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.GetSection``1">
+            <inheritdoc />
+        </member>
+        <member name="F:pyRevitLabs.Configurations.ConfigurationService.ExtensionSectionSuffixes">
+            <summary>
+            Suffixes of the per-extension section an extension's settings may live
+            in, in precedence order: the .extension form wins over .lib.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.GetExtensionSection(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.SaveSection``1(``0)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.ApplySection``1(``0)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.EnsureWritable">
+            <summary>
+            Refuses a write before anything is mutated. A read-only configuration
+            silently discards its flush, so allowing the mutation through would leave
+            the caller reporting success while the in-memory state disagrees with the
+            file.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.SetSectionKeyValue``1(System.String,System.String,``0)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.GetSectionKeyValueOrDefault``1(System.String,System.String,``0)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.ApplySection(System.Type,System.Object,pyRevitLabs.Configurations.Abstractions.IConfiguration)">
+            <summary>
+            Writes changed, non-default properties into the store without flushing.
+            The public <see cref="M:pyRevitLabs.Configurations.ConfigurationService.SaveSection``1(``0)"/> adds the
+            <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfiguration.SaveConfiguration"/> call; <see cref="M:pyRevitLabs.Configurations.ConfigurationService.ApplySection``1(``0)"/>
+            omits it so an in-process caller can batch edits behind one flush.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.ConfigurationService.ValuesEqual(System.Object,System.Object)">
+            <summary>
+            Compares two section-property values for the purpose of skipping an
+            unchanged write. <see cref="M:System.Object.Equals(System.Object,System.Object)"/> is reference
+            equality for <c>List&lt;string&gt;</c>/<c>Dictionary&lt;string,string&gt;</c>
+            section properties, so a byte-identical container value would otherwise
+            always look "changed" and always be written: dictionaries are compared by
+            key/value content (order-independent), other enumerables by element
+            sequence, and everything else falls back to ordinary equality.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Exceptions.ConfigurationException">
+            <summary>
+            Base type for configuration failures: a value that cannot be decoded, a
+            missing section or key, or a write aimed at a read-only configuration. Catch
+            this to handle any of them uniformly.
+            </summary>
+            <param name="message">Description of the failure.</param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Exceptions.ConfigurationException.#ctor(System.String)">
+            <summary>
+            Base type for configuration failures: a value that cannot be decoded, a
+            missing section or key, or a write aimed at a read-only configuration. Catch
+            this to handle any of them uniformly.
+            </summary>
+            <param name="message">Description of the failure.</param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Exceptions.ConfigurationException.#ctor">
+            <summary>Initializes the exception with an empty message.</summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Exceptions.ConfigurationReadOnlyException">
+            <summary>
+            A write was attempted against a read-only (e.g. admin-locked) configuration.
+            Callers that want to treat this differently from other configuration
+            failures — for example, reporting it as a benign no-op rather than a hard
+            error — can catch this subtype specifically.
+            </summary>
+            <param name="message">Description of the failure.</param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Exceptions.ConfigurationReadOnlyException.#ctor(System.String)">
+            <summary>
+            A write was attempted against a read-only (e.g. admin-locked) configuration.
+            Callers that want to treat this differently from other configuration
+            failures — for example, reporting it as a benign no-op rather than a hard
+            error — can catch this subtype specifically.
+            </summary>
+            <param name="message">Description of the failure.</param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Exceptions.ConfigurationReadOnlyException.#ctor">
+            <summary>Initializes the exception with an empty message.</summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionKeyNotFoundException">
+            <summary>
+            A key was requested from a section that exists but does not contain it. Only
+            the strict readers throw this; the <c>*OrDefault</c> readers return their
+            default instead.
+            </summary>
+            <param name="message">Description of the failure.</param>
+            <param name="keyName">Key that was not found.</param>
+            <param name="sectionName">Section that was searched.</param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionKeyNotFoundException.#ctor(System.String,System.String,System.String)">
+            <summary>
+            A key was requested from a section that exists but does not contain it. Only
+            the strict readers throw this; the <c>*OrDefault</c> readers return their
+            default instead.
+            </summary>
+            <param name="message">Description of the failure.</param>
+            <param name="keyName">Key that was not found.</param>
+            <param name="sectionName">Section that was searched.</param>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionKeyNotFoundException.KeyName">
+            <summary>Key that was not found.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionKeyNotFoundException.SectionName">
+            <summary>Section that was searched.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionKeyNotFoundException.#ctor(System.String,System.String)">
+            <summary>Initializes the exception with an empty message.</summary>
+            <param name="keyName">Key that was not found.</param>
+            <param name="sectionName">Section that was searched.</param>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionNotFoundException">
+            <summary>
+            A section was requested that is not present in the configuration. Only the
+            strict readers throw this; the <c>*OrDefault</c> readers return their default
+            instead.
+            </summary>
+            <param name="message">Description of the failure.</param>
+            <param name="sectionName">Section that was not found.</param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionNotFoundException.#ctor(System.String,System.String)">
+            <summary>
+            A section was requested that is not present in the configuration. Only the
+            strict readers throw this; the <c>*OrDefault</c> readers return their default
+            instead.
+            </summary>
+            <param name="message">Description of the failure.</param>
+            <param name="sectionName">Section that was not found.</param>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionNotFoundException.SectionName">
+            <summary>Section that was not found.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Exceptions.ConfigurationSectionNotFoundException.#ctor(System.String)">
+            <summary>Initializes the exception with an empty message.</summary>
+            <param name="sectionName">Section that was not found.</param>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.LegacyDictFormat">
+            <summary>
+            Decodes the legacy Python single-quoted dict literal (e.g.
+            <c>{'dev': 'C:\a', 'main': 'C:\b'}</c>) that older pyRevit configs stored for
+            the environment.clones registry. The counterpart to
+            <see cref="T:pyRevitLabs.Configurations.LegacyListFormat"/>; delete when that format is no longer read
+            from any config in the wild.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.LegacyDictFormat.TryParseSingleQuoted(System.String,System.Collections.Generic.Dictionary{System.String,System.String}@)">
+            <summary>
+            Parses a Python single-quoted dict literal without routing it through a
+            JSON parser, so unescaped Windows-path backslashes survive; only the two
+            escapes Python emits inside a single-quoted literal are decoded. Returns
+            false when the value is not a single-quoted dict, so the caller can fall
+            through — including when the caller already tried JSON and failed (a
+            double quote means the value was meant to be JSON), and when the value is
+            <c>"{}"</c>, which is also the canonical encoding of an empty dict and so
+            must not be claimed as legacy, or the migrator would rewrite and back up
+            an already-canonical config on every load — and when parsing yields no
+            entries, since a literal that parses to nothing is malformed rather than
+            empty (the empty case is <c>"{}"</c>, already declined above). Later
+            duplicate keys win, matching how a dict literal evaluates.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.LegacyDictFormat.IsClosingDelimiter(System.String,System.Int32,System.Int32,System.Char,System.Boolean)">
+            <summary>
+            Whether the apostrophe at <paramref name="index"/> closes the current
+            string. An apostrophe inside a value is a delimiter only when the next
+            meaningful character is the one that ends this position in the literal.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.LegacyListFormat">
+            <summary>
+            Decodes the legacy Python single-quoted list literal (e.g. <c>['C:\a','C:\b']</c>)
+            that older pyRevit configs stored for keys such as userextensions and
+            environment.sources. Kept as one shared definition so the read path (the INI
+            backend) and the migrator interpret it identically; delete when that format is
+            no longer read from any config in the wild.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.LegacyListFormat.TryParseSingleQuoted(System.String,System.Collections.Generic.List{System.String}@)">
+            <summary>
+            Parses a Python single-quoted list literal without routing it through a JSON
+            parser, so unescaped Windows-path backslashes survive; only the two escapes
+            Python emits inside a single-quoted literal are decoded. Returns false when
+            the value is not a single-quoted list, so the caller can fall through —
+            including when the caller already tried JSON and failed (a double quote
+            means the value was meant to be JSON), and when the value is <c>"[]"</c>,
+            which is also the canonical encoding of an empty list and so must not be
+            claimed as legacy, or the migrator would rewrite and back up an
+            already-canonical config on every load.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.LegacyListFormat.IsClosingDelimiter(System.String,System.Int32,System.Int32)">
+            <summary>
+            Whether the apostrophe at <paramref name="index"/> closes the current
+            item. An apostrophe inside a value is a delimiter only when the next
+            meaningful character ends the item.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.PyRevitConfigStore">
+            <summary>
+            Process-wide cache of the shared pyRevit configuration service so the loader,
+            CLI, and script engines read one in-process instance instead of each
+            re-parsing the config file on every access. The host registers a factory that
+            knows how to build the service (discovery, migration, and diagnostics belong
+            to the host that owns those concerns); the store builds it once on first
+            request and returns the same instance until <see cref="M:pyRevitLabs.Configurations.PyRevitConfigStore.Reload"/> invalidates
+            the cache.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.PyRevitConfigStore.HasFactory">
+            <summary>
+            True once a host has registered a build factory.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.PyRevitConfigStore.SetFactory(System.Func{pyRevitLabs.Configurations.Abstractions.IConfigurationService})">
+            <summary>
+            Registers the factory used to build the configuration service. Hosts that
+            share a process must register equivalent discovery so the cached instance
+            is the same regardless of who touches it first.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.PyRevitConfigStore.GetShared">
+            <summary>
+            Returns the shared service, building it on first request. It is built
+            exactly once even under concurrent first access, since building it seeds,
+            migrates, and backs up files that two threads must not touch at the same
+            time. A failed build is not cached: a <see cref="T:System.Lazy`1"/> would replay
+            the same failure forever, so a failed attempt is dropped and a later call
+            retries once the cause (disk, ACLs) is resolved.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.PyRevitConfigStore.Reload">
+            <summary>
+            Drops the cached service so the next <see cref="M:pyRevitLabs.Configurations.PyRevitConfigStore.GetShared"/> rebuilds from
+            disk. Called when settings change and a reload is requested.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.PyRevitConfigStore.Reset">
+            <summary>
+            Clears the cache and the registered factory. Intended for test isolation.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Sections.CoreSection">
+            <summary>
+            The <c>[core]</c> section: session-wide pyRevit behavior.
+            <para>
+            Every property is nullable and null means "not set in the file". Reading a
+            section through <see cref="P:pyRevitLabs.Configurations.Abstractions.IConfigurationService.Core"/> replaces a null with
+            the property's declared default, so a null survives only on a record the
+            caller constructed for a write, where it means "leave this key alone".
+            </para>
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.BinCache">
+            <summary>Whether extension metadata is cached in binary form between sessions. Default true.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.LoadBeta">
+            <summary>Whether commands marked beta are loaded into the UI. Default false.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.CloseOtherOutputs">
+            <summary>
+            Whether closing an output window also closes the others. Interpreted
+            together with <see cref="P:pyRevitLabs.Configurations.Sections.CoreSection.CloseOutputMode"/>. Default false.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.CloseOutputMode">
+            <summary>
+            Which output windows the close action applies to: <c>"currentcommand"</c>
+            (the default when unset or unrecognized) or <c>"closeall"</c>. Compared
+            case-insensitively.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.ReadScriptMetadata">
+            <summary>
+            Whether script metadata dunders (<c>__title__</c>, <c>__author__</c>, …)
+            are read from .py files at startup. Disabling speeds up load at the cost
+            of bundle.yaml being the only metadata source. Default true.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.AutoUpdate">
+            <summary>Whether pyRevit updates itself on startup. Default false.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.CheckUpdates">
+            <summary>Whether pyRevit checks for available updates on startup. Default false.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.UserCanUpdate">
+            <summary>Whether the user is allowed to update the pyRevit clone. Default true.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.UserCanExtend">
+            <summary>Whether the user is allowed to install and enable extensions. Default true.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.UserCanConfig">
+            <summary>Whether the user is allowed to change settings. Default true.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.RocketMode">
+            <summary>
+            Whether all scripts share one engine per session instead of getting a
+            fresh engine per run. Faster, but leaks state between scripts. Default true.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.UserLocale">
+            <summary>
+            Preferred UI language as a locale code (e.g. <c>"en_us"</c>). No default:
+            when unset the language is detected from the Revit UI.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.Debug">
+            <summary>
+            Whether debug-level logging is enabled. Implies <see cref="P:pyRevitLabs.Configurations.Sections.CoreSection.Verbose"/>.
+            No default: unset is treated as off.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.Verbose">
+            <summary>
+            Whether verbose logging is enabled. No default: unset is treated as off.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.FileLogging">
+            <summary>Whether log output is also written to a file. Default false.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.StartupLogTimeout">
+            <summary>
+            Seconds the startup log window stays open before closing on its own.
+            Default 10.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.CpythonEngineVersion">
+            <summary>
+            CPython engine to run scripts with, as its version number (e.g. 312).
+            Default 0, meaning no specific engine is pinned and the newest engine
+            available in the clone is used.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.RequiredHostBuild">
+            <summary>
+            Revit build number this deployment expects (e.g. <c>"20240118_1515(x64)"</c>).
+            A mismatch logs a startup warning; it does not block loading. Default
+            empty, meaning no build is required.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.MinHostDriveFreeSpace">
+            <summary>
+            Minimum free space, in gigabytes, on the drive Revit runs from. Falling
+            below it logs a startup warning; it does not block loading. Default 0,
+            which disables the check.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.ColorizeDocs">
+            <summary>Whether open documents are color-coded in the Revit tab bar. Default false.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.TooltipDebugInfo">
+            <summary>
+            Whether button tooltips include the script path and other debug details.
+            Default false.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.OutputStyleSheet">
+            <summary>
+            Path to a CSS file styling output windows. Default empty, meaning the
+            built-in stylesheet is used. Removing the key (rather than storing an
+            empty string) is what reverts a customized deployment to the built-in one.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.CoreSection.UserExtensions">
+            <summary>
+            Directories searched for user extensions, in order. Left uninitialized so
+            an unset value stays null rather than clobbering the key on a
+            sparse-section save; read back as an empty list when unset.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Sections.EnvironmentSection">
+            <summary>
+            The <c>[environment]</c> section: machine state pyRevit maintains for itself
+            rather than user preferences. Written by the CLI and the installer; editing
+            it by hand can desynchronize it from what is actually on disk. Null means
+            "not set in the file"; see <see cref="T:pyRevitLabs.Configurations.Sections.CoreSection"/> for how nulls resolve on
+            read. The collection properties below are left uninitialized so an unset
+            value stays null rather than clobbering the sibling key on a
+            sparse-section save.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.EnvironmentSection.Sources">
+            <summary>
+            URLs of the extension definition files searched when looking up
+            installable extensions. Read back as an empty list when unset.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.EnvironmentSection.Clones">
+            <summary>
+            Registered pyRevit clones, keyed by clone name with the install
+            directory as the value. Read back as an empty dictionary when unset.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Sections.ExtensionSection">
+            <summary>
+            Per-extension settings read from a dynamic "{name}.extension" or "{name}.lib"
+            section. The section name is supplied at read time rather than fixed, so this
+            record carries no [SectionName]; callers resolve it via
+            <see cref="M:pyRevitLabs.Configurations.Abstractions.IConfigurationService.GetExtensionSection(System.String)"/>.
+            </summary>
+            <remarks>
+            Deliberately has no member for the stored credential. The credential is a
+            DPAPI-sealed blob under
+            <see cref="F:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.ConfigKeyName"/>, and
+            decrypting it is a separate, deliberate step - see
+            <see cref="T:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector"/>. Reading it through a
+            typed property would hand every caller of this record a plaintext secret
+            without asking.
+            </remarks>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.ExtensionSection.Disabled">
+            <summary>
+            Whether the extension is excluded from the session. Default false, so an
+            extension with no stored setting loads.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.ExtensionSection.PrivateRepo">
+            <summary>
+            Whether the extension's repository needs authentication to update.
+            Default false.
+            <para>
+            A hint, not the source of truth: pyRevit sets it for shipped extensions
+            that have no credential at all, and a stored credential can outlive it
+            being cleared. Test for an actual credential instead.
+            </para>
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.ExtensionSection.Username">
+            <summary>
+            Account name used against a private extension repository. No default:
+            unset means no credential is supplied.
+            <para>
+            Legacy. The one-time migration in <c>pyrevit.versionmgr.upgrade</c> reads
+            it to seal the credential it belongs to, then removes the key. The loader's
+            <c>PyRevitConfig.ParseExtensionByName</c> also still projects it into its
+            extension DTO, where nothing consumes it.
+            </para>
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.ExtensionSection.Password">
+            <summary>
+            Credential used against a private extension repository. No default:
+            unset means no credential is supplied.
+            <para>
+            Legacy, and a real secret in the clear for any config that still has it.
+            The one-time migration in <c>pyrevit.versionmgr.upgrade</c> reads it to
+            seal a credential, then removes the key, and nothing writes it. The
+            loader's <c>PyRevitConfig.ParseExtensionByName</c> still projects it into
+            its extension DTO, where nothing consumes it.
+            </para>
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Sections.RoutesSection">
+            <summary>
+            The <c>[routes]</c> section: the HTTP server that exposes Revit to external
+            callers. Null means "not set in the file"; see <see cref="T:pyRevitLabs.Configurations.Sections.CoreSection"/> for
+            how nulls resolve on read.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.RoutesSection.Status">
+            <summary>Whether the routes server starts with the session. Default false.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.RoutesSection.Host">
+            <summary>
+            Address the server binds to. Defaults to loopback.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.RoutesSection.Port">
+            <summary>
+            TCP port the server listens on. Default 48884. Each running Revit
+            instance needs its own port.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.RoutesSection.LoadCoreApi">
+            <summary>
+            Whether the built-in pyRevit core API routes are registered alongside any
+            extension-provided routes. Default false.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Sections.TelemetrySection">
+            <summary>
+            The <c>[telemetry]</c> section: usage reporting for script runs and Revit
+            application events. The two are configured independently — script telemetry
+            through the <c>Telemetry*</c> properties, application-event telemetry through
+            the <c>AppTelemetry*</c> ones. Null means "not set in the file"; see
+            <see cref="T:pyRevitLabs.Configurations.Sections.CoreSection"/> for how nulls resolve on read.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.TelemetrySection.TelemetryStatus">
+            <summary>Whether script-execution telemetry is recorded. Default false.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.TelemetrySection.TelemetryUseUtcTimeStamps">
+            <summary>
+            Whether telemetry timestamps are recorded in UTC rather than local time.
+            Default true.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.TelemetrySection.TelemetryFileDir">
+            <summary>
+            Directory that receives telemetry log files. Default empty, which
+            disables file output; the directory must already exist.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.TelemetrySection.TelemetryServerUrl">
+            <summary>
+            URL of the telemetry server receiving script records. Default empty,
+            which disables server reporting. Independent of
+            <see cref="P:pyRevitLabs.Configurations.Sections.TelemetrySection.TelemetryFileDir"/>; either, both, or neither may be set.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.TelemetrySection.TelemetryIncludeHooks">
+            <summary>
+            Whether hook script executions are reported alongside command runs.
+            Default false.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.TelemetrySection.AppTelemetryStatus">
+            <summary>Whether Revit application-event telemetry is recorded. Default false.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.TelemetrySection.AppTelemetryServerUrl">
+            <summary>
+            URL of the server receiving application-event records. No default:
+            unset disables reporting.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Sections.TelemetrySection.AppTelemetryEventFlags">
+            <summary>
+            Which Revit events are reported, as a bitmask. Stored as a string (a hex
+            literal such as <c>"0x8000000"</c> is accepted) because the flag set
+            exceeds what a 32-bit integer can carry. Default empty, meaning no events.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Security.Dpapi">
+            <summary>
+            Thin wrapper over the Windows Data Protection API (<c>crypt32</c>'s
+            <c>CryptProtectData</c> / <c>CryptUnprotectData</c>).
+            </summary>
+            <remarks>
+            <para>
+            Calls Win32 directly rather than <c>ProtectedData</c>, which lives in inbox
+            <c>System.Security</c> on .NET Framework and in a NuGet package on .NET Core.
+            pyRevit stages its assemblies explicitly, so a managed reference here means one
+            more file to ship plus a runtime <see cref="T:System.IO.FileNotFoundException"/> for any
+            build path that forgets it. The blobs stay byte-compatible with
+            <c>ProtectedData</c>, so <c>pyrevit.coreutils.credentials</c> can seal the same
+            way from Python with no assembly reference at all.
+            </para>
+            <para>
+            Scope is the current Windows user: <c>CRYPTPROTECT_LOCAL_MACHINE</c> is
+            deliberately not passed, so a blob is unreadable under another account or
+            machine, and after a profile rebuild without a backup.
+            </para>
+            <para><b>Two kinds of memory, two owners.</b> Buffers from <see cref="M:pyRevitLabs.Configurations.Security.Dpapi.Rent(System.Byte[])"/>
+            pair with <c>Marshal.FreeHGlobal</c>; buffers the OS returns through an
+            out-parameter are released with <c>LocalFree</c>. Never mix them:
+            <c>Marshal.ZeroFreeGlobalAllocUnicode</c> pairs with
+            <c>StringToHGlobalUni</c> and writes <c>GlobalSize(p) * 2</c> bytes, so on an
+            <c>AllocHGlobal</c> block it overruns the allocation by its own length on every
+            call.</para>
+            </remarks>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Security.Dpapi.CryptProtectUiForbidden">
+            <summary>Refuse to show a UI on failure. Mandatory: a prompt would hang Revit.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.Dpapi.Protect(System.String,System.Byte[],System.String)">
+            <summary>Seals a UTF-8 string against the current Windows user.</summary>
+            <param name="plaintext">Text to protect.</param>
+            <param name="entropy">Additional entropy mixed into the seal.</param>
+            <param name="description">
+            Optional label stored inside the blob. Omit it to keep the blob
+            byte-identical to what <c>ProtectedData.Protect</c> produces.
+            </param>
+            <returns>The sealed bytes.</returns>
+            <exception cref="T:System.ComponentModel.Win32Exception">The API call failed.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.Dpapi.Unprotect(System.Byte[],System.Byte[],System.String@)">
+            <summary>Unseals bytes produced by <see cref="M:pyRevitLabs.Configurations.Security.Dpapi.Protect(System.String,System.Byte[],System.String)"/>.</summary>
+            <param name="sealedBytes">The sealed bytes.</param>
+            <param name="entropy">The same entropy passed to <see cref="M:pyRevitLabs.Configurations.Security.Dpapi.Protect(System.String,System.Byte[],System.String)"/>.</param>
+            <param name="description">Receives the blob's label, or null.</param>
+            <returns>The recovered UTF-8 text.</returns>
+            <exception cref="T:System.ComponentModel.Win32Exception">
+            The API call failed: the blob was sealed by another user or machine, the
+            profile changed, or the bytes were altered.
+            </exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.Dpapi.Rent(System.Byte[])">
+            <summary>Copies bytes into a rented unmanaged block, paired with <see cref="M:pyRevitLabs.Configurations.Security.Dpapi.Return(System.IntPtr,System.Byte[])"/>.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.Dpapi.Return(System.IntPtr,System.Byte[])">
+            <summary>Scrubs and frees a block from <see cref="M:pyRevitLabs.Configurations.Security.Dpapi.Rent(System.Byte[])"/>, tolerating a null handle.</summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Security.ExtensionCredential">
+            <summary>
+            A credential for a private extension repository, in the shape it takes once
+            protected for storage.
+            </summary>
+            <remarks>
+            <see cref="P:pyRevitLabs.Configurations.Security.ExtensionCredential.Username"/> is protected together with <see cref="P:pyRevitLabs.Configurations.Security.ExtensionCredential.Secret"/> so that
+            clearing a credential cannot leave one behind without the other. Treat
+            instances as secrets.
+            </remarks>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.ExtensionCredential.#ctor">
+            <summary>Initializes an empty credential.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.ExtensionCredential.#ctor(System.String,System.String,pyRevitLabs.Configurations.Security.ExtensionCredentialKind)">
+            <summary>Initializes the credential.</summary>
+            <param name="username">Account name to send with the credential.</param>
+            <param name="secret">Personal access token or password.</param>
+            <param name="kind">Which of the two shapes <paramref name="secret"/> is.</param>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Security.ExtensionCredential.Username">
+            <summary>Account name to send with the credential.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Security.ExtensionCredential.Secret">
+            <summary>Personal access token or password. Never log or store this in the clear.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Security.ExtensionCredential.Kind">
+            <summary>Which of the two credential shapes <see cref="P:pyRevitLabs.Configurations.Security.ExtensionCredential.Secret"/> is.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.ExtensionCredential.ToString">
+            <summary>Describes the credential without the secret.</summary>
+            <remarks>
+            A record's generated <c>ToString</c> prints every readable property, which
+            would put the token into any log line or message that touches this type.
+            A debugger or reflection can still reach <see cref="P:pyRevitLabs.Configurations.Security.ExtensionCredential.Secret"/>; hiding it
+            from those would cost the value equality this type exists for.
+            </remarks>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Security.ExtensionCredentialKind">
+            <summary>
+            Which shape <see cref="P:pyRevitLabs.Configurations.Security.ExtensionCredential.Secret"/> has. Recorded in the blob so
+            a reader need not infer it from the username.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Security.ExtensionCredentialKind.Token">
+            <summary>
+            A personal access token. The username is a host convention rather than a
+            real account: GitHub expects <c>oauth2</c>, GitLab <c>x-access-token</c>.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Security.ExtensionCredentialKind.Password">
+            <summary>A real account's password, for HTTP basic auth on a self-hosted forge.</summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector">
+            <summary>
+            Converts an <see cref="T:pyRevitLabs.Configurations.Security.ExtensionCredential"/> to and from the single config
+            value that holds it, so a token or password is never written to the pyRevit
+            config file in the clear.
+            </summary>
+            <remarks>
+            <para><b>Stored format.</b> The three fields are base64-encoded, joined with
+            <c>'.'</c>, encoded as UTF-8, and sealed with DPAPI:</para>
+            <code>
+            base64( DPAPI.Protect( utf8( b64(kind) + "." + b64(username) + "." + b64(secret) ) ) )
+            </code>
+            <para>
+            Base64 never contains <c>'.'</c>, so the split is unambiguous on both sides
+            without either carrying a serializer dependency.
+            </para>
+            <para><b>Scope.</b> Sealed against the current Windows user only. Survives
+            pyRevit upgrades and config backups; unreadable after an OS reinstall without a
+            profile backup, on another machine, or under another account. That is why
+            <see cref="M:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.Unprotect(System.String)"/> reports that case as its own exception instead of
+            returning nothing.</para>
+            <para><b>Coupling.</b> This format and <see cref="F:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.Entropy"/> are a
+            cross-language contract with <c>pyrevit.coreutils.credentials</c>, so a
+            credential written by the out-of-Revit CLI is readable by the in-Revit
+            extension manager. Changing either side alone orphans every stored
+            credential.</para>
+            </remarks>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.Entropy">
+            <summary>
+            Fixed entropy mixed into the DPAPI call. Not a secret: it binds a blob to
+            pyRevit so an unrelated DPAPI ciphertext cannot be read back as a credential.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.ConfigKeyName">
+            <summary>Config key a sealed credential is stored under, inside its own extension's section.</summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.AllConfigKeyNames">
+            <summary>
+            Every config key that can hold credential material: the sealed one plus the
+            plaintext keys written before sealing existed. Kept as one list so that
+            clearing plaintext and stripping a machine-scope config cannot drift apart.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.LegacyTokenKeyName">
+            <summary>Legacy plaintext key holding a token. Read then removed by the migration.</summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.LegacyPasswordKeyName">
+            <summary>Legacy plaintext key holding a password. Read then removed by the migration.</summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.LegacyUsernameKeyName">
+            <summary>Legacy plaintext key holding the username. Read then removed by the migration.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.Protect(pyRevitLabs.Configurations.Security.ExtensionCredential)">
+            <summary>Seals a credential for storage in a config value.</summary>
+            <param name="credential">The credential to protect.</param>
+            <returns>
+            A base64 string safe to store as a config value. Pass it to
+            <see cref="M:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.Unprotect(System.String)"/> to recover the credential.
+            </returns>
+            <exception cref="T:System.ArgumentNullException">
+            <paramref name="credential"/> is null.
+            </exception>
+            <exception cref="T:System.ArgumentException">
+            The username or secret is null or blank. A blank username is rejected
+            because every forge needs one, and sealing a half-filled credential only
+            defers the failure to the first fetch.
+            </exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.Unprotect(System.String)">
+            <summary>Recovers a credential sealed by <see cref="M:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.Protect(pyRevitLabs.Configurations.Security.ExtensionCredential)"/>.</summary>
+            <param name="storedValue">The base64 value read from the config file.</param>
+            <returns>The recovered credential.</returns>
+            <exception cref="T:pyRevitLabs.Configurations.Security.ExtensionCredentialUnavailableException">
+            The value is not a readable pyRevit credential: sealed under a different
+            profile or app version, truncated, tampered with, or not a credential at
+            all. Ask the user to re-enter the token; do not fall back to an anonymous
+            fetch.
+            </exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.ExtensionCredentialProtector.TryUnprotect(System.String,pyRevitLabs.Configurations.Security.ExtensionCredential@)">
+            <summary>Recovers a credential without throwing, for call sites that must degrade.</summary>
+            <param name="storedValue">The base64 value read from the config file.</param>
+            <param name="credential">The recovered credential, or null when it could not be decrypted.</param>
+            <returns>
+            True when <paramref name="credential"/> was recovered. False is reported
+            through <see cref="M:pyRevitLabs.Configurations.ConfigurationDiagnostics.ReportWarning(System.String)"/> so a silently
+            anonymous fetch stays attributable in the log.
+            </returns>
+            <remarks>
+            Internal on purpose. This is the one entry point that downgrades an
+            unreadable credential to "absent" - the confusion this design exists to
+            avoid - so production callers should catch
+            <see cref="T:pyRevitLabs.Configurations.Security.ExtensionCredentialUnavailableException"/> and act on it.
+            </remarks>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Security.ExtensionCredentialUnavailableException">
+            <summary>
+            A stored extension credential exists but cannot be turned back into a usable
+            secret.
+            </summary>
+            <remarks>
+            The causes - another Windows profile, a rebuilt profile, a config file copied
+            off the machine, tampered bytes - are indistinguishable and none is
+            recoverable in place, so the underlying cause is not surfaced. Callers must
+            treat this as "the user has to re-enter their token", never as "no credential
+            is configured": the latter makes a fetch fall back to anonymous and fail
+            pointing at the wrong problem.
+            </remarks>
+            <param name="message">Description of the failure.</param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.ExtensionCredentialUnavailableException.#ctor(System.String)">
+            <summary>
+            A stored extension credential exists but cannot be turned back into a usable
+            secret.
+            </summary>
+            <remarks>
+            The causes - another Windows profile, a rebuilt profile, a config file copied
+            off the machine, tampered bytes - are indistinguishable and none is
+            recoverable in place, so the underlying cause is not surfaced. Callers must
+            treat this as "the user has to re-enter their token", never as "no credential
+            is configured": the latter makes a fetch fall back to anonymous and fail
+            pointing at the wrong problem.
+            </remarks>
+            <param name="message">Description of the failure.</param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Security.ExtensionCredentialUnavailableException.#ctor">
+            <summary>Initializes the exception with an empty message.</summary>
+        </member>
+    </members>
+</doc>

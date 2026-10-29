@@ -1,4 +1,5 @@
-"""API Related Sets and Collections"""
+""" API Related Sets and Collections """
+
 
 from collections import OrderedDict
 
@@ -32,8 +33,8 @@ class ElementSet(BaseObject):
 
     """
 
-    def __init__(self, elements_or_ids=None, doc=revit.doc):
-        self.doc = doc
+    def __init__(self, elements_or_ids=None, doc=None):
+        self.doc = doc or revit.doc
         self._element_id_set = []
         if elements_or_ids:
             self.add(elements_or_ids)
@@ -68,7 +69,7 @@ class ElementSet(BaseObject):
         return element if wrapped else element.unwrap()
 
     def clear(self):
-        """Clears Set"""
+        """ Clears Set """
         self._element_id_set = []
 
     @property
@@ -100,16 +101,14 @@ class ElementSet(BaseObject):
 
     @property
     def wrapped_elements(self):
-        deprecate_warning(
-            "ElementSet.wrapped_elements", "ElementSet.get_elements(wrapped=True)"
-        )
+        deprecate_warning('ElementSet.wrapped_elements',
+                          'ElementSet.get_elements(wrapped=True)')
         return self.get_elements(wrapped=True)
 
     @property
     def elements(self):
-        deprecate_warning(
-            "ElementSet.wrapped_elements", "ElementSet.get_elements(wrapped=False)"
-        )
+        deprecate_warning('ElementSet.wrapped_elements',
+                          'ElementSet.get_elements(wrapped=False)')
         return self.get_elements(wrapped=False)
 
     @property
@@ -139,27 +138,25 @@ class ElementSet(BaseObject):
 
     @property
     def element_ids(self):
-        deprecate_warning(
-            "ElementSet.element_ids", "ElementSet.get_element_ids(as_list=False)"
-        )
+        deprecate_warning('ElementSet.element_ids',
+                          'ElementSet.get_element_ids(as_list=False)')
         return self.get_element_ids(as_list=False)
 
     @property
     def as_element_id_list(self):
-        deprecate_warning(
-            "ElementSet.as_element_id_list", "ElementSet.get_element_ids(as_list=True)"
-        )
+        deprecate_warning('ElementSet.as_element_id_list',
+                          'ElementSet.get_element_ids(as_list=True)')
         return self.get_element_ids(as_list=True)
 
     def select(self):
-        """Selects Set in UI"""
+        """ Selects Set in UI """
         return rpw.ui.Selection(self._element_id_set)
 
     def __len__(self):
         return len(self._element_id_set)
 
     def __iter__(self):
-        """Iterator: Wrapped"""
+        """ Iterator: Wrapped """
         for element in self._element_id_set:
             yield Element.from_id(element)
 
@@ -197,7 +194,7 @@ class ElementSet(BaseObject):
         return bool(self._element_id_set)
 
     def __repr__(self, data=None):
-        return super(ElementSet, self).__repr__(data={"count": len(self)})
+        return super(ElementSet, self).__repr__(data={'count': len(self)})
 
 
 class ElementCollection(BaseObject):
@@ -214,21 +211,20 @@ class ElementCollection(BaseObject):
     Args:
         (`DB.Element`, `DB.ElementID`, optional): Elements or Element Ids.
     """
-
-    def __init__(self, elements_or_ids=None, doc=revit.doc):
-        self.doc = doc
+    def __init__(self, elements_or_ids=None, doc=None):
+        self.doc = doc or revit.doc
         self._elements = []
         if elements_or_ids:
             self.append(elements_or_ids)
 
     def append(self, elements_or_ids):
-        """Adds elements or element_ids to set. Handles single or list"""
+        """ Adds elements or element_ids to set. Handles single or list """
         elements = to_elements(elements_or_ids)
         for element in elements:
             self._elements.append(element)
 
     def clear(self):
-        """Clears Set"""
+        """ Clears Set """
         self._elements = []
 
     def pop(self, index=0, wrapped=True):
@@ -271,9 +267,8 @@ class ElementCollection(BaseObject):
 
     @property
     def elements(self):
-        deprecate_warning(
-            "ElementCollection.elements", "ElementCollection.get_elements()"
-        )
+        deprecate_warning('ElementCollection.elements',
+                          'ElementCollection.get_elements()')
         return self.get_elements(wrapped=True)
 
     @property
@@ -281,7 +276,7 @@ class ElementCollection(BaseObject):
         return self.get_elements(as_list=True)
 
     def select(self):
-        """Selects Set in UI"""
+        """ Selects Set in UI """
         return rpw.ui.Selection(self._elements)
 
     def get_element_ids(self, as_list=True):
@@ -307,9 +302,8 @@ class ElementCollection(BaseObject):
         Returns:
             ElementIds (``List``): List of ElementIds Objects
         """
-        deprecate_warning(
-            "ElementCollection.element_ids", "ElementCollection.get_element_ids()"
-        )
+        deprecate_warning('ElementCollection.element_ids',
+                          'ElementCollection.get_element_ids()')
         return self.get_element_ids(as_list=False)
 
     @property
@@ -318,14 +312,12 @@ class ElementCollection(BaseObject):
         Returns:
             IList<DB.Element>
         """
-        deprecate_warning(
-            "ElementCollection.as_element_id_list",
-            "ElementCollection.get_element_ids()",
-        )
+        deprecate_warning('ElementCollection.as_element_id_list',
+                          'ElementCollection.get_element_ids()')
         return self.get_element_ids(as_list=True)
 
     def get_first(self, wrapped=True):
-        """Get First Item in Collection
+        """ Get First Item in Collection
 
         Args:
             wrapped (bool): True for wrapped. Default is True.
@@ -341,7 +333,7 @@ class ElementCollection(BaseObject):
             return Element(element) if wrapped else element
 
     def __iter__(self):
-        """Iterator: Wrapped"""
+        """ Iterator: Wrapped """
         for wrapped_element in self._wrapped_elements:
             yield wrapped_element
 
@@ -349,7 +341,7 @@ class ElementCollection(BaseObject):
         return len(self._elements)
 
     def __getitem__(self, index):
-        """Getter: Wrapped"""
+        """ Getter: Wrapped """
         for n, wrapped_element in enumerate(self.__iter__()):
             if n == index:
                 return wrapped_element
@@ -372,7 +364,8 @@ class ElementCollection(BaseObject):
         return bool(self._elements)
 
     def __repr__(self, data=None):
-        return super(ElementCollection, self).__repr__(data={"count": len(self)})
+        return super(ElementCollection, self).__repr__(
+                                                    data={'count': len(self)})
 
 
 class XyzCollection(BaseObject):
@@ -388,7 +381,6 @@ class XyzCollection(BaseObject):
         point_collection.min
         point_collection.max
     """
-
     # TODO: Implement unwrapped return.
     # TODO: Implement Collection methods (Add, pop, as list, etc)
 
@@ -457,7 +449,7 @@ class XyzCollection(BaseObject):
         return XYZ(x_min, y_min, z_min)
 
     def sorted_by(self, x_y_z):
-        """Sorts Point Collection by axis.
+        """ Sorts Point Collection by axis.
 
         >>> pts = XyzCollection(XYZ(0,10,0), XYZ(0,0,0))
         >>> pts.sorted_by('y')

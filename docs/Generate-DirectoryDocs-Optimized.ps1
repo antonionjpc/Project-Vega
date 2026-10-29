@@ -9,6 +9,11 @@ param(
     [switch]$SkipBrowser = $false   # Don't auto-open browser after generation
 )
 
+$ErrorActionPreference = 'Stop'
+$framework = if ($PSVersionTable.PSEdition -eq 'Core') { 'netcore' } else { 'netfx' }
+$yamlAssembly = Join-Path $PSScriptRoot "..\bin\$framework\YamlDotNet.dll"
+[System.Reflection.Assembly]::LoadFrom((Resolve-Path -LiteralPath $yamlAssembly).Path) | Out-Null
+
 # ==============================================================================
 # CONFIGURATION AND SETUP
 # ==============================================================================
@@ -72,10 +77,10 @@ function Get-YamlFromCache {
     if (-not $script:YamlCache.ContainsKey($FilePath)) {
         if (Test-Path $FilePath) {
             try {
-                $script:YamlCache[$FilePath] = Get-Content $FilePath -Raw
+                $script:YamlCache[$FilePath] = Get-Content -LiteralPath $FilePath -Raw -Encoding UTF8
             } catch {
-                Write-Log "Failed to read YAML file: $FilePath" -Level "Warning"
-                $script:YamlCache[$FilePath] = ""
+                Write-Log "Failed to read YAML file: $FilePath" -Level "Error"
+                throw
             }
         } else {
             $script:YamlCache[$FilePath] = ""
@@ -93,26 +98,33 @@ function Extract-YamlField {
     
     if (-not $YamlContent) { return "" }
     
-    # Optimized regex patterns in priority order
-    $patterns = @(
-        # Multi-line block scalar with language key
-        "(?ms)^$FieldName\s*:\s*(?:\r?\n\s*(?:en_us|en):\s*(?:[>|]-)?\s*\r?\n((?:\s+[^\r\n]+\r?\n?)+))",
-        # Single line with language key
-        "(?m)^$FieldName\s*:\s*(?:en_us|en):\s*([^\r\n]+)",
-        # Direct multi-line block scalar
-        "(?ms)^$FieldName\s*:\s*[>|]-?\s*\r?\n((?:\s+[^\r\n]+\r?\n?)+)",
-        # Simple single-line
-        "(?m)^$FieldName\s*:\s*[`'`"]?(.*?)[`'`"]?(?:\s*$|\s*#|\s*\r?\n)"
-    )
-    
-    foreach ($pattern in $patterns) {
-        if ($YamlContent -match $pattern) {
-            $fieldValue = ($matches[1] -split '\r?\n' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) -join ' '
-            if ($fieldValue) {
-                Write-Debug-Log "Found $FieldName using pattern match"
-                return $fieldValue.Trim()
+    $yaml = [YamlDotNet.RepresentationModel.YamlStream]::new()
+    $reader = [System.IO.StringReader]::new($YamlContent)
+    try {
+        $yaml.Load($reader)
+    } finally {
+        $reader.Dispose()
+    }
+    if ($yaml.Documents.Count -eq 0) { return "" }
+    $root = $yaml.Documents[0].RootNode
+    $key = [YamlDotNet.RepresentationModel.YamlScalarNode]::new($FieldName)
+    if ($root -isnot [YamlDotNet.RepresentationModel.YamlMappingNode] -or
+        -not $root.Children.ContainsKey($key)) { return "" }
+
+    $value = $root.Children[$key]
+    if ($value -is [YamlDotNet.RepresentationModel.YamlMappingNode]) {
+        $localized = $null
+        foreach ($locale in @('en_us', 'english', 'en')) {
+            $localeKey = [YamlDotNet.RepresentationModel.YamlScalarNode]::new($locale)
+            if ($value.Children.ContainsKey($localeKey)) {
+                $localized = $value.Children[$localeKey]
+                break
             }
         }
+        $value = $localized
+    }
+    if ($value -is [YamlDotNet.RepresentationModel.YamlScalarNode] -and $value.Value) {
+        return ($value.Value -replace '\s+', ' ').Trim()
     }
     
     return ""
@@ -203,7 +215,7 @@ function Get-TreeData {
     try {
         # Get child directories with known extensions
         $items = Get-ChildItem -LiteralPath $Path -Directory | Where-Object {
-            $_.Name -match '\.(tab|panel|pulldown|stack|pushbutton|smartbutton|splitpushbutton)$'
+            $_.Name -match '\.(tab|panel|pulldown|stack|pushbutton|smartbutton|splitpushbutton|splitbutton|linkbutton|panelbutton|urlbutton|combobox)$'
         }
         
         Write-Log "Processing $($items.Count) items in: $(Split-Path -Leaf $Path)"
@@ -221,7 +233,7 @@ function Get-TreeData {
             $itemData = New-ItemData -Type $itemType -Title $itemTitle -Description $yamlData.Description -IconPath $iconPath
             
             # Process children recursively for container types
-            if ($itemType -in @('tab', 'panel', 'pulldown', 'stack', 'splitpushbutton')) {
+            if ($itemType -in @('tab', 'panel', 'pulldown', 'stack', 'splitpushbutton', 'splitbutton')) {
                 $childResults = Get-TreeData -Path $item.FullName -Type $itemType
                 $itemData.children = @($childResults)
             }
@@ -234,7 +246,7 @@ function Get-TreeData {
     }
     catch {
         Write-Log "Error processing $Path`: $_" -Level "Error"
-        return @()
+        throw
     }
 }
 
@@ -252,14 +264,15 @@ function ConvertTo-WebPath {
         $extRoot = Join-Path $docsRoot '..' | Resolve-Path
         $full = (Resolve-Path -Path $WindowsPath).Path
     } catch {
-        return (Split-Path -Leaf $WindowsPath)
+        Write-Log "Could not resolve documentation icon: $WindowsPath" -Level "Error"
+        throw
     }
 
     # If icon is inside the extensions directory, build a relative path
     $extDir = Join-Path $extRoot 'extensions'
     if ($full.StartsWith($extDir, [System.StringComparison]::OrdinalIgnoreCase)) {
         $rel = $full.Substring($extDir.Length).TrimStart('\\')
-        return (Join-Path '..\\extensions' $rel) -replace '\\','/'
+        return (Join-Path '..\extensions' $rel) -replace '\\','/'
     }
 
     # Otherwise fall back to just the file name for portability
@@ -278,8 +291,13 @@ function Optimize-TreeData {
     }
 
     if ($Data -is [System.Collections.IDictionary] -or $Data -is [PSCustomObject]) {
+        $propertyNames = if ($Data -is [System.Collections.IDictionary]) {
+            @($Data.Keys)
+        } else {
+            @($Data.PSObject.Properties.Name)
+        }
         # Normalize children arrays
-        if ($Data.PSObject.Properties.Name -contains 'children') {
+        if ($propertyNames -contains 'children') {
             if ($null -eq $Data.children) {
                 $Data.children = @()
             } elseif ($Data.children -isnot [System.Array]) {
@@ -293,7 +311,7 @@ function Optimize-TreeData {
         }
 
         # Convert icon paths (only once)
-        if ($Data.PSObject.Properties.Name -contains 'icon' -and $Data.icon) {
+        if ($propertyNames -contains 'icon' -and $Data.icon) {
             $Data.icon = ConvertTo-WebPath -WindowsPath $Data.icon
         }
     }
@@ -367,7 +385,7 @@ function New-DiagnosticsPage {
 }
 
 function New-DocumentationPage {
-    param([string]$TreeJson, [string]$Timestamp, [string]$ExtensionsPath)
+    param([string]$TreeJson, [string]$Timestamp)
     
     $componentCount = if ($TreeJson -ne "[]") {
         # Simple count estimation without full parsing
@@ -394,16 +412,16 @@ function New-DocumentationPage {
         <nav class="package-nav" id="package-nav">
             <div class="empty-message">Loading packages...</div>
         </nav>
-        
+
         <div class="content-area">
             <div class="tab-flyout" id="tab-flyout">
                 <div class="empty-message">Select a package to view tabs</div>
             </div>
-            
+
             <div class="panel-flyout" id="panel-flyout">
                 <div class="empty-message">Select a tab to view panels</div>
             </div>
-            
+
             <div class="cards-display" id="cards-display">
                 <div class="empty-message">Select a panel to view items</div>
             </div>
@@ -411,9 +429,9 @@ function New-DocumentationPage {
     </div>
 
     <footer>
-        <p>Generated for Vega    | pyRevit Extensions: $ExtensionsPath</p>
+        <p>Generated for Vega | pyRevit Extensions</p>
         <p>Built on pyRevit         | github.com/pyrevitlabs/pyrevit</p>
-        <div class="version">Version: 5.2.0.25181</div>
+        <div class="version">Generated from this clone's extension bundles</div>
 
     </footer>
 
@@ -435,7 +453,7 @@ function Main {
     # Validate extensions directory
     if (-not (Test-Path $script:Paths.Extensions)) {
         Write-Log "Extensions directory not found: $($script:Paths.Extensions)" -Level "Error" -Force
-        return
+        throw "Extensions directory not found: $($script:Paths.Extensions)"
     }
     
     Write-Log "Extensions path: $($script:Paths.Extensions)" -Level "Success"
@@ -456,12 +474,7 @@ function Main {
                 children = $children
             }
         } else {
-            Write-Log "$extDir not found, adding empty placeholder" -Level "Warning"
-            $treeData += [ordered]@{
-                type = 'extension'
-                title = $title
-                children = @()
-            }
+            throw "Required extension directory not found: $extPath"
         }
     }
     
@@ -473,20 +486,22 @@ function Main {
     $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
     
     try {
-        $treeJson = $treeData | ConvertTo-Json -Depth 20 -Compress:$false
+        $treeJson = ($treeData | ConvertTo-Json -Depth 20 -Compress:$false) -replace "`r`n", "`n"
         
         # Write JSON file for reference
         [System.IO.File]::WriteAllText($script:Paths.Json, $treeJson, $script:Config.OutputEncoding)
         Write-Log "JSON reference: $($script:Paths.Json)"
         
         # Generate main HTML page
-        $htmlContent = New-DocumentationPage -TreeJson $treeJson -Timestamp $timestamp -ExtensionsPath $script:Paths.Extensions
+        $htmlContent = New-DocumentationPage -TreeJson $treeJson -Timestamp $timestamp
+        $htmlContent = $htmlContent -replace "`r`n", "`n"
         [System.IO.File]::WriteAllText($script:Paths.Output, $htmlContent, $script:Config.OutputEncoding)
         Write-Log "HTML documentation: $($script:Paths.Output)" -Level "Success"
         
         # Generate diagnostics page if debug mode
         if ($script:Config.DebugMode) {
             $diagContent = New-DiagnosticsPage -TreeJson $treeJson -Timestamp $timestamp
+            $diagContent = $diagContent -replace "`r`n", "`n"
             [System.IO.File]::WriteAllText($script:Paths.Diagnostics, $diagContent, $script:Config.OutputEncoding)
             Write-Log "Diagnostics page: $($script:Paths.Diagnostics)" -Level "Debug"
         }
@@ -502,6 +517,7 @@ function Main {
         
     } catch {
         Write-Log "Error generating output files: $_" -Level "Error" -Force
+        throw
     }
 }
 

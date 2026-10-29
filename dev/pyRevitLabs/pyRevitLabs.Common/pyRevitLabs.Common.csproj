@@ -1,39 +1,92 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <Reference Include="pyRevitLabs.Json" HintPath="$(PyRevitDevLibsDir)\pyRevitLabs.Json.dll" Private="false" />
-    <Reference Include="pyRevitLabs.NLog" HintPath="$(PyRevitDevLibsDir)\pyRevitLabs.NLog.dll" Private="false" />
-  </ItemGroup>
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Platforms>x64</Platforms>
+        <TargetFrameworks>net48;net8.0-windows</TargetFrameworks>
+    </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="DotNetVersionFinder" Version="1.1.3" />
-    <PackageReference Include="LibGit2Sharp" Version="0.29.0" />
-    <PackageReference Include="MadMilkman.Ini" Version="1.0.6" />
-    <PackageReference Include="OpenMcdf" Version="2.2.1.6" />
-    <PackageReference Include="YamlDotNet" Version="8.1.2" />
-    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="3.4.0" />
-    <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" Version="3.4.0" />
-    <Reference Include="System.Management" />
-  </ItemGroup>
-
-  <Target Name="DeployDependencies" AfterTargets="Deploy">
     <ItemGroup>
-      <LibGit2SharpNative Include="$(OutputPath)\lib\win32\x64\*.dll" />
+        <Reference Include="pyRevitLabs.Json" HintPath="$(PyRevitDevLibsDir)\pyRevitLabs.Json.dll" Private="false"/>
+        <Reference Include="pyRevitLabs.NLog" HintPath="$(PyRevitDevLibsDir)\pyRevitLabs.NLog.dll" Private="false"/>
     </ItemGroup>
-    <Copy SourceFiles="$(OutputPath)\DotNetVersionFinder.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\LibGit2Sharp.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="@(LibGit2SharpNative)" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\MadMilkman.Ini.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\OpenMcdf.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\YamlDotNet.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\Microsoft.CodeAnalysis.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\Microsoft.CodeAnalysis.CSharp.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\Microsoft.CodeAnalysis.VisualBasic.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\System.Collections.Immutable.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\System.Memory.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\System.Numerics.Vectors.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\System.Reflection.Metadata.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\System.Runtime.CompilerServices.Unsafe.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\System.Text.Encoding.CodePages.dll" DestinationFolder="$(PyRevitBinDir)" />
-    <Copy SourceFiles="$(OutputPath)\System.Threading.Tasks.Extensions.dll" DestinationFolder="$(PyRevitBinDir)" />
-  </Target>
+
+    <ItemGroup>
+        <PackageReference Include="DotNetVersionFinder" Version="2.1.1"/>
+        <PackageReference Include="LibGit2Sharp" Version="0.31.0"/>
+        <PackageReference Include="OpenMcdf" Version="3.1.4"/>
+        <PackageReference Include="YamlDotNet" Version="16.3.0"/>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.11.0"/>
+        <PackageReference Include="Microsoft.CodeAnalysis.VisualBasic" Version="4.11.0"/>
+
+        <PackageReference Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" Include="MadMilkman.Ini" Version="1.0.6"/>
+        <PackageReference Condition="'$(TargetFrameworkIdentifier)' == '.NetCoreApp'" Include="MadMilkman.Ini.Unofficial" Version="1.0.1"/>
+
+        <Reference Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" Include="System.Management"/>
+        <Reference Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" Include="System.Net.Http"/>
+        <Reference Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" Include="System.IO.Compression"/>
+        <Reference Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" Include="System.IO.Compression.FileSystem"/>
+        <PackageReference Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" Include="System.Text.Encoding.CodePages" Version="7.0.0"/>
+        <PackageReference Condition="'$(TargetFrameworkIdentifier)' == '.NetCoreApp'" Include="System.Management" Version="10.0.5"/>
+    </ItemGroup>
+
+    <Target Name="DeployDependencies" AfterTargets="AfterBuild">
+        <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+            <LibGit2SharpNative Include="$(OutDir)\lib\win32\x64\*.dll"/>
+        </ItemGroup>
+
+        <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NetCoreApp'">
+            <LibGit2SharpNative Include="$(OutDir)\runtimes\win-x64\native\*.dll"/>
+        </ItemGroup>
+
+        <Copy SourceFiles="$(OutDir)\DotNetVersionFinder.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\LibGit2Sharp.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="@(LibGit2SharpNative)" DestinationFolder="$(PyRevitBinDir)"/>
+        <!-- pyrevit.exe (UseDefaultBin) loads LibGit2Sharp from repo bin\; native git2 must sit beside it. -->
+        <Copy SourceFiles="$(OutDir)\LibGit2Sharp.dll" DestinationFolder="$(PyRevitRootDir)\bin"
+            Condition="'$(PyRevitBinDir)' != '$(PyRevitRootDir)\bin'"/>
+        <Copy SourceFiles="@(LibGit2SharpNative)" DestinationFolder="$(PyRevitRootDir)\bin"
+            Condition="'$(PyRevitBinDir)' != '$(PyRevitRootDir)\bin'"/>
+        <Copy SourceFiles="$(OutDir)\MadMilkman.Ini.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\OpenMcdf.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\YamlDotNet.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\Microsoft.CodeAnalysis.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\Microsoft.CodeAnalysis.CSharp.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\Microsoft.CodeAnalysis.VisualBasic.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\System.Management.dll" DestinationFolder="$(PyRevitBinDir)"
+            Condition="'$(TargetFrameworkIdentifier)' == '.NetCoreApp' and Exists('$(OutDir)\System.Management.dll')" />
+        <Copy SourceFiles="$(OutDir)\runtimes\win\lib\net8.0\System.Management.dll" DestinationFolder="$(PyRevitBinDir)\runtimes\win\lib\net8.0"
+            Condition="'$(TargetFrameworkIdentifier)' == '.NetCoreApp' and Exists('$(OutDir)\runtimes\win\lib\net8.0\System.Management.dll')" />
+        <Copy SourceFiles="$(OutDir)\System.Management.dll" DestinationFolder="$(PyRevitRootDir)\bin"
+            Condition="'$(TargetFrameworkIdentifier)' == '.NetCoreApp' and '$(PyRevitBinDir)' != '$(PyRevitRootDir)\bin' and Exists('$(OutDir)\System.Management.dll')" />
+        <Copy SourceFiles="$(OutDir)\runtimes\win\lib\net8.0\System.Management.dll" DestinationFolder="$(PyRevitRootDir)\bin\runtimes\win\lib\net8.0"
+            Condition="'$(TargetFrameworkIdentifier)' == '.NetCoreApp' and '$(PyRevitBinDir)' != '$(PyRevitRootDir)\bin' and Exists('$(OutDir)\runtimes\win\lib\net8.0\System.Management.dll')" />
+
+    </Target>
+
+    <Target Name="DeployDependencies2" AfterTargets="AfterBuild"
+    Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+        <Copy SourceFiles="$(OutDir)\System.Reflection.Metadata.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\System.Collections.Immutable.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\System.Text.Encoding.CodePages.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\System.Threading.Tasks.Extensions.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\System.Memory.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\System.Numerics.Vectors.dll" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="$(OutDir)\System.Runtime.CompilerServices.Unsafe.dll" DestinationFolder="$(PyRevitBinDir)"/>
+    </Target>
+
+    <Target Name="DeployRoslynSatellitesNetCore" AfterTargets="AfterBuild"
+        Condition="'$(TargetFrameworkIdentifier)' == '.NetCoreApp'">
+        <Copy SourceFiles="$(OutDir)\System.Reflection.Metadata.dll" DestinationFolder="$(PyRevitBinDir)"
+            Condition="Exists('$(OutDir)\System.Reflection.Metadata.dll')" />
+        <Copy SourceFiles="$(OutDir)\System.Collections.Immutable.dll" DestinationFolder="$(PyRevitBinDir)"
+            Condition="Exists('$(OutDir)\System.Collections.Immutable.dll')" />
+    </Target>
+
+    <Target Name="Deploy-pyRevit-deps" AfterTargets="AfterBuild">
+        <ItemGroup>
+            <dlls Include="$(PyRevitDevLibsDir)\*.dll"/>
+            <exes Include="$(PyRevitDevLibsDir)\*.exe"/>
+        </ItemGroup>
+        <Copy SourceFiles="@(dlls)" DestinationFolder="$(PyRevitBinDir)"/>
+        <Copy SourceFiles="@(exes)" DestinationFolder="$(PyRevitBinDir)"/>
+    </Target>
 </Project>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -27,7 +27,8 @@ namespace pyRevitLabs.PyRevit {
         // private logger and data
         private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
-        private static readonly List<string> reservedNames = new List<string>() {
+        private static readonly List<string> reservedNames = new List<string>()
+        {
             "git", "pyrevit",
             "blog", "docs", "source", "youtube", "support", "env", "clone", "clones",
             "add", "forget", "rename", "delete", "branch", "commit", "version",
@@ -40,31 +41,20 @@ namespace pyRevitLabs.PyRevit {
 
         // constructors
         public PyRevitClone(string clonePath, string name = null) {
-            // clone path could be any path inside or outside the clonePath
-            // find the clone root first
-            var _clonePath = FindValidClonePathAbove(clonePath);
-            if (_clonePath is null) {
-                _clonePath = FindValidClonePathBelow(clonePath);
-                if (_clonePath is null)
-                    throw new PyRevitException(
-                        string.Format("Path does not point to a valid clone \"{0}\"", clonePath)
-                    );
-            }
-
+            var _clonePath = FindValidClonePathAbove(clonePath) ?? throw new PyRevitException(
+                    $"Path does not point to a valid clone \"{clonePath}\"");
             ClonePath = _clonePath.NormalizeAsPath();
 
-            if (name != null) {
-                if (!reservedNames.Contains(name)) {
-                    Name = name;
-                }
-                else
-                    throw new PyRevitException(string.Format("Name \"{0}\" is reserved.", name));
-            }
-            else
+            if (name == null) {
                 Name = string.Format("Unnamed-{0}", ClonePath.GenerateMD5Hash().GetHashShort());
+            }
+            else if (reservedNames.Contains(name)) {
+                throw new PyRevitException(string.Format("Name \"{0}\" is reserved.", name));
+            }
+            else {
+                Name = name;
+            }
         }
-
-        private PyRevitClone(string clonePath) : this(clonePath, null) {}
 
         // properties
         public string Name { get; private set; }
@@ -74,15 +64,8 @@ namespace pyRevitLabs.PyRevit {
         public string ExtensionsPath => GetExtensionsPath(ClonePath);
 
         public override string ToString() {
-            if (IsRepoDeploy)
-                return string.Format(
-                    "{0} | Branch: \"{1}\" | Version: \"{2}\" | Path: \"{3}\"",
-                    Name, Branch, string.Format("{0}:{1}", ModuleVersion, ShortCommit), ClonePath);
-            else {
-                return string.Format(
-                    "{0} | Deploy: \"{1}\" | Branch: \"{2}\" | Version: \"{3}\" | Path: \"{4}\"",
-                    Name, Deployment?.Name, Branch, ModuleVersion, ClonePath);
-            }
+            var deploy = IsRepoDeploy ? $"| Deploy: \"{Deployment?.Name}\" " : "";
+            return $"{Name} {deploy}| Branch: \"{Branch}\" | Version: \"{ModuleVersion}\" | Path: \"{ClonePath}\"";
         }
 
         public bool IsRepoDeploy {
@@ -90,26 +73,19 @@ namespace pyRevitLabs.PyRevit {
                 try {
                     return IsDeployedWithRepo(ClonePath);
                 }
-                catch { return false; }
+                catch {
+                    return false;
+                }
             }
         }
 
         public bool IsValid => IsCloneValid(ClonePath);
 
-        public bool HasDeployments {
-            get { return VerifyHasDeployments(ClonePath); }
-        }
+        public bool HasDeployments => VerifyHasDeployments(ClonePath);
 
         public string ModuleVersion => GetDeployedVersion(ClonePath);
 
-        public string Branch {
-            get {
-                if (IsRepoDeploy)
-                    return GetBranch(ClonePath);
-                else
-                    return GetDeployedBranch(ClonePath);
-            }
-        }
+        public string Branch => IsRepoDeploy ? GetBranch(ClonePath) : GetDeployedBranch(ClonePath);
 
         public string Tag => GetTag(ClonePath);
 
@@ -138,13 +114,12 @@ namespace pyRevitLabs.PyRevit {
         public bool Matches(string copyNameOrPath) {
             if (Name.ToLower() == copyNameOrPath.ToLower())
                 return true;
-
             try {
                 return ClonePath == copyNameOrPath.NormalizeAsPath();
             }
-            catch { }
-
-            return false;
+            catch {
+                return false;
+            }
         }
 
         public void Rename(string newName) {
@@ -154,10 +129,16 @@ namespace pyRevitLabs.PyRevit {
 
         public List<PyRevitEngine> GetEngines() => GetEngines(ClonePath);
 
-        public PyRevitEngine GetEngine(PyRevitEngineVersion engineVer) => GetEngine(ClonePath, engineVer: engineVer);
+        public List<PyRevitEngine> GetEngines(bool isNetCore) => GetEngines(ClonePath, isNetCore);
+
+        public PyRevitEngine GetEngine(int revitYear, PyRevitEngineVersion engineVer) => GetEngine(revitYear, ClonePath, engineVer: engineVer);
+
+        public PyRevitEngine GetCPythonEngine(PyRevitEngineVersion engineVer) => GetCPythonEngine(ClonePath, engineVer);
+
+        public IEnumerable<PyRevitEngine> GetCPythonEngines() => GetCPythonEngines(ClonePath);
 
         public PyRevitEngine GetConfiguredEngine(string engineId) => GetConfiguredEngine(ClonePath, engineId);
-        
+
         public List<PyRevitEngine> GetConfiguredEngines() => GetConfiguredEngines(ClonePath);
 
         public List<PyRevitDeployment> GetConfiguredDeployments() => GetConfiguredDeployments(ClonePath);
@@ -210,29 +191,26 @@ namespace pyRevitLabs.PyRevit {
         // check if path is valid pyrevit clone
         // @handled @logs
         public static void VerifyCloneValidity(string clonePath) {
-            if (clonePath != null && clonePath != string.Empty) {
-                var normClonePath = clonePath.NormalizeAsPath();
-                logger.Debug("Checking pyRevit clone validity \"{0}\"", normClonePath);
-                if (CommonUtils.VerifyPath(normClonePath)) {
-                    // determine clone validity based on directory availability
-                    logger.Debug("Checking clone validity by directory structure...");
-                    var pyrevitDir = GetPyRevitPath(normClonePath);
-                    logger.Debug("Checking pyRevit path \"{0}\"", pyrevitDir);
-                    if (!CommonUtils.VerifyPath(pyrevitDir)) {
-                        throw new pyRevitInvalidPyRevitCloneException(normClonePath);
-                    }
+            if (string.IsNullOrEmpty(clonePath)) {
+                throw new PyRevitException("Clone path can not be null.");
+            }
 
-                    // if is a repo, and repo is NOT valid, throw an exception
-                    logger.Debug("Checking clone validity by git repo...");
-                    if (IsDeployedWithRepo(normClonePath) && !GitInstaller.IsValidRepo(normClonePath))
-                        throw new pyRevitInvalidGitCloneException(normClonePath);
-
-                    logger.Debug("Valid pyRevit clone \"{0}\"", normClonePath);
-                    return;
-                }
+            var normClonePath = clonePath.NormalizeAsPath();
+            if (!CommonUtils.VerifyPath(normClonePath)) {
                 throw new pyRevitResourceMissingException(normClonePath);
             }
-            throw new PyRevitException("Clone path can not be null.");
+
+            // determine clone validity based on directory availability
+            var pyrevitDir = GetPyRevitPath(normClonePath);
+            if (!CommonUtils.VerifyPath(pyrevitDir)) {
+                throw new pyRevitInvalidPyRevitCloneException(normClonePath);
+            }
+            // if is a repo, and repo is NOT valid, throw an exception
+            if (IsDeployedWithRepo(normClonePath) && !GitInstaller.IsValidRepo(normClonePath)) {
+                throw new pyRevitInvalidGitCloneException(normClonePath);
+            }
+
+            logger.Debug("Valid pyRevit clone \"{0}\"", normClonePath);
         }
 
         // get clone from manifest file
@@ -255,31 +233,39 @@ namespace pyRevitLabs.PyRevit {
         // get engine from clone path
         // returns latest with default engineVer value
         // @handled @logs
-        public static PyRevitEngine GetEngine(string clonePath, PyRevitEngineVersion engineVer) {
+        public static PyRevitEngine GetEngine(int revitYear, string clonePath, PyRevitEngineVersion engineVer) {
             logger.Debug("Finding engine \"{0}\" path in \"{1}\"", engineVer, clonePath);
+            var isNetCore = revitYear >= 2025;
             if (engineVer == PyRevitEngineVersion.Default) {
-                var defaultEng = GetDefaultEngine(clonePath);
-                if (defaultEng is null)
-                    throw new PyRevitException("Can not find default engine");
-                return defaultEng;
+                return GetDefaultEngine(isNetCore, clonePath);
             }
-            else {
-                var engines = GetEngines(clonePath).Where(x => x.Version == engineVer);
-                var engineCount = engines.Count();
-                if (engineCount == 0)
-                    throw new PyRevitException($"Can not find engine with specified version \"{engineVer.Version}\" is found");
-                else if (engineCount > 1)
-                    throw new PyRevitException($"More than one engine with specified version \"{engineVer.Version}\" is found");
-
-                return engines.First();
+            try {
+                return GetEngines(clonePath, isNetCore).Single(x => x.Version == engineVer);
+            }
+            catch (InvalidOperationException) {
+                throw new PyRevitException(
+                    $"Can not find engine or more than one engine found with specified version \"{engineVer.Version}\"");
             }
         }
 
-        public static PyRevitEngine GetDefaultEngine(string clonePath) {
-            foreach (var eng in GetEngines(clonePath))
-                if (eng.IsDefault)
-                    return eng;
-            throw new PyRevitException($"Can not find default engine");
+        public static PyRevitEngine GetCPythonEngine(string clonePath, PyRevitEngineVersion engineVer) {
+            logger.Debug("Finding engine \"{0}\" path in \"{1}\"", engineVer, clonePath);
+            try {
+                return GetCPythonEngines(clonePath).Single(x => x.Version == engineVer);
+            }
+            catch (InvalidOperationException) {
+                throw new PyRevitException(
+                    $"Can not find engine or more than one CPython engine found with specified version \"{engineVer.Version}\"");
+            }
+        }
+
+        public static IEnumerable<PyRevitEngine> GetCPythonEngines(string clonePath) {
+            return GetEngines(clonePath).Where(x => !x.Runtime);
+        }
+
+        private static PyRevitEngine GetDefaultEngine(bool isNetCore, string clonePath) {
+            var eng = GetEngines(clonePath, isNetCore).FirstOrDefault(x => x.IsDefault);
+            return eng is null ? throw new PyRevitException("Can not find default engine") : eng;
         }
 
         // get all engines from clone path
@@ -289,18 +275,27 @@ namespace pyRevitLabs.PyRevit {
             if (GetPyRevitFilePath(clonePath) != null) {
                 return GetConfiguredEngines(clonePath);
             }
-            else {
-                logger.Debug("Finding engines in \"{0}\"", clonePath);
-                var enginesDir = FindEnginesDirectory(clonePath);
-                return FindEngines(enginesDir);
+            logger.Debug("Finding engines in \"{0}\"", clonePath);
+            return FindEngines(false, FindEnginesDirectory(PyRevitConsts.NetFxFolder, clonePath))
+                .Union(FindEngines(true, FindEnginesDirectory(PyRevitConsts.NetCoreFolder, clonePath)))
+                .ToList();
+        }
+
+        public static List<PyRevitEngine> GetEngines(string clonePath, bool isNetCore) {
+            if (GetPyRevitFilePath(clonePath) != null) {
+                return GetConfiguredEngines(clonePath).Where(e => e.IsNetCore == isNetCore).ToList();
             }
+            logger.Debug("Finding engines in \"{0}\"", clonePath);
+            var dir = isNetCore ? PyRevitConsts.NetCoreFolder : PyRevitConsts.NetFxFolder;
+            return FindEngines(isNetCore, FindEnginesDirectory(dir, clonePath));
         }
 
         public static PyRevitEngine GetConfiguredEngine(string clonePath, string engineId) {
-            foreach (var eng in GetEngines(clonePath))
-                if (eng.Id.ToLower() == engineId.ToLower())
-                    return eng;
-            throw new PyRevitException($"Can not find engine \"{engineId}\"");
+            var engine = GetEngines(clonePath).FirstOrDefault(eng => eng.Id.ToLower() == engineId.ToLower());
+            if (engine is null) {
+                throw new PyRevitException($"Can not find engine \"{engineId}\"");
+            }
+            return engine;
         }
 
         // extract deployment config from pyRevitfile inside the clone
@@ -317,26 +312,57 @@ namespace pyRevitLabs.PyRevit {
                     foreach (KeyValuePair<string, TomlObject> entry in infoTable)
                         logger.Debug("\"{0}\" : \"{1}\"", entry.Key, entry.Value);
 
-                    engines.Add(
-                        new PyRevitEngine(
-                            id: engineCfg.Key,
-                            engineVer: new PyRevitEngineVersion(infoTable["version"].Get<int>()),
-                            runtime: infoTable.TryGetValue("runtime") != null ? infoTable["runtime"].Get<bool>() : true, // be flexible since its a new feature
-                            enginePath: Path.Combine(clonePath, infoTable["path"].Get<string>()),
-                            assemblyName: infoTable.TryGetValue("assembly") != null? infoTable["assembly"].Get<string>() : PyRevitConsts.LegacyEngineDllName, // be flexible since its a new feature
-                            kernelName: infoTable["kernel"].Get<string>(),
-                            engineDescription: infoTable["description"].Get<string>(),
-                            isDefault: engineCfg.Key.Contains("DEFAULT")
-                            )
-                        );
+                    string kernel = infoTable["kernel"].Get<string>();
+                    if (kernel.Equals("cpython", StringComparison.CurrentCultureIgnoreCase)) {
+                        var cenginesDir = Path.Combine(
+                            clonePath,
+                            PyRevitConsts.BinDirName,
+                            PyRevitConsts.BinCEnginesDirName);
+                        AddEngine(engines, engineCfg, infoTable, cenginesDir, false);
+                    }
+                    else {
+                        string enginesDir = Path.Combine(
+                            clonePath,
+                            PyRevitConsts.BinDirName,
+                            PyRevitConsts.NetFxFolder,
+                            PyRevitConsts.BinEnginesDirName);
+                        AddEngine(engines, engineCfg, infoTable, enginesDir, false);
+
+                        enginesDir = Path.Combine(
+                            clonePath,
+                            PyRevitConsts.BinDirName,
+                            PyRevitConsts.NetCoreFolder,
+                            PyRevitConsts.BinEnginesDirName);
+                        AddEngine(engines, engineCfg, infoTable, enginesDir, true);
+                    }
                 }
             }
             catch (Exception ex) {
                 logger.Debug(string.Format("Error parsing clone \"{0}\" engines configs from \"{1}\" | {2}",
-                                           clonePath, prFile, ex.Message));
+                    clonePath, prFile, ex.Message));
             }
 
             return engines;
+        }
+
+        private static void AddEngine(List<PyRevitEngine> engines, KeyValuePair<string, TomlObject> engineCfg, TomlTable infoTable, string enginesDir, bool netcore) {
+            engines.Add(
+                new PyRevitEngine(
+                    id: engineCfg.Key,
+                    engineVer: new PyRevitEngineVersion(infoTable["version"].Get<int>()),
+                    runtime: infoTable.TryGetValue("runtime") != null
+                        ? infoTable["runtime"].Get<bool>()
+                        : true, // be flexible since its a new feature
+                    enginePath: Path.Combine(enginesDir, infoTable["path"].Get<string>()),
+                    assemblyName: infoTable.TryGetValue("assembly") != null
+                        ? infoTable["assembly"].Get<string>()
+                        : PyRevitConsts.LegacyEngineDllName, // be flexible since its a new feature
+                    kernelName: infoTable["kernel"].Get<string>(),
+                    engineDescription: infoTable["description"].Get<string>(),
+                    isDefault: engineCfg.Key.Contains("DEFAULT"),
+                    isNetCore: netcore
+                )
+            );
         }
 
         // extract deployment config from pyRevitfile inside the clone
@@ -351,13 +377,13 @@ namespace pyRevitLabs.PyRevit {
                     logger.Debug("\"{0}\" : \"{1}\"", entry.Key, entry.Value);
                     deps.Add(
                         new PyRevitDeployment(entry.Key,
-                                              new List<string>(((TomlArray)entry.Value).To<string>()))
-                        );
+                            new List<string>(((TomlArray)entry.Value).To<string>()))
+                    );
                 }
             }
             catch (Exception ex) {
                 logger.Debug(string.Format("Error parsing clone \"{0}\" deployment configs at \"{1}\" | {2}",
-                                           clonePath, prFile, ex.Message));
+                    clonePath, prFile, ex.Message));
             }
 
             return deps;
@@ -376,15 +402,70 @@ namespace pyRevitLabs.PyRevit {
             return GetConfiguredDeployments(clonePath).Count > 0;
         }
 
-        // get pyrevit version from deployed clone
-        // @handled @logs
+        /// <summary>
+        /// Gets the version of the build a deployed clone would actually run.
+        /// </summary>
+        /// <remarks>
+        /// The clone's built assemblies are authoritative: a clone whose <c>bin/</c> came from a
+        /// release image or from CI artifacts ships a source tree stamped with a different build
+        /// number, and reporting that would misidentify the binaries the clone runs. The version
+        /// file stays as the fallback for clones that were never built.
+        /// <para>
+        /// A clone serves Revit years from both the <c>netfx</c> and the <c>netcore</c> tree at
+        /// once, so this year-agnostic form has no single host to answer for. Both trees are
+        /// stamped from the single <c>&lt;Version&gt;</c> property in
+        /// <c>dev/Directory.Build.props</c> by one build pipeline pass and therefore agree; the
+        /// order below only decides the answer for a hand-assembled <c>bin/</c>, which no build
+        /// produces. Callers that do know the host framework must use
+        /// <see cref="GetDeployedVersion(string, bool?)"/>, and the surfaces that must identify
+        /// one specific host read the Runtime assembly loaded for that host instead.
+        /// </para>
+        /// </remarks>
+        /// <param name="clonePath">Root of the clone to report on.</param>
+        /// <returns>
+        /// Build version of the clone's assemblies, else the version file content, else
+        /// "Unknown".
+        /// </returns>
         public static string GetDeployedVersion(string clonePath) {
+            return GetDeployedVersion(clonePath, null);
+        }
+
+        /// <summary>
+        /// Gets the version of the build a deployed clone would actually run on one framework.
+        /// </summary>
+        /// <param name="clonePath">Root of the clone to report on.</param>
+        /// <param name="isNetCore">
+        /// Framework the reporting host runs on, or null when it is not known and any framework
+        /// will do.
+        /// </param>
+        /// <returns>
+        /// Build version of the clone's assemblies for that framework, else the version file
+        /// content, else "Unknown".
+        /// </returns>
+        public static string GetDeployedVersion(string clonePath, bool? isNetCore) {
             VerifyCloneValidity(clonePath);
+
+            foreach (var runtimeAssembly in GetBuiltRuntimeAssemblyPaths(clonePath, isNetCore)) {
+                var buildVersion = PyRevitBuildVersion.FromAssemblyFile(runtimeAssembly);
+                if (!string.IsNullOrEmpty(buildVersion))
+                    return buildVersion;
+            }
+
             var vesionFile = GetPyRevitVersionFilePath(clonePath);
             if (CommonUtils.VerifyFile(vesionFile))
-                return File.ReadAllText(vesionFile);
+                return File.ReadAllText(vesionFile).Trim();
             else
                 return "Unknown";
+        }
+
+        private static IEnumerable<string> GetBuiltRuntimeAssemblyPaths(string clonePath, bool? isNetCore) {
+            IEnumerable<string> frameworkFolders = isNetCore.HasValue
+                ? new[] { isNetCore.Value ? PyRevitConsts.NetCoreFolder : PyRevitConsts.NetFxFolder }
+                : new[] { PyRevitConsts.NetCoreFolder, PyRevitConsts.NetFxFolder };
+
+            foreach (var frameworkFolder in frameworkFolders)
+                yield return Path.Combine(
+                    clonePath, PyRevitConsts.BinDirName, frameworkFolder, "pyRevitLabs.PyRevit.dll");
         }
 
         // get branch from deployed clone
@@ -492,37 +573,20 @@ namespace pyRevitLabs.PyRevit {
 
                 var args = new PyRevitCloneFromImageArgs {
                     Url = contents[0] == string.Empty ? PyRevitLabsConsts.OriginalRepoGitPath : contents[0],
-                    BranchName = contents[1] == string.Empty ? PyRevitLabsConsts.TragetBranch : contents[1],
+                    BranchName = contents[1] == string.Empty ? PyRevitLabsConsts.TargetBranch : contents[1],
                     DeploymentName = contents[2] == string.Empty ? null : contents[2]
                 };
                 logger.Debug(args);
-                
+
                 return args;
             }
             catch (Exception ex) {
                 throw new PyRevitException(string.Format("Error reading deployment arguments from \"{0}\" | {1}",
-                                                         clonePath, ex.Message));
+                    clonePath, ex.Message));
             }
         }
 
-        // find valid clone directory downstream
-        private static string FindValidClonePathBelow(string startingPath) {
-            logger.Debug("Searching for valid clones below: {0}", startingPath);
-            if (IsCloneValid(startingPath)) {
-                logger.Debug("Valid clone found at: {0}", startingPath);
-                return startingPath;
-            }
-            else
-                foreach(var subFolder in Directory.GetDirectories(startingPath)) {
-                    var clonePath = FindValidClonePathBelow(subFolder);
-                    if (clonePath != null)
-                        return clonePath;
-                }
-
-            return null;
-        }
-
-        // find valid clone directory downstream
+        // find valid clone directory upstream
         private static string FindValidClonePathAbove(string startingPath) {
             logger.Debug("Searching for valid clones above: {0}", startingPath);
             string testPath = startingPath;
@@ -536,44 +600,9 @@ namespace pyRevitLabs.PyRevit {
             return testPath;
         }
 
-        // find engine path with given version
-        // @handled @logs
-        private static PyRevitEngine FindEngine(string enginesDir, int engineVer = 000) {
-            // engines are stored in directory named XXX based on engine version (e.g. 2711)
-            // return latest if zero
-            if (engineVer == 000) {
-                PyRevitEngine latestEngine = null;
-
-                // FindEngines will throw an error if engine directory is missing
-                foreach (var engine in FindEngines(enginesDir)) {
-                    if (engine.Version > engineVer)
-                        latestEngine = engine;
-                }
-
-                if (latestEngine != null && latestEngine.Version != engineVer) {
-                    logger.Debug("Latest engine path \"{0}\"", latestEngine.Path ?? "NULL");
-                    return latestEngine;
-                }
-                else
-                    throw new PyRevitException(
-                        string.Format("Error determining latest engine from \"{0}\"", enginesDir)
-                        );
-            }
-            else {
-                foreach (var engine in FindEngines(enginesDir)) {
-                    if (engine.Version == engineVer) {
-                        logger.Debug("Engine path \"{0}\"", engine.Path ?? "NULL");
-                        return engine;
-                    }
-                }
-            }
-
-            throw new PyRevitException(string.Format("Engine \"{0}\" is not available at \"{1}\"", engineVer, enginesDir));
-        }
-
         // find all engines under a given engine path
         // @handled @logs
-        private static List<PyRevitEngine> FindEngines(string enginesDir) {
+        private static List<PyRevitEngine> FindEngines(bool isNetCore, string enginesDir) {
             // engines are stored in directory named XXX based on engine version (e.g. 2711)
             var engines = new List<PyRevitEngine>();
             var engineFinder = new Regex(@"\d\d\d");
@@ -598,7 +627,8 @@ namespace pyRevitLabs.PyRevit {
                                 id: engineDirName,
                                 engineVer: (PyRevitEngineVersion)engineVer,
                                 runtime: runtime,
-                                enginePath: engineDir)
+                                enginePath: engineDir,
+                                isNetCore: isNetCore)
                         );
                     }
                 }
@@ -611,17 +641,18 @@ namespace pyRevitLabs.PyRevit {
 
         // find engine path based on repo directory configs
         // @handled @logs
-        private static string FindEnginesDirectory(string clonePath) {
+        private static string FindEnginesDirectory(string netFolder, string clonePath) {
             // determine repo version based on directory availability
             string enginesDir = Path.Combine(clonePath,
-                                             PyRevitConsts.BinDirName,
-                                             PyRevitConsts.BinEnginesDirName);
+                PyRevitConsts.BinDirName,
+                netFolder,
+                PyRevitConsts.BinEnginesDirName);
             if (!CommonUtils.VerifyPath(enginesDir)) {
                 enginesDir = Path.Combine(clonePath,
-                                          PyRevitConsts.LibDirName,
-                                          PyRevitConsts.ModuleDirName,
-                                          PyRevitConsts.ModuleLoaderDirName,
-                                          PyRevitConsts.ModuleLegacyAddinDirName);
+                    PyRevitConsts.LibDirName,
+                    PyRevitConsts.ModuleDirName,
+                    PyRevitConsts.ModuleLoaderDirName,
+                    PyRevitConsts.ModuleLegacyAddinDirName);
                 if (!CommonUtils.VerifyPath(enginesDir))
                     throw new pyRevitInvalidGitCloneException(clonePath);
             }

@@ -1,4 +1,4 @@
-"""REPL Console for Inspecting Stack
+""" REPL Console for Inspecting Stack
 
 >>> from rpw.ui.forms import Console
 >>> Console()
@@ -39,7 +39,6 @@ import traceback
 from rpw.utils.rlcompleter import Completer
 from rpw.ui.forms.resources import Window
 from rpw.ui.forms.resources import *
-
 # logger.verbose(False)
 
 
@@ -77,9 +76,9 @@ class Console(Window):
     #     Grid.Column="1" Grid.Row="1" VerticalAlignment="Bottom"
     #     Click="terminate"></Button>
 
-    CARET = ">>> "
+    CARET = '>>> '
 
-    def __init__(self, stack_level=1, stack_info=True, context=None, msg=""):
+    def __init__(self, stack_level=1, stack_info=True, context=None, msg=''):
         """
         Args:
             stack_level (int): Default is 1. 0 Is the Console stack, 1 is the
@@ -95,7 +94,7 @@ class Console(Window):
 
         # History Helper
         tempdir = tempfile.gettempdir()
-        filename = "rpw-history"
+        filename = 'rpw-history'
         self.history_file = os.path.join(tempdir, filename)
 
         self.stack_locals = {}
@@ -114,7 +113,7 @@ class Console(Window):
             self.stack_locals.update(stack_frame.f_locals)
             self.stack_globals.update(stack_frame.f_globals)
             # Debug Console
-            self.stack_globals.update({"stack": inspect.stack()})
+            self.stack_globals.update({'stack': inspect.stack()})
 
             stack_code = stack_frame.f_code
             stack_filename = os.path.basename(stack_code.co_filename)
@@ -125,7 +124,7 @@ class Console(Window):
 
         # Form Setup
         self.ui = wpf.LoadComponent(self, StringReader(Console.LAYOUT))
-        self.ui.Title = "RevitPythonWrapper Console"
+        self.ui.Title = 'RevitPythonWrapper Console'
         self.PreviewKeyDown += self.KeyPressPreview
         self.KeyUp += self.OnKeyUpHandler
         self.is_loaded = False
@@ -133,11 +132,10 @@ class Console(Window):
         # Form Init
         self.ui.tbox.Focus()
         if not context and stack_info:
-            self.write_line(
-                "Caller: {} [ Line:{}] | File: {}".format(
-                    stack_caller, stack_lineno, stack_filename
-                )
-            )
+            self.write_line('Caller: {} [ Line:{}] | File: {}'.format(
+                                                              stack_caller,
+                                                              stack_lineno,
+                                                              stack_filename))
         elif msg:
             self.write_line(msg)
         else:
@@ -152,7 +150,7 @@ class Console(Window):
         self.ShowDialog()
 
     def force_quit(self, sender, e):
-        raise SystemExit("Force Quit")
+        raise SystemExit('Force Quit')
 
     def _update_completer(self):
         # Updates Completer. Used at start, and after each exec loop
@@ -162,10 +160,10 @@ class Console(Window):
         self.completer = Completer(context)
 
     def get_line(self, index):
-        line = self.tbox.GetLineText(index).replace("\r\n", "")
+        line = self.tbox.GetLineText(index).replace('\r\n', '')
         if line.startswith(Console.CARET):
-            line = line[len(Console.CARET) :]
-        logger.debug("Get Line: {}".format(line))
+            line = line[len(Console.CARET):]
+        logger.debug('Get Line: {}'.format(line))
         return line
 
     def get_last_line(self):
@@ -173,7 +171,7 @@ class Console(Window):
             last_line = self.get_lines()[-1]
         except IndexError:
             last_line = self.get_line(0)
-        logger.debug("Last Line: {}".format(last_line))
+        logger.debug('Last Line: {}'.format(last_line))
         return last_line
 
     def get_last_entered_line(self):
@@ -181,7 +179,7 @@ class Console(Window):
             last_line = self.get_lines()[-2]
         except IndexError:
             last_line = self.get_line(0)
-        logger.debug("Last Line: {}".format(last_line))
+        logger.debug('Last Line: {}'.format(last_line))
         return last_line
 
     def get_lines(self):
@@ -190,7 +188,7 @@ class Console(Window):
         for index in range(0, last_line_index):
             line = self.get_line(index)
             lines.append(line)
-        logger.debug("Lines: {}".format(lines))
+        logger.debug('Lines: {}'.format(lines))
         return lines
 
     def OnKeyUpHandler(self, sender, args):
@@ -199,7 +197,7 @@ class Console(Window):
             return
         if args.Key == Key.Enter:
             entered_line = self.get_last_entered_line()
-            if entered_line == "":
+            if entered_line == '':
                 self.write_line(None)
                 return
             output = self.evaluate(entered_line)
@@ -209,11 +207,11 @@ class Console(Window):
             self.tbox.ScrollToEnd()
 
     def format_exception(self):
-        """Formats Last Exception"""
+        """ Formats Last Exception"""
         exc_type, exc_value, exc_traceback = sys.exc_info()
         tb = traceback.format_exception(exc_type, exc_value, exc_traceback)
         last_exception = tb[-1]
-        output = "Traceback:\n" + last_exception[:-1]
+        output = 'Traceback:\n' + last_exception[:-1]
         return output
 
     def evaluate(self, line):
@@ -274,21 +272,21 @@ class Console(Window):
             self.tbox.CaretIndex = len(self.tbox.Text)
 
     def autocomplete(self):
-        text = self.tbox.Text[self.last_caret_end_index : self.tbox.CaretIndex]
-        logger.debug("Text: {}".format(text))
+        text = self.tbox.Text[self.last_caret_end_index:self.tbox.CaretIndex]
+        logger.debug('Text: {}'.format(text))
 
         # Create Dictionary to Track iteration over suggestion
         index = self.ac_options[text]
         suggestion = self.completer.complete(text, index)
 
-        logger.debug("ac_options: {}".format(self.ac_options))
-        logger.debug("Sug: {}".format(suggestion))
+        logger.debug('ac_options: {}'.format(self.ac_options))
+        logger.debug('Sug: {}'.format(suggestion))
 
         if not suggestion:
             self.ac_options[text] = 0
         else:
             self.ac_options[text] += 1
-            if suggestion.endswith("("):
+            if suggestion.endswith('('):
                 suggestion = suggestion[:-1]
 
         if suggestion is not None:
@@ -297,7 +295,7 @@ class Console(Window):
             self.tbox.CaretIndex = caret_index
 
     def write(self, text):
-        """Make Console usable as File Object"""
+        """ Make Console usable as File Object """
         self.write_line(line=text)
 
     def write_line(self, line=None):
@@ -311,7 +309,7 @@ class Console(Window):
     def write_text(self, line):
         # Used by Autocomplete and History
         # Adds text to line, including Caret
-        self.tbox.Text = self.tbox.Text[0 : self.last_caret_start_index]
+        self.tbox.Text = self.tbox.Text[0:self.last_caret_start_index]
         self.tbox.AppendText(Console.CARET)
         self.tbox.AppendText(line)
         self.ui.tbox.CaretIndex = len(self.ui.tbox.Text)
@@ -319,8 +317,8 @@ class Console(Window):
     def get_all_history(self):
         # TODO: Add clean up when history > X
         with open(self.history_file) as fp:
-            lines = fp.read().split("\n")
-            return [line for line in lines if line != ""]
+            lines = fp.read().split('\n')
+            return [line for line in lines if line != '']
 
     def history_up(self):
         self.history_index += 1
@@ -335,13 +333,13 @@ class Console(Window):
             self.write_text(line)
 
     def append_history(self, line):
-        logger.debug("Adding Line to History:" + repr(line))
-        with open(self.history_file, "a") as fp:
-            fp.write(line + "\n")
+        logger.debug('Adding Line to History:' + repr(line))
+        with open(self.history_file, 'a') as fp:
+            fp.write(line + '\n')
 
     def history_iter(self):
         lines = self.get_all_history()
-        logger.debug("Lines: {}".format(lines))
+        logger.debug('Lines: {}'.format(lines))
         try:
             line = lines[::-1][self.history_index - 1]
         # Wrap around lines to loop and up down infinetly.
@@ -354,15 +352,13 @@ class Console(Window):
         return line
 
     def __repr__(self):
-        "<rpw:Console stack_level={}>".format(self.stack_level)
+        '<rpw:Console stack_level={}>'.format(self.stack_level)
 
 
-if __name__ == "__main__":
-
+if __name__ == '__main__':
     def test():
         x = 1
         # Console()
         Console(context=locals())
-
     test()
     z = 2

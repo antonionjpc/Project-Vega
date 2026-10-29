@@ -1,8 +1,8 @@
 title:
-  en: |-
+  en_us: |-
     Set Legend Component to Front orientation
 tooltip: 
-  en: |-
+  en_us: |-
     Legend Component Front view.
     Note: Not all legend components support all view orientations.
 author: Jean-Marc Couffin

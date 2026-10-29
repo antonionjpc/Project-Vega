@@ -1,4 +1,4 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using pyRevitLabs.UnitTests;
 
 namespace pyRevitLabs.UnitTests.pyRevit {
     [TestClass()]
-    public class PyRevitTests: TemplateUnitTest {
+    public class PyRevitTests : TemplateUnitTest {
         public override string TempPath =>
             Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
@@ -23,7 +23,7 @@ namespace pyRevitLabs.UnitTests.pyRevit {
 
         [TestMethod()]
         public void DeployFromImage_Full_Test() {
-            var testCloneBranch = PyRevitLabsConsts.TragetBranch;
+            var testCloneBranch = PyRevitLabsConsts.TargetBranch;
 
             PyRevitClones.DeployFromImage(
                 cloneName: testCloneName,
@@ -42,7 +42,7 @@ namespace pyRevitLabs.UnitTests.pyRevit {
         [TestMethod()]
         public void DeployFromImage_WithOptions_Test() {
             var testCloneDeployment = "core";
-            var testCloneBranch = PyRevitLabsConsts.TragetBranch;
+            var testCloneBranch = PyRevitLabsConsts.TargetBranch;
 
             PyRevitClones.DeployFromImage(
                 cloneName: testCloneName,
@@ -61,7 +61,7 @@ namespace pyRevitLabs.UnitTests.pyRevit {
 
         [TestMethod()]
         public void DeployFromRepo_Full_Test() {
-            var testCloneBranch = PyRevitLabsConsts.TragetBranch;
+            var testCloneBranch = PyRevitLabsConsts.TargetBranch;
 
             PyRevitClones.DeployFromRepo(
                 cloneName: testCloneName,
@@ -80,7 +80,7 @@ namespace pyRevitLabs.UnitTests.pyRevit {
 
         [TestMethod()]
         public void DeployFromRepo_Develop_Test() {
-            var testCloneBranch = PyRevitLabsConsts.TragetBranch;
+            var testCloneBranch = PyRevitLabsConsts.TargetBranch;
 
             PyRevitClones.DeployFromRepo(
                 cloneName: testCloneName,
@@ -100,7 +100,7 @@ namespace pyRevitLabs.UnitTests.pyRevit {
         [TestMethod()]
         public void DeployFromRepo_Deployment_Test() {
             var testCloneDeployment = "core";
-            var testCloneBranch = PyRevitLabsConsts.TragetBranch;
+            var testCloneBranch = PyRevitLabsConsts.TargetBranch;
 
             try {
                 PyRevitClones.DeployFromRepo(
@@ -114,6 +114,13 @@ namespace pyRevitLabs.UnitTests.pyRevit {
             catch (Exception ex) {
                 Assert.Fail(ex.Message);
             }
+        }
+
+        [TestMethod()]
+        public void HostFileURL_UsesDevelopBranch_Test() {
+            var url = RevitProductData.HostFileURL;
+            Assert.IsTrue(url.Contains("develop"), "HostFileURL should use develop branch. URL: " + url);
+            Assert.IsTrue(url.Contains("release/pyrevit-hosts.json"), "HostFileURL should point to release/pyrevit-hosts.json. URL: " + url);
         }
     }
 }

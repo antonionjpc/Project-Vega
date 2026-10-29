@@ -48,7 +48,7 @@ def parse_options(args=None, values=None):
         dest="safe",
         default=False,
         metavar="SAFE_MODE",
-        help="Deprecated! 'replace', 'remove' or 'escape' HTML " "tags in input",
+        help="Deprecated! 'replace', 'remove' or 'escape' HTML tags in input",
     )
     parser.add_option(
         "-o",

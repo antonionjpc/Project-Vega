@@ -206,7 +206,6 @@ class HtmlBlockPreprocessor(Preprocessor):
 
             if not in_tag:
                 if block.startswith("<") and len(block.strip()) > 1:
-
                     if block[1:4] == "!--":
                         # is a comment block
                         left_tag, left_index, attrs = "--", 2, {}

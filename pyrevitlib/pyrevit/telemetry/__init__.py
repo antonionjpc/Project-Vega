@@ -38,7 +38,6 @@ from pyrevit.labs import PyRevit
 
 from pyrevit.telemetry import events as telemetry_events
 
-
 # templates for telemetry file naming
 FILE_LOG_EXT = "json"
 FILE_LOG_FILENAME_TEMPLATE = "{}_{}_telemetry.{}"
@@ -80,33 +79,58 @@ def get_telemetry_include_hooks():
 
 
 def set_telemetry_state(state):
-    envvars.set_pyrevit_env_var(envvars.TELEMETRYSTATE_ENVVAR, state)
+    """Set the telemetry on/off state.
+
+    Coerces state to bool: the runtime unboxes this env value straight to a
+    CLR bool, which throws on None, and an unset config option reads as None.
+    """
+    envvars.set_pyrevit_env_var(envvars.TELEMETRYSTATE_ENVVAR, bool(state))
     user_config.telemetry_status = state
 
 
 def set_telemetry_utc_timestamp(state):
-    envvars.set_pyrevit_env_var(envvars.TELEMETRYUTCTIMESTAMPS_ENVVAR, state)
+    envvars.set_pyrevit_env_var(envvars.TELEMETRYUTCTIMESTAMPS_ENVVAR, bool(state))
     user_config.telemetry_utc_timestamp = state
 
 
-def set_telemetry_file_dir(file_dir):
+def set_telemetry_file_dir(file_dir, persist=True):
+    """Set telemetry file directory in env, optionally persisting to config.
+
+    Args:
+        file_dir (str): directory path to write telemetry files into
+        persist (bool): if True (default), write the value back to
+            user_config and trigger a save. Pass False from setup_telemetry
+            to avoid the redundant round-trip read-write cycle that
+            previously fed the escape-doubling bug.
+    """
     if not file_dir or not op.isdir(file_dir):
         disable_telemetry_to_file()
     envvars.set_pyrevit_env_var(envvars.TELEMETRYDIR_ENVVAR, file_dir)
-    user_config.telemetry_file_dir = file_dir
+    if persist:
+        user_config.telemetry_file_dir = file_dir
 
 
 def set_telemetry_file_path(file_path):
     envvars.set_pyrevit_env_var(envvars.TELEMETRYFILE_ENVVAR, file_path)
 
 
-def set_telemetry_server_url(server_url):
+def set_telemetry_server_url(server_url, persist=True):
+    """Set telemetry server URL in env, optionally persisting to config.
+
+    Args:
+        server_url (str): telemetry server URL
+        persist (bool): if True (default), write the value back to
+            user_config and trigger a save. Pass False from setup_telemetry
+            to avoid the redundant round-trip read-write cycle that
+            previously fed the escape-doubling bug.
+    """
     envvars.set_pyrevit_env_var(envvars.TELEMETRYSERVER_ENVVAR, server_url)
-    user_config.telemetry_server_url = server_url
+    if persist:
+        user_config.telemetry_server_url = server_url
 
 
 def set_telemetry_include_hooks(state):
-    envvars.set_pyrevit_env_var(envvars.TELEMETRYINCLUDEHOOKS_ENVVAR, state)
+    envvars.set_pyrevit_env_var(envvars.TELEMETRYINCLUDEHOOKS_ENVVAR, bool(state))
     user_config.telemetry_include_hooks = state
 
 
@@ -127,7 +151,7 @@ def get_apptelemetry_state():
 
 
 def set_apptelemetry_state(state):
-    envvars.set_pyrevit_env_var(envvars.APPTELEMETRYSTATE_ENVVAR, state)
+    envvars.set_pyrevit_env_var(envvars.APPTELEMETRYSTATE_ENVVAR, bool(state))
     user_config.apptelemetry_status = state
 
 
@@ -151,9 +175,19 @@ def get_apptelemetry_event_flags():
     return coreutils.hex2int_long(flags_hex)
 
 
-def set_apptelemetry_server_url(server_url):
+def set_apptelemetry_server_url(server_url, persist=True):
+    """Set app telemetry server URL in env, optionally persisting to config.
+
+    Args:
+        server_url (str): app telemetry server URL
+        persist (bool): if True (default), write the value back to
+            user_config and trigger a save. Pass False from setup_telemetry
+            to avoid the redundant round-trip read-write cycle that
+            previously fed the escape-doubling bug.
+    """
     envvars.set_pyrevit_env_var(envvars.APPTELEMETRYSERVER_ENVVAR, server_url)
-    user_config.apptelemetry_server_url = server_url
+    if persist:
+        user_config.apptelemetry_server_url = server_url
 
 
 def set_apptelemetry_event_flags(event_flags):
@@ -215,7 +249,12 @@ def get_status():
 
 
 def setup_telemetry(session_id=None):
-    """Sets up the telemetry default config and environment values."""
+    """Sets up the telemetry default config and environment values.
+
+    The setters here are called with persist=False: this is a startup-time
+    push from user_config to env, not a value change, so it must not write
+    back to the config.
+    """
     # make sure session id is availabe
     if not session_id:
         session_id = sessioninfo.get_session_uuid()
@@ -232,7 +271,7 @@ def setup_telemetry(session_id=None):
     # read or setup default values for file telemetry
     # default file path and name for telemetry
     telemetry_file_dir = user_config.telemetry_file_dir
-    set_telemetry_file_dir(telemetry_file_dir)
+    set_telemetry_file_dir(telemetry_file_dir, persist=False)
 
     # check file telemetry config and setup destination
     if not telemetry_file_dir or coreutils.is_blank(telemetry_file_dir):
@@ -252,16 +291,16 @@ def setup_telemetry(session_id=None):
                 _setup_default_logfile(telemetry_fullfilepath)
             except Exception as write_err:
                 mlogger.error(
-                    "Telemetry is active but log file location "
-                    "is not accessible. | %s",
+                    "Telemetry is active but log file location is not accessible. | %s",
                     write_err,
                 )
                 disable_telemetry_to_file()
         else:
-            # if not, show error and disable telemetry
+            # if not, show error and disable file telemetry
             mlogger.error(
-                "Provided telemetry address does not exits or is "
-                "not a directory. Telemetry disabled."
+                'Provided telemetry address "%s" does not exits or '
+                "is not a directory. File telemetry disabled.",
+                telemetry_file_dir,
             )
             disable_telemetry_to_file()
 
@@ -274,7 +313,8 @@ def setup_telemetry(session_id=None):
         disable_telemetry_to_server()
     else:
         # if config exists, setup server logging
-        set_telemetry_server_url(telemetry_server_url)
+        # persist=False: pure startup-time push from user_config to env.
+        set_telemetry_server_url(telemetry_server_url, persist=False)
 
     # set telemetry script types
     set_telemetry_include_hooks(user_config.telemetry_include_hooks)
@@ -293,7 +333,8 @@ def setup_telemetry(session_id=None):
         disable_apptelemetry_to_server()
     else:
         # if config exists, setup server logging
-        set_apptelemetry_server_url(apptelemetry_server_url)
+        # persist=False: pure startup-time push from user_config to env.
+        set_apptelemetry_server_url(apptelemetry_server_url, persist=False)
 
     # setup events
     new_telemetry_handler = EventTelemetry(session_id, HOST_APP.username)

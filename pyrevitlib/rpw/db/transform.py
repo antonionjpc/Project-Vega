@@ -1,10 +1,9 @@
-"""Transform Wrappers"""
+""" Transform Wrappers """
 
 import math
 import rpw
 from rpw import DB
 from rpw.base import BaseObjectWrapper
-
 
 class Transform(BaseObjectWrapper):
     """
@@ -18,7 +17,7 @@ class Transform(BaseObjectWrapper):
 
     @classmethod
     def rotate_vector(cls, vector, rotation, center=None, axis=None, radians=False):
-        """Rotate a Vector or point
+        """ Rotate a Vector or point
 
         Usage:
         >>> from rpw import db
@@ -33,24 +32,25 @@ class Transform(BaseObjectWrapper):
 
         Returns:
             ``point-like``: Rotate Vector
-        """
+            """
         XYZ = rpw.db.XYZ
         vector = XYZ(vector)
         if radians:
             angle_rad = rotation
         else:
             angle_rad = math.radians(rotation)
-        axis = XYZ(DB.XYZ(0, 0, 1)) if not axis else XYZ(axis)
-        center = XYZ(DB.XYZ(0, 0, 0)) if not center else XYZ(center)
+        axis =  XYZ(DB.XYZ(0,0,1)) if not axis else XYZ(axis)
+        center =  XYZ(DB.XYZ(0,0,0)) if not center else XYZ(center)
         transform = cls._revit_object_class.CreateRotationAtPoint(
-            axis.unwrap(), angle_rad, center.unwrap()
-        )
+                                                        axis.unwrap(),
+                                                        angle_rad,
+                                                        center.unwrap())
 
         return XYZ(transform.OfVector(vector.unwrap()))
 
     @classmethod
     def move(cls, vector, object):
-        """Rotate a Vector by Degrees"""
+        """ Rotate a Vector by Degrees """
 
         raise NotImplemented
         # vector = XYZ(vector)

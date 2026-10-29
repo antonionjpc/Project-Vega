@@ -4,7 +4,6 @@ from rpw.exceptions import RpwCoerceError
 from rpw.db.transform import Transform
 from collections import OrderedDict
 
-
 class XYZ(BaseObjectWrapper):
     """
     `DB.XYZ` Wrapper
@@ -48,9 +47,7 @@ class XYZ(BaseObjectWrapper):
         elif len(point_reference) == 2:
             xyz = DB.XYZ(point_reference[0], point_reference[1], 0)
         # XYZ([0,0,0]) or # XYZ([0,0])
-        elif len(point_reference) == 1 and isinstance(
-            point_reference[0], (tuple, list)
-        ):
+        elif len(point_reference) == 1 and isinstance(point_reference[0], (tuple, list)):
             # Assumes one arg, tuple
             xyz = XYZ(*point_reference[0])
             xyz = DB.XYZ(*xyz.as_tuple)
@@ -62,7 +59,7 @@ class XYZ(BaseObjectWrapper):
             # Assumes one arg, DB.XYZ
             xyz = point_reference[0].unwrap()
         else:
-            raise RpwCoerceError(point_reference, "point-like object")
+            raise RpwCoerceError(point_reference, 'point-like object')
         super(XYZ, self).__init__(xyz)
 
     @property
@@ -93,7 +90,7 @@ class XYZ(BaseObjectWrapper):
         self._revit_object = DB.XYZ(self.x, self.y, value)
 
     def at_z(self, z, wrapped=True):
-        """Returns a new point at the passed Z value
+        """ Returns a new point at the passed Z value
 
         Args:
             z(float): Elevation of new Points
@@ -123,31 +120,32 @@ class XYZ(BaseObjectWrapper):
             (dict): dict with float of XYZ values
 
         """
-        return OrderedDict([("x", self.x), ("y", self.y), ("z", self.z)])
+        return OrderedDict([('x', self.x), ('y', self.y), ('z', self.z)])
 
     def rotate(self, rotation, axis=None, radians=False):
-        rotated_xyz = Transform.rotate_vector(
-            self.unwrap(), rotation, center=None, axis=axis, radians=radians
-        )
+        rotated_xyz = Transform.rotate_vector(self.unwrap(),
+                                              rotation,
+                                              center=None,
+                                              axis=axis,
+                                              radians=radians)
         return rotated_xyz
 
     def __mul__(self, value):
-        """Multiplication Method"""
+        """ Multiplication Method """
         return XYZ(self.unwrap() * value)
 
     def __add__(self, point):
-        """Addition Method"""
+        """ Addition Method """
         return XYZ(self.unwrap() + XYZ(point).unwrap())
 
     def __sub__(self, point):
-        """Subtraction Method"""
+        """ Subtraction Method """
         return XYZ(self.unwrap() - XYZ(point).unwrap())
 
     def __eq__(self, other):
-        """Equality Method"""
+        """ Equality Method """
         return self._revit_object.IsAlmostEqualTo(XYZ(other).unwrap())
 
     def __repr__(self):
-        return super(XYZ, self).__repr__(
-            data=self.as_dict, to_string="Autodesk.Revit.DB.XYZ"
-        )
+        return super(XYZ, self).__repr__(data=self.as_dict,
+                                         to_string='Autodesk.Revit.DB.XYZ')

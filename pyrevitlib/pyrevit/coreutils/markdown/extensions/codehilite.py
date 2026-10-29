@@ -253,15 +253,15 @@ class CodeHiliteExtension(Extension):
             "guess_lang": [True, "Automatic language detection - Default: True"],
             "css_class": [
                 "codehilite",
-                "Set class name for wrapper <div> - " "Default: codehilite",
+                "Set class name for wrapper <div> - Default: codehilite",
             ],
             "pygments_style": [
                 "default",
-                "Pygments HTML Formatter Style " "(Colorscheme) - Default: default",
+                "Pygments HTML Formatter Style (Colorscheme) - Default: default",
             ],
             "noclasses": [
                 False,
-                "Use inline styles instead of CSS classes - " "Default false",
+                "Use inline styles instead of CSS classes - Default false",
             ],
             "use_pygments": [
                 True,

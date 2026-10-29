@@ -1,12 +1,11 @@
-"""Ready to use FlexForms. Replaces old forms"""  #
+""" Ready to use FlexForms. Replaces old forms """  #
 
 import sys
 
 from rpw.ui.forms.flexform import FlexForm, Label, ComboBox, TextBox, Button
 
-
 def SelectFromList(title, options, description=None, sort=True, exit_on_close=True):
-    """Simple FlexForm wrapped function with ComboBox and button
+    """ Simple FlexForm wrapped function with ComboBox and button
 
     Args:
         title (str): Title of form
@@ -31,18 +30,18 @@ def SelectFromList(title, options, description=None, sort=True, exit_on_close=Tr
     components = []
     if description:
         components.append(Label(description))
-    components.append(ComboBox("combobox", options, sort=sort))
-    components.append(Button("Select"))
+    components.append(ComboBox('combobox', options, sort=sort))
+    components.append(Button('Select'))
     form = FlexForm(title, components)
     ok = form.show()
     if ok:
-        return form.values["combobox"]
+        return form.values['combobox']
     if exit_on_close:
         sys.exit()
 
 
 def TextInput(title, default=None, description=None, sort=True, exit_on_close=True):
-    """Simple FlexForm wrapped function with TextBox and button
+    """ Simple FlexForm wrapped function with TextBox and button
 
     Args:
         title (str): Title of form
@@ -61,30 +60,28 @@ def TextInput(title, default=None, description=None, sort=True, exit_on_close=Tr
     if description:
         components.append(Label(description))
     if default:
-        textbox = TextBox("textbox", default=default)
+        textbox = TextBox('textbox', default=default)
     else:
-        textbox = TextBox("textbox")
+        textbox = TextBox('textbox')
     components.append(textbox)
-    components.append(Button("Select"))
+    components.append(Button('Select'))
     form = FlexForm(title, components)
     ok = form.show()
     if ok:
-        return form.values["textbox"]
+        return form.values['textbox']
     if exit_on_close:
         sys.exit()
 
 
-if __name__ == "__main__":
-    rv = SelectFromList(
-        "Title", ["A", "B"], description="Your Options", exit_on_close=True
-    )
+if __name__ == '__main__':
+    rv = SelectFromList('Title', ['A','B'], description="Your Options",
+                            exit_on_close=True)
     print(rv)
 
-    rv = SelectFromList(
-        "Title", {"A": 5, "B": 10}, description="Your Options", exit_on_close=True
-    )
+    rv = SelectFromList('Title', {'A':5, 'B':10}, description="Your Options",
+                            exit_on_close=True)
     print(rv)
 
-    rv = TextInput("Title", default="3", exit_on_close=True)
+    rv = TextInput('Title', default="3", exit_on_close=True)
     print(rv)
-    print("forms.py ran")
+    print('forms.py ran')

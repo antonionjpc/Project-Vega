@@ -9,6 +9,9 @@ Examples:
 # pylint: disable=W0703,C0302,C0103,W0614,E0401,W0611,C0413,ungrouped-imports
 import os.path as op
 from pyrevit.compat import IRONPY, NETCORE, PY2
+from pyrevit._perf import mark as _perfmark
+
+_perfmark("pyrevit.framework:entry")
 
 import clr
 import System
@@ -24,7 +27,6 @@ if NETCORE:
     clr.AddReference("System.Net.WebProxy")
     clr.AddReference("System.Runtime.Serialization.Formatters")
     clr.AddReference("System.Reflection.Emit")
-    clr.AddReference("Lokad.ILPack")
     clr.AddReference("System.ComponentModel")
     clr.AddReference("System.ObjectModel")
     clr.AddReference("System.Diagnostics.FileVersionInfo")
@@ -37,6 +39,7 @@ clr.AddReference("PresentationCore")
 clr.AddReference("PresentationFramework")
 clr.AddReference("System.Xml.Linq")
 clr.AddReference("WindowsBase")
+_perfmark("pyrevit.framework:after clr.AddReference (System+WPF)")
 
 from System import AppDomain, Version
 from System import Type
@@ -91,14 +94,28 @@ from System.Management import ManagementObjectSearcher
 from System.Runtime.Serialization import FormatterServices
 from System.Linq import Enumerable
 
+_perfmark("pyrevit.framework:after `from System.* import` block")
+
 import pyrevit.engine as eng
 
 
 def to_clr_list(item_type, iterable):
-    """Build a CLR generic list from a Python iterable.
+    """Build a ``List[item_type]`` from any Python iterable, on either engine.
+
+    ``List[T](some_python_list)`` is the obvious spelling and it only works on
+    IronPython. Under pythonnet the single-argument constructor cannot convert a
+    Python list to ``IEnumerable<T]``, so overload resolution falls through to
+    ``List(int capacity)`` and raises::
+
+        TypeError: No method matches given arguments for List`1..ctor: (<class 'list'>)
+
+    which surfaces from the Revit API call that consumed the list rather than
+    from here, so the traceback points at the caller and hides the cause. Filling
+    the list through ``Add`` needs no conversion and behaves the same on both
+    engines.
 
     Args:
-        item_type (type): The CLR element type.
+        item_type (type): The CLR element type, e.g. ``DB.FilterRule``.
         iterable (iterable): Values to add, in order.
 
     Returns:
@@ -163,9 +180,13 @@ except Exception:
 clr.AddReference("pyRevitLabs.Emojis")
 import pyRevitLabs.Emojis as Emojis
 
+_perfmark("pyrevit.framework:after IronPython+WPF+SQLite+CPDialogs+Emojis refs")
+
 
 # do not import anything from pyrevit before this
-from pyrevit import BIN_DIR
+from pyrevit import BIN_DIR, dedupe_sys_path
+
+dedupe_sys_path()
 
 
 def get_type(fw_object):
@@ -178,6 +199,36 @@ def get_dll_file(assembly_name):
     addin_file = op.join(BIN_DIR, assembly_name + ".dll")
     if op.exists(addin_file):
         return addin_file
+
+
+def add_reference_to_file(asm_file):
+    """Make a .NET assembly file available for import on any engine.
+
+    Engine-portable replacement for IronPython's
+    ``clr.AddReferenceToFileAndPath``, which does not exist under
+    CPython/pythonnet. Accepts a path with or without the ``.dll``
+    extension.
+
+    Args:
+        asm_file (str): path to the assembly file
+
+    Returns:
+        (Assembly | None): the loaded assembly; None under IronPython
+
+    Note: IronPython's ``clr.AddReferenceToFileAndPath`` appends the
+    assembly's own folder to ``sys.path`` on every call, so referencing
+    several assemblies from the same folder would otherwise list that
+    folder once per assembly. #3687.
+    """
+    if IRONPY:
+        assembly = clr.AddReferenceToFileAndPath(asm_file)
+        dedupe_sys_path()
+        return assembly
+    # assembly names can contain dots (IxMilia.Dxf), so detect the
+    # extension by suffix, not by splitext
+    if not op.isfile(asm_file) and not asm_file.lower().endswith(ASSEMBLY_FILE_EXT):
+        asm_file += ASSEMBLY_FILE_EXT
+    return Assembly.LoadFrom(asm_file)
 
 
 def get_current_thread_id():

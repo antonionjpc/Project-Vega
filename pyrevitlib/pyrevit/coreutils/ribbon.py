@@ -30,9 +30,7 @@ ICON_LARGE = 32
 DEFAULT_DPI = 96
 
 DEFAULT_TOOLTIP_IMAGE_FORMAT = ".png"
-DEFAULT_TOOLTIP_VIDEO_FORMAT = ".swf"
-if HOST_APP.is_newer_than(2019, or_equal=True):
-    DEFAULT_TOOLTIP_VIDEO_FORMAT = ".mp4"
+DEFAULT_TOOLTIP_VIDEO_FORMAT = ".mp4"
 
 
 def argb_to_brush(argb_color):
@@ -356,12 +354,10 @@ class GenericPyRevitUIContainer(object):
         return flagged_cmps
 
     def keys(self):
-        # FIXME: what does this do?
-        list(self._sub_pyrvt_components.keys())
+        return list(self._sub_pyrvt_components.keys())
 
     def values(self):
-        # FIXME: what does this do?
-        list(self._sub_pyrvt_components.values())
+        return list(self._sub_pyrvt_components.values())
 
     @staticmethod
     def is_native():
@@ -437,11 +433,9 @@ class GenericPyRevitUIContainer(object):
             raise PyRevitUIError("Can not deactivate: {}".format(self))
 
     def get_updated_items(self):
-        # FIXME: reduntant, this is a use case and should be on uimaker side?
         return self.get_flagged_children()
 
     def get_unchanged_items(self):
-        # FIXME: reduntant, this is a use case and should be on uimaker side?
         return self.get_flagged_children(state=False)
 
     def reorder_before(self, item_name, ritem_name):
@@ -609,7 +603,7 @@ class RevitNativeRibbonPanel(GenericRevitNativeUIContainer):
                         all_adwnd_ribbon_items.append(sub_rvtapi_item)
                 except Exception as append_err:
                     mlogger.debug(
-                        "Can not get RibbonFoldPanel children: %s " "| %s",
+                        "Can not get RibbonFoldPanel children: %s | %s",
                         adwnd_ribbon_item,
                         append_err,
                     )
@@ -633,7 +627,7 @@ class RevitNativeRibbonPanel(GenericRevitNativeUIContainer):
 
             except Exception as append_err:
                 mlogger.debug(
-                    "Can not create native ribbon item: %s " "| %s",
+                    "Can not create native ribbon item: %s | %s",
                     adwnd_ribbon_item,
                     append_err,
                 )
@@ -669,7 +663,7 @@ class RevitNativeRibbonTab(GenericRevitNativeUIContainer):
                     self._add_component(RevitNativeRibbonPanel(adwnd_ribbon_panel))
         except Exception as append_err:
             mlogger.debug(
-                "Can not get native panels for this native tab: %s " "| %s",
+                "Can not get native panels for this native tab: %s | %s",
                 adwnd_ribbon_tab,
                 append_err,
             )
@@ -762,8 +756,7 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
             self._dirty = True
         except Exception as tooltip_err:
             raise PyRevitUIError(
-                "Item does not have extended "
-                "tooltip property: {}".format(tooltip_err)
+                "Item does not have extended tooltip property: {}".format(tooltip_err)
             )
 
     def set_tooltip_image(self, tooltip_image):
@@ -804,6 +797,19 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
                 _StackPanel = System.Windows.Controls.StackPanel()
                 _video = System.Windows.Controls.MediaElement()
                 _video.Source = Uri(tooltip_video)
+                _video.LoadedBehavior = System.Windows.Controls.MediaState.Manual
+                _video.UnloadedBehavior = System.Windows.Controls.MediaState.Manual
+
+                def on_media_ended(sender, args):
+                    sender.Position = System.TimeSpan.Zero
+                    sender.Play()
+
+                _video.MediaEnded += on_media_ended
+
+                def on_loaded(sender, args):
+                    sender.Play()
+
+                _video.Loaded += on_loaded
                 _StackPanel.Children.Add(_video)
                 adwindows_obj.ToolTip.ExpandedContent = _StackPanel
                 adwindows_obj.ResolveToolTip()
@@ -848,10 +854,10 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
         try:
             if self.tooltip_image:
                 self.set_tooltip_image(self.tooltip_image)
-        except Exception as ttvideo_err:
+        except Exception as ttimage_err:
             raise PyRevitUIError(
-                "Error setting deffered tooltip image {} | {} ".format(
-                    self.tooltip_video, ttvideo_err
+                "Error setting deferred tooltip image {} | {} ".format(
+                    self.tooltip_image, ttimage_err
                 )
             )
 
@@ -860,7 +866,7 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
                 self.set_tooltip_video(self.tooltip_video)
         except Exception as ttvideo_err:
             raise PyRevitUIError(
-                "Error setting deffered tooltip video {} | {} ".format(
+                "Error setting deferred tooltip video {} | {} ".format(
                     self.tooltip_video, ttvideo_err
                 )
             )
@@ -884,8 +890,7 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
     def get_title(self):
         if self.itemdata_mode:
             return self.ui_title
-        else:
-            return self._rvtapi_object.ItemText
+        return self._rvtapi_object.ItemText
 
     def get_control_id(self):
         adwindows_obj = self.get_adwindows_object()
@@ -905,8 +910,393 @@ class _PyRevitRibbonButton(GenericPyRevitUIContainer):
         return self._rvtapi_object.AvailabilityClassName
 
 
-class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
+class _PyRevitRibbonComboBox(GenericPyRevitUIContainer):
+    """Wrapper for Revit API ComboBox with full property support."""
 
+    def __init__(self, ribbon_combobox):
+        GenericPyRevitUIContainer.__init__(self)
+
+        self.name = ribbon_combobox.Name
+        self._rvtapi_object = ribbon_combobox
+
+        # Check if it's ComboBoxData (itemdata_mode) or actual ComboBox
+        self.itemdata_mode = isinstance(self._rvtapi_object, UI.ComboBoxData)
+
+        self.ui_title = self.name
+        if not self.itemdata_mode:
+            self.ui_title = (
+                self._rvtapi_object.ItemText
+                if hasattr(self._rvtapi_object, "ItemText")
+                else self.name
+            )
+
+        # Store deferred tooltip media
+        self.tooltip_image = self.tooltip_video = None
+
+        # Store event handler references to prevent garbage collection
+        self._current_changed_handler = None
+        self._dropdown_opened_handler = None
+        self._dropdown_closed_handler = None
+
+    def set_rvtapi_object(self, rvtapi_obj):
+        """Set underlying Revit API object for this ComboBox.
+
+        Args:
+            rvtapi_obj (obj): Revit API ComboBox object
+        """
+        GenericPyRevitUIContainer.set_rvtapi_object(self, rvtapi_obj)
+        # update the ui title for the newly added rvtapi_obj
+        if not self.itemdata_mode and hasattr(self._rvtapi_object, "ItemText"):
+            self._rvtapi_object.ItemText = self.ui_title
+
+    def set_icon(self, icon_file, icon_size=ICON_MEDIUM):
+        """Set icon for the ComboBox.
+
+        Args:
+            icon_file (str): Path to icon image file
+            icon_size (int, optional): Icon size. Defaults to ICON_MEDIUM.
+        """
+        try:
+            button_icon = ButtonIcons(icon_file)
+            rvtapi_obj = self.get_rvtapi_object()
+            if hasattr(rvtapi_obj, "Image"):
+                rvtapi_obj.Image = button_icon.small_bitmap
+            if hasattr(rvtapi_obj, "LargeImage"):
+                if icon_size == ICON_LARGE:
+                    rvtapi_obj.LargeImage = button_icon.large_bitmap
+                else:
+                    rvtapi_obj.LargeImage = button_icon.medium_bitmap
+            self._dirty = True
+        except Exception as icon_err:
+            raise PyRevitUIError(
+                "Error in applying icon to ComboBox > {} : {}".format(
+                    icon_file, icon_err
+                )
+            )
+
+    def set_tooltip(self, tooltip):
+        """Set tooltip for the ComboBox.
+
+        Args:
+            tooltip (str): Tooltip text
+        """
+        try:
+            if tooltip:
+                self.get_rvtapi_object().ToolTip = tooltip
+            else:
+                adwindows_obj = self.get_adwindows_object()
+                if adwindows_obj and adwindows_obj.ToolTip:
+                    adwindows_obj.ToolTip.Content = None
+            self._dirty = True
+        except Exception as tooltip_err:
+            raise PyRevitUIError(
+                "Item does not have tooltip property: {}".format(tooltip_err)
+            )
+
+    def set_tooltip_ext(self, tooltip_ext):
+        """Set extended tooltip (long description) for the ComboBox.
+
+        Args:
+            tooltip_ext (str): Extended tooltip text
+        """
+        try:
+            if tooltip_ext:
+                self.get_rvtapi_object().LongDescription = tooltip_ext
+            else:
+                adwindows_obj = self.get_adwindows_object()
+                if adwindows_obj and adwindows_obj.ToolTip:
+                    adwindows_obj.ToolTip.ExpandedContent = None
+            self._dirty = True
+        except Exception as tooltip_err:
+            raise PyRevitUIError(
+                "Item does not have extended tooltip property: {}".format(tooltip_err)
+            )
+
+    def set_tooltip_image(self, tooltip_image):
+        """Set tooltip image for the ComboBox.
+
+        Args:
+            tooltip_image (str): Path to tooltip image file
+        """
+        try:
+            adwindows_obj = self.get_adwindows_object()
+            if not adwindows_obj:
+                self.tooltip_image = tooltip_image
+                return
+            exToolTip = self.get_rvtapi_object().ToolTip
+            if not isinstance(exToolTip, str):
+                exToolTip = None
+            adwindows_obj.ToolTip = AdWindows.RibbonToolTip()
+            adwindows_obj.ToolTip.Title = self.ui_title
+            adwindows_obj.ToolTip.Content = exToolTip
+            _StackPanel = System.Windows.Controls.StackPanel()
+            _image = System.Windows.Controls.Image()
+            _image.Source = load_bitmapimage(tooltip_image)
+            _StackPanel.Children.Add(_image)
+            adwindows_obj.ToolTip.ExpandedContent = _StackPanel
+            adwindows_obj.ResolveToolTip()
+        except Exception as ttimage_err:
+            raise PyRevitUIError(
+                "Error setting tooltip image {} | {} ".format(
+                    tooltip_image, ttimage_err
+                )
+            )
+
+    def set_tooltip_video(self, tooltip_video):
+        """Set tooltip video for the ComboBox.
+
+        Args:
+            tooltip_video (str): Path to tooltip video file
+        """
+        try:
+            adwindows_obj = self.get_adwindows_object()
+            if not adwindows_obj:
+                self.tooltip_video = tooltip_video
+                return
+            exToolTip = self.get_rvtapi_object().ToolTip
+            if not isinstance(exToolTip, str):
+                exToolTip = None
+            adwindows_obj.ToolTip = AdWindows.RibbonToolTip()
+            adwindows_obj.ToolTip.Title = self.ui_title
+            adwindows_obj.ToolTip.Content = exToolTip
+            _StackPanel = System.Windows.Controls.StackPanel()
+            _video = System.Windows.Controls.MediaElement()
+            _video.Source = Uri(tooltip_video)
+            _video.LoadedBehavior = System.Windows.Controls.MediaState.Manual
+            _video.UnloadedBehavior = System.Windows.Controls.MediaState.Manual
+
+            def on_media_ended(sender, args):
+                sender.Position = System.TimeSpan.Zero
+                sender.Play()
+
+            _video.MediaEnded += on_media_ended
+
+            def on_loaded(sender, args):
+                sender.Play()
+
+            _video.Loaded += on_loaded
+            _StackPanel.Children.Add(_video)
+            adwindows_obj.ToolTip.ExpandedContent = _StackPanel
+            adwindows_obj.ResolveToolTip()
+        except Exception as ttvideo_err:
+            raise PyRevitUIError(
+                "Error setting tooltip video {} | {} ".format(
+                    tooltip_video, ttvideo_err
+                )
+            )
+
+    def set_tooltip_media(self, tooltip_media):
+        """Set tooltip media (image or video) for the ComboBox.
+
+        Args:
+            tooltip_media (str): Path to tooltip media file
+        """
+        if tooltip_media.endswith(DEFAULT_TOOLTIP_IMAGE_FORMAT):
+            self.set_tooltip_image(tooltip_media)
+        elif tooltip_media.endswith(DEFAULT_TOOLTIP_VIDEO_FORMAT):
+            self.set_tooltip_video(tooltip_media)
+
+    def set_title(self, ui_title):
+        """Set the display title (ItemText) for the ComboBox.
+
+        Args:
+            ui_title (str): Display title text
+        """
+        if self.itemdata_mode:
+            self.ui_title = ui_title
+            self._dirty = True
+        else:
+            if hasattr(self._rvtapi_object, "ItemText"):
+                self._rvtapi_object.ItemText = self.ui_title = ui_title
+                self._dirty = True
+
+    def get_title(self):
+        """Get the display title (ItemText) for the ComboBox.
+
+        Returns:
+            (str): Display title text
+        """
+        if self.itemdata_mode:
+            return self.ui_title
+        else:
+            if hasattr(self._rvtapi_object, "ItemText"):
+                return self._rvtapi_object.ItemText
+            return self.ui_title
+
+    @property
+    def current(self):
+        """Get or set the current selected ComboBox member.
+
+        Returns:
+            (UI.ComboBoxMember): Current selected member, or None
+        """
+        if self.itemdata_mode:
+            return None
+        try:
+            return self._rvtapi_object.Current
+        except Exception:
+            return None
+
+    @current.setter
+    def current(self, value):
+        """Set the current selected ComboBox member.
+
+        Args:
+            value (UI.ComboBoxMember): ComboBox member to select
+        """
+        if not self.itemdata_mode and hasattr(self._rvtapi_object, "Current"):
+            try:
+                self._rvtapi_object.Current = value
+                if value and hasattr(self._rvtapi_object, "ItemText"):
+                    self._rvtapi_object.ItemText = value.ItemText
+                self._dirty = True
+            except Exception as current_err:
+                raise PyRevitUIError(
+                    "Error setting current item: {}".format(current_err)
+                )
+
+    def add_item(self, member_data):
+        """Add a new item to the ComboBox.
+
+        Args:
+            member_data (UI.ComboBoxMemberData): Member data to add
+
+        Returns:
+            (UI.ComboBoxMember): The created ComboBoxMember object, or None.
+            None is returned if the ComboBox is in itemdata_mode (i.e., when
+            the underlying Revit API object is not available and items cannot
+            be added directly).
+        """
+        if not self.itemdata_mode:
+            try:
+                member = self._rvtapi_object.AddItem(member_data)
+                self._dirty = True
+                return member
+            except Exception as add_err:
+                raise PyRevitUIError(
+                    "Error adding item to ComboBox: {}".format(add_err)
+                )
+        return None
+
+    def add_items(self, member_data_list):
+        """Add multiple items to the ComboBox.
+
+        Args:
+            member_data_list (list): List of UI.ComboBoxMemberData objects
+
+        Returns:
+            None
+        """
+        if not self.itemdata_mode:
+            try:
+                self._rvtapi_object.AddItems(member_data_list)
+                self._dirty = True
+            except Exception as add_err:
+                raise PyRevitUIError(
+                    "Error adding items to ComboBox: {}".format(add_err)
+                )
+
+    def add_separator(self):
+        """Add a separator to the ComboBox dropdown list.
+
+        Returns:
+            None
+
+        Raises:
+            PyRevitUIError: If adding the separator fails.
+        """
+        if not self.itemdata_mode:
+            try:
+                self._rvtapi_object.AddSeparator()
+                self._dirty = True
+            except Exception as sep_err:
+                raise PyRevitUIError(
+                    "Error adding separator to ComboBox: {}".format(sep_err)
+                )
+
+    def get_items(self):
+        """Get a copy of the collection of ComboBoxMembers.
+
+        Returns:
+            (list): List of UI.ComboBoxMember objects
+        """
+        if self.itemdata_mode:
+            return []
+        try:
+            return list(self._rvtapi_object.GetItems())
+        except Exception:
+            return []
+
+    def get_contexthelp(self):
+        """Get contextual help for the ComboBox.
+
+        Returns:
+            (UI.ContextualHelp): Contextual help object
+        """
+        return self.get_rvtapi_object().GetContextualHelp()
+
+    def set_contexthelp(self, ctxhelpurl):
+        """Set contextual help for the ComboBox.
+
+        Args:
+            ctxhelpurl (str): URL for contextual help
+        """
+        if ctxhelpurl:
+            ch = UI.ContextualHelp(UI.ContextualHelpType.Url, ctxhelpurl)
+            self.get_rvtapi_object().SetContextualHelp(ch)
+
+    def process_deferred(self):
+        """Process deferred tooltip media settings."""
+        GenericPyRevitUIContainer.process_deferred(self)
+
+        try:
+            if self.tooltip_image:
+                self.set_tooltip_image(self.tooltip_image)
+        except Exception as ttimage_err:
+            raise PyRevitUIError(
+                "Error setting deferred tooltip image {} | {} ".format(
+                    self.tooltip_image, ttimage_err
+                )
+            )
+
+        try:
+            if self.tooltip_video:
+                self.set_tooltip_video(self.tooltip_video)
+        except Exception as ttvideo_err:
+            raise PyRevitUIError(
+                "Error setting deferred tooltip video {} | {} ".format(
+                    self.tooltip_video, ttvideo_err
+                )
+            )
+
+    def _set_highlight(self, highlight_value):
+        """Set highlight value on the adwindows object.
+
+        Args:
+            highlight_value: The highlight mode value to set
+        """
+        try:
+            if hasattr(AdInternal.Windows, "HighlightMode"):
+                adwindows_obj = self.get_adwindows_object()
+                if adwindows_obj and hasattr(adwindows_obj, "Highlight"):
+                    adwindows_obj.Highlight = highlight_value
+        except Exception:
+            pass  # Highlights are optional, fail silently
+
+    def reset_highlights(self):
+        """Reset highlight state."""
+        self._set_highlight(coreutils.get_enum_none(AdInternal.Windows.HighlightMode))
+
+    def highlight_as_new(self):
+        """Highlight as new item."""
+        self._set_highlight(AdInternal.Windows.HighlightMode.New)
+
+    def highlight_as_updated(self):
+        """Highlight as updated item."""
+        self._set_highlight(AdInternal.Windows.HighlightMode.Updated)
+
+
+class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
     button = GenericPyRevitUIContainer._get_component
 
     def __init__(self, ribbon_item):
@@ -981,7 +1371,7 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
             self._dirty = True
         except Exception as sync_item_err:
             raise PyRevitUIError(
-                "Item is not a split button. " "| {}".format(sync_item_err)
+                "Item is not a split button. | {}".format(sync_item_err)
             )
 
     def set_icon(self, icon_file, icon_size=ICON_LARGE):
@@ -1059,7 +1449,7 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
                             )
                 except Exception as asm_update_err:
                     mlogger.debug(
-                        "Error updating button asm info: %s " "| %s",
+                        "Error updating button asm info: %s | %s",
                         button_name,
                         asm_update_err,
                     )
@@ -1109,8 +1499,9 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
                 return
             else:
                 raise PyRevitUIError(
-                    "Push button already exits and update "
-                    "is not allowed: {}".format(button_name)
+                    "Push button already exits and update is not allowed: {}".format(
+                        button_name
+                    )
                 )
 
         mlogger.debug("Parent does not include this button. Creating: %s", button_name)
@@ -1148,7 +1539,7 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
                     )
                 except PyRevitUIError as iconerr:
                     mlogger.debug(
-                        "Error adding icon for %s from %s " "| %s",
+                        "Error adding icon for %s from %s | %s",
                         button_name,
                         icon_path,
                         iconerr,
@@ -1169,7 +1560,7 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
             self._add_component(new_button)
 
         except Exception as create_err:
-            raise PyRevitUIError("Can not create button " "| {}".format(create_err))
+            raise PyRevitUIError("Can not create button | {}".format(create_err))
 
     def add_separator(self):
         if not self.itemdata_mode:
@@ -1181,7 +1572,6 @@ class _PyRevitRibbonGroupItem(GenericPyRevitUIContainer):
 
 
 class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
-
     button = GenericPyRevitUIContainer._get_component
     ribbon_item = GenericPyRevitUIContainer._get_component
 
@@ -1209,9 +1599,11 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                 self._add_component(_PyRevitRibbonGroupItem(revit_ribbon_item))
             elif isinstance(revit_ribbon_item, UI.PushButton):
                 self._add_component(_PyRevitRibbonButton(revit_ribbon_item))
+            elif isinstance(revit_ribbon_item, UI.ComboBox):
+                self._add_component(_PyRevitRibbonComboBox(revit_ribbon_item))
             else:
-                raise PyRevitUIError(
-                    "Can not determin ribbon item type: {}".format(revit_ribbon_item)
+                mlogger.debug(
+                    "Unknown ribbon item type, skipping: %s", revit_ribbon_item
                 )
 
     def get_adwindows_object(self):
@@ -1310,7 +1702,7 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
         # if no items have been added, log the empty stack and return
         elif data_obj_count == 0:
             mlogger.debug(
-                "No new items has been added to stack. " "Skipping stack creation."
+                "No new items has been added to stack. Skipping stack creation."
             )
         # if none of the above, more than 3 items have been added.
         # Cleanup data item cache and raise an error.
@@ -1318,8 +1710,9 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
             for pyrvt_data_item_name in pyrvt_data_item_names:
                 self._remove_component(pyrvt_data_item_name)
             raise PyRevitUIError(
-                "Can not create stack of {}. "
-                "Stack can only have 2 or 3 items.".format(data_obj_count)
+                "Can not create stack of {}. Stack can only have 2 or 3 items.".format(
+                    data_obj_count
+                )
             )
 
         # now that items are created and revit api objects are ready
@@ -1381,7 +1774,7 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                             rvtapi_obj.AvailabilityClassName = avail_class_name
                 except Exception as asm_update_err:
                     mlogger.debug(
-                        "Error updating button asm info: %s " "| %s",
+                        "Error updating button asm info: %s | %s",
                         button_name,
                         asm_update_err,
                     )
@@ -1403,13 +1796,14 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                         existing_item.set_icon(icon_path, icon_size=ICON_LARGE)
                     except PyRevitUIError as iconerr:
                         mlogger.error(
-                            "Error adding icon for %s " "| %s", button_name, iconerr
+                            "Error adding icon for %s | %s", button_name, iconerr
                         )
                 existing_item.activate()
             else:
                 raise PyRevitUIError(
-                    "Push button already exits and update "
-                    "is not allowed: {}".format(button_name)
+                    "Push button already exits and update is not allowed: {}".format(
+                        button_name
+                    )
                 )
         else:
             mlogger.debug(
@@ -1432,11 +1826,11 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
 
                 if not icon_path:
                     mlogger.debug(
-                        "Parent ui item is a panel and " "panels don't have icons."
+                        "Parent ui item is a panel and panels don't have icons."
                     )
                 else:
                     mlogger.debug(
-                        "Creating icon for push button %s " "from file: %s",
+                        "Creating icon for push button %s from file: %s",
                         button_name,
                         icon_path,
                     )
@@ -1444,7 +1838,7 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                         new_button.set_icon(icon_path, icon_size=ICON_LARGE)
                     except PyRevitUIError as iconerr:
                         mlogger.error(
-                            "Error adding icon for %s from %s " "| %s",
+                            "Error adding icon for %s from %s | %s",
                             button_name,
                             icon_path,
                             iconerr,
@@ -1479,7 +1873,7 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                 )
         else:
             mlogger.debug(
-                "Panel does not include this pull down button. " "Creating: %s",
+                "Panel does not include this pull down button. Creating: %s",
                 item_name,
             )
             try:
@@ -1495,14 +1889,14 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                         pyrvt_pdbutton.set_icon(icon_path)
                     except PyRevitUIError as iconerr:
                         mlogger.debug(
-                            "Error adding icon for %s from %s " "| %s",
+                            "Error adding icon for %s from %s | %s",
                             item_name,
                             icon_path,
                             iconerr,
                         )
                 else:
                     mlogger.debug(
-                        "Creating pull down button under stack: " "%s in %s",
+                        "Creating pull down button under stack: %s in %s",
                         item_name,
                         self,
                     )
@@ -1511,7 +1905,7 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
                         pyrvt_pdbutton.set_icon(icon_path)
                     except PyRevitUIError as iconerr:
                         mlogger.debug(
-                            "Error adding icon for %s from %s " "| %s",
+                            "Error adding icon for %s from %s | %s",
                             item_name,
                             icon_path,
                             iconerr,
@@ -1531,26 +1925,51 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
         )
 
     def create_split_button(self, item_name, icon_path, update_if_exists=False):
-        if self.itemdata_mode and HOST_APP.is_older_than("2017"):
-            raise PyRevitUIError(
-                "Revits earlier than 2017 do not support " "split buttons in a stack."
-            )
-        else:
-            self._create_button_group(
-                UI.SplitButtonData, item_name, icon_path, update_if_exists
-            )
-            self.ribbon_item(item_name).sync_with_current_item(True)
+        self._create_button_group(
+            UI.SplitButtonData, item_name, icon_path, update_if_exists
+        )
+        self.ribbon_item(item_name).sync_with_current_item(True)
 
     def create_splitpush_button(self, item_name, icon_path, update_if_exists=False):
-        if self.itemdata_mode and HOST_APP.is_older_than("2017"):
-            raise PyRevitUIError(
-                "Revits earlier than 2017 do not support " "split buttons in a stack."
-            )
+        self._create_button_group(
+            UI.SplitButtonData, item_name, icon_path, update_if_exists
+        )
+        self.ribbon_item(item_name).sync_with_current_item(False)
+
+    def create_combobox(self, item_name, update_if_exists=False):
+        """Create a ComboBox in the ribbon panel.
+
+        Args:
+            item_name (str): Name of the ComboBox
+            update_if_exists (bool, optional): Update if exists. Defaults to False.
+        """
+        if self.contains(item_name):
+            if not update_if_exists:
+                raise PyRevitUIError(
+                    "ComboBox already exists and update is not allowed: {}".format(
+                        item_name
+                    )
+                )
+            existing_item = self._get_component(item_name)
+            existing_item.activate()
+            # Return existing item so caller can update members
+            return existing_item
+
+        # Create ComboBoxData
+        combobox_data = UI.ComboBoxData(item_name)
+
+        if not self.itemdata_mode:
+            # Add to panel
+            new_combobox = self.get_rvtapi_object().AddItem(combobox_data)
+            pyrvt_combobox = _PyRevitRibbonComboBox(new_combobox)
         else:
-            self._create_button_group(
-                UI.SplitButtonData, item_name, icon_path, update_if_exists
-            )
-            self.ribbon_item(item_name).sync_with_current_item(False)
+            # Create under stack
+            pyrvt_combobox = _PyRevitRibbonComboBox(combobox_data)
+
+        pyrvt_combobox.set_dirty_flag()
+        self._add_component(pyrvt_combobox)
+        pyrvt_combobox.activate()
+        return pyrvt_combobox
 
     def create_panel_push_button(
         self,
@@ -1563,6 +1982,7 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
         ctxhelpurl=None,
         avail_class_name=None,
         update_if_exists=False,
+        ui_title=None,
     ):
         self.create_push_button(
             button_name=button_name,
@@ -1575,7 +1995,7 @@ class _PyRevitRibbonPanel(GenericPyRevitUIContainer):
             ctxhelpurl=ctxhelpurl,
             avail_class_name=avail_class_name,
             update_if_exists=update_if_exists,
-            ui_title=None,
+            ui_title=ui_title,
         )
         self.set_dlglauncher(self.button(button_name))
 
@@ -1644,8 +2064,9 @@ class _PyRevitRibbonTab(GenericPyRevitUIContainer):
                 exiting_pyrvt_panel.activate()
             else:
                 raise PyRevitUIError(
-                    "RibbonPanel already exits and update "
-                    "is not allowed: {}".format(panel_name)
+                    "RibbonPanel already exits and update is not allowed: {}".format(
+                        panel_name
+                    )
                 )
         else:
             try:
@@ -1766,8 +2187,9 @@ class _PyRevitUI(GenericPyRevitUIContainer):
                 existing_pyrvt_tab.activate()
             else:
                 raise PyRevitUIError(
-                    "RibbonTab already exits and update is "
-                    "not allowed: {}".format(tab_name)
+                    "RibbonTab already exits and update is not allowed: {}".format(
+                        tab_name
+                    )
                 )
         else:
             try:
@@ -1791,9 +2213,7 @@ class _PyRevitUI(GenericPyRevitUIContainer):
                     pyrvt_ribbon_tab.set_dirty_flag()
                     self._add_component(pyrvt_ribbon_tab)
                 else:
-                    raise PyRevitUIError(
-                        "Tab created but can not " "be obtained from ui."
-                    )
+                    raise PyRevitUIError("Tab created but can not be obtained from ui.")
 
             except Exception as tab_create_err:
                 raise PyRevitUIError("Can not create tab: {}".format(tab_create_err))

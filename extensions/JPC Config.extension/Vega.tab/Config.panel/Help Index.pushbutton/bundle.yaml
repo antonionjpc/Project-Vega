@@ -1,11 +1,10 @@
 title: |-
-  Help
-  Index
+  Autodesk
+  Troubleshooting
 tooltip: >-
-  Opens a menu to display a list of articles that
-  document solutions to common issues from Autodesk forums
-  and other sources.
-  Use the search bar to filter the list, then click an article
-  to open it in your default web browser.
+  Search advanced Revit diagnostics and troubleshooting articles from
+  Autodesk support, Autodesk forums, and other sources. Find guidance
+  for crashes, model corruption, synchronization, and other Revit issues.
+  Filter the article list, then open a solution in your web browser.
 context: zero-doc
 author: Antonio Norsworthy | JPC Architects, LLC

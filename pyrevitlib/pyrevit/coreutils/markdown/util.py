@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """Markdown utils."""
+
 from __future__ import unicode_literals
 import re
 import sys
@@ -17,7 +18,7 @@ if PY3:  # pragma: no cover
     int2str = chr
 else:  # pragma: no cover
     string_type = basestring
-    # text_type = unicode
+    text_type = unicode
     int2str = unichr
 
 
@@ -133,7 +134,7 @@ MISC AUXILIARY CLASSES
 """
 
 
-class AtomicString(unicode):
+class AtomicString(text_type):
     """A string which should not be further processed."""
 
     pass
@@ -192,6 +193,6 @@ class HtmlStash(object):
                 "right_index": right_index,
             }
         )
-        placeholder = TAG_PLACEHOLDER % unicode(self.tag_counter)
+        placeholder = TAG_PLACEHOLDER % text_type(self.tag_counter)
         self.tag_counter += 1  # equal to the tag's index in self.tag_data
         return placeholder

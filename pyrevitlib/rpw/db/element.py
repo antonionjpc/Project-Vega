@@ -5,6 +5,7 @@ of commonly used elements.
 """  #
 
 import rpw
+import pyrevit_automation as automation
 from rpw import revit, DB
 from rpw.db.parameter import Parameter, ParameterSet
 from rpw.base import BaseObjectWrapper
@@ -16,6 +17,10 @@ from rpw.db.builtins import BicEnum, BipEnum
 from rpw.utils.coerce import to_element_ids
 
 
+@automation.type(
+    "rpw.types.element",
+    PlainEnglish="Wrap a Revit element with common type, name and parameter access.",
+)
 class Element(BaseObjectWrapper, CategoryMixin):
     """
     Inheriting from element extends wrapped elements with a new :class:`parameters`
@@ -73,15 +78,16 @@ class Element(BaseObjectWrapper, CategoryMixin):
         _revit_object_class = cls._revit_object_class
 
         if element is None:
-            raise RpwTypeError("Element or Element Child", "None")
+            raise RpwTypeError('Element or Element Child', 'None')
 
         # TODO: Handle double wrapping
-        if hasattr(element, "unwrap"):
-            raise RpwTypeError("revit element", "wrapped element: {}".format(element))
+        if hasattr(element, 'unwrap'):
+            raise RpwTypeError('revit element', 'wrapped element: {}'.format(element))
 
         # Ensure Wrapped Element is instance of Class Wrapper or decendent
         if not isinstance(element, _revit_object_class):
-            raise RpwTypeError(_revit_object_class.__name__, element.__class__.__name__)
+            raise RpwTypeError(_revit_object_class.__name__,
+                               element.__class__.__name__)
 
         # Ensure Wrapped Element is instance of Class Wrapper or decendent
         if not isinstance(element, _revit_object_class):
@@ -89,23 +95,21 @@ class Element(BaseObjectWrapper, CategoryMixin):
 
         # If explicit constructor was called, use that and skip discovery
         if type(element) is _revit_object_class:
-            return super(Element, cls).__new__(cls, element, **kwargs)
+            return object.__new__(cls)
 
         for wrapper_class in defined_wrapper_classes:
             class_name = wrapper_class.__name__
-            if type(element) is getattr(wrapper_class, "_revit_object_class", None):
+            if type(element) is getattr(wrapper_class, '_revit_object_class', None):
                 # Found Mathing Class, Use Wrapper
                 # print('Found Mathing Class, Use Wrapper: {}'.format(class_name))
-                return super(Element, cls).__new__(wrapper_class, element, **kwargs)
+                return object.__new__(wrapper_class)
         else:
             # Could Not find a Matching Class, Use Element if related
-            return super(Element, cls).__new__(cls, element, **kwargs)
+            return object.__new__(cls)
 
         # No early return. Should not reach this point
         element_class_name = element.__class__.__name__
-        raise RpwException(
-            "Factory does not support type: {}".format(element_class_name)
-        )
+        raise RpwException('Factory does not support type: {}'.format(element_class_name))
 
     def __init__(self, element, doc=None):
         """
@@ -137,6 +141,11 @@ class Element(BaseObjectWrapper, CategoryMixin):
             self.parameters = ParameterSet(element)
 
     @property
+    @automation.operation(
+        "rpw.elements.type",
+        PlainEnglish="Read an element's wrapped Revit type.",
+        effects=("model.read",),
+    )
     def type(self):
         """
         Get's Element Type using the default GetTypeId() Method.
@@ -154,13 +163,18 @@ class Element(BaseObjectWrapper, CategoryMixin):
         return Element(element_type)
 
     @property
+    @automation.operation(
+        "rpw.elements.name",
+        PlainEnglish="Read an element's name through the rpw wrapper.",
+        effects=("model.read",),
+    )
     def name(self):
-        """Name Property"""
+        """ Name Property """
         return DB.Element.Name.__get__(self.unwrap())
 
     @name.setter
     def name(self, value):
-        """Name Property Setter"""
+        """ Name Property Setter """
         return DB.Element.Name.__set__(self.unwrap(), value)
 
     @classmethod
@@ -186,15 +200,13 @@ class Element(BaseObjectWrapper, CategoryMixin):
         [<rpw:WallInstance % DB.Wall symbol:Basic Wall>]
 
         """
-        _collector_params = getattr(cls, "_collector_params", None)
+        _collector_params = getattr(cls, '_collector_params', None)
 
         if _collector_params:
             kwargs.update(_collector_params)
             return rpw.db.Collector(**kwargs)
         else:
-            raise RpwException(
-                "Wrapper cannot collect by class: {}".format(cls.__name__)
-            )
+            raise RpwException('Wrapper cannot collect by class: {}'.format(cls.__name__))
 
     @staticmethod
     def from_int(id_int, doc=None):
@@ -213,6 +225,11 @@ class Element(BaseObjectWrapper, CategoryMixin):
         return Element.from_id(element_id, doc=doc)
 
     @staticmethod
+    @automation.operation(
+        "rpw.elements.from-id",
+        PlainEnglish="Wrap an element resolved from an element identifier.",
+        effects=("model.read",),
+    )
     def from_id(element_id, doc=None):
         """
         Instantiate Element from an ElementId
@@ -230,6 +247,11 @@ class Element(BaseObjectWrapper, CategoryMixin):
         return Element(element)
 
     @staticmethod
+    @automation.operation(
+        "rpw.elements.from-list",
+        PlainEnglish="Wrap a list of Revit elements or element identifiers.",
+        effects=("model.read",),
+    )
     def from_list(element_references, doc=None):
         """
         Instantiate Elements from a list of DB.Element instances
@@ -252,19 +274,20 @@ class Element(BaseObjectWrapper, CategoryMixin):
         except RpwTypeError:
             raise
 
+
     @staticmethod
     def Factory(element):
-        deprecate_warning("Element.Factory()", replaced_by="Element()")
+        deprecate_warning('Element.Factory()', replaced_by='Element()')
         return Element(element)
 
     def delete(self):
-        """Deletes Element from Model"""
+        """ Deletes Element from Model """
         self.doc.Delete(self._revit_object.Id)
 
     def __repr__(self, data=None):
         if data is None:
             data = {}
-        element_id = getattr(self._revit_object, "Id", None)
+        element_id = getattr(self._revit_object, 'Id', None)
         if element_id:
-            data.update({"id": element_id})
+            data.update({'id': element_id})
         return super(Element, self).__repr__(data=data)

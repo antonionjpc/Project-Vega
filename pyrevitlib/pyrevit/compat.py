@@ -20,6 +20,27 @@ NETFRAMEWORK = not NETCORE  # Revit 2024 and earlier
 NO_REVIT = -1
 REVIT_NETCORE_VERSION = 2025
 
+
+class _LazyModule(object):
+    """Stand-in for a module, imported on first attribute access.
+
+    Note:
+        A failed import surfaces at first attribute access rather than at
+        the point this placeholder is created.
+    """
+
+    def __init__(self, module_name):
+        self.__dict__["_module_name"] = module_name
+        self.__dict__["_module"] = None
+
+    def __getattr__(self, attr):
+        module = self.__dict__["_module"]
+        if module is None:
+            module = __import__(self.__dict__["_module_name"])
+            self.__dict__["_module"] = module
+        return getattr(module, attr)
+
+
 # pylint: disable=import-error,unused-import
 if PY3:
     __builtins__["unicode"] = str
@@ -28,8 +49,9 @@ if PY2:
     import _winreg as winreg
     import ConfigParser as configparser
     from collections import Iterable, Callable
-    import urllib2
     from urlparse import urlparse
+
+    urllib2 = _LazyModule("urllib2")
 
 elif PY3:
     import winreg as winreg
@@ -38,22 +60,44 @@ elif PY3:
     import urllib
     from urllib.parse import urlparse
 
+if IRONPY:
+    import pyrevit.netrequests as requests
+else:
+    import requests
+
 
 def _get_revit_version():
-    """Returns the current Revit version as an integer."""
-    if __revit__ is None:
+    """Returns the current Revit version as an integer, or NO_REVIT.
+
+    Note:
+        pyRevit injects ``__revit__`` as a UIApplication, so the UIApplication
+        branch is the one that fires under a pyRevit engine. The remaining
+        branches tolerate third-party hosts that bind the name to an Application
+        or ControlledApplication themselves, and an undefined name outside any
+        host resolves to NO_REVIT instead of raising.
+    """
+    try:
+        host_app = __revit__
+    except NameError:
+        return NO_REVIT
+
+    if host_app is None:
         return NO_REVIT
     try:
         # UIApplication
-        return int(__revit__.Application.VersionNumber)
+        return int(host_app.Application.VersionNumber)
     except AttributeError:
         pass
     try:
         # Application, (ControlledApplication)
-        return int(__revit__.VersionNumber)
+        return int(host_app.VersionNumber)
     except AttributeError:
+        pass
+    try:
         # ControlledApplication
-        return int(__revit__.ControlledApplication.VersionNumber)
+        return int(host_app.ControlledApplication.VersionNumber)
+    except AttributeError:
+        return NO_REVIT
 
 
 # pylint: disable=C0103
@@ -69,7 +113,7 @@ def get_elementid_value_func():
     Follows API changes in Revit 2024.
 
     Returns:
-        function: A function that returns the value of an ElementId.
+        function: A function returns the value of an ElementId.
 
     Examples:
         ```python
@@ -78,23 +122,27 @@ def get_elementid_value_func():
         add_sheet_revids = {get_elementid_value(x) for x in self.revit_sheet.GetAdditionalRevisionIds()}
         ```
     """
+    attr = "Value" if _get_revit_version() > 2023 else "IntegerValue"
 
-    def get_value_post2024(item):
-        return item.Value
+    def from_elementid(item):
+        return getattr(item, attr)
 
-    def get_value_pre2024(item):
-        return item.IntegerValue
-
-    return get_value_post2024 if _get_revit_version() > 2023 else get_value_pre2024
+    return from_elementid
 
 
 def get_elementid_from_value_func():
-    """Return the ElementId constructor function for the current Revit version.
+    """Returns the ElementId constructor function based on the Revit version.
 
-    Revit 2024 changed ElementId's numeric constructor from Int32 to Int64.
+    Follows API changes in Revit 2024.
 
     Returns:
-        function: A function that accepts a numeric value and returns an ElementId.
+        function: A function that takes a numeric value and returns an ElementId.
+
+    Example:
+        ```python
+        get_elementid_from_value = get_elementid_from_value_func()
+        element_id = get_elementid_from_value(123456)
+        ```
     """
     from pyrevit.api import DB
 

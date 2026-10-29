@@ -78,7 +78,7 @@ class FailureSwallower(DB.IFailuresPreprocessor):
 
         if severity == coreutils.get_enum_none(DB.FailureSeverity):
             mlogger.debug(
-                "clean document. returning with" "FailureProcessingResult.Continue"
+                "clean document. returning withFailureProcessingResult.Continue"
             )
             return DB.FailureProcessingResult.Continue
 
@@ -90,7 +90,6 @@ class FailureSwallower(DB.IFailuresPreprocessor):
         action_taken = False
         get_elementid_value = get_elementid_value_func()
         for failure in failures:
-
             failure_id = failure.GetFailureDefinitionId()
             failure_guid = getattr(failure_id, "Guid", "")
             failure_severity = failure.GetSeverity()
@@ -143,11 +142,11 @@ class FailureSwallower(DB.IFailuresPreprocessor):
         # report back
         if action_taken:
             mlogger.debug(
-                "resolving failures with " "FailureProcessingResult.ProceedWithCommit"
+                "resolving failures with FailureProcessingResult.ProceedWithCommit"
             )
             return DB.FailureProcessingResult.ProceedWithCommit
         else:
-            mlogger.debug("resolving failures with " "FailureProcessingResult.Continue")
+            mlogger.debug("resolving failures with FailureProcessingResult.Continue")
             return DB.FailureProcessingResult.Continue
 
 

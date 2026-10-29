@@ -1,4 +1,4 @@
-"""Document Wrapper"""
+""" Document Wrapper """
 
 
 class Document(BaseObjectWrapper):

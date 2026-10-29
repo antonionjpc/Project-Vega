@@ -143,16 +143,19 @@ def get_pyrevit_version():
 
 
 def get_logger():
-    """Create and return logger named for current script.
+    """Return the runtime-backed logging facade for the current script.
 
     Returns:
-        (pyrevit.coreutils.logger.LoggerWrapper): Logger object
+        (pyrevit.coreutils.logger.LoggerWrapper): Logging facade
     """
     return logger.get_logger(EXEC_PARAMS.command_name)
 
 
 def get_output():
-    """Return object wrapping output window for current script.
+    """Return a wrapper bound to the current script output.
+
+    The output binding is captured immediately. Retain the returned wrapper
+    when using it from deferred or modeless callbacks after the command returns.
 
     Returns:
         (pyrevit.output.PyRevitOutputWindow): Output wrapper object
@@ -160,22 +163,25 @@ def get_output():
     return output.get_output()
 
 
-def get_config(section=None):
+def get_config(section=None, reload=False):
     """Create and return config section parser object for current script.
 
     Args:
         section (str, optional): config section name. If not provided,
             it will default to the command name plus the 'config' suffix.
+        reload (bool, optional): forces a reload, in case changes were made.
 
     Returns:
-        (pyrevit.coreutils.configparser.PyRevitConfigSectionParser):
+        (pyrevit.coreutils.configparser.ConfigSection):
             Config section parser object
     """
     from pyrevit.userconfig import user_config
 
     if not section:
-        script_cfg_postfix = "config"
+        script_cfg_postfix = "_config"
         section = EXEC_PARAMS.command_name + script_cfg_postfix
+    if reload:
+        user_config.reload()
 
     try:
         return user_config.get_section(section)
@@ -206,7 +212,7 @@ def reset_config(section=None):
     from pyrevit.userconfig import user_config
 
     if not section:
-        script_cfg_postfix = "config"
+        script_cfg_postfix = "_config"
         section = EXEC_PARAMS.command_name + script_cfg_postfix
     elif section in [PyRevit.PyRevitConsts.ConfigsCoreSection]:
         raise PyRevitException(
@@ -809,3 +815,68 @@ def data_exists(slot_name, this_project=True):
             file_id=slot_name, file_ext=DATAFEXT, add_cmd_name=False
         )
     return os.path.exists(data_file)
+
+
+def restore_window_position(window, command_name=None):
+    """Restore window position from saved data.
+
+    Args:
+        window (System.Windows.Window): WPF window instance
+        command_name (str): Unique identifier for this window
+
+    Returns:
+        bool: True if position was restored, False if centered to screen
+    """
+    if not command_name:
+        command_name = EXEC_PARAMS.command_name
+    storage_key = "last_window_position_" + command_name
+
+    try:
+        pos = load_data(storage_key, this_project=False)
+        if not pos:
+            raise Exception("No saved position")
+
+        left, top, width, height = (
+            pos.get("Left", 0),
+            pos.get("Top", 0),
+            pos.get("Width", window.Width),
+            pos.get("Height", window.Height),
+        )
+
+        if coreutils.is_box_visible_on_screens(left, top, width, height):
+            window.WindowStartupLocation = (
+                framework.Windows.WindowStartupLocation.Manual
+            )
+            window.Left = left
+            window.Top = top
+            window.Width = width
+            window.Height = height
+            return True
+        else:
+            raise Exception("Position not visible on any screen")
+
+    except Exception as ex:
+        mlogger.debug("Could not restore window position: %s", ex)
+        window.WindowStartupLocation = (
+            framework.Windows.WindowStartupLocation.CenterScreen
+        )
+        return False
+
+
+def save_window_position(window, command_name=None):
+    """Save window position to persistent storage.
+
+    Args:
+        window (System.Windows.Window): WPF window instance
+        command_name (str): Unique identifier for this window
+    """
+    if not command_name:
+        command_name = EXEC_PARAMS.command_name
+    storage_key = "last_window_position_" + command_name
+    position_data = {
+        "Left": window.Left,
+        "Top": window.Top,
+        "Width": window.ActualWidth,
+        "Height": window.ActualHeight,
+    }
+    store_data(storage_key, position_data, this_project=False)

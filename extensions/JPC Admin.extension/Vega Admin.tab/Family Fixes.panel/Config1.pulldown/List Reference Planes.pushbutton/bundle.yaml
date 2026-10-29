@@ -1,10 +1,10 @@
 title:
-  en: |-
+  en_us: |-
     List
 
     Ref Planes
 tooltip:
-  en: |-
+  en_us: |-
     Lists reference planes in the active family document (name, id,
     origin, normal).
 

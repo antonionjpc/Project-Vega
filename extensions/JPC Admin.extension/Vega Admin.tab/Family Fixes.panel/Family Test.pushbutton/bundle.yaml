@@ -1,0 +1,11 @@
+title:
+  en_us: Family Test
+tooltip:
+  en_us: |
+    Live parameter sliders for the Family Editor - preview shape changes and
+    catch constraint errors without the Family Types dialog.
+authors: Archilizer Ltd / dnenov (original concept), wurschdhaud (migration)
+context: doc-family
+min_revit_version: 2022
+engine:
+  persistent: true

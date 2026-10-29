@@ -1,6 +1,6 @@
 title:
-  en: ReValue
+  en_us: ReValue
 tooltip:
-  en: |-
+  en_us: |-
     Reformat parameter string values (Super handy for renaming elements)
 context: selection

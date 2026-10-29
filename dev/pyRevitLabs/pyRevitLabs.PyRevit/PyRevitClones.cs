@@ -2,15 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
-using System.Text.RegularExpressions;
-using System.Security.Principal;
-using System.Text;
+using System.Linq;
 
 using pyRevitLabs.Common;
 using pyRevitLabs.Common.Extensions;
-
-using MadMilkman.Ini;
-using pyRevitLabs.Json.Linq;
+using pyRevitLabs.Configurations.Abstractions;
+using pyRevitLabs.Configurations.Ini;
+using pyRevitLabs.Configurations.Sections;
 using pyRevitLabs.NLog;
 
 namespace pyRevitLabs.PyRevit {
@@ -39,38 +37,43 @@ namespace pyRevitLabs.PyRevit {
             var normalPath = repoPath.NormalizeAsPath();
             logger.Debug("Registering clone \"{0}\"", normalPath);
 
+            WarnIfBinEnginesMissing(normalPath);
+
             var clone = new PyRevitClone(repoPath, name: cloneName);
 
             var registeredClones = GetRegisteredClones();
 
-            if (forceUpdate && registeredClones.Contains(clone))
-                registeredClones.Remove(clone);
-
-            if (!registeredClones.Contains(clone)) {
-                registeredClones.Add(clone);
-                SaveRegisteredClones(registeredClones);
+            if (forceUpdate) {
+                registeredClones.RemoveAll(
+                    registeredClone => registeredClone.Matches(cloneName) || registeredClone.Equals(clone));
             }
-            else
+            else if (registeredClones.Contains(clone)) {
                 throw new PyRevitException(
                     string.Format("Clone with repo path \"{0}\" already exists.", clone.ClonePath)
                     );
+            }
+
+            registeredClones.Add(clone);
+            SaveRegisteredClones(registeredClones);
         }
 
         // renames a clone in a configs
         // @handled @logs
         public static void RenameClone(string cloneName, string newName) {
             logger.Debug("Renaming clone \"{0}\" to \"{1}\"", cloneName, newName);
+            var renamed = false;
             var renamedClones = new List<PyRevitClone>();
             foreach (var clone in GetRegisteredClones()) {
                 if (clone.Name == cloneName) {
                     clone.Rename(newName);
                     logger.Debug("Renamed clone \"{0}\" to \"{1}\"", cloneName, clone.Name);
+                    renamed = true;
                 }
-
                 renamedClones.Add(clone);
             }
-
-            SaveRegisteredClones(renamedClones);
+            if (renamed) {
+                SaveRegisteredClones(renamedClones);
+            }
         }
 
         // unregister a clone from configs
@@ -80,8 +83,9 @@ namespace pyRevitLabs.PyRevit {
 
             // remove the clone path from list
             var clones = GetRegisteredClones();
-            clones.Remove(clone);
-            SaveRegisteredClones(clones);
+            if (clones.Remove(clone)) {
+                SaveRegisteredClones(clones);
+            }
         }
 
         // unregister all clone from configs
@@ -96,35 +100,101 @@ namespace pyRevitLabs.PyRevit {
         // return list of registered clones
         // @handled @logs
         public static List<PyRevitClone> GetRegisteredClones() {
-            var validatedClones = new List<PyRevitClone>();
-
             // safely get clone list
             var cfg = PyRevitConfigs.GetConfigFile();
-            var clonesList = cfg.GetDictValue(PyRevitConsts.EnvConfigsSectionName, PyRevitConsts.EnvConfigsInstalledClonesKey);
+            var clonesDict = MergeMachineRegisteredClones(cfg, cfg.Environment.Clones);
 
-            if (clonesList != null) {
-                // verify all registered clones, protect against tampering
-                foreach (var cloneKeyValue in clonesList) {
-                    var clonePath = cloneKeyValue.Value.NormalizeAsPath();
-                    if (CommonUtils.VerifyPath(clonePath)) {
-                        try {
-                            var clone = new PyRevitClone(clonePath, name: cloneKeyValue.Key);
-                            if (clone.IsValid && !validatedClones.Contains(clone)) {
-                                logger.Debug("Verified clone \"{0}={1}\"", clone.Name, clone.ClonePath);
-                                validatedClones.Add(clone);
-                            }
-                        }
-                        catch {
-                            logger.Debug("Error occured when processing registered clone \"{0}\" at \"{1}\"", cloneKeyValue.Key, clonePath);
-                        }
+            var validatedClones = new List<PyRevitClone>();
+            if (clonesDict is null) {
+                return validatedClones;
+            }
+            var listChanged = false;
+            // verify all registered clones, protect against tampering
+            foreach (var cloneKeyValue in clonesDict) {
+                var clonePath = cloneKeyValue.Value.NormalizeAsPath();
+                if (!CommonUtils.VerifyPath(clonePath)) {
+                    listChanged = true;
+                    continue;
+                }
+                if (clonePath != cloneKeyValue.Value) {
+                    listChanged = true;
+                }
+                try {
+                    var clone = new PyRevitClone(clonePath, name: cloneKeyValue.Key);
+                    if (clone.IsValid && !validatedClones.Contains(clone)) {
+
+                        logger.Debug("Verified clone \"{0}={1}\"", clone.Name, clone.ClonePath);
+                        validatedClones.Add(clone);
                     }
                 }
-
+                catch {
+                    logger.Debug("Error occured when processing registered clone \"{0}\" at \"{1}\"", cloneKeyValue.Key, clonePath);
+                }
+            }
+            if (listChanged) {
                 // rewrite the verified clones list back to config file
-                SaveRegisteredClones(validatedClones);
+                try {
+                    SaveRegisteredClones(validatedClones);
+                }
+                catch (Exception saveEx) {
+                    // pruning is cache hygiene; a read must not fail because
+                    // the active config can not be written (e.g. admin-locked)
+                    logger.Debug("Could not prune registered clones list | {0}", saveEx.Message);
+                }
+            }
+            return validatedClones;
+        }
+
+        // overlay the machine-wide clone registry of an all-users install on top of
+        // the per-user config so seeded copies can not go stale when an admin
+        // re-registers or moves clones
+        private static Dictionary<string, string> MergeMachineRegisteredClones(
+            IConfigurationService activeConfig,
+            Dictionary<string, string> clonesDict) {
+            if (!PyRevitInstallScope.IsAllUsersInstall())
+                return clonesDict;
+
+            var machineConfigPath = PyRevitConsts.AdminConfigFilePath;
+            if (!CommonUtils.VerifyFile(machineConfigPath))
+                return clonesDict;
+
+            // active config already is the machine config; nothing to merge
+            var activeConfigPath = activeConfig.Configuration.ConfigurationPath;
+            if (activeConfigPath != null
+                    && machineConfigPath.NormalizeAsPath().Equals(
+                        activeConfigPath.NormalizeAsPath(),
+                        StringComparison.OrdinalIgnoreCase))
+                return clonesDict;
+
+            Dictionary<string, string> machineClones = null;
+            try {
+                var machineConfig = IniConfiguration.Create(machineConfigPath, readOnly: true);
+                if (machineConfig.HasSectionKey(
+                        PyRevitConsts.EnvConfigsSectionName,
+                        PyRevitConsts.EnvConfigsInstalledClonesKey))
+                    machineClones = machineConfig.GetValue<Dictionary<string, string>>(
+                        PyRevitConsts.EnvConfigsSectionName,
+                        PyRevitConsts.EnvConfigsInstalledClonesKey);
+            }
+            catch (Exception readEx) {
+                logger.Debug("Could not read machine-wide clone registry | {0}", readEx.Message);
             }
 
-            return validatedClones;
+            if (machineClones is null || machineClones.Count == 0)
+                return clonesDict;
+
+            var merged = clonesDict != null
+                ? new Dictionary<string, string>(clonesDict, StringComparer.OrdinalIgnoreCase)
+                : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var machineClone in machineClones) {
+                // machine entries fill gaps and replace per-user entries that no
+                // longer point to a valid location; a valid per-user override wins
+                string userClonePath;
+                if (!merged.TryGetValue(machineClone.Key, out userClonePath)
+                        || !CommonUtils.VerifyPath(userClonePath.NormalizeAsPath()))
+                    merged[machineClone.Key] = machineClone.Value;
+            }
+            return merged;
         }
 
         // return requested registered clone
@@ -187,9 +257,15 @@ namespace pyRevitLabs.PyRevit {
                                           string branchName = null,
                                           string repoUrl = null,
                                           string destPath = null,
-                                          GitInstallerCredentials credentials = null) {
+                                          GitInstallerCredentials credentials = null,
+                                          bool installBinaries = true) {
+            if (destPath != null)
+                destPath = CommonUtils.ExpandEnvironmentPath(destPath);
+
             string repoSourcePath = repoUrl ?? PyRevitLabsConsts.OriginalRepoGitPath;
-            string repoBranch = branchName != null ? branchName : PyRevitLabsConsts.TragetBranch;
+            if (!repoSourcePath.IsValidHttpUrl())
+                repoSourcePath = CommonUtils.ExpandEnvironmentPath(repoSourcePath);
+            string repoBranch = branchName != null ? branchName : PyRevitLabsConsts.TargetBranch;
             logger.Debug("Repo source determined as \"{0}:{1}\"", repoSourcePath, repoBranch);
 
             // determine destination path if not provided
@@ -198,6 +274,9 @@ namespace pyRevitLabs.PyRevit {
             logger.Debug("Destination path determined as \"{0}\"", destPath);
             // make sure destPath exists
             CommonUtils.EnsurePath(destPath);
+
+            // Drop stale registrations before cloning so a retried install can register cleanly.
+            PruneStaleCloneRegistrations();
 
             // check existing destination path
             if (CommonUtils.VerifyPath(destPath)) {
@@ -224,12 +303,26 @@ namespace pyRevitLabs.PyRevit {
                 var clonedPath = repo.Info.WorkingDirectory;
                 try {
                     PyRevitClone.VerifyCloneValidity(clonedPath);
+                    if (installBinaries)
+                        InstallBinariesForRepoClone(
+                            clonedPath,
+                            repoSourcePath,
+                            BinArtifactInstallMode.Clone,
+                            repoBranch);
                     logger.Debug("Clone successful \"{0}\"", clonedPath);
-                    RegisterClone(cloneName, clonedPath);
+                    RegisterClone(cloneName, clonedPath, forceUpdate: true);
+                }
+                catch (pyRevitBinArtifactNotFoundException ex) {
+                    logger.Warn(
+                        "Git clone succeeded but CI binaries could not be installed at \"{0}\" | {1}",
+                        clonedPath,
+                        ex.Message);
+                    throw;
                 }
                 catch (Exception ex) {
                     logger.Debug(string.Format("Exception occured after clone complete. Deleting clone \"{0}\" | {1}",
                                                clonedPath, ex.Message));
+                    UnregisterCloneAtPath(clonedPath);
                     try {
                         CommonUtils.DeleteDirectory(clonedPath);
                     }
@@ -239,7 +332,7 @@ namespace pyRevitLabs.PyRevit {
                     }
 
                     // cleanup completed, now baloon up the exception
-                    throw ex;
+                    throw;
                 }
             }
             else
@@ -251,8 +344,15 @@ namespace pyRevitLabs.PyRevit {
                                            string deploymentName = null,
                                            string branchName = null,
                                            string imagePath = null,
-                                           string destPath = null) {
-            string repoBranch = branchName != null ? branchName : PyRevitLabsConsts.TragetBranch;
+                                           string destPath = null,
+                                           bool installBinaries = true,
+                                           BinArtifactInstallMode binInstallMode = BinArtifactInstallMode.Clone) {
+            if (destPath != null)
+                destPath = CommonUtils.ExpandEnvironmentPath(destPath);
+            if (imagePath != null)
+                imagePath = CommonUtils.ExpandEnvironmentPath(imagePath);
+
+            string repoBranch = branchName != null ? branchName : PyRevitLabsConsts.TargetBranch;
             string imageSource = imagePath != null ? imagePath : GithubAPI.GetBranchArchiveUrl(PyRevitLabsConsts.OriginalRepoId, repoBranch);
             string imageFilePath = null;
 
@@ -278,11 +378,14 @@ namespace pyRevitLabs.PyRevit {
 
             logger.Debug("Destination path determined as \"{0}\"", destPath);
 
+            // Drop stale registrations before deploying so a retried install can register cleanly.
+            PruneStaleCloneRegistrations();
+
             // process source
             // decide to download if source is a url
             if (imageSource.IsValidHttpUrl()) {
                 try {
-                    var pkgDest = Path.Combine(Environment.GetEnvironmentVariable("TEMP"), Path.GetFileName(imageSource));
+                    var pkgDest = Path.Combine(CommonUtils.GetUserTempDirectory(), Path.GetFileName(imageSource));
                     logger.Info("Downloading package \"{0}\"", imageSource);
                     logger.Debug("Downloading package \"{0}\" to \"{1}\"", imageSource, pkgDest);
                     imageFilePath =
@@ -305,90 +408,119 @@ namespace pyRevitLabs.PyRevit {
             }
 
             // now extract the file
-            if (imageFilePath != null) {
-                var stagedImage = Path.Combine(
-                    Environment.GetEnvironmentVariable("TEMP"),
-                    Path.GetFileNameWithoutExtension(imageFilePath)
-                    );
-
-                // delete existing
-                if (CommonUtils.VerifyPath(stagedImage)) {
-                    logger.Debug("Deleting existing temp staging path \"{0}\"", stagedImage);
-                    CommonUtils.DeleteDirectory(stagedImage);
-                }
-
-                // unpack image
-                logger.Info("Preparing package for deployment...");
-
-                try {
-                    logger.Debug("Staging package to \"{0}\"", stagedImage);
-                    ZipFile.ExtractToDirectory(imageFilePath, stagedImage);
-                }
-                catch (Exception ex) {
-                    throw new PyRevitException(
-                        string.Format("Error unpacking \"{0}\" | {1}", imageFilePath, ex.Message)
-                        );
-                }
-
-                // make a pyrevit clone and handle deployment
-                try {
-                    var clone = new PyRevitClone(stagedImage);
-
-                    // deployment: copy the needed directories
-                    logger.Info("Deploying to \"{0}\"", destPath);
-
-                    if (deploymentName != null) {
-                        // deploy the requested deployment
-                        // throws exceptions if deployment does not exist or on copy error
-                        Deploy(clone.ClonePath, deploymentName, destPath);
-                    }
-                    else {
-                        logger.Debug("Deploying complete clone from image...");
-                        CommonUtils.CopyDirectory(clone.ClonePath, destPath);
-                    }
-
-                    // cleanup temp files
-                    logger.Debug("Cleaning up temp files after clone from image...");
-                    try {
-                        CommonUtils.DeleteDirectory(stagedImage);
-                    }
-                    catch (Exception delEx) {
-                        logger.Error(string.Format("Error cleaning up temp staging files \"{0}\" | {1}",
-                                                   destPath, delEx.Message));
-                    }
-
-                    // record image deployment settings
-                    try {
-                        RecordDeploymentArgs(cloneName, deploymentName, branchName, imageSource, destPath);
-                    }
-                    catch (Exception ex) {
-                        logger.Debug(string.Format("Exception occured after clone from image complete. " +
-                                                   "Deleting clone \"{0}\" | {1}", destPath, ex.Message));
-                        try {
-                            CommonUtils.DeleteDirectory(destPath);
-                        }
-                        catch (Exception delEx) {
-                            logger.Error(string.Format("Error post-install cleanup on \"{0}\" | {1}",
-                                                       destPath, delEx.Message));
-                        }
-
-                        // cleanup completed, now baloon up the exception
-                        throw ex;
-                    }
-
-                    // register the clone
-                    VerifyAndRegisterClone(cloneName, destPath);
-
-                    logger.Info("Package deployed and registered.");
-                }
-                catch (PyRevitException ex) {
-                    logger.Error("Can not find a valid clone inside extracted package. | {0}", ex.Message);
-                }
-            }
-            else
+            if (imageFilePath == null) {
                 throw new PyRevitException(
                     string.Format("Unknown error occured getting package from \"{0}\"", imageSource)
                     );
+            }
+            var stagedImage = Path.Combine(
+                CommonUtils.GetUserTempDirectory(),
+                Path.GetFileNameWithoutExtension(imageFilePath)
+                );
+
+            // delete existing
+            if (CommonUtils.VerifyPath(stagedImage)) {
+                logger.Debug("Deleting existing temp staging path \"{0}\"", stagedImage);
+                CommonUtils.DeleteDirectory(stagedImage);
+            }
+
+            // unpack image
+            logger.Info("Preparing package for deployment...");
+
+            try {
+                logger.Debug("Staging package to \"{0}\"", stagedImage);
+                ZipFile.ExtractToDirectory(imageFilePath, stagedImage);
+                if (Directory.GetFiles(stagedImage).Length == 0) {
+                    var subDirs = Directory.GetDirectories(stagedImage);
+                    if (subDirs.Length > 1) {
+                        logger.Debug("Found multiple subdirectories in extracted archive: {0}", string.Join(", ", subDirs));
+                    }
+                    if (subDirs.Length == 1) {
+                        logger.Debug("Found single subdirectory, using it as clone root: \"{0}\"", subDirs[0]);
+                        stagedImage = subDirs[0];
+                    }
+                }
+            }
+            catch (Exception ex) {
+                throw new PyRevitException(
+                    string.Format("Error unpacking \"{0}\" | {1}", imageFilePath, ex.Message)
+                    );
+            }
+
+            // make a pyrevit clone and handle deployment
+            try {
+                var clone = new PyRevitClone(stagedImage);
+
+                // deployment: copy the needed directories
+                logger.Info("Deploying to \"{0}\"", destPath);
+
+                if (deploymentName != null) {
+                    // deploy the requested deployment
+                    // throws exceptions if deployment does not exist or on copy error
+                    Deploy(clone.ClonePath, deploymentName, destPath);
+                }
+                else {
+                    logger.Debug("Deploying complete clone from image...");
+                    CommonUtils.CopyDirectory(clone.ClonePath, destPath);
+                }
+
+                // cleanup temp files
+                logger.Debug("Cleaning up temp files after clone from image...");
+                try {
+                    CommonUtils.DeleteDirectory(stagedImage);
+                }
+                catch (Exception delEx) {
+                    logger.Error(string.Format("Error cleaning up temp staging files \"{0}\" | {1}",
+                                               destPath, delEx.Message));
+                }
+
+                // record image deployment settings
+                try {
+                    RecordDeploymentArgs(cloneName, deploymentName, branchName, imageSource, destPath);
+                }
+                catch (Exception ex) {
+                    logger.Debug(string.Format("Exception occured after clone from image complete. " +
+                                               "Deleting clone \"{0}\" | {1}", destPath, ex.Message));
+                    UnregisterCloneAtPath(destPath);
+                    try {
+                        CommonUtils.DeleteDirectory(destPath);
+                    }
+                    catch (Exception delEx) {
+                        logger.Error(string.Format("Error post-install cleanup on \"{0}\" | {1}",
+                                                   destPath, delEx.Message));
+                    }
+
+                    // cleanup completed, now baloon up the exception
+                    throw;
+                }
+
+                // register the clone
+                if (installBinaries) {
+                    InstallBinariesForImageClone(
+                        destPath,
+                        GithubRepoHelper.ParseRepoId(imageSource),
+                        repoBranch,
+                        binInstallMode);
+                }
+                VerifyAndRegisterClone(cloneName, destPath);
+
+                logger.Info("Package deployed and registered.");
+            }
+            catch (pyRevitBinArtifactNotFoundException ex) {
+                logger.Warn(
+                    "Image clone deployed but CI binaries could not be installed at \"{0}\" | {1}",
+                    destPath,
+                    ex.Message);
+                throw;
+            }
+            catch (PyRevitException ex) {
+                var errMsg = ex.Message;
+                if (errMsg != null && errMsg.IndexOf('%') >= 0)
+                    errMsg += " Path may contain unexpanded environment variables; ensure TEMP and --dest resolve to absolute paths.";
+                throw new PyRevitException(
+                    string.Format("Can not find a valid clone inside extracted package. | {0}", errMsg),
+                    ex);
+            }
         }
 
         // test clone validity and register
@@ -397,11 +529,12 @@ namespace pyRevitLabs.PyRevit {
             try {
                 PyRevitClone.VerifyCloneValidity(clonePath);
                 logger.Debug("Clone successful \"{0}\"", clonePath);
-                RegisterClone(cloneName, clonePath);
+                RegisterClone(cloneName, clonePath, forceUpdate: true);
             }
             catch (Exception ex) {
                 logger.Debug(string.Format("Exception occured after clone complete. Deleting clone \"{0}\" | {1}",
                                            clonePath, ex.Message));
+                UnregisterCloneAtPath(clonePath);
                 try {
                     CommonUtils.DeleteDirectory(clonePath);
                 }
@@ -411,7 +544,7 @@ namespace pyRevitLabs.PyRevit {
                 }
 
                 // cleanup completed, now baloon up the exception
-                throw ex;
+                throw;
             }
         }
 
@@ -421,7 +554,8 @@ namespace pyRevitLabs.PyRevit {
             if (!PyRevitClone.VerifyHasDeployments(fromPath))
                 throw new PyRevitException("There are no deployments configured.");
 
-            foreach (var dep in PyRevitClone.GetConfiguredDeployments(fromPath)) {
+            var validDeployments = PyRevitClone.GetConfiguredDeployments(fromPath);
+            foreach (var dep in validDeployments) {
                 // compare lowercase deployment names
                 if (dep.Name.ToLower() == deploymentName.ToLower()) {
                     logger.Debug("Found deployment \"{0}\"", deploymentName);
@@ -429,10 +563,12 @@ namespace pyRevitLabs.PyRevit {
                     return;
                 }
             }
-
+            var validDeploymentNames = string.Join(", ", validDeployments.Select(d => d.Name.ToLower()));
             // means no deployment were found with given name
-            throw new PyRevitException(string.Format("Can not find deployment \"{0}\" in \"{1}\"",
-                                                        deploymentName, fromPath));
+            throw new PyRevitException(
+                string.Format(
+                    "Can not find deployment \"{0}\" in \"{1}\". Valid deployments: {2}",
+                    deploymentName, fromPath, validDeploymentNames));
         }
 
         // private helper to deploy destination location by deployment
@@ -483,7 +619,7 @@ namespace pyRevitLabs.PyRevit {
             }
         }
 
-        private static void ReDeployClone(PyRevitClone clone, GitInstallerCredentials credentials) {
+        private static void ReDeployClone(PyRevitClone clone, GitInstallerCredentials credentials, bool skipBin = false) {
             // grab clone arguments from inside of clone
             var cloneName = clone.Name;
             var clonePath = clone.ClonePath;
@@ -492,14 +628,16 @@ namespace pyRevitLabs.PyRevit {
 
             // delete existing clone
             Delete(clone);
-            
+
             // re-deploy
             DeployFromImage(
                 cloneName: cloneName,
                 deploymentName: cloneDeployArgs.DeploymentName,
                 branchName: cloneDeployArgs.BranchName,
                 imagePath: cloneDeployArgs.Url,
-                destPath: clonePath
+                destPath: clonePath,
+                installBinaries: !skipBin,
+                binInstallMode: BinArtifactInstallMode.Update
                 );
         }
 
@@ -528,37 +666,110 @@ namespace pyRevitLabs.PyRevit {
 
         // force update given or all registered clones
         // @handled @logs
-        public static void Update(PyRevitClone clone, GitInstallerCredentials credentials) {
+        public static void Update(PyRevitClone clone, GitInstallerCredentials credentials, bool skipBin = false) {
             // current user config
             logger.Debug("Updating pyRevit clone \"{0}\"", clone.Name);
             if (clone.IsRepoDeploy) {
                 var res = GitInstaller.ForcedUpdate(clone.ClonePath, credentials);
                 if (res <= UpdateStatus.Conflicts)
                     throw new PyRevitException(string.Format("Error updating clone \"{0}\"", clone.Name));
+
+                if (!skipBin)
+                    InstallBinariesForRepoClone(
+                        clone.ClonePath,
+                        clone.Origin,
+                        BinArtifactInstallMode.Update);
             }
             else {
                 // re-deploying is how the no-git clones get updated
-                ReDeployClone(clone, credentials);
+                ReDeployClone(clone, credentials, skipBin: skipBin);
             }
         }
 
         // force update given or all registered clones
         // @handled @logs
-        public static void UpdateAllClones(GitInstallerCredentials credentials) {
+        public static void UpdateAllClones(GitInstallerCredentials credentials, bool skipBin = false) {
             logger.Debug("Updating all pyRevit clones");
             foreach (var clone in GetRegisteredClones())
-                Update(clone, credentials);
+                Update(clone, credentials, skipBin: skipBin);
+        }
+
+        private static void InstallBinariesForRepoClone(
+            string clonePath,
+            string repoUrl,
+            BinArtifactInstallMode mode,
+            string branchName = null) {
+            try {
+                BinArtifactInstaller.InstallForRepoClone(clonePath, repoUrl, mode, branchName);
+            }
+            catch (pyRevitMissingGithubTokenException) {
+                throw;
+            }
+            catch (pyRevitBinArtifactNotFoundException) {
+                throw;
+            }
+            catch (Exception ex) {
+                throw new PyRevitException(
+                    string.Format("Error installing CI binaries for clone \"{0}\" | {1}", clonePath, ex.Message),
+                    ex);
+            }
+        }
+
+        private static void InstallBinariesForImageClone(
+            string clonePath,
+            string repoId,
+            string branchName,
+            BinArtifactInstallMode mode) {
+            try {
+                BinArtifactInstaller.InstallForImageClone(clonePath, repoId, branchName, mode);
+            }
+            catch (pyRevitMissingGithubTokenException) {
+                throw;
+            }
+            catch (pyRevitBinArtifactNotFoundException) {
+                throw;
+            }
+            catch (Exception ex) {
+                throw new PyRevitException(
+                    string.Format("Error installing CI binaries for clone \"{0}\" | {1}", clonePath, ex.Message),
+                    ex);
+            }
+        }
+
+        private static void PruneStaleCloneRegistrations() {
+            GetRegisteredClones();
+        }
+
+        private static void UnregisterCloneAtPath(string clonePath) {
+            if (string.IsNullOrWhiteSpace(clonePath))
+                return;
+
+            var normalizedPath = clonePath.NormalizeAsPath();
+            foreach (var clone in GetRegisteredClones().ToList()) {
+                if (clone.ClonePath.Equals(normalizedPath, StringComparison.OrdinalIgnoreCase))
+                    UnregisterClone(clone);
+            }
+        }
+
+        private static void WarnIfBinEnginesMissing(string clonePath) {
+            var netfxEngines = Path.Combine(clonePath, "bin", "netfx", "engines");
+            var netcoreEngines = Path.Combine(clonePath, "bin", "netcore", "engines");
+            if (CommonUtils.VerifyPath(netfxEngines) || CommonUtils.VerifyPath(netcoreEngines))
+                return;
+
+            logger.Warn(
+                "Clone at \"{0}\" does not contain built binaries under bin/*/engines. "
+                + "Run \"dotnet run -- ci\" in the repository root, "
+                + "or install with \"pyrevit clone\" to download pre-built binaries from CI.",
+                clonePath);
         }
 
         // updates the config value for registered clones
         public static void SaveRegisteredClones(IEnumerable<PyRevitClone> clonesList) {
             var cfg = PyRevitConfigs.GetConfigFile();
-            var newValueDic = new Dictionary<string, string>();
-            foreach (var clone in clonesList)
-                newValueDic[clone.Name] = clone.ClonePath;
-
-            cfg.SetValue(PyRevitConsts.EnvConfigsSectionName, PyRevitConsts.EnvConfigsInstalledClonesKey, newValueDic);
+            cfg.SaveSection(
+                new EnvironmentSection() { Clones = clonesList.ToDictionary(item => item.Name, item => item.ClonePath) });
+            PyRevitAttachments.ClearAttachmentCache();
         }
-
     }
 }

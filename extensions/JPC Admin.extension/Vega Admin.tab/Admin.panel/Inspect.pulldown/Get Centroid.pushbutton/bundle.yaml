@@ -1,6 +1,6 @@
 title: Get Centroid
 tooltip:
-  en: |-
+  en_us: |-
     Calculates the centroid of the selected elements geometry
     and places three model lines intersecting at the centroid.
     Config mode can be used to specify a Line Style that will

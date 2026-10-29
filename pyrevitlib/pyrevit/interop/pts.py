@@ -27,7 +27,7 @@ def dump(outputfile, points):
             x, y, z = coord
             r, g, b = color
             ptsfile.write(
-                "{:.10f} {:.10f} {:.10f} "
-                "{} "
-                "{:03} {:03} {:03}\n".format(x, y, z, intensity, r, g, b)
+                "{:.10f} {:.10f} {:.10f} {} {:03} {:03} {:03}\n".format(
+                    x, y, z, intensity, r, g, b
+                )
             )

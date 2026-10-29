@@ -28,6 +28,7 @@ import pyrevitcore_globals
 
 logger = script.get_logger()
 available_revit_versions = [
+    "2027",
     "2026",
     "2025",
     "2024",
@@ -458,8 +459,8 @@ class SettingsWindow(forms.WPFWindow):
 
     def update_addinfiles(self):
         """Enables/Disables the adding files for different Revit versions."""
-        # update active engine
-        attachment = user_config.get_current_attachment()
+        # Re-read before writing so an out-of-process attachment change is preserved.
+        attachment = user_config.get_current_attachment(cached=False)
         if attachment:
             # if attachment is for all users dont attempt at making changes
             # user probably does not have write access and this fails

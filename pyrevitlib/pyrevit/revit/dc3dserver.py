@@ -8,6 +8,7 @@ from pyrevit import DB
 from pyrevit.api import ExternalService as es
 from pyrevit.api import DirectContext3D as dc3d
 from pyrevit.coreutils import Guid
+from pyrevit.interop import stl
 
 Edge = namedtuple("Edge", ["a", "b", "color"])
 Triangle = namedtuple("Triangle", ["a", "b", "c", "normal", "color"])
@@ -36,19 +37,40 @@ class Mesh(object):
         return (c - a).CrossProduct(b - a)
 
     @classmethod
-    def from_solid(cls, doc, solid):
+    def from_solid(cls, doc, solid, color=None):
+        """
+        Create a Mesh from a Revit Solid, optionally overriding per-face material colors.
+
+        Triangulates each face of the solid and collects edge segments.
+        Normals are derived per the mesh's DistributionOfNormals mode.
+
+        Args:
+            doc (DB.Document): The active Revit document, used to look up materials.
+            solid (DB.Solid): The Revit Solid to triangulate. Must be non-empty.
+            color (DB.ColorWithTransparency, optional): If provided, this color is
+                applied uniformly to all faces, overriding per-face material colors.
+                Faces with no material (<By Category>) still fall back to white when
+                color is None. Defaults to None.
+
+        Returns:
+            Mesh: A new Mesh instance, or None if an exception occurs.
+
+        Raises:
+            TypeError: If solid is not an instance of DB.Solid.
+        """
         try:
             if not isinstance(solid, DB.Solid):
                 raise TypeError("Provided object has to be a Revit Solid!")
             triangles = []
             edges = []
             for face in solid.Faces:
-                if face.MaterialElementId == DB.ElementId.InvalidElementId:
-                    # make it white if material is <By Category>
-                    color = DB.ColorWithTransparency(255, 255, 255, 0)
+                if color is not None:
+                    face_color = color
+                elif face.MaterialElementId == DB.ElementId.InvalidElementId:
+                    face_color = DB.ColorWithTransparency(255, 255, 255, 0)
                 else:
                     material = doc.GetElement(face.MaterialElementId)
-                    color = DB.ColorWithTransparency(
+                    face_color = DB.ColorWithTransparency(
                         material.Color.Red,
                         material.Color.Green,
                         material.Color.Blue,
@@ -83,7 +105,7 @@ class Mesh(object):
                             mesh_triangle.get_Vertex(1),
                             mesh_triangle.get_Vertex(2),
                             normal,
-                            color,
+                            face_color,
                         )
                     )
             for edge in solid.Edges:
@@ -218,6 +240,75 @@ class Mesh(object):
         except Exception:
             print(traceback.format_exc())
 
+    @classmethod
+    def from_stl(cls, stl_filepath, color, transform=None, black_edges=True):
+        """Generates a Mesh object from an STL file.
+
+        Args:
+            stl_filepath (str): Path to the STL file.
+            color (DB.ColorWithTransparency): The desired color.
+            transform (DB.Transform, optional):
+                Transform to apply to the mesh (for positioning, scaling, rotation).
+                Defaults to None (identity transform).
+            black_edges (bool, optional):
+                To have black edges instead of the provided color.
+                Defaults to True.
+
+        Returns:
+            (Mesh): The resulting Mesh
+        """
+        try:
+            stl_mesh = stl.load(stl_filepath)
+
+            if not stl_mesh or not stl_mesh.triangles:
+                raise ValueError("STL file contains no triangles")
+
+            edges = []
+            triangles = []
+
+            if black_edges:
+                edge_color = DB.ColorWithTransparency(0, 0, 0, 0)
+            else:
+                edge_color = color
+
+            for stl_triangle in stl_mesh.triangles:
+                v1_tuple = stl_triangle["vertices"][0]
+                v2_tuple = stl_triangle["vertices"][1]
+                v3_tuple = stl_triangle["vertices"][2]
+                n_tuple = stl_triangle["normal"]
+
+                v1 = DB.XYZ(v1_tuple[0], v1_tuple[1], v1_tuple[2])
+                v2 = DB.XYZ(v2_tuple[0], v2_tuple[1], v2_tuple[2])
+                v3 = DB.XYZ(v3_tuple[0], v3_tuple[1], v3_tuple[2])
+                normal = DB.XYZ(n_tuple[0], n_tuple[1], n_tuple[2])
+
+                if transform is not None:
+                    v1 = transform.OfPoint(v1)
+                    v2 = transform.OfPoint(v2)
+                    v3 = transform.OfPoint(v3)
+                    normal = transform.OfVector(normal)
+
+                try:
+                    normal = normal.Normalize()
+                except:
+                    normal = cls.calculate_triangle_normal(v1, v2, v3)
+                    try:
+                        normal = normal.Normalize()
+                    except:
+                        normal = DB.XYZ(0, 0, 1)
+
+                triangles.append(Triangle(v1, v2, v3, normal, color))
+
+                edges.append(Edge(v1, v2, edge_color))
+                edges.append(Edge(v2, v3, edge_color))
+                edges.append(Edge(v3, v1, edge_color))
+
+            return cls(edges, triangles)
+
+        except Exception:
+            print(traceback.format_exc())
+            return None
+
 
 class Buffer(object):
     """Buffer container for DirectContext3DServer."""
@@ -279,8 +370,7 @@ class Buffer(object):
             index_buffer.Map(index_count)
             vertex_stream_pos = vertex_buffer.GetVertexStreamPositionColored()
             index_stream_pos = index_buffer.GetIndexStreamLine()
-            for edge in edges:
-                edge_index = edges.index(edge)
+            for edge_index, edge in enumerate(edges):
                 first_idx = edge_index * 2
                 vertex_stream_pos.AddVertex(
                     dc3d.VertexPositionColored(edge.a, edge.color)
@@ -353,7 +443,7 @@ class Buffer(object):
             index_buffer.Map(index_count)
             vertex_stream_pos = vertex_buffer.GetVertexStreamPositionNormalColored()
             index_stream_pos = index_buffer.GetIndexStreamTriangle()
-            for triangle in triangles:
+            for triangle_index, triangle in enumerate(triangles):
                 if display_style == DB.DisplayStyle.HLR:
                     color = DB.ColorWithTransparency(
                         255, 255, 255, triangle.color.GetTransparency()
@@ -361,7 +451,6 @@ class Buffer(object):
                 else:
                     color = triangle.color
                 normal = triangle.normal
-                triangle_index = triangles.index(triangle)
                 first_idx = triangle_index * 3
                 vertex_stream_pos.AddVertex(
                     dc3d.VertexPositionNormalColored(triangle.a, normal, color)

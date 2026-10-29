@@ -77,9 +77,14 @@ class RevitUnitHelperTests(unittest.TestCase):
         self.format = Mock(return_value="formatted length")
         self.label_for_unit = Mock(return_value="unit label")
         self.label_for_symbol = Mock(return_value="symbol label")
+
+        def operation(*args, **kwargs):
+            return lambda function: function
+
         self.helpers = {
             "DOCS": type("Docs", (), {"doc": self.current_doc})(),
             "HOST_APP": FakeHostApp(2022),
+            "automation": type("Automation", (), {"operation": operation})(),
             "DB": type(
                 "DB",
                 (),

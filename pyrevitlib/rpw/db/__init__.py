@@ -1,4 +1,4 @@
-"""rpw.db modules
+""" rpw.db modules
 
 Import all class so they are available in the .db namespace
 wrapper classes stay available in rpw.db

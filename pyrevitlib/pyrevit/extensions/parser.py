@@ -64,7 +64,7 @@ def _create_subcomponents(search_dir, cmp_types_list, create_from_search_dir=Fal
                 sub_cmp_list.extend(_get_discovered_comps(full_path, cmp_types_list))
             else:
                 mlogger.debug(
-                    "Skipping _get_component. " "Name can not start with . or _: %s",
+                    "Skipping _get_component. Name can not start with . or _: %s",
                     full_path,
                 )
     else:

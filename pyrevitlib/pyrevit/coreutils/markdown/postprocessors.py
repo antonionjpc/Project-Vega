@@ -53,16 +53,16 @@ class RawHtmlPostprocessor(Postprocessor):
         for i in range(self.markdown.htmlStash.html_counter):
             html, safe = self.markdown.htmlStash.rawHtmlBlocks[i]
             if self.markdown.safeMode and not safe:
-                if unicode(self.markdown.safeMode).lower() == "escape":
+                if util.text_type(self.markdown.safeMode).lower() == "escape":
                     html = self.escape(html)
-                elif unicode(self.markdown.safeMode).lower() == "remove":
+                elif util.text_type(self.markdown.safeMode).lower() == "remove":
                     html = ""
                 else:
                     html = self.markdown.html_replacement_text
             if self.isblocklevel(html) and (safe or not self.markdown.safeMode):
                 replacements[
                     "<p>%s</p>" % (self.markdown.htmlStash.get_placeholder(i))
-                ] = (html + "\n")
+                ] = html + "\n"
             replacements[self.markdown.htmlStash.get_placeholder(i)] = html
 
         if replacements:

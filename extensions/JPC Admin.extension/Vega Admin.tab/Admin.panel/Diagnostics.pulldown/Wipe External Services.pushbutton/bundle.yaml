@@ -1,0 +1,11 @@
+title:
+  en_us: Wipe External Services
+tooltip:
+  en_us: >-
+    This tool helps you remove custom external services registered  in the
+    model that may be causing crashes or instability, such  as DirectContext3D
+    servers and TemporaryGraphicsHandlerService  callbacks (often added by
+    third-party plugins). Run the tool  and select the server(s) you'd like
+    to remove. Then hit "Remove  Selected Servers" and the process will
+    unregister them. This  can help resolve corruption or performance issues
+    caused by  orphaned or misbehaving external service registrations.

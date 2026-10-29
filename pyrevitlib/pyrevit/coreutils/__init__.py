@@ -20,7 +20,6 @@ import random
 import stat
 import codecs
 import math
-import socket
 from collections import defaultdict
 
 # pylint: disable=E0401
@@ -39,43 +38,45 @@ DEFAULT_SEPARATOR = ";"
 
 # extracted from
 # https://www.fileformat.info/info/unicode/block/general_punctuation/images.htm
+# fmt: off
 UNICODE_NONPRINTABLE_CHARS = [
-    "\u2000",
-    "\u2001",
-    "\u2002",
-    "\u2003",
-    "\u2004",
-    "\u2005",
-    "\u2006",
-    "\u2007",
-    "\u2008",
-    "\u2009",
-    "\u200a",
-    "\u200b",
-    "\u200c",
-    "\u200d",
-    "\u200e",
-    "\u200f",
-    "\u2028",
-    "\u2029",
-    "\u202a",
-    "\u202b",
-    "\u202c",
-    "\u202d",
-    "\u202e",
-    "\u202f",
-    "\u205f",
-    "\u2060",
-    "\u2066",
-    "\u2067",
-    "\u2068",
-    "\u2069",
-    "\u206a",
-    "\u206b",
-    "\u206c" "\u206d",
-    "\u206e",
-    "\u206f",
+    u"\u2000",
+    u"\u2001",
+    u"\u2002",
+    u"\u2003",
+    u"\u2004",
+    u"\u2005",
+    u"\u2006",
+    u"\u2007",
+    u"\u2008",
+    u"\u2009",
+    u"\u200a",
+    u"\u200b",
+    u"\u200c",
+    u"\u200d",
+    u"\u200e",
+    u"\u200f",
+    u"\u2028",
+    u"\u2029",
+    u"\u202a",
+    u"\u202b",
+    u"\u202c",
+    u"\u202d",
+    u"\u202e",
+    u"\u202f",
+    u"\u205f",
+    u"\u2060",
+    u"\u2066",
+    u"\u2067",
+    u"\u2068",
+    u"\u2069",
+    u"\u206a",
+    u"\u206b",
+    u"\u206c\u206d",
+    u"\u206e",
+    u"\u206f",
 ]
+# fmt: on
 
 
 class Timer(object):
@@ -183,8 +184,7 @@ class ScriptFileParser(object):
                                 return ast.literal_eval(node.value)
             except Exception as err:
                 raise PyRevitException(
-                    "Error parsing parameter: {} "
-                    "in script file for : {} | {}".format(
+                    "Error parsing parameter: {} in script file for : {} | {}".format(
                         param_name, self.file_addr, err
                     )
                 )
@@ -1145,6 +1145,76 @@ def random_rgba_color():
     )
 
 
+def _color_distance_sq(c1, c2):
+    """Return euclidean distance between two RGB colors."""
+    return (c1[0] - c2[0]) ** 2 + (c1[1] - c2[1]) ** 2 + (c1[2] - c2[2]) ** 2
+
+
+def distinct_rgb_colors(count, attempts=200):
+    """Generate visually distinct RGB colors.
+
+    Uses a greedy max-distance approach: each new color is chosen so its
+    minimum distance to existing colors is maximized.
+
+    Args:
+        count (int): number of colors to generate
+        attempts (int): random candidates evaluated per color
+
+    Returns:
+        list: list of (r, g, b) tuples
+    """
+    colors = []
+
+    for _ in range(count):
+        best_color = None
+        best_distance = -1
+
+        for _ in range(attempts):
+            candidate = (
+                random.randint(0, 255),
+                random.randint(0, 255),
+                random.randint(0, 255),
+            )
+
+            if not colors:
+                best_color = candidate
+                break
+
+            min_dist = min(_color_distance_sq(candidate, c) for c in colors)
+
+            if min_dist > best_distance:
+                best_distance = min_dist
+                best_color = candidate
+
+        colors.append(best_color)
+
+    return colors
+
+
+def distinct_hex_colors(count):
+    """Return visually distinct colors in hex format."""
+    colors = distinct_rgb_colors(count)
+    return ["#%02X%02X%02X" % c for c in colors]
+
+
+def distinct_rgb_strings(count):
+    """Return visually distinct colors in rgb(...) format."""
+    colors = distinct_rgb_colors(count)
+    return ["rgb(%d, %d, %d)" % c for c in colors]
+
+
+def distinct_rgba_strings(count, alpha=None):
+    """Return visually distinct colors in rgba(...) format. If alpha is None, it will get randomized."""
+    colors = distinct_rgb_colors(count)
+
+    result = []
+    for r, g, b in colors:
+        a = alpha if alpha is not None else random_alpha()
+        result.append("rgba(%d, %d, %d, %.2f)" % (r, g, b, a))
+
+    return result
+
+
 def extract_range(formatted_str, max_range=500):
     """Extract range from formatted string.
 
@@ -1186,9 +1256,9 @@ def extract_range(formatted_str, max_range=500):
             if rchartype == "range" and formatted_str.count(rchar) == 1:
                 items = []
                 start, end = formatted_str.split(rchar)
-                assert len(start) == len(
-                    end
-                ), "Range start and end must have same length"
+                assert len(start) == len(end), (
+                    "Range start and end must have same length"
+                )
                 items.append(start)
                 item = increment_str(start, 1)
                 safe_counter = 0
@@ -1336,7 +1406,7 @@ def fuzzy_search_ratio(target_string, sfilter, regex=False):
 
     # 91  to 92 reserved (2 scores)
 
-    ## 80 to 90 for parts matches
+    # 80 to 90 for parts matches
     tstring_parts = tstring.split()
     sfilter_parts = sfilter.split()
     if all(x in tstring_parts for x in sfilter_parts):
@@ -1479,5 +1549,32 @@ def get_integer_length(number):
 
 
 def get_my_ip():
-    """Return local ip address of this machine."""
+    """Return local ip address of this machine.
+
+    Note:
+        socket is imported here so that a session that never asks for the
+        address does not pay to import it.
+    """
+    import socket
+
     return socket.gethostbyname(socket.gethostname())
+
+
+def unique_name(base_name, existing_names):
+    """Return a name that does not collide with any existing name.
+
+    Appends " (2)", " (3)", ... until unique.
+
+    Args:
+        base_name: preferred name
+        existing_names: pre-fetched set of existing  names
+
+    Returns:
+        str: a unique view name
+    """
+    name = base_name
+    counter = 2
+    while name in existing_names:
+        name = "{0} ({1})".format(base_name, counter)
+        counter += 1
+    return name

@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """Route custom exceptions."""
 
 # pylint: disable=import-error,invalid-name,broad-except
@@ -88,19 +89,14 @@ class RouteHandlerException(Exception):
         clsx_stacktrace,
         clsx_targetsite,
     ):
-        message = (
-            "%s: %s\n%s\n"
-            "Script Executor Traceback:\n"
-            "%s: %s\n%s\n%s"
-            % (
-                exception_type.__name__ if exception_type else "",
-                message,
-                exception_traceback,
-                clsx_source,
-                clsx_message,
-                clsx_stacktrace,
-                clsx_targetsite,
-            )
+        message = "%s: %s\n%s\nScript Executor Traceback:\n%s: %s\n%s\n%s" % (
+            exception_type.__name__ if exception_type else "",
+            message,
+            exception_traceback,
+            clsx_source,
+            clsx_message,
+            clsx_stacktrace,
+            clsx_targetsite,
         )
         super(RouteHandlerException, self).__init__(message)
         self.status = 408  # https://httpstatuses.com/408

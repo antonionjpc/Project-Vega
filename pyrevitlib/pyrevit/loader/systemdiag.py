@@ -31,7 +31,7 @@ def check_host_drive_freespace():
 
                 if free_hd_space < min_freespace:
                     mlogger.warning(
-                        "Remaining space on local drive " "is less than %sGB...",
+                        "Remaining space on local drive is less than %sGB...",
                         min_freespace,
                     )
 

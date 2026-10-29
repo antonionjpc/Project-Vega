@@ -25,14 +25,13 @@ Note:
     | ``Custom`` = where
 
 """
-
 from rpw import revit, DB
+import pyrevit_automation as automation
 from rpw.utils.dotnet import List
 from rpw.base import BaseObjectWrapper, BaseObject
 from rpw.exceptions import RpwException, RpwTypeError, RpwCoerceError
 from rpw.db.element import Element
 from rpw.db.builtins import BicEnum, BipEnum
-from rpw.ui.selection import Selection
 from rpw.db.collection import ElementSet
 from rpw.utils.coerce import to_element_id, to_element_ids
 from rpw.utils.coerce import to_category, to_class
@@ -44,9 +43,9 @@ from rpw.utils.logger import deprecate_warning
 
 
 class BaseFilter(BaseObject):
-    """Base Filter and Apply Logic"""
+    """ Base Filter and Apply Logic """
 
-    method = "WherePasses"
+    method = 'WherePasses'
 
     @classmethod
     def process_value(cls, value):
@@ -83,36 +82,29 @@ class BaseFilter(BaseObject):
 
 
 class SuperQuickFilter(BaseFilter):
-    """Preferred Quick"""
-
+    """ Preferred Quick """
     priority_group = 0
 
 
 class QuickFilter(BaseFilter):
-    """Typical Quick"""
-
+    """ Typical Quick """
     priority_group = 1
 
 
 class SlowFilter(BaseFilter):
-    """Typical Slow"""
-
+    """ Typical Slow """
     priority_group = 2
 
 
 class SuperSlowFilter(BaseFilter):
-    """Leave it for Last. Must unpack results"""
-
+    """ Leave it for Last. Must unpack results """
     priority_group = 3
 
-
 class LogicalFilter(BaseFilter):
-    """Leave it after Last as it must be completed"""
-
+    """ Leave it after Last as it must be completed """
     priority_group = 4
 
-
-class FilterClasses:
+class FilterClasses():
     """
     Groups FilterClasses to facilitate discovery.
 
@@ -166,25 +158,23 @@ class FilterClasses:
         X Custom where - uses lambda
 
     """
-
     @classmethod
     def get_available_filters(cls):
-        """Discover all Defined Filter Classes"""
+        """ Discover all Defined Filter Classes """
         filters = []
         for filter_class_name in dir(FilterClasses):
-            if filter_class_name.endswith("Filter"):
+            if filter_class_name.endswith('Filter'):
                 filters.append(getattr(FilterClasses, filter_class_name))
         return filters
 
     @classmethod
     def get_sorted(cls):
-        """Returns Defined Filter Classes sorted by priority"""
-        return sorted(
-            FilterClasses.get_available_filters(), key=lambda f: f.priority_group
-        )
+        """ Returns Defined Filter Classes sorted by priority """
+        return sorted(FilterClasses.get_available_filters(),
+                      key=lambda f: f.priority_group)
 
     class ClassFilter(SuperQuickFilter):
-        keyword = "of_class"
+        keyword = 'of_class'
 
         @classmethod
         def process_value(cls, class_reference):
@@ -192,7 +182,7 @@ class FilterClasses:
             return DB.ElementClassFilter(class_)
 
     class CategoryFilter(SuperQuickFilter):
-        keyword = "of_category"
+        keyword = 'of_category'
 
         @classmethod
         def process_value(cls, category_reference):
@@ -200,21 +190,21 @@ class FilterClasses:
             return DB.ElementCategoryFilter(category)
 
     class IsTypeFilter(QuickFilter):
-        keyword = "is_type"
+        keyword = 'is_type'
 
         @classmethod
         def process_value(cls, bool_value):
-            return DB.ElementIsElementTypeFilter(not (bool_value))
+            return DB.ElementIsElementTypeFilter(not(bool_value))
 
     class IsNotTypeFilter(IsTypeFilter):
-        keyword = "is_not_type"
+        keyword = 'is_not_type'
 
         @classmethod
         def process_value(cls, bool_value):
             return DB.ElementIsElementTypeFilter(bool_value)
 
     class FamilySymbolFilter(QuickFilter):
-        keyword = "family"
+        keyword = 'family'
 
         @classmethod
         def process_value(cls, family_reference):
@@ -222,7 +212,7 @@ class FilterClasses:
             return DB.FamilySymbolFilter(family_id)
 
     class ViewOwnerFilter(QuickFilter):
-        keyword = "owner_view"
+        keyword = 'owner_view'
         reverse = False
 
         @classmethod
@@ -234,22 +224,22 @@ class FilterClasses:
             return DB.ElementOwnerViewFilter(view_id, cls.reverse)
 
     class ViewIndependentFilter(QuickFilter):
-        keyword = "is_view_independent"
+        keyword = 'is_view_independent'
 
         @classmethod
         def process_value(cls, bool_value):
             view_id = DB.ElementId.InvalidElementId
-            return DB.ElementOwnerViewFilter(view_id, not (bool_value))
+            return DB.ElementOwnerViewFilter(view_id, not(bool_value))
 
     class CurveDrivenFilter(QuickFilter):
-        keyword = "is_curve_driven"
+        keyword = 'is_curve_driven'
 
         @classmethod
         def process_value(cls, bool_value):
-            return DB.ElementIsCurveDrivenFilter(not (bool_value))
+            return DB.ElementIsCurveDrivenFilter(not(bool_value))
 
     class FamilyInstanceFilter(SlowFilter):
-        keyword = "symbol"
+        keyword = 'symbol'
 
         @classmethod
         def process_value(cls, symbol_reference, doc):
@@ -257,18 +247,16 @@ class FilterClasses:
             return DB.FamilyInstanceFilter(doc, symbol_id)
 
     class LevelFilter(SlowFilter):
-        keyword = "level"
+        keyword = 'level'
         reverse = False
 
         @classmethod
         def process_value(cls, level_reference):
-            """Process level= input to allow for level name"""
+            """ Process level= input to allow for level name """
             if isinstance(level_reference, str):
-                level = Collector(
-                    of_class="Level",
-                    is_type=False,
-                    where=lambda x: x.Name == level_reference,
-                )
+                level = Collector(of_class='Level', is_type=False,
+                                  where=lambda x:
+                                  x.Name == level_reference)
                 try:
                     level_id = level[0].Id
                 except IndexError:
@@ -278,18 +266,18 @@ class FilterClasses:
             return DB.ElementLevelFilter(level_id, cls.reverse)
 
     class NotLevelFilter(LevelFilter):
-        keyword = "not_level"
+        keyword = 'not_level'
         reverse = True
 
     class ParameterFilter(SlowFilter):
-        keyword = "parameter_filter"
+        keyword = 'parameter_filter'
 
         @classmethod
         def process_value(cls, parameter_filter):
             if isinstance(parameter_filter, ParameterFilter):
                 return parameter_filter.unwrap()
             else:
-                raise Exception("Shouldnt get here")
+                raise Exception('Shouldnt get here')
 
     class WhereFilter(SuperSlowFilter):
         """
@@ -302,8 +290,7 @@ class FilterClasses:
         >>> Collector(of_class='FamilyInstance', where=lambda x: 'Desk' in x.name)
         >>> Collector(of_class='Wall', where=lambda x: 'Desk' in x.parameters['Length'] > 5.0)
         """
-
-        keyword = "where"
+        keyword = 'where'
 
         @classmethod
         def apply(cls, doc, collector, func):
@@ -319,7 +306,7 @@ class FilterClasses:
                 return collector
 
     class ExclusionFilter(QuickFilter):
-        keyword = "exclude"
+        keyword = 'exclude'
 
         @classmethod
         def process_value(cls, element_references):
@@ -327,11 +314,11 @@ class FilterClasses:
             return DB.ExclusionFilter(element_set.as_element_id_list)
 
     class InteresectFilter(LogicalFilter):
-        keyword = "and_collector"
+        keyword = 'and_collector'
 
         @classmethod
         def process_value(cls, collector):
-            if hasattr(collector, "unwrap"):
+            if hasattr(collector, 'unwrap'):
                 collector = collector.unwrap()
             return collector
 
@@ -341,7 +328,7 @@ class FilterClasses:
             return collector.IntersectWith(new_collector)
 
     class UnionFilter(InteresectFilter):
-        keyword = "or_collector"
+        keyword = 'or_collector'
 
         @classmethod
         def apply(cls, doc, collector, value):
@@ -349,6 +336,10 @@ class FilterClasses:
             return collector.UnionWith(new_collector)
 
 
+@automation.type(
+    "rpw.types.collector",
+    PlainEnglish="Build a filtered Revit element collection and retrieve its results.",
+)
 class Collector(BaseObjectWrapper):
     """
     Revit FilteredElement Collector Wrapper
@@ -432,23 +423,19 @@ class Collector(BaseObjectWrapper):
 
         """
         # Define Filtered Element Collector Scope + Doc
-        collector_doc = filters.pop("doc") if "doc" in filters else revit.doc
+        collector_doc = filters.pop('doc') if 'doc' in filters else revit.doc
 
-        if "view" in filters:
-            view = filters.pop("view")
+        if 'view' in filters:
+            view = filters.pop('view')
             view_id = view if isinstance(view, DB.ElementId) else view.Id
             collector = DB.FilteredElementCollector(collector_doc, view_id)
-        elif "elements" in filters:
-            elements = filters.pop("elements")
+        elif 'elements' in filters:
+            elements = filters.pop('elements')
             element_ids = to_element_ids(elements)
-            collector = DB.FilteredElementCollector(
-                collector_doc, List[DB.ElementId](element_ids)
-            )
-        elif "element_ids" in filters:
-            element_ids = filters.pop("element_ids")
-            collector = DB.FilteredElementCollector(
-                collector_doc, List[DB.ElementId](element_ids)
-            )
+            collector = DB.FilteredElementCollector(collector_doc, List[DB.ElementId](element_ids))
+        elif 'element_ids' in filters:
+            element_ids = filters.pop('element_ids')
+            collector = DB.FilteredElementCollector(collector_doc, List[DB.ElementId](element_ids))
         else:
             collector = DB.FilteredElementCollector(collector_doc)
 
@@ -456,7 +443,7 @@ class Collector(BaseObjectWrapper):
 
         for key in filters.keys():
             if key not in [f.keyword for f in FilterClasses.get_sorted()]:
-                raise RpwException("Filter not valid: {}".format(key))
+                raise RpwException('Filter not valid: {}'.format(key))
 
         self._collector = self._collect(collector_doc, collector, filters)
 
@@ -476,17 +463,22 @@ class Collector(BaseObjectWrapper):
             if filter_class.keyword not in filters:
                 continue
             filter_value = filters.pop(filter_class.keyword)
-            logger.debug("Applying Filter: {}:{}".format(filter_class, filter_value))
+            logger.debug('Applying Filter: {}:{}'.format(filter_class, filter_value))
             new_collector = filter_class.apply(doc, collector, filter_value)
             return self._collect(doc, new_collector, filters)
         return collector
 
     def __iter__(self):
-        """Uses iterator to reduce unecessary memory usage"""
+        """ Uses iterator to reduce unecessary memory usage """
         # TODO: Depracate or Make return Wrapped ?
         for element in self._collector:
             yield element
 
+    @automation.operation(
+        "rpw.collector.get-elements",
+        PlainEnglish="Read all elements matching an rpw collector's filters.",
+        effects=("model.read",),
+    )
     def get_elements(self, wrapped=True):
         """
         Returns list with all elements instantiated using :any:`Element`
@@ -498,22 +490,28 @@ class Collector(BaseObjectWrapper):
 
     @property
     def elements(self):
-        """Returns list with all elements"""
-        deprecate_warning("Collector.elements", "Collector.get_elements(wrapped=True)")
+        """ Returns list with all elements """
+        deprecate_warning('Collector.elements',
+                          'Collector.get_elements(wrapped=True)')
         return self.get_elements(wrapped=False)
 
     @property
     def wrapped_elements(self):
-        """Returns list with all elements instantiated using :any:`Element`"""
-        deprecate_warning(
-            "Collector.wrapped_elements", "Collector.get_elements(wrapped=True)"
-        )
+        """ Returns list with all elements instantiated using :any:`Element`"""
+        deprecate_warning('Collector.wrapped_elements',
+                          'Collector.get_elements(wrapped=True)')
         return self.get_elements(wrapped=True)
 
     def select(self):
-        """Selects Collector Elements on the UI"""
+        """ Selects Collector Elements on the UI """
+        from rpw.ui.selection import Selection
         Selection(self.element_ids)
 
+    @automation.operation(
+        "rpw.collector.get-first",
+        PlainEnglish="Read the first element matching an rpw collector's filters.",
+        effects=("model.read",),
+    )
     def get_first(self, wrapped=True):
         """
         Returns first element or `None`
@@ -527,11 +525,17 @@ class Collector(BaseObjectWrapper):
         except IndexError:
             return None
 
+
     # @property
     # def get_first(self):
     #     deprecate_warning('Collector.first', 'Collector.get_first()')
     #     return self.get_first(wrapped=False)
 
+    @automation.operation(
+        "rpw.collector.get-element-ids",
+        PlainEnglish="Read identifiers for all elements matching an rpw collector's filters.",
+        effects=("model.read",),
+    )
     def get_element_ids(self):
         """
         Returns list with all elements instantiated using :any:`Element`
@@ -540,7 +544,8 @@ class Collector(BaseObjectWrapper):
 
     @property
     def element_ids(self):
-        deprecate_warning("Collector.element_ids", "Collector.get_element_ids()")
+        deprecate_warning('Collector.element_ids',
+                          'Collector.get_element_ids()')
         return self.get_element_ids()
 
     def __getitem__(self, index):
@@ -549,21 +554,22 @@ class Collector(BaseObjectWrapper):
             if n == index:
                 return element
         else:
-            raise IndexError("Index {} not in collector {}".format(index, self))
+            raise IndexError('Index {} not in collector {}'.format(index,
+                                                                   self))
 
     def __bool__(self):
-        """Evaluates to `True` if Collector.elements is not empty []"""
+        """ Evaluates to `True` if Collector.elements is not empty [] """
         return bool(self.get_elements(wrapped=False))
 
     def __len__(self):
-        """Returns length of collector.get_elements()"""
+        """ Returns length of collector.get_elements() """
         try:
             return self._collector.GetElementCount()
         except AttributeError:
             return len(self.get_elements(wrapped=False))  # Revit 2015
 
     def __repr__(self):
-        return super(Collector, self).__repr__(data={"count": len(self)})
+        return super(Collector, self).__repr__(data={'count': len(self)})
 
 
 class ParameterFilter(BaseObjectWrapper):
@@ -579,29 +585,28 @@ class ParameterFilter(BaseObjectWrapper):
     Returns:
         FilterRule: A filter rule object, depending on arguments.
     """
-
     _revit_object_class = DB.ElementParameterFilter
 
     RULES = {
-        "equals": "CreateEqualsRule",
-        "not_equals": "CreateEqualsRule",
-        "contains": "CreateContainsRule",
-        "not_contains": "CreateContainsRule",
-        "begins": "CreateBeginsWithRule",
-        "not_begins": "CreateBeginsWithRule",
-        "ends": "CreateEndsWithRule",
-        "not_ends": "CreateEndsWithRule",
-        "greater": "CreateGreaterRule",
-        "not_greater": "CreateGreaterRule",
-        "greater_equal": "CreateGreaterOrEqualRule",
-        "not_greater_equal": "CreateGreaterOrEqualRule",
-        "less": "CreateLessRule",
-        "not_less": "CreateLessRule",
-        "less_equal": "CreateLessOrEqualRule",
-        "not_less_equal": "CreateLessOrEqualRule",
-    }
+            'equals': 'CreateEqualsRule',
+            'not_equals': 'CreateEqualsRule',
+            'contains': 'CreateContainsRule',
+            'not_contains': 'CreateContainsRule',
+            'begins': 'CreateBeginsWithRule',
+            'not_begins': 'CreateBeginsWithRule',
+            'ends': 'CreateEndsWithRule',
+            'not_ends': 'CreateEndsWithRule',
+            'greater': 'CreateGreaterRule',
+            'not_greater': 'CreateGreaterRule',
+            'greater_equal': 'CreateGreaterOrEqualRule',
+            'not_greater_equal': 'CreateGreaterOrEqualRule',
+            'less': 'CreateLessRule',
+            'not_less': 'CreateLessRule',
+            'less_equal': 'CreateLessOrEqualRule',
+            'not_less_equal': 'CreateLessOrEqualRule',
+           }
 
-    CASE_SENSITIVE = True  # Override with case_sensitive=False
+    CASE_SENSITIVE = True                 # Override with case_sensitive=False
     FLOAT_PRECISION = 0.0013020833333333  # 1/64" in ft:(1/64" = 0.015625)/12
 
     def __init__(self, parameter_reference, **conditions):
@@ -632,24 +637,21 @@ class ParameterFilter(BaseObjectWrapper):
 
         """
         parameter_id = self.coerce_param_reference(parameter_reference)
-        reverse = conditions.get("reverse", False)
-        case_sensitive = conditions.get(
-            "case_sensitive", ParameterFilter.CASE_SENSITIVE
-        )
-        precision = conditions.get("precision", ParameterFilter.FLOAT_PRECISION)
+        reverse = conditions.get('reverse', False)
+        case_sensitive = conditions.get('case_sensitive', ParameterFilter.CASE_SENSITIVE)
+        precision = conditions.get('precision', ParameterFilter.FLOAT_PRECISION)
 
         for condition in conditions.keys():
             if condition not in ParameterFilter.RULES:
-                raise RpwException("Rule not valid: {}".format(condition))
+                raise RpwException('Rule not valid: {}'.format(condition))
 
         rules = []
-        for condition_name, condition_value in conditions.iteritems():
+        for condition_name, condition_value in conditions.items():
 
             # Returns on of the CreateRule factory method names above
             rule_factory_name = ParameterFilter.RULES.get(condition_name)
-            filter_value_rule = getattr(
-                DB.ParameterFilterRuleFactory, rule_factory_name
-            )
+            filter_value_rule = getattr(DB.ParameterFilterRuleFactory,
+                                        rule_factory_name)
 
             args = [condition_value]
 
@@ -660,21 +662,22 @@ class ParameterFilter(BaseObjectWrapper):
                 args.append(precision)
 
             filter_rule = filter_value_rule(parameter_id, *args)
-            if "not_" in condition_name:
+            if 'not_' in condition_name:
                 filter_rule = DB.FilterInverseRule(filter_rule)
 
-            logger.debug("ParamFilter Conditions: {}".format(conditions))
-            logger.debug("Case sensitive: {}".format(case_sensitive))
-            logger.debug("Reverse: {}".format(reverse))
-            logger.debug("ARGS: {}".format(args))
+            logger.debug('ParamFilter Conditions: {}'.format(conditions))
+            logger.debug('Case sensitive: {}'.format(case_sensitive))
+            logger.debug('Reverse: {}'.format(reverse))
+            logger.debug('ARGS: {}'.format(args))
             logger.debug(filter_rule)
             logger.debug(str(dir(filter_rule)))
 
             rules.append(filter_rule)
         if not rules:
-            raise RpwException("malformed filter rule: {}".format(conditions))
+            raise RpwException('malformed filter rule: {}'.format(conditions))
 
-        _revit_object = DB.ElementParameterFilter(List[DB.FilterRule](rules), reverse)
+        _revit_object = DB.ElementParameterFilter(List[DB.FilterRule](rules),
+                                                  reverse)
         super(ParameterFilter, self).__init__(_revit_object)
         self.conditions = conditions
 

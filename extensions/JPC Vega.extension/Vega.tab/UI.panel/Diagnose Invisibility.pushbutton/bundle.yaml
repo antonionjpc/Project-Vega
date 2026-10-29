@@ -1,0 +1,9 @@
+title:
+  en_us: Diagnose Invisibility
+tooltip:
+  en_us: >
+    Explains why the selected (or picked) element(s) are not visible
+    in a chosen view - checks workset, phase, design option, category/
+    subcategory visibility, element hide state, view filters, crop
+    region, section box, view range, view template, and view-specific
+    ownership.

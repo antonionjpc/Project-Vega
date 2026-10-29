@@ -2,8 +2,8 @@
 
 import pyrevit.coreutils.git as libgit
 from pyrevit.compat import safe_strtype
-from pyrevit import coreutils
-from pyrevit import HOME_DIR
+from pyrevit.coreutils import credentials
+from pyrevit.coreutils import envvars
 from pyrevit.coreutils.logger import get_logger
 from pyrevit import versionmgr
 from pyrevit.versionmgr import upgrade
@@ -11,7 +11,7 @@ from pyrevit.versionmgr import upgrade
 from pyrevit.userconfig import user_config
 from pyrevit.extensions import extensionmgr
 
-import socket
+import time
 
 # pylint: disable=C0103,W0703
 logger = get_logger(__name__)
@@ -33,6 +33,14 @@ COREUPDATE_MESSAGE = (
 
 
 def _check_connection(host="8.8.8.8", port=53, timeout=3):
+    """Check for internet access by opening a socket to the given host.
+
+    Note:
+        socket is imported here so that a session that never checks for
+        updates does not pay to import it.
+    """
+    import socket
+
     try:
         socket.setdefaulttimeout(timeout)
         socket.socket(socket.AF_INET, socket.SOCK_STREAM).connect((host, port))
@@ -44,13 +52,40 @@ def _check_connection(host="8.8.8.8", port=53, timeout=3):
 
 
 def _get_extension_credentials(repo_info):
+    """Resolve the stored credential for a repository.
+
+    The gate is whether a credential is actually stored, not the
+    ``private_repo`` flag. pyRevit sets that flag for every shipped extension
+    that has no credential at all, so treating it as "needs auth" sends public
+    repos down an authenticated path and says nothing about a real credential
+    that is present.
+
+    Args:
+        repo_info (RepoInfo): repository to authenticate against. For an
+            installed extension its ``name`` is the extension folder name
+            including the postfix, which is the config section name.
+
+    Returns:
+        tuple: ``(username, secret)``, or ``(None, None)`` when no credential is
+        stored.
+    """
     try:
-        repo_config = user_config.get_section(repo_info.name)
-        if repo_config.private_repo:
-            return repo_config.username, repo_config.password
+        stored = credentials.get_credential(repo_info.name)
+    except credentials.PyRevitCredentialUnavailable:
+        # Stored but unreadable. Returning (None, None) here would make libgit2
+        # attempt an anonymous fetch and report a missing authentication
+        # callback, naming the wrong problem. Propagate so the caller can tell
+        # the user to re-enter their token.
+        raise
+    except Exception as cred_err:
+        logger.debug(
+            "Could not read a stored credential for %s: %s", repo_info.name, cred_err
+        )
         return None, None
-    except Exception:
+
+    if stored is None:
         return None, None
+    return stored.username, stored.secret
 
 
 def _fetch_remote(remote, repo_info):
@@ -110,16 +145,30 @@ def update_repo(repo_info):
     repo = repo_info.repo
     logger.debug("Updating repo: %s", repo_info.directory)
     head_msg = safe_strtype(repo.Head.Tip.Message).replace("\n", "")
-    logger.debug("Current head is: %s > %s", repo.Head.Tip.Id.Sha, head_msg)
-    username, password = _get_extension_credentials(repo_info)
-    if username and password:
-        repo_info.username = username
-        repo_info.password = password
+    logger.debug("Current head is: %s > %s", repo_info.head_name, head_msg)
 
+    # Credential resolution is inside the try so an unreadable stored token is
+    # reported as the credential problem it is. Left outside, it would escape as a
+    # bare exception and the caller would collapse it into a generic
+    # "can not update repo", losing the only message that says what to do.
     try:
+        username, password = _get_extension_credentials(repo_info)
+        if username and password:
+            repo_info.username = username
+            repo_info.password = password
+
         updated_repo_info = libgit.git_pull(repo_info)
         logger.debug("Successfully updated repo: %s", updated_repo_info.directory)
         return updated_repo_info
+
+    except credentials.PyRevitCredentialUnavailable as cred_err:
+        logger.warning(
+            "Can not authenticate with %s: %s Re-enter the token in the "
+            "extension manager.",
+            repo_info.name,
+            cred_err,
+        )
+        raise
 
     except libgit.PyRevitGitAuthenticationError as auth_err:
         logger.debug(
@@ -152,8 +201,21 @@ def get_updates(repo_info):
 
         except libgit.PyRevitGitAuthenticationError:
             logger.debug(
-                "Failed fetching updates. " "Can not login to repo to get updates: %s",
+                "Failed fetching updates. Can not login to repo to get updates: %s",
                 repo_info,
+            )
+            continue
+
+        except credentials.PyRevitCredentialUnavailable as cred_err:
+            # Not a network problem and not a "no updates" answer: the token is
+            # stored but unreadable, and only the user can fix it. Logged at
+            # warning so an update check that silently never authenticates is
+            # still diagnosable.
+            logger.warning(
+                "Can not authenticate with %s: %s Re-enter the token in the "
+                "extension manager.",
+                repo_info.name,
+                cred_err,
             )
             continue
 
@@ -173,15 +235,45 @@ def has_pending_updates(repo_info):
     Args:
         repo_info (:obj:`pyrevit.coreutils.git.RepoInfo`):
             repository info wrapper object
+
+    Returns:
+        bool: True if the repo's remote is ahead of the local branch head.
     """
     if get_updates(repo_info):
         hist_div = libgit.compare_branch_heads(repo_info)
         if hist_div.BehindBy > 0:
             return True
+    return False
+
+
+CHECKUPDATES_TTL_SECONDS = 15 * 60
 
 
 def check_for_updates():
-    """Check whether any available repo has pending updates."""
+    """Check whether any available repo has pending updates.
+
+    Fetches every remote on every repo, which the Update smart button's
+    __selfinit__ calls on every session load/reload. Cached in-process for
+    CHECKUPDATES_TTL_SECONDS so rapid reloads (e.g. while developing) don't
+    re-hit the network each time. A no-internet result is never cached, so
+    a transient outage doesn't suppress update detection for the full TTL.
+    """
+    now = time.time()
+    last_check = envvars.get_pyrevit_env_var(envvars.CHECKUPDATES_TIMESTAMP_ENVVAR)
+    if last_check is not None and (now - last_check) < CHECKUPDATES_TTL_SECONDS:
+        return envvars.get_pyrevit_env_var(envvars.CHECKUPDATES_RESULT_ENVVAR)
+
+    if not _check_connection():
+        logger.warning("No internet access detected. Skipping check for updates.")
+        return False
+
+    result = _check_for_updates_uncached()
+    envvars.set_pyrevit_env_var(envvars.CHECKUPDATES_TIMESTAMP_ENVVAR, now)
+    envvars.set_pyrevit_env_var(envvars.CHECKUPDATES_RESULT_ENVVAR, result)
+    return result
+
+
+def _check_for_updates_uncached():
     if _check_connection():
         logger.info("Checking for updates...")
 
@@ -191,8 +283,9 @@ def check_for_updates():
                 return True
             else:
                 logger.info("%s is up-to-date...", repo.name)
+        return False
     else:
-        logger.warning("No internet access detected. " "Skipping check for updates.")
+        logger.warning("No internet access detected. Skipping check for updates.")
         return False
 
 
@@ -217,7 +310,13 @@ def has_core_updates():
 
 
 def update_pyrevit():
-    """Update pyrevit and its extension repositories."""
+    """Update pyrevit and its extension repositories.
+
+    Returns:
+        bool: True if a reload was triggered (updates were applied), so a
+            caller running from inside a session load (e.g. postload
+            autoupdate) knows the current session was just replaced.
+    """
     if _check_connection():
         third_party_updated = False
         pyrevit_updated = False
@@ -257,7 +356,7 @@ def update_pyrevit():
                     pyrevit_updated = True
                 except Exception as err:
                     logger.info(
-                        "Can not update pyrevit repo " "(Run in debug to see why) | %s",
+                        "Can not update pyrevit repo (Run in debug to see why) | %s",
                         err,
                     )
                 # perform upgrade tasks
@@ -269,13 +368,17 @@ def update_pyrevit():
                 from pyrevit.loader import sessionmgr
 
                 sessionmgr.reload_pyrevit()
+                return True
             else:
                 logger.info("pyRevit and extensions seem to be up-to-date.")
+                return False
         else:
             from pyrevit import script
 
             output = script.get_output()
             output.print_html(COREUPDATE_MESSAGE)
             logger.debug("Core updates. Skippin update and reload.")
+            return False
     else:
         logger.warning("No internet access detected. Skipping update.")
+        return False

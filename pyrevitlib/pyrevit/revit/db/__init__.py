@@ -23,40 +23,6 @@ __all__ = (
 )
 
 
-def get_parameter_data_type(definition):
-    """Return a parameter definition''s data type for the active Revit version.
-
-    Revit 2022 replaced ``ParameterType`` with ``GetDataType``.
-
-    Args:
-        definition: A Revit parameter definition.
-
-    Returns:
-        The parameter data type returned by the active Revit API.
-    """
-    if HOST_APP.is_newer_than(2022, or_equal=True):
-        return definition.GetDataType()
-    return definition.ParameterType
-
-
-def is_yesno_parameter(definition):
-    """Return whether a parameter definition is a Yes/No parameter.
-
-    Args:
-        definition: A Revit parameter definition, or ``None``.
-
-    Returns:
-        bool: True when the parameter is Yes/No.
-    """
-    if definition is None:
-        return False
-
-    data_type = get_parameter_data_type(definition)
-    if HOST_APP.is_newer_than(2022, or_equal=True):
-        return data_type == DB.SpecTypeId.Boolean.YesNo
-    return data_type == DB.ParameterType.YesNo
-
-
 class BaseWrapper(object):
     """Base revit databse object wrapper."""
 
@@ -72,9 +38,7 @@ class BaseWrapper(object):
         if data:
             pdata.update(data)
 
-        datastr = " ".join(
-            ["{0}:{1}".format(k, v) for k, v in pdata.iteritems()]
-        )  # pylint: disable=E1101
+        datastr = " ".join(["{0}:{1}".format(k, v) for k, v in pdata.items()])
         return "<pyrevit.revit.db.{class_name} % {wrapping}{datastr}>".format(
             class_name=self.__class__.__name__,
             wrapping=safe_strtype(self._wrapped),
@@ -111,7 +75,7 @@ class ElementWrapper(BaseWrapper):
         super(ElementWrapper, self).__init__(element)
         if not isinstance(self._wrapped, DB.Element):
             raise PyRevitException(
-                "Can not wrap object that are not " "derived from Element."
+                "Can not wrap object that are not derived from Element."
             )
 
     @property
@@ -229,7 +193,6 @@ class ProjectParameter(BaseWrapper):
 
         self.name = self.param_def.Name
 
-        # Revit <2017 does not have the Id parameter
         self.param_id = getattr(self.param_def, "Id", None)
 
         if HOST_APP.is_exactly(2021):
@@ -264,6 +227,48 @@ class ProjectParameter(BaseWrapper):
             return "Instance"
         elif isinstance(self.param_binding, DB.TypeBinding):
             return "Type"
+
+
+def get_parameter_data_type(definition):
+    """Get a parameter's data type using the version-appropriate Revit API.
+
+    Revit 2021 and earlier expose ``ParameterType``; Revit 2022 and later
+    expose ``GetDataType``.
+
+    Args:
+        definition: Parameter definition object.
+
+    Returns:
+        ForgeTypeId for Revit 2022+, or a ParameterType enum for older versions.
+
+    Raises:
+        AttributeError: If the definition does not provide the required API.
+        Exception: If Revit raises an error while reading the data type.
+    """
+    if HOST_APP.is_newer_than(2021):
+        return definition.GetDataType()
+    return definition.ParameterType
+
+
+def is_yesno_parameter(definition):
+    """Check whether a parameter is a Yes/No parameter.
+
+    Uses ``SpecTypeId.Boolean.YesNo`` in Revit 2022 and later, and
+    ``ParameterType.YesNo`` in older versions.
+
+    Args:
+        definition: Parameter definition object, or ``None``.
+
+    Returns:
+        bool: Whether the parameter is Yes/No.
+    """
+    if definition is None:
+        return False
+
+    data_type = get_parameter_data_type(definition)
+    if HOST_APP.is_newer_than(2021):
+        return data_type == DB.SpecTypeId.Boolean.YesNo
+    return data_type == DB.ParameterType.YesNo
 
 
 class ProjectInfo(BaseWrapper):

@@ -1,0 +1,429 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>pyRevitLabs.Configurations.Ini</name>
+    </assembly>
+    <members>
+        <member name="T:pyRevitLabs.Configurations.Ini.Extensions.IniConfigurationExtensions">
+            <summary>
+            <see cref="T:pyRevitLabs.Configurations.ConfigurationBuilder"/> extensions for registering INI-backed
+            configurations.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.Extensions.IniConfigurationExtensions.AddIniConfiguration(pyRevitLabs.Configurations.ConfigurationBuilder,System.String,System.Boolean)">
+            <summary>
+            Registers the INI file at <paramref name="configurationPath"/> and returns
+            the builder for chaining. The file need not exist yet.
+            </summary>
+            <param name="builder">Builder to add the source to.</param>
+            <param name="configurationPath">Path to the INI file.</param>
+            <param name="readOnly">True to discard writes instead of persisting them.</param>
+            <exception cref="T:System.ArgumentNullException"><paramref name="builder"/> is null.</exception>
+            <exception cref="T:System.ArgumentException"><paramref name="configurationPath"/> is null or whitespace.</exception>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Ini.IniConfiguration">
+            <summary>
+            INI-backed <see cref="T:pyRevitLabs.Configurations.Abstractions.IConfiguration"/>. Values are stored as canonical JSON
+            text, and reads tolerate the older encodings pyRevit configs carry in the
+            wild: Python-style booleans, hex integers, bare unquoted strings, and
+            single-quoted Python list literals. Parsing is deliberately forgiving —
+            see <see cref="M:pyRevitLabs.Configurations.Ini.IniConfiguration.Create(System.String,System.Boolean)"/>.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Ini.IniConfiguration.DefaultFileExtension">
+            <summary>File extension used for pyRevit configuration files.</summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Ini.IniConfiguration.DefaultFileEncoding">
+            <summary>
+            Encoding used to read and write configuration files: UTF-8 without a
+            byte-order mark, so Python's configparser can read the same file.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Ini.IniConfiguration.CommentPrefixRegex">
+            <summary>
+            Matches the comment prefix pyRevit configs use when hand-edited as Python
+            configparser files, which treat both '#' and ';' as comment markers.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.#ctor(System.String,System.Boolean)">
+            <summary>
+            Reads the file at <paramref name="configurationPath"/>, or starts empty
+            when it does not exist.
+            </summary>
+            <param name="configurationPath">Path to the INI file.</param>
+            <param name="readOnly">True to discard writes instead of persisting them.</param>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.Create(System.String,System.Boolean)">
+            <summary>
+            Opens an INI-backed configuration, creating an empty configuration when
+            the file does not exist.
+            </summary>
+            <param name="configurationPath">Path to the INI file. It need not exist.</param>
+            <param name="readOnly">True to discard writes instead of persisting them.</param>
+            <returns>A configuration over that file.</returns>
+            <exception cref="T:System.ArgumentNullException"><paramref name="configurationPath"/> is null.</exception>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.SaveConfigurationImpl">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.SaveConfigurationImpl(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.HasSectionImpl(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.HasSectionKeyImpl(System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.GetSectionNamesImpl">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.GetSectionOptionNamesImpl(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.AddSectionImpl(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.RemoveSectionImpl(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.RemoveOptionImpl(System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.SetValueImpl``1(System.String,System.String,``0)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.GetValueImpl(System.Type,System.String,System.String)">
+            <inheritdoc />
+            <remarks>
+            Unwraps JSON string quotes before matching the legacy-form checks below,
+            so they see the bare value (e.g. <c>"0x0"</c> as <c>0x0</c>). A container
+            value that fails strict JSON parsing falls back to a backslash-escaped
+            re-parse, since a legacy Python literal's Windows paths carry unescaped
+            backslashes that JSON treats as bad escape sequences.
+            </remarks>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.EscapeBackslashes(System.String)">
+            <summary>
+            Converts legacy Windows path separators into JSON escapes.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.DecodeStringList(System.String,System.String,System.String)">
+            <summary>
+            Decodes a stored <c>List&lt;string&gt;</c> across every list encoding
+            pyRevit has written: canonical JSON, JSON with unescaped legacy
+            Windows-path backslashes, the older Python single-quoted literal (whose
+            use is reported through <see cref="T:pyRevitLabs.Configurations.ConfigurationDiagnostics"/>, since a
+            read-only config never reaches the migrator that would otherwise
+            canonicalize it), and a bare unbracketed value taken as a one-element
+            list — how userextensions and environment.sources spell a single path.
+            An empty bracket literal is decoded directly, since neither encoding
+            carries a quote to distinguish it. A value no encoding accounts for
+            throws like any other undecodable value, so the tolerant readers log it
+            and fall back and the migrator can repair the key; silently yielding an
+            empty list would drop every configured extension.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.TryJsonStringList(System.String,System.Collections.Generic.List{System.String}@)">
+            <summary>
+            Parses a JSON string list, preserving legacy Windows path literals.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.GetRawValueImpl(System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.IniConfiguration.SetRawValueImpl(System.String,System.String,System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Ini.PyRevitConfigPaths">
+            <summary>
+            Thin adapter over pyRevitLabs.Common's install-scope and path helpers, so the
+            config store, the CLI, and the loader resolve the same per-user and all-users
+            paths from a single source of truth (<see cref="T:pyRevitLabs.Common.PyRevitLabsConsts"/> plus
+            <see cref="T:pyRevitLabs.Common.PyRevitInstallScope"/>). Honors the path-override env vars those
+            helpers read, which keeps discovery testable without touching real machine dirs.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Ini.PyRevitConfigPaths.DefaultConfigsFileName">
+            <summary>File name used when creating a configuration that does not exist yet.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Ini.PyRevitConfigPaths.PyRevitAppDataPath">
+            <summary>Per-user pyRevit directory under %APPDATA%.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Ini.PyRevitConfigPaths.PyRevitProgramDataPath">
+            <summary>All-users pyRevit directory under %ProgramData%.</summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Ini.PyRevitConfigPaths.UserConfigFilePath">
+            <summary>
+            Writable per-user config target: the first matching file under %APPDATA%,
+            else the default file name there.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Ini.PyRevitConfigPaths.AdminConfigFilePath">
+            <summary>
+            All-users config: the first matching file under %ProgramData%, else the
+            default file name there.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigPaths.IsInstallAllUsers">
+            <summary>
+            True when the install is machine-wide (all-users marker, a Program Files
+            install root, or a scope override).
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigPaths.FindConfigFileInDirectory(System.String)">
+            <summary>
+            Returns the first config-named file in <paramref name="directory"/>, or null.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Ini.PyRevitConfigService">
+            <summary>
+            Builds and shares the pyRevit configuration service backed by the per-user
+            INI file. Discovery, all-users fallback, seeding, and one-time migration live
+            here (not in the heavier pyRevit libraries) so the loader, CLI, and script
+            engines resolve and share one in-process instance via
+            <see cref="T:pyRevitLabs.Configurations.PyRevitConfigStore"/>. Diagnostics route through
+            <see cref="T:pyRevitLabs.Configurations.ConfigurationDiagnostics"/>; a host wires those to its logger.
+            </summary>
+        </member>
+        <member name="P:pyRevitLabs.Configurations.Ini.PyRevitConfigService.LoadedConfigPath">
+            <summary>
+            The file the shared service was last built from, or null before the first build.
+            </summary>
+            <remarks>
+            Watch this file, not <c>PyRevitConsts.ConfigFilePath</c>, to notice config edits made
+            outside the process: a local clone config wins over the user and machine configs that
+            path resolves to.
+            </remarks>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.GetShared">
+            <summary>
+            Returns the shared service, building it on first request and caching it
+            for the process.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.Reload">
+            <summary>
+            Drops the cached service so the next access re-reads from disk.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.EnsureRegistered">
+            <summary>
+            Ensures the INI-backed build factory is registered with the store so the
+            first caller (loader or CLI) establishes the shared discovery. Gated on the
+            store's live factory state, so a <see cref="M:pyRevitLabs.Configurations.PyRevitConfigStore.Reset"/>
+            (e.g. test isolation) is recoverable: the next access re-installs the
+            factory instead of leaving the store empty. An already-installed factory
+            is never replaced.
+            </summary>
+        </member>
+        <member name="T:pyRevitLabs.Configurations.Ini.PyRevitConfigService.ConfigSelection">
+            <summary>
+            The configuration tier selected for the current install.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Ini.PyRevitConfigService.ConfigSelection.Local">
+            <summary>A config file inside the running clone (developer override).</summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Ini.PyRevitConfigService.ConfigSelection.AdminInstall">
+            <summary>
+            Elevated process on a machine-wide install: the %ProgramData% config is
+            authoritative, used directly and writable, with no per-user seed in
+            this mode.
+            </summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Ini.PyRevitConfigService.ConfigSelection.AdminLockdown">
+            <summary>An admin-locked config: used directly, user changes are not saved.</summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Ini.PyRevitConfigService.ConfigSelection.Seed">
+            <summary>An admin config with no user config yet: copy it to the user, then use the copy.</summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Ini.PyRevitConfigService.ConfigSelection.User">
+            <summary>An existing per-user config.</summary>
+        </member>
+        <member name="F:pyRevitLabs.Configurations.Ini.PyRevitConfigService.ConfigSelection.New">
+            <summary>Nothing found: create a fresh per-user config.</summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.SelectConfig(System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean,System.Boolean)">
+            <summary>
+            Pure selection of the config tier from the observed facts, so the ladder is
+            unit-testable without touching real machine directories. Order mirrors the
+            documented Python precedence: Local, admin lock, elevated all-users install,
+            seed, user, new.
+            <para>
+            <paramref name="adminLocked"/> is the DOS ReadOnly attribute on the machine
+            config and nothing else. Whether the process happens to be able to write that
+            file is deliberately not an input: an admin install seeds a config a standard
+            user cannot write, and treating that as a lockdown would hand every such user
+            a config that silently discards their settings.
+            </para>
+            <para>
+            A deliberate admin lock binds every install scope and every process, and
+            is checked first. Only an elevated process (installer / admin CLI) is
+            treated as owning %ProgramData%; a standard user recreating a deleted
+            machine config would otherwise own it and lock out everyone else sharing
+            the machine.
+            </para>
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.BuildConfigService">
+            <summary>
+            Builds the process's shared configuration service: repairs a split admin
+            install, then selects and returns the appropriate config tier. The Seed,
+            User, and New tiers all resolve to the same writable per-user config,
+            after any seeding the Seed tier needs.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.MigrateSplitAdminConfigIfNeeded">
+            <summary>
+            One-time repair for machine installs whose clone registry and per-extension
+            settings live in the %APPDATA% (per-user) config rather than the machine
+            config. On an all-users install it promotes a lone per-user
+            config to %ProgramData%, or merges the clone registry and any missing
+            extension sections into an existing %ProgramData% config. No-op otherwise.
+            <para>
+            Restricted to elevated processes, which are the only ones that own the
+            machine config. For everyone else the %APPDATA% config this repair consumes
+            is their own active config, and moving it aside would discard the settings
+            they are running on.
+            </para>
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.RepairSplitAdminConfig(System.String,System.String)">
+            <summary>
+            The repair itself, over explicit paths so it can be exercised without
+            install-scope state. Retires the per-user config only once settings have
+            actually moved out of it, which is what makes the repair run once rather
+            than on every load. A config with nothing left to contribute is left alone.
+            </summary>
+            <remarks>
+            Promotion copies minus the credential keys rather than copying and then
+            stripping, because copy-then-strip would publish a plaintext token to a
+            file every local user can read for as long as the strip takes, and
+            indefinitely if the strip fails.
+            </remarks>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.RetireSplitUserConfigIfSuperseded(System.String,System.Boolean)">
+            <summary>
+            Renames the per-user config aside once the machine config has superseded
+            everything in it.
+            </summary>
+            <remarks>
+            <paramref name="stillHoldsCredentials"/> suppresses the rename. The
+            per-user file is the only copy of a credential that is scoped to that
+            user, so retiring it would destroy a working token and leave the user
+            re-entering it. For those users the split layout stays, which is the
+            correct trade and is not temporary: the credential outlives every
+            subsequent merge.
+            </remarks>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.RetireSplitUserConfig(System.String)">
+            <summary>
+            Renames the per-user config aside once the machine config carries its
+            settings. Without this the merge re-runs on every load, and a section
+            deliberately removed from the machine config is restored from this file
+            the next time pyRevit starts. A rename that fails leaves the file in place
+            and the repair retries on a later load.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.MergeAdminConfigFiles(System.String,System.String,System.Boolean@)">
+            <summary>
+            Copies the clone registry (when absent) and any per-extension sections the
+            machine config is missing from the split per-user config. Credential keys
+            are never copied and are stripped from the machine config, because a
+            user-scope DPAPI blob is unreadable to every other user of the machine and
+            a legacy plaintext token is readable by all of them.
+            </summary>
+            <param name="sourcePath">The split per-user config.</param>
+            <param name="targetPath">The machine config.</param>
+            <param name="credentialsLeftBehind">
+            Set when the source held credential material that was deliberately not
+            copied, which means the source is still the only place that credential
+            exists and must not be retired.
+            </param>
+            <returns>
+            Whether any setting was actually moved: only the source of a real copy has
+            been superseded and may be retired. The merge carries the clone registry and
+            extension sections alone, so a source that contributed nothing still holds
+            the only copy of its other sections.
+            </returns>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.CopyConfigWithoutCredentialKeys(System.String,System.String)">
+            <summary>
+            Copies a config file, omitting every key that can hold extension credential
+            material.
+            </summary>
+            <remarks>
+            Used by the promote path so a machine-scope file is never, even briefly,
+            holding credential material. The sealed key is omitted here even though it
+            is unreadable to other users: an elevated <c>--persist-credentials</c> run
+            on a machine install writes the token to ProgramData, so that file is the
+            only copy and dropping it would silently break the extension.
+            </remarks>
+            <returns>Whether the copy was written.</returns>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.IsCredentialKey(System.String)">
+            <summary>
+            Whether a config key can hold extension credential material, sealed or
+            plaintext.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.IsPlaintextCredentialKey(System.String)">
+            <summary>
+            Whether a config key holds a *plaintext* extension credential, i.e. one a
+            machine-scope file must never carry.
+            </summary>
+            <remarks>
+            Deliberately excludes the sealed key. A sealed blob is bound to the Windows
+            profile that wrote it, so other users of the machine cannot read it, and
+            for a machine install it is the only copy of the token.
+            </remarks>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.StripPlaintextCredentialKeys(pyRevitLabs.Configurations.Abstractions.IConfiguration)">
+            <summary>
+            Removes every plaintext credential key from every extension section of a
+            config.
+            </summary>
+            <remarks>
+            Applied to the machine config, and to the per-user config that a fresh
+            install seeds itself from, so a token that a pre-sealing build wrote in the
+            clear does not keep being handed between the two.
+            </remarks>
+            <returns>Whether anything was removed.</returns>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.StripPlaintextCredentialKeysFromFile(System.String)">
+            <summary>
+            Removes plaintext credential keys from a config file, if it has any.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.ContainsCredentialKeys(System.String)">
+            <summary>
+            Whether a per-user config holds extension credential material of any kind.
+            </summary>
+            <remarks>
+            A config that cannot be inspected counts as holding one: retiring a file
+            we merely failed to read risks destroying a token we did not see.
+            </remarks>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.CountRegisteredClones(pyRevitLabs.Configurations.Abstractions.IConfiguration)">
+            <summary>
+            Number of clones the config records, or -1 when the value is present but
+            will not decode. Unregistering the last clone leaves an empty map behind,
+            so the key alone does not prove the registry survived; the -1 case keeps
+            unreadable user data from being mistaken for an empty registry.
+            </summary>
+        </member>
+        <member name="M:pyRevitLabs.Configurations.Ini.PyRevitConfigService.SeedToUserConfig(System.String,System.String)">
+            <summary>
+            Copy the machine config to a per-user location, then drop the plaintext
+            credential keys.
+            </summary>
+            <remarks>
+            A machine config written by a pre-sealing build can still hold a plaintext
+            token, which the copy would carry verbatim into this user's config. The
+            sealed key is left alone: it is bound to the profile that wrote it and
+            means nothing here, and it is the admin's own copy to remove, not ours.
+            </remarks>
+        </member>
+    </members>
+</doc>

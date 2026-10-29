@@ -27,7 +27,7 @@ class Transaction:
         with Transaction('Move Wall'):
             wall.DoSomething()
 
-        with Transaction('Move Wall', doc, clear_after_rollback=False, show_error_dialog=False, swallow_errors=False, log_errors=True, nested=False)) as action:
+        with Transaction('Move Wall', doc, clear_after_rollback=False, show_error_dialog=False, swallow_errors=False, log_errors=True, nested=False) as action:
             wall.DoSomething()
             assert action.status == ActionStatus.Started  # True
             assert action.status == ActionStatus.Committed    # True
@@ -75,7 +75,7 @@ class Transaction:
             self._rvtxn.RollBack()
             if self._logerror:
                 mlogger.error(
-                    "Error in Transaction Context. " "Rolling back changes. | %s:%s",
+                    "Error in Transaction Context. Rolling back changes. | %s:%s",
                     exception,
                     exception_value,
                 )
@@ -86,7 +86,7 @@ class Transaction:
                 self._rvtxn.RollBack()
                 if self._logerror:
                     mlogger.error(
-                        "Error in Transaction Commit. " "Rolling back changes. | %s",
+                        "Error in Transaction Commit. Rolling back changes. | %s",
                         errmsg,
                     )
         self._rvtxn.Dispose()
@@ -139,8 +139,7 @@ class TransactionGroup:
             self._rvtxn_grp.RollBack()
             if self._logerror:
                 mlogger.error(
-                    "Error in TransactionGroup Context. "
-                    "Rolling back changes. | %s:%s",
+                    "Error in TransactionGroup Context. Rolling back changes. | %s:%s",
                     exception,
                     exception_value,
                 )
@@ -154,8 +153,7 @@ class TransactionGroup:
                 self._rvtxn_grp.RollBack()
                 if self._logerror:
                     mlogger.error(
-                        "Error in TransactionGroup Commit. "
-                        "Rolling back changes. | %s",
+                        "Error in TransactionGroup Commit. Rolling back changes. | %s",
                         errmsg,
                     )
         self._rvtxn_grp.Dispose()

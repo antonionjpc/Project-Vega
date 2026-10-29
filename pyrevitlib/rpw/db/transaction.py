@@ -27,10 +27,10 @@ class Transaction(BaseObjectWrapper):
 
     _revit_object_class = DB.Transaction
 
-    def __init__(self, name=None, doc=revit.doc):
+    def __init__(self, name=None, doc=None):
         if name is None:
-            name = "RPW Transaction"
-        super(Transaction, self).__init__(DB.Transaction(doc, name))
+            name = 'RPW Transaction'
+        super(Transaction, self).__init__(DB.Transaction(doc or revit.doc, name))
         self.transaction = self._revit_object
 
     def __enter__(self):
@@ -40,7 +40,7 @@ class Transaction(BaseObjectWrapper):
     def __exit__(self, exception, exception_msg, tb):
         if exception:
             self.transaction.RollBack()
-            logger.error("Error in Transaction Context: has rolled back.")
+            logger.error('Error in Transaction Context: has rolled back.')
             # traceback.print_tb(tb)
             # raise exception # Let exception through
         else:
@@ -48,13 +48,13 @@ class Transaction(BaseObjectWrapper):
                 self.transaction.Commit()
             except Exception as exc:
                 self.transaction.RollBack()
-                logger.error("Error in Transaction Commit: has rolled back.")
+                logger.error('Error in Transaction Commit: has rolled back.')
                 logger.error(exc)
                 raise
 
     @staticmethod
     def ensure(name):
-        """Transaction Manager Decorator
+        """ Transaction Manager Decorator
 
         Decorate any function with ``@Transaction.ensure('Transaction Name')``
         and the funciton will run within a Transaction Context.
@@ -77,9 +77,7 @@ class Transaction(BaseObjectWrapper):
                 with Transaction(name):
                     return_value = f(*args, **kwargs)
                 return return_value
-
             return wrapped_f
-
         return wrap
 
     # TODO: Add  __repr__ with Transaction Status
@@ -105,16 +103,16 @@ class TransactionGroup(BaseObjectWrapper):
 
     _revit_object_class = DB.TransactionGroup
 
-    def __init__(self, name=None, assimilate=True, doc=revit.doc):
+    def __init__(self, name=None, assimilate=True, doc=None):
         """
-        Args:
-            name (str): Name of the Transaction
-            assimilate (bool): If assimilates is ``True``,
-                transaction history is `squashed`.
+            Args:
+                name (str): Name of the Transaction
+                assimilate (bool): If assimilates is ``True``,
+                    transaction history is `squashed`.
         """
         if name is None:
-            name = "RPW Transaction Group"
-        super(TransactionGroup, self).__init__(DB.TransactionGroup(doc, name))
+            name = 'RPW Transaction Group'
+        super(TransactionGroup, self).__init__(DB.TransactionGroup(doc or revit.doc, name))
         self.transaction_group = self._revit_object
         self.assimilate = assimilate
 
@@ -125,7 +123,7 @@ class TransactionGroup(BaseObjectWrapper):
     def __exit__(self, exception, exception_msg, tb):
         if exception:
             self.transaction_group.RollBack()
-            logger.error("Error in TransactionGroup Context: has rolled back.")
+            logger.error('Error in TransactionGroup Context: has rolled back.')
         else:
             try:
                 if self.assimilate:
@@ -134,10 +132,8 @@ class TransactionGroup(BaseObjectWrapper):
                     self.transaction_group.Commit()
             except Exception as exc:
                 self.transaction_group.RollBack()
-                logger.error(
-                    "Error in TransactionGroup Commit: \
-                              has rolled back."
-                )
+                logger.error('Error in TransactionGroup Commit: \
+                              has rolled back.')
                 logger.error(exc)
                 raise exc
 
@@ -148,7 +144,6 @@ class DynamoTransaction(object):
 
     def __init__(self, name):
         raise NotImplemented
-
     #     from rpw import TransactionManager
     #     self.transaction = TransactionManager.Instance
     #

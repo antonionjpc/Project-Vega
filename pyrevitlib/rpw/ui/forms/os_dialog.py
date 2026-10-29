@@ -1,11 +1,10 @@
-"""Standard IO Dialogs
+""" Standard IO Dialogs
 
 Original code by github.com/pyrevitlabs/pyRevit
 
 """  #
 
 from rpw.ui.forms.resources import *
-
 
 def select_folder():
     """
@@ -23,12 +22,10 @@ def select_folder():
         return form.SelectedPath
 
 
-def select_file(
-    extensions="All Files (*.*)|*.*",
-    title="Select File",
-    multiple=False,
-    restore_directory=True,
-):
+def select_file(extensions='All Files (*.*)|*.*',
+                title="Select File",
+                multiple=False,
+                restore_directory=True):
     """
     Selects a File Path using the standard OS Dialog.
     Uses Forms.OpenFileDialog
@@ -56,10 +53,9 @@ def select_file(
     if form.ShowDialog() == Forms.DialogResult.OK:
         return form.FileName if not multiple else list(form.FileNames)
 
-
 # Tests
-if __name__ == "__main__":
+if __name__ == '__main__':
     # print(select_folder())
     # print(select_file('Python Files|*.py'))
-    print(select_file("Python Files|*.py", multiple=False))
-    print(select_file("Python Files|*.py", multiple=True))
+    print(select_file('Python Files|*.py', multiple=False))
+    print(select_file('Python Files|*.py', multiple=True))

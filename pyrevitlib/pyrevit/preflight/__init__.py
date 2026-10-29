@@ -13,9 +13,12 @@ import os.path as op
 import imp
 import inspect
 
+from pyrevit.coreutils.logger import get_logger
 from pyrevit.extensions import extensionmgr
 from pyrevit.extensions import extpackages as extpkg
 from pyrevit.preflight.case import PreflightTestCase
+
+mlogger = get_logger(__name__)
 
 
 def _grab_test_types(module):
@@ -54,10 +57,17 @@ class PreflightCheck(object):
             if extension_pkg:
                 self.author = extension_pkg.author
 
-        desc_lines = getattr(self.check_case, "__doc__", "").strip().split("\n")
-        if desc_lines:
-            self.subtitle = desc_lines[0]
-            self.description = "\n".join([x.strip() for x in desc_lines[1:]])
+        doc_str = (getattr(self.check_case, "__doc__", None) or "").strip()
+        if not doc_str:
+            mlogger.error(
+                "PreflightCheck '%s' in '%s' has no docstring -- "
+                "add a class-level docstring (first line becomes the subtitle).",
+                self.name,
+                op.basename(script_path),
+            )
+        desc_lines = doc_str.split("\n") if doc_str else [""]
+        self.subtitle = desc_lines[0]
+        self.description = "\n".join(x.strip() for x in desc_lines[1:])
 
 
 def run_preflight_check(check, doc, output):
@@ -76,38 +86,15 @@ def run_preflight_check(check, doc, output):
 
 
 def get_all_preflight_checks():
-    """Find all the preflight checks in installed extensions.
-
-    This implementation is resilient to missing paths or scripts:
-    - Skips extensions without a `checks/` directory
-    - Ignores non-existent or unloadable scripts
-    """
+    """Find all the preflight checks in installed extensions."""
     preflight_checks = []
-    try:
-        extensions = extensionmgr.get_installed_ui_extensions()
-    except Exception:
-        extensions = []
-    for ext in extensions:
-        check_paths = []
-        try:
-            check_paths = ext.get_checks() or []
-        except Exception:
-            check_paths = []
-        for check_script in check_paths:
-            try:
-                # Ensure path exists before attempting load
-                if not op.exists(check_script):
-                    continue
-                check_mod = imp.load_source(_get_check_name(check_script), check_script)
-            except Exception:
-                # Skip unloadable scripts without failing the entire discovery
-                continue
+    # get all installed ui extensions
+    for ext in extensionmgr.get_installed_ui_extensions():
+        # find the checks in the extension
+        for check_script in ext.get_checks():
+            # load the check source file so all the checks can be extracted
+            check_mod = imp.load_source(_get_check_name(check_script), check_script)
+            # extract the checks and wrap
             for check_type in _grab_test_types(check_mod):
-                try:
-                    preflight_checks.append(
-                        PreflightCheck(ext, check_type, check_script)
-                    )
-                except Exception:
-                    # Defensive: skip any wrapping errors
-                    continue
+                preflight_checks.append(PreflightCheck(ext, check_type, check_script))
     return preflight_checks

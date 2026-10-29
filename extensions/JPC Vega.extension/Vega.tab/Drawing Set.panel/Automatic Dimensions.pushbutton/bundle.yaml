@@ -1,0 +1,27 @@
+title:
+  en_us: |-
+    Automatic
+    Dimensions
+tooltip:
+  en_us: |-
+    Places dimension strings automatically on the active floor plan.
+
+    Exterior:
+    Select the perimeter walls first. Places one 3-tier string per facing
+    direction: wall jogs + openings, then jogs only, then the overall side.
+
+    Interior:
+    Needs placed Rooms, and ignores your selection. Per room it places the
+    room lengths (a quarter of the room depth off a parallel wall), one
+    string per wall that hosts openings, and a dimension from the centre of
+    each plumbing fixture, casework item and column to the nearest wall.
+    Every string is bounded by the room, so it never measures through a wall.
+
+    Walls can be measured to their finish face or their core (stud) face,
+    and openings to their centreline or their rough opening. Both choices
+    are remembered between runs.
+
+    Run a Dry run first: it reports every dimension it would place, and
+    changes nothing in the model.
+author: Roi Hason @ Swich Design
+context: doc-project

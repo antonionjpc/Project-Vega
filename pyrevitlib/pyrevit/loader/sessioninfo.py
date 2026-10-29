@@ -5,6 +5,7 @@ from collections import namedtuple
 
 from pyrevit import HOST_APP, HOME_DIR
 
+from pyrevit._perf import time_block as _perfblock
 from pyrevit import versionmgr
 from pyrevit.compat import safe_strtype
 from pyrevit.versionmgr import about
@@ -27,7 +28,7 @@ RuntimeInfo = namedtuple(
 
 Args:
     pyrevit_version (str): formatted pyRevit version
-    engine_version (int): active IronPython engine version
+    engine_version (str): active IronPython engine version
     host_version (str): Current Revit version
 """
 
@@ -35,17 +36,17 @@ Args:
 def setup_runtime_vars():
     """Setup runtime environment variables with session information."""
     # set pyrevit version
-    pyrvt_ver = versionmgr.get_pyrevit_version().get_formatted()
+    with _perfblock("pyrevit.loader.sessioninfo:pyrevit version"):
+        pyrvt_ver = versionmgr.get_pyrevit_version().get_formatted()
     envvars.set_pyrevit_env_var(envvars.VERSION_ENVVAR, pyrvt_ver)
 
     # set app version env var
-    if HOST_APP.is_newer_than(2017):
+    with _perfblock("pyrevit.loader.sessioninfo:host subversion"):
         envvars.set_pyrevit_env_var(envvars.APPVERSION_ENVVAR, HOST_APP.subversion)
-    else:
-        envvars.set_pyrevit_env_var(envvars.APPVERSION_ENVVAR, HOST_APP.version)
 
     # set ironpython engine version env var
-    attachment = user_config.get_current_attachment()
+    with _perfblock("pyrevit.loader.sessioninfo:attachment"):
+        attachment = user_config.get_current_attachment()
     if attachment and attachment.Clone:
         envvars.set_pyrevit_env_var(envvars.CLONENAME_ENVVAR, attachment.Clone.Name)
         envvars.set_pyrevit_env_var(
@@ -57,7 +58,8 @@ def setup_runtime_vars():
         envvars.set_pyrevit_env_var(envvars.IPYVERSION_ENVVAR, "0")
 
     # set cpython engine version env var
-    cpyengine = user_config.get_active_cpython_engine()
+    with _perfblock("pyrevit.loader.sessioninfo:active cpython engine"):
+        cpyengine = user_config.get_active_cpython_engine()
     if cpyengine:
         envvars.set_pyrevit_env_var(envvars.CPYVERSION_ENVVAR, str(cpyengine.Version))
     else:
@@ -65,7 +67,8 @@ def setup_runtime_vars():
 
     # set a list of important assemblies
     # this is required for dotnet script execution
-    set_loaded_pyrevit_referenced_modules(runtime.get_references())
+    with _perfblock("pyrevit.loader.sessioninfo:referenced assemblies"):
+        set_loaded_pyrevit_referenced_modules(runtime.get_references())
 
 
 def get_runtime_info():
@@ -79,7 +82,6 @@ def get_runtime_info():
         sessioninfo.get_runtime_info()
         ```
     """
-    # FIXME: add example output
     return RuntimeInfo(
         pyrevit_version=envvars.get_pyrevit_env_var(envvars.VERSION_ENVVAR),
         engine_version=envvars.get_pyrevit_env_var(envvars.IPYVERSION_ENVVAR),
@@ -122,7 +124,6 @@ def get_loaded_pyrevit_assemblies():
     Returns:
         (list[str]): list of loaded assemblies
     """
-    # FIXME: verify and document return type
     loaded_assms_str = envvars.get_pyrevit_env_var(envvars.LOADEDASSMS_ENVVAR)
     if loaded_assms_str:
         return loaded_assms_str.split(coreutils.DEFAULT_SEPARATOR)

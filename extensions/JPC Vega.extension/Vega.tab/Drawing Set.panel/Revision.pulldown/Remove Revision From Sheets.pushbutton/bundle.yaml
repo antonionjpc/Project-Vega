@@ -1,7 +1,7 @@
 title:
-  en: |-
+  en_us: |-
     Remove Revision From Sheets
 tooltip:
-  en: |-
+  en_us: |-
     Select a revision from the list of revisions and this script will remove
     that revision from all sheets if it has not been "clouded" on the sheet

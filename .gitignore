@@ -87,8 +87,6 @@ __pycache__/
 !.github/**
 !.vscode/
 !.vscode/**
-!.vs/
-!.vs/**
 !pyReVit/
 !pyReVit/**
 !pyRevit/
@@ -99,3 +97,29 @@ __pycache__/
 # Keep the README file
 !README.md
 
+# Local IDE state, SDKs, environments, and build diagnostics
+.vs/
+.dotnet/
+.venv*/
+venv/
+*.user
+*.suo
+*.binlog
+
+# Private configuration and signing material (keep documented templates)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+**/secrets.json
+**/credentials.json
+*.pfx
+*.p12
+*.key
+id_rsa
+id_ed25519
+
+# Local backup copies, not release inputs
+*.bak-*/
+*.backup-*/

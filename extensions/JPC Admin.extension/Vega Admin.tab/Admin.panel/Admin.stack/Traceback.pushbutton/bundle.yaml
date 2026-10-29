@@ -1,8 +1,8 @@
 title:
-  en: |-
+  en_us: |-
     Traceback
 tooltip:
-  en: |-
+  en_us: |-
     Provides information about the last action performed on the selected element.
 author: |-
   {{author}}

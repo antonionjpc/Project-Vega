@@ -27,7 +27,7 @@ def _is_rocketmode_compat(ext_name):
             mlogger.debug("Extension package is not defined: %s", ext_name)
     except Exception as ext_check_err:
         mlogger.error(
-            "Error checking rocket-mode compatibility " "for extension: %s | %s",
+            "Error checking rocket-mode compatibility for extension: %s | %s",
             ext_name,
             ext_check_err,
         )

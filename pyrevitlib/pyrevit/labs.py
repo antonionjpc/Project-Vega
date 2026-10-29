@@ -1,6 +1,5 @@
 """Wrapper module for pyRevitLabs functionality."""
 
-import logging
 import os.path as op
 
 # pylint: disable=W0703,C0302,C0103,W0614,E0401,W0611,C0413
@@ -8,10 +7,12 @@ import os.path as op
 from pyrevit import HOST_APP
 from pyrevit.framework import clr
 from pyrevit.compat import PY2
+from pyrevit._perf import mark as _perfmark
+
+_perfmark("pyrevit.labs:entry")
 
 # try loading pyrevitlabs
 clr.AddReference("Nett")
-clr.AddReference("MadMilkman.Ini")
 clr.AddReference("OpenMcdf")
 clr.AddReference("YamlDotNet")
 clr.AddReference("pyRevitLabs.NLog")
@@ -40,8 +41,11 @@ clr.AddReference("pyRevitLabs.DeffrelDB")
 clr.AddReference("pyRevitLabs.TargetApps.Revit")
 clr.AddReference("pyRevitLabs.PyRevit")
 clr.AddReference("PythonStubsBuilder")
+
+clr.AddReference("pyRevitLabs.Configurations")
+clr.AddReference("pyRevitLabs.Configurations.Ini")
+_perfmark("pyrevit.labs:after clr.AddReference block (15 pyRevitLabs DLLs)")
 import Nett
-import MadMilkman.Ini
 import OpenMcdf
 import YamlDotNet as libyaml
 import pyRevitLabs.MahAppsMetro
@@ -56,43 +60,17 @@ from pyRevitLabs import TargetApps
 from pyRevitLabs import PyRevit
 from PythonStubs import PythonStubsBuilder
 
+from pyRevitLabs import Configurations
+from pyRevitLabs.Configurations import ConfigurationService
+from pyRevitLabs.Configurations import ConfigurationBuilder
+from pyRevitLabs.Configurations.Ini import IniConfiguration
+
+_perfmark("pyrevit.labs:after `from pyRevitLabs import` block")
+
 from pyrevit import coreutils
 from pyrevit.coreutils import logger
 
-
 mlogger = logger.get_logger(__name__)
-
-
-# setup logger
-class PyRevitOutputTarget(NLog.Targets.TargetWithLayout):
-    """NLog target to direct log messages to pyRevit output window."""
-
-    def Write(self, asyncLogEvent):
-        """Write event handler."""
-        try:
-            event = asyncLogEvent.LogEvent
-            level = self.convert_level(event.Level)
-            if mlogger.is_enabled_for(level):
-                print(self.Layout.Render(event))  # pylint: disable=E1101
-        except Exception as e:
-            print(e)
-
-    def convert_level(self, nlog_level):
-        """Convert Nlog levels to pything logging levels."""
-        if nlog_level == NLog.LogLevel.Fatal:
-            return logging.CRITICAL
-        elif nlog_level == NLog.LogLevel.Error:
-            return logging.ERROR
-        elif nlog_level == NLog.LogLevel.Info:
-            return logging.INFO
-        elif nlog_level == NLog.LogLevel.Debug:
-            return logging.DEBUG
-        elif nlog_level == NLog.LogLevel.Off:
-            return logging.DEBUG
-        elif nlog_level == NLog.LogLevel.Trace:
-            return logging.DEBUG
-        elif nlog_level == NLog.LogLevel.Warn:
-            return logging.WARNING
 
 
 def extract_build_from_exe(proc_path):
@@ -114,23 +92,9 @@ def extract_build_from_exe(proc_path):
     )
 
 
-# activate binding resolver
 if HOST_APP.is_older_than(2019):
     PyRevit.PyRevitBindings.ActivateResolver()
 
-# configure NLog
-# pylint: disable=W0201
-if PY2:
-    config = NLog.Config.LoggingConfiguration()
-    target = PyRevitOutputTarget()
-    target.Name = __name__
-    target.Layout = "${level:uppercase=true} [${logger}] ${message}"
-    config.AddTarget(__name__, target)
-    config.AddRuleForAllLevels(target)
-    NLog.LogManager.Configuration = config
+# NLog output is configured by PyRevitLabs.PyRevit.Runtime.ScriptOutput.
 
-    for rule in NLog.LogManager.Configuration.LoggingRules:
-        rule.EnableLoggingForLevel(NLog.LogLevel.Info)
-        rule.EnableLoggingForLevel(NLog.LogLevel.Debug)
-
-    nlog_mlogger = NLog.LogManager.GetLogger(__name__)
+_perfmark("pyrevit.labs:exit")

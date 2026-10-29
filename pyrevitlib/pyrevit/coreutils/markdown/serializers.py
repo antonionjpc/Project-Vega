@@ -63,7 +63,7 @@ HTML_EMPTY = (
     "input",
     "isindex",
     "link",
-    "meta" "param",
+    "metaparam",
 )
 
 try:
@@ -248,8 +248,7 @@ def _namespaces(elem, default_namespace=None):
             else:
                 if default_namespace:
                     raise ValueError(
-                        "cannot use non-qualified names with "
-                        "default_namespace option"
+                        "cannot use non-qualified names with default_namespace option"
                     )
                 qnames[qname] = qname
         except TypeError:  # pragma: no cover

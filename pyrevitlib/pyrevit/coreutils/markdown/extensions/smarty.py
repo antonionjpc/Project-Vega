@@ -77,7 +77,6 @@ smartypants.py license:
    of this software, even if advised of the possibility of such damage.
 """
 
-
 from __future__ import unicode_literals
 from . import Extension
 from ..inlinepatterns import HtmlPattern, HTML_RE

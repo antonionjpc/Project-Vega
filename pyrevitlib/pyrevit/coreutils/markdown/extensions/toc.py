@@ -289,11 +289,11 @@ class TocExtension(Extension):
             ],
             "title": [
                 "",
-                "Title to insert into TOC <div> - " "Defaults to an empty string",
+                "Title to insert into TOC <div> - Defaults to an empty string",
             ],
             "anchorlink": [
                 False,
-                "True if header should be a self link - " "Defaults to False",
+                "True if header should be a self link - Defaults to False",
             ],
             "permalink": [
                 0,

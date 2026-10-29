@@ -14,6 +14,14 @@ Examples:
 """
 
 # pylint: disable=W0703,C0302,C0103,C0413,raise-missing-from
+
+# Perf instrumentation must be the first import so the first mark below times
+# as close to "pyrevit module load entry" as possible. Marks record nothing
+# outside a session load and only surface when DEBUG logging is enabled.
+from pyrevit._perf import mark as _perfmark
+
+_perfmark("pyrevit.__init__:entry")
+
 import sys
 import os
 import os.path as op
@@ -21,19 +29,31 @@ from collections import namedtuple
 import traceback
 import re
 
+_perfmark("pyrevit.__init__:after stdlib imports")
+
+from pyrevit.compat import PY3
+
 import clr  # pylint: disable=E0401
 
 import System
 
 from pyrevit import compat
 
+_perfmark("pyrevit.__init__:after compat+clr+System")
+
 PYREVIT_ADDON_NAME = "pyRevit"
 PYREVIT_CLI_NAME = "pyrevit.exe"
 
 # extract version from version file
 VERSION_STRING = "0.0."
-with open(op.join(op.dirname(__file__), "version"), "r") as version_file:
-    VERSION_STRING = version_file.read()
+if PY3:
+    with open(
+        op.join(op.dirname(__file__), "version"), "r", encoding="utf-8"
+    ) as version_file:
+        VERSION_STRING = version_file.read()
+else:
+    with open(op.join(op.dirname(__file__), "version"), "r") as version_file:
+        VERSION_STRING = version_file.read()
 matches = re.findall(r"(\d+)\.(\d+)\.(\d+)\.?(.+)?", VERSION_STRING)[0]
 if len(matches) == 4:
     VERSION_MAJOR, VERSION_MINOR, VERSION_PATCH, BUILD_METADATA = matches
@@ -83,17 +103,97 @@ ADDIN_DIR = op.join(LOADER_DIR, "addin")
 # if loader module is available means pyRevit is being executed by Revit.
 import pyrevit.engine as eng
 
-if eng.EngineVersion != 000:
-    ENGINES_DIR = op.join(BIN_DIR, "engines", eng.EngineVersion)
+if eng.EnginePath:
+    ENGINES_DIR = eng.EnginePath
 # otherwise it might be under test, or documentation processing.
 # so let's keep the symbols but set to None (fake the symbols)
 else:
     ENGINES_DIR = None
 
+
+try:
+    basestring  # noqa: B018 pylint: disable=used-before-assignment
+except NameError:
+    basestring = str
+
+# IronPython 2 makes str and unicode unrelated types, so a check against one
+# alone silently skips entries of the other - and a skipped entry is a repeat
+# the dedupe never sees. A bare unicode literal cannot be used here: ruff format
+# strips the u prefix, which would collapse this back to str on the default
+# engine.
+_TEXT_TYPES = (basestring,)
+
+
+def _sys_path_key(path):
+    """Normalize a path for identity comparison against other sys.path entries."""
+    return op.normcase(op.normpath(path))
+
+
+def dedupe_sys_path():
+    """Drop repeated entries from ``sys.path``, keeping the first occurrence.
+
+    ``sys.path`` is a resolution order, not a set: on a duplicated entry the
+    first match wins, so a stale copy earlier in the list shadows a corrected
+    one later and an updated module silently keeps loading from the old folder.
+    A folder is therefore only ever useful once.
+
+    Note: some appends happen behind Python's back - IronPython's
+    ``clr.AddReferenceToFileAndPath`` puts the referenced assembly's folder on
+    ``sys.path`` itself, once per call - so insertion-time dedupe alone cannot
+    guarantee the invariant and this pass is still required.
+
+    Important: the first occurrence is kept, so module resolution priority is
+    unchanged by the pass.
+    """
+    seen = set()
+    duplicates = []
+    for index, entry in enumerate(sys.path):
+        if not isinstance(entry, _TEXT_TYPES) or not entry:
+            continue
+        key = _sys_path_key(entry)
+        if key in seen:
+            duplicates.append(index)
+        else:
+            seen.add(key)
+    for index in reversed(duplicates):
+        del sys.path[index]
+
+
+def add_to_sys_path(*paths):
+    """Append folders to ``sys.path``, skipping any folder already on it.
+
+    Every pyRevit code path that contributes a folder goes through here, so a
+    folder lands on ``sys.path`` once however many times it is contributed -
+    directly, from a library extension, or as a side effect of referencing an
+    assembly. Paths that are empty or that do not resolve to a directory are
+    skipped: they can never satisfy an import, and a stale one shadows nothing
+    while making the path list lie about what is actually searchable.
+
+    Args:
+        *paths (str): folders to make importable, in priority order.
+
+    Note: existing entries are never reordered or removed, so appending a
+    folder that is already present leaves the resolution order untouched.
+    """
+    keys = set(
+        _sys_path_key(entry)
+        for entry in sys.path
+        if isinstance(entry, _TEXT_TYPES) and entry
+    )
+    for path in paths:
+        if not isinstance(path, _TEXT_TYPES) or not path:
+            continue
+        if not op.isdir(path):
+            continue
+        key = _sys_path_key(path)
+        if key in keys:
+            continue
+        keys.add(key)
+        sys.path.append(path)
+
+
 # add the framework dll path to the search paths
-sys.path.append(BIN_DIR)
-sys.path.append(ADDIN_DIR)
-sys.path.append(ENGINES_DIR)
+add_to_sys_path(BIN_DIR, ADDIN_DIR, ENGINES_DIR)
 
 
 PYREVIT_CLI_PATH = op.join(HOME_DIR, "bin", PYREVIT_CLI_NAME)
@@ -104,8 +204,12 @@ from pyrevit.compat import safe_strtype
 from pyrevit.framework import Process
 from pyrevit.framework import Windows
 from pyrevit.framework import Forms
+
+_perfmark("pyrevit.__init__:after framework")
 from pyrevit import api
 from pyrevit.api import DB, UI, ApplicationServices, AdWindows
+
+_perfmark("pyrevit.__init__:after api")
 
 # -----------------------------------------------------------------------------
 # Base Exceptions
@@ -188,48 +292,87 @@ class _HostApplication(object):
     info on the active screen, active document and ui-document, available
     postable commands, and other functionality.
 
+    Note:
+        Every accessor resolves through the ``__revit__`` builtin, which pyRevit
+        always injects as a ``UI.UIApplication`` - in commands and in event
+        hooks alike, including DB-only ``Application_*`` hooks. It is ``None``
+        when no UI handle can be resolved, including early host startup.
+        Read accessors return ``None`` or empty collections without a host;
+        version comparisons return False. Operations that change UI state still
+        require a usable host. The type checks tolerate third-party
+        hosts that bind ``__revit__`` themselves.
+
+    Note:
+        ``uidoc``, ``doc`` and ``active_view`` are also ``None`` while a
+        DB-only event hook is running: the ``UIApplication`` is live, but Revit
+        does not guarantee an ``ActiveUIDocument`` until the event returns. Read
+        the document the event carries from ``EXEC_PARAMS.event_doc``.
+
     Examples:
             ```python
             hostapp = _HostApplication()
-            hostapp.is_newer_than(2017)
+            hostapp.is_newer_than(2022)
             ```
     """
 
     def __init__(self):
         self._postable_cmds = []
 
+    @staticmethod
+    def _get_handle():
+        """Return the ``__revit__`` builtin, or None where nothing injected it.
+
+        Note:
+            Read live on every access rather than cached at construction: with
+            a cached engine this module stays imported across runs while the
+            runtime re-injects the builtin for each execution.
+        """
+        try:
+            return __revit__  # pylint: disable=undefined-variable
+        except NameError:
+            return None
+
     @property
     def uiapp(self):
-        """Return UIApplication provided to the running command."""
-        if isinstance(
-            __revit__, UI.UIApplication
-        ):  # pylint: disable=undefined-variable
-            return __revit__  # pylint: disable=undefined-variable
+        """Return UIApplication provided to the running command, or None."""
+        handle = self._get_handle()
+        if isinstance(handle, UI.UIApplication):
+            return handle
 
     @property
     def app(self):
-        """Return Application provided to the running command."""
+        """Return Application provided to the running command, or None."""
         if self.uiapp:
             return self.uiapp.Application
-        elif isinstance(
-            __revit__, ApplicationServices.Application
-        ):  # pylint: disable=undefined-variable
-            return __revit__  # pylint: disable=undefined-variable
+        handle = self._get_handle()
+        if isinstance(handle, ApplicationServices.Application):
+            return handle
 
     @property
     def addin_id(self):
         """Return active addin id."""
-        return self.app.ActiveAddInId
+        return getattr(self.app, "ActiveAddInId", None)
 
     @property
     def has_api_context(self):
         """Determine if host application is in API context."""
-        return self.app.ActiveAddInId is not None
+        return self.addin_id is not None
 
     @property
     def uidoc(self):
-        """Return active UIDocument."""
-        return getattr(self.uiapp, "ActiveUIDocument", None)
+        """Return active UIDocument, or None when there is no UI context.
+
+        Note:
+            ``getattr`` alone only swallows ``AttributeError``, but the handle
+            is real in DB-only event hooks where Revit can refuse
+            ``ActiveUIDocument`` outright. That refusal is the same condition as
+            having no active document, so it degrades to None instead of
+            propagating an API exception out of a hook.
+        """
+        try:
+            return getattr(self.uiapp, "ActiveUIDocument", None)
+        except Exception:
+            return None
 
     @property
     def doc(self):
@@ -254,39 +397,34 @@ class _HostApplication(object):
     @property
     def available_servers(self):
         """Return :obj:`list` of available Revit server names."""
-        return list(self.app.GetRevitServerNetworkHosts())
+        return list(self.app.GetRevitServerNetworkHosts()) if self.app else []
 
     @property
     def version(self):
         """str: Return version number (e.g. '2018')."""
-        return self.app.VersionNumber
+        return getattr(self.app, "VersionNumber", None)
 
     @property
     def subversion(self):
         """str: Return subversion number (e.g. '2018.3')."""
-        if hasattr(self.app, "SubVersionNumber"):
-            return self.app.SubVersionNumber
-        else:
-            return "{}.0".format(self.version)
+        return getattr(self.app, "SubVersionNumber", None)
 
     @property
     def version_name(self):
         """str: Return version name (e.g. 'Autodesk Revit 2018')."""
-        return self.app.VersionName
+        return getattr(self.app, "VersionName", None)
 
     @property
     def build(self):
         """str: Return build number (e.g. '20170927_1515(x64)')."""
-        if int(self.version) >= 2021:
-            # uses labs module that is imported later in this code
-            return labs.extract_build_from_exe(self.proc_path)
-        else:
-            return self.app.VersionBuild
+        # Revit 2021+ VersionBuild reports the same value as VersionNumber.
+        # uses labs module that is imported later in this code
+        return labs.extract_build_from_exe(self.proc_path) if self.app else None
 
     @property
     def serial_no(self):
         """str: Return serial number number (e.g. '569-09704828')."""
-        return api.get_product_serial_number()
+        return api.get_product_serial_number() if self.app else None
 
     @property
     def pretty_name(self):
@@ -298,24 +436,26 @@ class _HostApplication(object):
         Returns:
             (str): Pretty name of the host
         """
-        host_name = self.version_name
-        if self.is_newer_than(2017):
-            host_name = host_name.replace(self.version, self.subversion)
+        if self.app is None:
+            return None
+        host_name = self.version_name.replace(self.version, self.subversion)
         return "%s build: %s" % (host_name, self.build)
 
     @property
     def is_demo(self):
         """bool: Determine if product is using demo license."""
-        return api.is_product_demo()
+        return api.is_product_demo() if self.app else None
 
     @property
     def language(self):
         """str: Return language type (e.g. 'LanguageType.English_USA')."""
-        return self.app.Language
+        return getattr(self.app, "Language", None)
 
     @property
     def username(self):
         """str: Return the username from Revit API (Application.Username)."""
+        if self.app is None:
+            return None
         uname = self.app.Username
         uname = uname.split("@")[0]  # if username is email
         # removing dots since username will be used in file naming
@@ -345,15 +485,12 @@ class _HostApplication(object):
     @property
     def proc_window(self):
         """``intptr``: Return handle to current process window."""
-        if self.is_newer_than(2019, or_equal=True):
-            return self.uiapp.MainWindowHandle
-        else:
-            return AdWindows.ComponentManager.ApplicationWindow
+        return getattr(self.uiapp, "MainWindowHandle", None)
 
     @property
     def proc_screen(self):
         """``intptr``: Return handle to screen hosting current process."""
-        return Forms.Screen.FromHandle(self.proc_window)
+        return Forms.Screen.FromHandle(self.proc_window) if self.uiapp else None
 
     @property
     def proc_screen_workarea(self):
@@ -378,6 +515,8 @@ class _HostApplication(object):
             version (str or int): version to check against.
             or_equal (bool): Whether to include `version` in the comparison
         """
+        if self.version is None:
+            return False
         if or_equal:
             return int(self.version) >= int(version)
         else:
@@ -389,7 +528,7 @@ class _HostApplication(object):
         Args:
             version (str or int): version to check against.
         """
-        return int(self.version) < int(version)
+        return self.version is not None and int(self.version) < int(version)
 
     def is_exactly(self, version):
         """bool: Return True if host app is equal to provided version.
@@ -397,7 +536,7 @@ class _HostApplication(object):
         Args:
             version (str or int): version to check against.
         """
-        return int(self.version) == int(version)
+        return self.version is not None and int(self.version) == int(version)
 
     def get_postable_commands(self):
         """Return list of postable commands.
@@ -407,6 +546,8 @@ class _HostApplication(object):
         """
         # if list of postable commands is _not_ already created
         # make the list and store in instance parameter
+        if self.uiapp is None:
+            return []
         if not self._postable_cmds:
             for pc in UI.PostableCommand.GetValues(UI.PostableCommand):
                 try:
@@ -437,15 +578,7 @@ class _HostApplication(object):
         self.uiapp.PostCommand(command_id)
 
 
-try:
-    # Create an intance of host application wrapper
-    # making sure __revit__ is available
-    HOST_APP = _HostApplication()
-except Exception:
-    raise Exception(
-        "Critical Error: Host software is not supported. "
-        "(__revit__ handle is not available)"
-    )
+HOST_APP = _HostApplication()
 
 
 # -----------------------------------------------------------------------------
@@ -494,10 +627,14 @@ class _ExecutorParams(object):
 
     @property  # read-only
     def first_load(self):
-        """bool: Check whether pyrevit is not running in pyrevit command."""
-        # if no output window is set by the executor, it means that pyRevit
-        # is loading at Revit startup (not reloading)
-        return True if self.window_handle is None else False
+        """bool: Check whether pyrevit is loading at Revit startup."""
+        # the session loader states this outright for its own entry scripts;
+        # anything else falls back to inferring it from the output window,
+        # which the executor only leaves unset outside a command
+        try:
+            return __sessionfirstload__
+        except NameError:
+            return True if self.window_handle is None else False
 
     @property  # read-only
     def script_runtime(self):
@@ -777,14 +914,13 @@ for pyrvt_app_dir in [
     if not op.isdir(pyrvt_app_dir):
         try:
             os.mkdir(pyrvt_app_dir)
-            sys.path.append(pyrvt_app_dir)
+            add_to_sys_path(pyrvt_app_dir)
         except Exception as err:
             raise PyRevitException(
-                "Can not access pyRevit "
-                "folder at: {} | {}".format(pyrvt_app_dir, err)
+                "Can not access pyRevit folder at: {} | {}".format(pyrvt_app_dir, err)
             )
     else:
-        sys.path.append(pyrvt_app_dir)
+        add_to_sys_path(pyrvt_app_dir)
 
 
 # -----------------------------------------------------------------------------
@@ -837,4 +973,16 @@ PYREVIT_FILE_PREFIX_STAMPED_USER_REGEX = (
 # -----------------------------------------------------------------------------
 # config labs modules
 # -----------------------------------------------------------------------------
+_perfmark("pyrevit.__init__:before labs")
 from pyrevit import labs
+from pyRevitLabs import Common as PyRevitLabsCommon
+
+_perfmark("pyrevit.__init__:after labs (exit)")
+
+# Align roaming/programdata paths with the C# install-scope resolver.
+ALLUSER_PROGRAMDATA = PyRevitLabsCommon.PyRevitLabsConsts.PyRevitProgramDataPath
+USER_ROAMING_DIR = PyRevitLabsCommon.PyRevitLabsConsts.PyRevitPath
+PYREVIT_ALLUSER_APP_DIR = ALLUSER_PROGRAMDATA
+PYREVIT_APP_DIR = USER_ROAMING_DIR
+PYREVIT_VERSION_APP_DIR = op.join(PYREVIT_APP_DIR, HOST_APP.version)
+THIRDPARTY_EXTENSIONS_DEFAULT_DIR = op.join(PYREVIT_APP_DIR, "Extensions")

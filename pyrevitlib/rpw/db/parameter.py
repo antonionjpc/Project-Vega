@@ -7,8 +7,8 @@ Parameter Wrapper
 5.0
 
 """  #
-
 from rpw import revit, DB
+import pyrevit_automation as automation
 from rpw.db.builtins import BipEnum
 from rpw.base import BaseObjectWrapper
 from rpw.exceptions import RpwException, RpwWrongStorageType
@@ -17,6 +17,10 @@ from rpw.utils.logger import logger
 from pyrevit.compat import get_elementid_value_func
 
 
+@automation.type(
+    "rpw.types.parameter-set",
+    PlainEnglish="Access an element's parameters by name through the rpw wrapper.",
+)
 class ParameterSet(BaseObjectWrapper):
     """
     Allows you to treat an element's parameters as a dictionary.
@@ -49,6 +53,11 @@ class ParameterSet(BaseObjectWrapper):
         super(ParameterSet, self).__init__(element)
         self.builtins = _BuiltInParameterSet(self._revit_object)
 
+    @automation.operation(
+        "rpw.parameters.get-value",
+        PlainEnglish="Read a named parameter value with an optional fallback.",
+        effects=("model.read",),
+    )
     def get_value(self, param_name, default_value=None):
         try:
             return self.__getitem__(param_name).value
@@ -56,7 +65,7 @@ class ParameterSet(BaseObjectWrapper):
             return default_value
 
     def __getitem__(self, param_name):
-        """Get's parameter by name.
+        """ Get's parameter by name.
 
         Returns:
             :any:`Parameter`: The first parameter found with a matching name (wrapper),
@@ -73,7 +82,7 @@ class ParameterSet(BaseObjectWrapper):
         return Parameter(parameter)
 
     def __setitem__(self, param_name, value):
-        """Sets value to element's parameter.
+        """ Sets value to element's parameter.
         This is a shorcut to using `parameters['Name'].value = value`
 
         >>> element.parameters['Height'] = value
@@ -83,23 +92,29 @@ class ParameterSet(BaseObjectWrapper):
 
     @property
     def all(self):
-        """Returns: Flat list of wrapped parameter elements"""
+        """ Returns: Flat list of wrapped parameter elements
+        """
         return [Parameter(parameter) for parameter in self._revit_object.Parameters]
 
+    @automation.operation(
+        "rpw.parameters.to-dict-list",
+        PlainEnglish="Read an element's parameters as rpw parameter dictionaries.",
+        effects=("model.read",),
+    )
     def to_dict(self):
-        """WIP: Returns a Serializable Dictionary"""
+        """ WIP: Returns a Serializable Dictionary """
         return [p.to_dict() for p in self.all]
 
     def __len__(self):
         return len(self.all)
 
     def __repr__(self):
-        """Adds data to Base __repr__ to add Parameter List Name"""
-        return super(ParameterSet, self).__repr__(data={"count": len(self)})
+        """ Adds data to Base __repr__ to add Parameter List Name """
+        return super(ParameterSet, self).__repr__(data={'count': len(self)})
 
 
 class _BuiltInParameterSet(BaseObjectWrapper):
-    """Built In Parameter Manager
+    """ Built In Parameter Manager
 
     Usage:
 
@@ -121,7 +136,7 @@ class _BuiltInParameterSet(BaseObjectWrapper):
     _revit_object_class = DB.Element
 
     def __getitem__(self, builtin_enum):
-        """Retrieves Built In Parameter."""
+        """ Retrieves Built In Parameter. """
         if isinstance(builtin_enum, str):
             builtin_enum = BipEnum.get(builtin_enum)
         parameter = self._revit_object.get_Parameter(builtin_enum)
@@ -130,15 +145,19 @@ class _BuiltInParameterSet(BaseObjectWrapper):
         return Parameter(parameter)
 
     def __setitem__(self, name, param_value):
-        """Sets value for an element's built in parameter."""
+        """ Sets value for an element's built in parameter. """
         builtin_parameter = self.__getitem__(name)
         builtin_parameter.value = param_value
 
     def __repr__(self):
-        """Adds data to Base __repr__ to add Parameter List Name"""
+        """ Adds data to Base __repr__ to add Parameter List Name """
         return super(_BuiltInParameterSet, self).__repr__()
 
 
+@automation.type(
+    "rpw.types.parameter",
+    PlainEnglish="Wrap a Revit parameter and expose its typed stored value.",
+)
 class Parameter(BaseObjectWrapper):
     """
     Primarily for internal use by :any:`rpw.db.Element`, but can be used on it's own.
@@ -171,15 +190,15 @@ class Parameter(BaseObjectWrapper):
 
     _revit_object_class = DB.Parameter
     STORAGE_TYPES = {
-        "String": str,
-        "Double": float,
-        "Integer": int,
-        "ElementId": DB.ElementId,
-        "None": None,
-    }
+                    'String': str,
+                    'Double': float,
+                    'Integer': int,
+                    'ElementId': DB.ElementId,
+                    'None': None,
+                     }
 
     def __init__(self, parameter):
-        """Parameter Wrapper Constructor
+        """ Parameter Wrapper Constructor
 
         Args:
             DB.Parameter: Parameter to be wrapped
@@ -193,7 +212,7 @@ class Parameter(BaseObjectWrapper):
 
     @property
     def type(self):
-        """Returns the Python Type of the Parameter
+        """ Returns the Python Type of the Parameter
 
         >>> element.parameters['Height'].type
         <type: float>
@@ -217,6 +236,11 @@ class Parameter(BaseObjectWrapper):
         return self._revit_object.Id
 
     @property
+    @automation.operation(
+        "rpw.parameter.value",
+        PlainEnglish="Read a parameter's typed stored value through the rpw wrapper.",
+        effects=("model.read",),
+    )
     def value(self):
         """
         Gets Parameter Value:
@@ -253,19 +277,19 @@ class Parameter(BaseObjectWrapper):
         if self.type is int:
             return self._revit_object.AsInteger()
 
-        raise RpwException("could not get storage type: {}".format(self.type))
+        raise RpwException('could not get storage type: {}'.format(self.type))
 
     @value.setter
     def value(self, value):
         if self._revit_object.IsReadOnly:
             definition_name = self._revit_object.Definition.Name
-            raise RpwException("Parameter is Read Only: {}".format(definition_name))
+            raise RpwException('Parameter is Read Only: {}'.format(definition_name))
 
         # Check if value provided matches storage type
         if not isinstance(value, self.type):
             # If not, try to handle
             if self.type is str and value is None:
-                value = ""
+                value = ''
             if self.type is str and value is not None:
                 value = str(value)
             elif self.type is DB.ElementId and value is None:
@@ -284,9 +308,15 @@ class Parameter(BaseObjectWrapper):
 
     @property
     def value_string(self):
-        """Ensure Human Readable String Value"""
-        return self._revit_object.AsValueString() or self._revit_object.AsString()
+        """ Ensure Human Readable String Value """
+        return self._revit_object.AsValueString() or \
+               self._revit_object.AsString()
 
+    @automation.operation(
+        "rpw.parameter.to-dict",
+        PlainEnglish="Read a parameter as its rpw name, type, value and display value dictionary.",
+        effects=("model.read",),
+    )
     def to_dict(self):
         """
         Returns Parameter as a dictionary. Included properties are:
@@ -302,37 +332,37 @@ class Parameter(BaseObjectWrapper):
             get_elementid_value = get_elementid_value_func()
             value = get_elementid_value(self.value)
         return {
-            "name": self.name,
-            "type": self.type.__name__,
-            "value": value,
-            "value_string": self.value_string,
-        }
+                'name': self.name,
+                'type': self.type.__name__,
+                'value': value,
+                'value_string': self.value_string
+                }
 
     def __bool__(self):
         return bool(self.value)
 
     def __eq__(self, other):
-        """Equal Parameter Value Comparison"""
+        """ Equal Parameter Value Comparison """
         return self.value == other
 
     def __ne__(self, other):
-        """Not Equal Parameter Value Comparison"""
+        """ Not Equal Parameter Value Comparison """
         return self.value != other
 
     def __gt__(self, other):
-        """Greater than Parameter Value Comparison"""
+        """ Greater than Parameter Value Comparison """
         return self.value > other
 
     def __ge__(self, other):
-        """Greater or Equal Parameter Value Comparison"""
+        """ Greater or Equal Parameter Value Comparison """
         return self.value >= other
 
     def __lt__(self, other):
-        """Less than Parameter Value Comparison"""
+        """ Less than Parameter Value Comparison """
         return self.value < other
 
     def __le__(self, other):
-        """Less or Equal Parameter Value Comparison"""
+        """ Less or Equal Parameter Value Comparison """
         return self.value <= other
 
     @property
@@ -347,7 +377,7 @@ class Parameter(BaseObjectWrapper):
 
     @property
     def builtin(self):
-        """Returns the BuiltInParameter name of Parameter.
+        """ Returns the BuiltInParameter name of Parameter.
         Same as DB.Parameter.Definition.BuiltIn
 
         Usage:
@@ -361,7 +391,7 @@ class Parameter(BaseObjectWrapper):
 
     @property
     def builtin_id(self):
-        """ElementId of BuiltIn
+        """ ElementId of BuiltIn
 
         Usage:
             >>> wall.parameters['Unconnected Height'].builtin_id
@@ -370,7 +400,9 @@ class Parameter(BaseObjectWrapper):
         return DB.ElementId(self.builtin)
 
     def __repr__(self):
-        """Adds data to Base __repr__ to add selection count"""
-        return super(Parameter, self).__repr__(
-            data={"name": self.name, "value": self.value, "type": self.type.__name__}
-        )
+        """ Adds data to Base __repr__ to add selection count"""
+        return super(Parameter, self).__repr__(data={
+                                            'name': self.name,
+                                            'value': self.value,
+                                            'type': self.type.__name__
+                                            })

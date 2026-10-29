@@ -50,6 +50,7 @@ class CompatibilityHelperTests(unittest.TestCase):
         fake_api = types.ModuleType("pyrevit.api")
         fake_api.DB = types.SimpleNamespace(ElementId=FakeElementId)
         fake_winreg = types.ModuleType("winreg")
+        fake_requests = types.ModuleType("requests")
 
         with patch.dict(
             sys.modules,
@@ -58,6 +59,7 @@ class CompatibilityHelperTests(unittest.TestCase):
                 "pyrevit": fake_pyrevit,
                 "pyrevit.api": fake_api,
                 "winreg": fake_winreg,
+                "requests": fake_requests,
             },
         ):
             module_name = "_vega_compat_under_test"

@@ -1,4 +1,4 @@
-"""Pattern Wrappers"""
+""" Pattern Wrappers """
 
 from rpw import DB
 from rpw.db.element import Element
@@ -17,10 +17,10 @@ class LinePatternElement(Element, ByNameCollectMixin):
     """
 
     _revit_object_class = DB.LinePatternElement
-    _collector_params = {"of_class": _revit_object_class, "is_type": False}
+    _collector_params = {'of_class': _revit_object_class, 'is_type': False}
 
     def __repr__(self):
-        return Element.__repr__(self, data={"name": self.name})
+        return Element.__repr__(self, data={'name': self.name})
 
 
 class FillPatternElement(LinePatternElement):
@@ -34,4 +34,4 @@ class FillPatternElement(LinePatternElement):
     """
 
     _revit_object_class = DB.FillPatternElement
-    _collector_params = {"of_class": _revit_object_class, "is_type": False}
+    _collector_params = {'of_class': _revit_object_class, 'is_type': False}
