@@ -1,6 +1,6 @@
 # Project Vega - Advanced Revit Tools Suite
 
-![Project Vega](https://img.shields.io/badge/Version-1.3.2-blue.svg) ![pyRevit](https://img.shields.io/badge/pyRevit-5.2.0-green.svg) ![Revit](https://img.shields.io/badge/Revit-2022%2B-red.svg)
+![Project Vega](https://img.shields.io/badge/Version-2.0.0-blue.svg) ![pyRevit](https://img.shields.io/badge/pyRevit-7.0.0-green.svg) ![Revit](https://img.shields.io/badge/Revit-2022%2B-red.svg)
 
 Project Vega is a comprehensive suite of advanced Revit tools built on the pyRevit framework, designed to enhance productivity and streamline workflows for architectural and engineering professionals. The project includes powerful automation tools, custom UI themes, and robust deployment infrastructure.
 
@@ -252,26 +252,24 @@ The project includes an optimized help docs generation system for the extension 
 
 ## 🔄 Version Management
 
-### Current Version: Vega-1.2.2
+### Current Version: Vega 2.0.0
 
-- **Core Version**: 1.2.2 (from `1.2.2.txt`)
-- **Build Version**: 12 (from `version.txt`)
-- **pyRevit CLI**: 5.2.0.25181
-- **Target Framework**: .NET 4.8
+- **Vega Version**: 2.0.0 (from `deploy/install/version.txt` and JPC extension metadata)
+- **pyRevit Core**: 7.0.0.26278+2233 (from `pyrevitlib/pyrevit/version`)
+- **pyRevit CLI installer metadata**: 7.0.0.26278
+- **Target Frameworks**: .NET Framework 4.8, .NET 8, and .NET 10 by Revit version; see the release notes for validated coverage.
 
-### Upcoming Merges
+### Release Branch
 
-This README assumes the integration of:
-
-- **Vega-1.2.2 branch**: Latest stable features
-- **Dev-Documentation branch**: Enhanced documentation
+The `Vega-2.0` branch contains the current integrated release.
 
 ### Version Tracking
 
-- `1.2.2.txt`: Major version number
-- `version.txt`: Build/patch version
-- Extensions use semantic versioning
-- Clone naming: `(JPCVega-\<version\>)`
+- `deploy/install/version.txt`: Vega semantic version; the obsolete `1.2.2.txt` marker is removed.
+- `version` and `release/version`: pyRevit installer/core version.
+- `pyrevitlib/pyrevit/version` and `dev/Directory.Build.props`: full pinned pyRevit build identifier.
+- JPC `extension.json` files: Vega semantic version, including the About window.
+- Release ZIP extraction root: `Vega-2.0/`.
 
 ## 🛠️ Development
 

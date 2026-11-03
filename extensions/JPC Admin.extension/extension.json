@@ -4,6 +4,7 @@
   "type": "extension",
   "rocket_mode_compatible": "True",
   "name": "JPC Admin",
+  "version": "2.0.0",
   "description": "Based on pyRevit; Core Scripts for Autodesk Revit",
   "author": "JPC Architects, LLC",
   "author_profile": "https://www.jpcarchitects.com/",

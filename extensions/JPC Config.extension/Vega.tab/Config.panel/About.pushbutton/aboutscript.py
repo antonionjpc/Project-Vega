@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 #pylint: disable=E0401,E0602,W0703,W0613,C0103
 import sys
+import io
+import json
+import os
 
 from pyrevit import versionmgr
 from pyrevit.versionmgr import urls
@@ -11,6 +14,16 @@ from pyrevit.userconfig import user_config
 
 
 logger = script.get_logger()
+
+
+def get_vega_version(bundle_dir):
+    extensions_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(bundle_dir))))
+    metadata_path = os.path.join(extensions_dir, 'JPC Vega.extension', 'extension.json')
+    with io.open(metadata_path, 'r', encoding='utf-8') as metadata_file:
+        version = json.load(metadata_file).get('version')
+    if not version or not isinstance(version, str if sys.version_info[0] >= 3 else basestring):
+        raise ValueError('Missing Vega product version in {}'.format(metadata_path))
+    return version
 
 
 class AboutWindow(forms.WPFWindow):
@@ -29,7 +42,6 @@ class AboutWindow(forms.WPFWindow):
                 bundle = script.get_bundle()
                 base_dir = getattr(bundle, 'path', None) or getattr(bundle, 'dirname', None)
                 if base_dir:
-                    import os
                     lp = os.path.join(base_dir, 'jpc_vega_logo.png')
                     logo_path = lp if os.path.exists(lp) else None
 
@@ -131,36 +143,12 @@ class AboutWindow(forms.WPFWindow):
                     pass
             self.vega_clone_name.Text = 'Clone: {}'.format(clone_name or 'N/A')
 
-            # Version: prefer Vega extension.json "version" if present; otherwise fall back to short pyRevit version
-            vega_version = None
-            try:
-                import os, json
-                bundle = script.get_bundle()
-                base_dir = getattr(bundle, 'path', None) or getattr(bundle, 'dirname', None)
-                if base_dir:
-                    # First, try Vega extension.json
-                    root_ext = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(base_dir))))
-                    candidate = os.path.join(root_ext, 'JPC Vega.extension', 'extension.json')
-                    if os.path.exists(candidate):
-                        with open(candidate, 'r', encoding='utf-8') as f:
-                            data = json.load(f)
-                            vega_version = data.get('version')
-                    # If missing, try deploy/install/version.txt as fallback
-                    if not vega_version:
-                        root_repo = os.path.dirname(root_ext)
-                        ver_path = os.path.join(root_repo, 'deploy', 'install', 'version.txt')
-                        if os.path.exists(ver_path):
-                            try:
-                                with open(ver_path, 'r', encoding='utf-8') as f:
-                                    vega_version = f.read().strip()
-                            except Exception:
-                                pass
-            except Exception:
-                pass
-
-            self.vega_version.Text = 'Version: {}'.format((vega_version or short_version or '').strip() or 'N/A')
+            self.vega_version.Text = 'Version: {}'.format(
+                get_vega_version(os.path.dirname(__file__))
+            )
         except Exception as vex:
-            logger.debug('Vega info population skipped: %s', vex)
+            logger.error('Could not read Vega product information: %s', vex)
+            raise
 
         # Note: fallback remains visible if image didn't load above
 

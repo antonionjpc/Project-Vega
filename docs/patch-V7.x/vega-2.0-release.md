@@ -7,6 +7,15 @@ onto pinned pyRevit `v7.0.0.26278+2233`, upstream commit
 `ccc49398b26fece01eb16ac3c773070c86d9becc`. Vega product version `2.0.0`
 is separate from core version `7.0.0.26278`.
 
+Active Inno Setup, Advanced Installer, MSI property, Chocolatey, extension,
+README, and deployment-branch metadata are aligned with these two product
+versions. The obsolete `deploy/install/1.2.2.txt` marker is removed. About reads
+Vega's `2.0.0` from extension metadata instead of falling back to the core version.
+Historical release records, dependency versions, MSI tooling/schema values,
+and third-party metadata retain their actual versions. Updating installer
+metadata does not establish that legacy installer workflows have been rebuilt
+or validated; this release remains the coordinated full-clone ZIP.
+
 Eight approved additions are included: Automatic Dimensions, 3D Measure,
 Section Box Navigator, Diagnose Invisibility, Relink Textures, Family Test,
 Wipe AVF, and Wipe External Services. Their placements use existing panels

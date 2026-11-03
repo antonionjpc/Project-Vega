@@ -1,7 +1,7 @@
 #define MyAppName "pyRevit"
 #define MyAppUUID "f2a3da53-6f34-41d5-abbd-389ffa7f4d5f"
-#define MyAppVersion "1.2.2"
-#define pyRevitVersion "5.2.0.25181"
+#define MyAppVersion "2.0.0"
+#define pyRevitVersion "7.0.0.26278"
 #define MyAppPublisher "pyRevitLabs"
 #define MyAppURL "pyrevitlabs.io"
 
@@ -10,7 +10,6 @@
 AppId={#MyAppUUID}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-pyRevitVersion={#pyRevitVersion}
 AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}

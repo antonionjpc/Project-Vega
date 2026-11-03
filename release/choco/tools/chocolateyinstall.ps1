@@ -2,8 +2,7 @@
 $ErrorActionPreference = 'Stop';
 
 $toolsDir   = "$(Split-Path -parent $MyInvocation.MyCommand.Definition)"
-#update to project-vega url?
-$url64 = 'https://github.com/pyrevitlabs/pyRevit/releases/download/v4.8.16.24121%2B2117/pyRevit_CLI_4.8.16.24121_admin_signed.exe'
+$url64 = 'https://github.com/pyrevitlabs/pyRevit/releases/download/v7.0.0.26278%2B2233/pyRevit_CLI_7.0.0.26278_admin_signed.exe'
 
 $packageArgs = @{
     packageName    = $env:ChocolateyPackageName
@@ -13,7 +12,7 @@ $packageArgs = @{
 
     softwareName   = 'pyrevit-cli*'
 
-    checksum64     = '1A46DAD7AF5ADB3BD0C9E589B6E51FBCF06BD6348CF520E8142FA3781456FECA'
+    checksum64     = 'BFBDD77A89CF026E215D124A90A4D1EDD594286CD7354F97D9843C3495492B46'
     checksumType64 = 'sha256'
 
     silentArgs     = "/VERYSILENT"
@@ -32,7 +31,6 @@ Install-ChocolateyPackage @packageArgs
 
 
     
-
 
 
 
