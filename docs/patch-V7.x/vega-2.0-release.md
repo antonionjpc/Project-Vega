@@ -1,4 +1,4 @@
-# Project Vega 2.0.0 release candidate
+# Project Vega 2.0.0 release
 
 ## Release boundary
 
@@ -45,8 +45,9 @@ destructive utilities, and optional engines still require representative host
 testing. Revit 2027 runtime compilation passed for both IronPython lanes, but
 execution in Revit 2027 is not established.
 
-The release is therefore a **release candidate**, not a claim that every Revit
-version and every command has passed acceptance. Offline probes compile scripts
+The owner approved packaging after further successful live use. This release
+does not claim every Revit version and every command has passed acceptance.
+Offline probes compile scripts
 without running them in Revit. Temporary validation-build DLLs are not promoted;
 the package uses the integrated, previously deployed release binaries.
 
@@ -55,19 +56,39 @@ the package uses the integrated, previously deployed release binaries.
 Use Python 3.11 or newer from the repository root:
 
 ```powershell
-python .\dev\Build-VegaRelease.py --ref Vega-2.0 --output-dir C:\VegaReleases\2.0.0
+python .\dev\Build-VegaRelease.py --ref Vega-2.0 --release --output-dir C:\VegaReleases\2.0.0
 ```
 
 The packager reads only an exact Git commit, not dirty checkout files. It emits
-`Vega-2.0.0-rc.zip`, a SHA-256 sidecar, and a per-file manifest identifying the
-commit. It verifies the complete ZIP inventory and every payload hash. The ZIP
+`Vega-2.0.0.zip`, a SHA-256 sidecar, and a per-file manifest identifying the
+commit. Omit `--release` for an explicitly labeled RC. It verifies the complete
+ZIP inventory, every payload hash, and resolved Git LFS content. The ZIP
 contains the coordinated `bin`, `pyrevitlib`, `site-packages`, `extensions`,
 `docs`, `pyRevitfile`, license files, and version metadata.
 
-Extract into a **new, empty clone directory**. This archive is a full-clone
-candidate, not the legacy extensions-only `JPCVega` installer input. Do not run
-the legacy deployment stack for this candidate: it fetches a separate core and
-does not reproduce this pinned payload. No automatic installation, process
+The ZIP has exactly one top-level folder: **`Vega-2.0/`**. Extract into a
+**new, empty parent directory**; it creates this clone structure (do not create
+another `Vega-2.0` folder before extraction):
+
+```text
+Vega-2.0/
+  bin/
+  docs/
+  extensions/
+  pyrevitlib/
+  site-packages/
+  pyRevitfile
+  VEGA-RELEASE.json
+  ...other license and version files
+```
+
+Manifest file keys are relative to that clone root. Flat archives, repeated
+root nesting, unsafe paths, and unresolved LFS pointers fail verification.
+Use the uploaded ZIP asset, not GitHub's automatically generated source archive.
+
+This archive is a full clone, not the legacy extensions-only `JPCVega`
+installer input. Do not run the legacy deployment stack for this release: it fetches a
+separate core and does not reproduce this pinned payload. No automatic installation, process
 termination, attachment change, or replacement of a working clone is performed.
 Only register/attach a new clone after closing Revit and explicitly choosing
 the test target. Keep the existing working clone and verified backups for

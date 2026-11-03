@@ -4,8 +4,10 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 
@@ -25,11 +27,11 @@ class ReleasePackageTests(unittest.TestCase):
                 with zipfile.ZipFile(path, "w") as archive:
                     if variant != "missing":
                         archive.writestr(
-                            "bin/runtime.dll",
+                            "Vega-2.0/bin/runtime.dll",
                             b"modified" if variant == "corrupt" else data,
                         )
                     archive.writestr(
-                        "VEGA-RELEASE.json",
+                        "Vega-2.0/VEGA-RELEASE.json",
                         json.dumps({} if variant == "manifest" else manifest),
                     )
                     if variant == "extra":
@@ -43,6 +45,80 @@ class ReleasePackageTests(unittest.TestCase):
     def test_output_must_be_outside_checkout(self):
         with self.assertRaises(ValueError):
             RELEASE.build_release(RELEASE.ROOT / "release" / "artifacts")
+
+    def test_rejects_flat_double_nested_and_unsafe_layouts(self):
+        for name in (
+            "bin/runtime.dll", "Vega-2.0/Vega-2.0/bin/runtime.dll",
+            "Vega-2.0/../runtime.dll", "/Vega-2.0/runtime.dll",
+            "Vega-2.0\\bin\\runtime.dll",
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                manifest = {"files": {"bin/runtime.dll": hashlib.sha256(b"x").hexdigest()}}
+                path = Path(temp) / "bad.zip"
+                with zipfile.ZipFile(path, "w") as archive:
+                    entry = zipfile.ZipInfo()
+                    entry.filename = name
+                    archive.writestr(entry, b"x")
+                    archive.writestr("Vega-2.0/VEGA-RELEASE.json", json.dumps(manifest))
+                with self.assertRaises(ValueError):
+                    RELEASE.verify_package(path, manifest)
+
+    def test_rejects_unsafe_manifest_and_unresolved_lfs(self):
+        for name, data in (
+            ("../runtime.dll", b"x"),
+            ("Vega-2.0/runtime.dll", b"x"),
+            ("bin/runtime.dll", RELEASE.LFS_HEADER + b"oid sha256:missing\n"),
+        ):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                manifest = {"files": {name: hashlib.sha256(data).hexdigest()}}
+                path = Path(temp) / "bad.zip"
+                with zipfile.ZipFile(path, "w") as archive:
+                    archive.writestr("Vega-2.0/" + name, data)
+                    archive.writestr("Vega-2.0/VEGA-RELEASE.json", json.dumps(manifest))
+                with self.assertRaises(ValueError):
+                    RELEASE.verify_package(path, manifest)
+
+    def test_build_and_extract_exact_committed_release_and_candidate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "source"
+            repo.mkdir()
+            subprocess.run(["git", "init", "--quiet", str(repo)], check=True)
+            version = repo / "deploy" / "install" / "version.txt"
+            version.parent.mkdir(parents=True)
+            version.write_text("2.0.0\n", encoding="ascii")
+            binary = repo / "bin" / "runtime.dll"
+            binary.parent.mkdir()
+            binary.write_bytes(b"\x00committed binary\xff")
+            subprocess.run(["git", "add", "."], cwd=repo, check=True)
+            subprocess.run(
+                ["git", "-c", "user.name=Release Test", "-c",
+                 "user.email=release@example.invalid", "-c", "commit.gpgsign=false",
+                 "commit", "--quiet", "-m", "fixture"],
+                cwd=repo, check=True,
+            )
+            binary.write_bytes(b"dirty worktree data")
+            with patch.object(RELEASE, "ROOT", repo), patch.object(
+                RELEASE, "PAYLOAD", ("bin", "deploy/install/version.txt")
+            ):
+                for is_release in (False, True):
+                    package = RELEASE.build_release(
+                        Path(temp) / ("release" if is_release else "candidate"),
+                        release=is_release,
+                    )
+                    self.assertEqual(
+                        package.name,
+                        "Vega-2.0.0.zip" if is_release else "Vega-2.0.0-rc.zip",
+                    )
+                    extracted = package.parent / "extracted"
+                    with zipfile.ZipFile(package) as archive:
+                        archive.extractall(extracted)
+                    self.assertEqual(
+                        [path.name for path in extracted.iterdir()], ["Vega-2.0"]
+                    )
+                    self.assertEqual(
+                        (extracted / "Vega-2.0" / "bin" / "runtime.dll").read_bytes(),
+                        b"\x00committed binary\xff",
+                    )
 
 
 if __name__ == "__main__":
