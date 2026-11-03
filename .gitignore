@@ -123,3 +123,13 @@ id_ed25519
 # Local backup copies, not release inputs
 *.bak-*/
 *.backup-*/
+
+# Generated build state and machine-local deployment output
+**/obj/
+*.log
+logs/
+
+# Project-specific cloud identifiers and retired migration working notes
+**/ProjectInfo.json
+docs/patch-V7.x/implementation-plan.md
+docs/patch-V7.x/diagnostic-tools-implementation-plan.md

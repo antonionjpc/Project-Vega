@@ -18,6 +18,41 @@ SPEC.loader.exec_module(RELEASE)
 
 
 class ReleasePackageTests(unittest.TestCase):
+    def test_local_files_remain_ignored_after_directory_allowlists(self):
+        root = SOURCE.parents[1]
+        for name in (
+            "deploy/deploy.log", "deploy/logs/deploy_new.log",
+            "dev/new/obj/project.assets.json",
+            "docs/patch-V7.x/implementation-plan.md",
+            "docs/patch-V7.x/diagnostic-tools-implementation-plan.md",
+            "todo/example/ProjectInfo.json",
+        ):
+            with self.subTest(name=name):
+                result = subprocess.run(
+                    ["git", "check-ignore", "--no-index", "--", name],
+                    cwd=root, capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_release_hygiene_exclusions_preserve_runtime_dependencies(self):
+        for name in (
+            "extensions/ProjectInfo.json", "docs/patch-V7.x/implementation-plan.md",
+            "docs/patch-V7.x/diagnostic-tools-implementation-plan.md",
+            "bin/obj/project.assets.json", "extensions/__pycache__/script.pyc",
+            "docs/logs/deploy.log", "extensions/.env", "extensions/.env.local",
+            "extensions/credentials.json", "extensions/secrets.json",
+            "extensions/.env", "bin/signing.pfx", "",
+        ):
+            with self.subTest(name=name):
+                self.assertFalse(RELEASE.is_release_input(name))
+        for name in (
+            "bin/runtime.dll", "site-packages/certifi/cacert.pem",
+            "pyrevitlib/pyrevit/agent/skills/modeling/SKILL.md",
+            "docs/patch-V7.x/vega-2.0-release.md",
+        ):
+            with self.subTest(name=name):
+                self.assertTrue(RELEASE.is_release_input(name))
+
     def test_inventory_and_checksums(self):
         data = b"committed runtime payload"
         manifest = {"files": {"bin/runtime.dll": hashlib.sha256(data).hexdigest()}}
@@ -86,9 +121,25 @@ class ReleasePackageTests(unittest.TestCase):
             version = repo / "deploy" / "install" / "version.txt"
             version.parent.mkdir(parents=True)
             version.write_text("2.0.0\n", encoding="ascii")
+            release_inputs = {
+                "bin/runtime.dll": b"\x00committed binary\xff",
+                "bin/obj/project.assets.json": b"generated build state",
+                "bin/logs/deploy.log": b"local log",
+                "bin/signing.pfx": b"private signing material",
+                "extensions/ProjectInfo.json": b"local project identifiers",
+                "extensions/credentials.json": b"local credentials",
+                "extensions/secrets.json": b"local secrets",
+                "extensions/.env": b"local environment",
+                "extensions/.env.local": b"local environment",
+                "docs/patch-V7.x/implementation-plan.md": b"working notes",
+                "site-packages/certifi/cacert.pem": b"CA bundle",
+                "pyrevitlib/pyrevit/agent/skills/modeling/SKILL.md": b"runtime skill",
+            }
+            for relative_path, data in release_inputs.items():
+                path = repo / relative_path
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(data)
             binary = repo / "bin" / "runtime.dll"
-            binary.parent.mkdir()
-            binary.write_bytes(b"\x00committed binary\xff")
             subprocess.run(["git", "add", "."], cwd=repo, check=True)
             subprocess.run(
                 ["git", "-c", "user.name=Release Test", "-c",
@@ -98,7 +149,12 @@ class ReleasePackageTests(unittest.TestCase):
             )
             binary.write_bytes(b"dirty worktree data")
             with patch.object(RELEASE, "ROOT", repo), patch.object(
-                RELEASE, "PAYLOAD", ("bin", "deploy/install/version.txt")
+                RELEASE,
+                "PAYLOAD",
+                (
+                    "bin", "extensions", "docs", "site-packages", "pyrevitlib",
+                    "deploy/install/version.txt",
+                ),
             ):
                 for is_release in (False, True):
                     package = RELEASE.build_release(
@@ -111,14 +167,42 @@ class ReleasePackageTests(unittest.TestCase):
                     )
                     extracted = package.parent / "extracted"
                     with zipfile.ZipFile(package) as archive:
+                        manifest = json.loads(
+                            archive.read("Vega-2.0/VEGA-RELEASE.json")
+                        )
                         archive.extractall(extracted)
                     self.assertEqual(
                         [path.name for path in extracted.iterdir()], ["Vega-2.0"]
                     )
+                    packaged_files = set(manifest["files"])
+                    self.assertTrue({
+                        "bin/runtime.dll",
+                        "site-packages/certifi/cacert.pem",
+                        "pyrevitlib/pyrevit/agent/skills/modeling/SKILL.md",
+                    }.issubset(packaged_files))
+                    self.assertTrue({
+                        "bin/obj/project.assets.json",
+                        "bin/logs/deploy.log",
+                        "bin/signing.pfx",
+                        "extensions/ProjectInfo.json",
+                        "extensions/credentials.json",
+                        "extensions/secrets.json",
+                        "extensions/.env",
+                        "extensions/.env.local",
+                        "docs/patch-V7.x/implementation-plan.md",
+                    }.isdisjoint(packaged_files))
+                    package_root = extracted / "Vega-2.0"
                     self.assertEqual(
-                        (extracted / "Vega-2.0" / "bin" / "runtime.dll").read_bytes(),
+                        (package_root / "bin" / "runtime.dll").read_bytes(),
                         b"\x00committed binary\xff",
                     )
+                    ca_bundle = package_root / "site-packages" / "certifi" / "cacert.pem"
+                    self.assertEqual(ca_bundle.read_bytes(), b"CA bundle")
+                    skill = (
+                        package_root / "pyrevitlib" / "pyrevit" / "agent"
+                        / "skills" / "modeling" / "SKILL.md"
+                    )
+                    self.assertEqual(skill.read_bytes(), b"runtime skill")
 
 
 if __name__ == "__main__":

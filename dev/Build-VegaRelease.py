@@ -27,6 +27,28 @@ PAYLOAD = (
     "LICENSE.txt",
     "LICENSE.rtf",
 )
+EXCLUDED_PARTS = {
+    ".git", ".vs", "__pycache__", "obj", "logs",
+}
+EXCLUDED_FILES = {
+    "projectinfo.json", "credentials.json", "secrets.json",
+    "implementation-plan.md", "diagnostic-tools-implementation-plan.md",
+}
+
+
+def is_release_input(name):
+    """Keep local state, credentials, and working notes out of release payloads."""
+    parts = PurePosixPath(name).parts
+    if not parts:
+        return False
+    lower = [part.lower() for part in parts]
+    return not (
+        any(part in EXCLUDED_PARTS for part in lower)
+        or lower[-1] in EXCLUDED_FILES
+        or lower[-1] == ".env"
+        or lower[-1].startswith(".env.")
+        or lower[-1].endswith((".log", ".pyc", ".pyo", ".binlog", ".pfx", ".p12", ".key"))
+    )
 
 
 def verify_package(path, manifest):
@@ -50,6 +72,8 @@ def verify_package(path, manifest):
         if json.loads(archive.read(ARCHIVE_ROOT + "/VEGA-RELEASE.json")) != manifest:
             raise ValueError("Embedded release manifest does not match")
         for name, digest in manifest["files"].items():
+            if not is_release_input(name):
+                raise ValueError("Non-release input in package: " + name)
             data = archive.read(ARCHIVE_ROOT + "/" + name)
             if data.startswith(LFS_HEADER):
                 raise ValueError("Unresolved Git LFS pointer: " + name)
@@ -108,6 +132,8 @@ def build_release(output_dir, ref="HEAD", release=False):
                 if not entry.isfile():
                     raise ValueError("Unsupported archive entry: " + entry.name)
                 name = entry.name
+                if not is_release_input(name):
+                    continue
                 if name.casefold() in seen:
                     raise ValueError("Case-insensitive path collision: " + name)
                 seen.add(name.casefold())
