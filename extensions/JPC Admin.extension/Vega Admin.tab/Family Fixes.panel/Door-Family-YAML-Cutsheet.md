@@ -1,17 +1,8 @@
 # Doors
 
-User guide for JPC Revit door families, including common use for typical projects and how to edit and adapt for less common situations.
-
-- **Part 1 — Common Use**: what you need to know to read, place, and schedule doors correctly.
-- **Part 2 — Editing**: what you need to know before opening the Family Editor.
-
----
-
-## Part 1 — Common Use
-
 ### Door Anatomy
 
-A door family is a **host** family (placed in a wall) comprised of several **nested** sub-component families — one each for the frame, door panel, hardware, swing or slide direction symbol, and ADA approach-clearances. Each nested family resides within the host door, maintained and loaded from H:\\Revit Library\01_Components\08-DR_Doors\<subfolder>. The primary difference between door families and their family **types** is determined by the particular combination of nested parts they contain and the specific **parameter values** associated with a given type.
+A "standard" door family is a **hosted** family (placed in a wall) comprised of several **nested** sub-component families — one each for the **frame**, **door panel**, **hardware**, **swing or slide **, and **ADA approach-clearances**. Each nested family resides within the host door, maintained and loaded from H:\\Revit Library\01_Components\08-DR_Doors\<subfolder>. The primary difference between door families and their family **types** is determined by the particular combination of nested parts they contain and the specific **parameter values** associated with a given type.
 
 
 For a door to display properly in views, counted in schedules, and host a tag it must contain all five of the nested sub-components. Additionally, there is a narrow range of nested families (and family types) that can work together for any given door. These factors strictly control the way each door has been assembled and largely determine the manner in which they can be used efficiently.
